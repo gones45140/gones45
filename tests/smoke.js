@@ -196,7 +196,7 @@ serveur.listen(0, async () => {
         window.g45CrJTap('k9'); window.g45CrJTap('k3'); const c1 = C.combos[C.a], t1 = c1.jo === 'k9' && c1.jo2 === 'k3' && c1.jx === 'un';
         window.g45CrJTap('k9'); const c2 = C.combos[C.a], t2 = c2.jo === 'k3' && !c2.jo2;
         localStorage.removeItem('g45_jou_v2_hockey_nhl_30_2027'); localStorage.removeItem('g45_jou_v2_hockey_nhl_30_2026'); delete C.data['Wild T']; C.nom = '';
-        o.crJg = (/g45CrJTap/.test(Hg) && !/<select onchange="g45CrJoueur/.test(Hg) && /Joueur 9 9 🥅 1 🎯/.test(Tg) && /Voir les 9 joueurs/.test(Tg) && /Voir l'ancien joueur/.test(Tg) && !/Vieux Partant/.test(Tg)
+        o.crJg = (/g45CrJTap/.test(Hg) && !/<select onchange="g45CrJoueur/.test(Hg) && /Joueur 9 \(9\) 9 🥅 1 🎯/.test(Tg) && /Voir les 9 joueurs/.test(Tg) && /Voir l'ancien joueur/.test(Tg) && !/Vieux Partant/.test(Tg)
           && Tg.indexOf('Joueur 9') < Tg.indexOf('Joueur 8') && !/Joueur 1 /.test(Tg) && t1 && t2) || JSON.stringify({ t1, t2, T: Tg.slice(Tg.indexOf('Joueurs'), Tg.indexOf('Joueurs') + 500) }); } catch (e) { o.crJg = 'erreur : ' + e.message; }
       /* 20261127p : 👥 Joueurs des 2 équipes dans la fenêtre du match (bande repliée dans 📊 Avant-match, archives joueurs.json) */
       try { const f0 = window.fetch, w = document.createElement('div'); document.body.appendChild(w);

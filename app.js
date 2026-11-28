@@ -78506,17 +78506,18 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         var RV = RL.filter(function (r) { return r.k !== 'lp' && !r.deduit; }), moy = S.ctx && S.ctx.sp === 'basketball';
         var stTxt = function (id) {
           var J0 = CUR0[id], tt = (J0 && J0.tot) || {}, n = NM[String(id)] || 0, out = [], tri = 0;
-          RV.forEach(function (r, i) { var v = +tt[r.k] || 0; if (i < 4) tri += v * Math.pow(100, 3 - i); if (!v || out.length >= 2) return;
+          /* 20261128a (capture Dallas : « 2 🎯 2 ⭐ » chez les joueurs sans but) : toujours les 2 PREMIERS rôles (buteur / passeur…), 0 compris */
+          RV.forEach(function (r, i) { var v = +tt[r.k] || 0; if (i < 4) tri += v * Math.pow(100, 3 - i); if (i >= 2) return;
             var tx = moy && n ? (Math.round(v / n * 10) / 10).toString().replace('.', ',') : String(v);
             out.push(tx + ' ' + (r.ico || r.lettre || r.lab)); });
-          return { t: out.join(' '), tri: tri };
+          return { t: tri > 0 ? out.join(' ') : '', tri: tri };
         };
         var pris = joueurs(c).map(function (x) { return String(x.id); });
         var bt = function (x, anc) {
           var on = pris.indexOf(String(x.id)) >= 0, st = anc ? '' : stTxt(x.id).t;
           return '<button type="button" data-id="' + esc(String(x.id)) + '" onclick="g45CrJTap(this.getAttribute(\'data-id\'))" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:10px 12px;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;'
             + (on ? 'background:#1f6b3a;border:1px solid #3fbf6a;color:#fff;' : anc ? 'background:#1a2135;border:1px solid #2a3350;color:#8a93a8;' : 'background:#2a3d70;border:1px solid #3c5596;color:#fff;') + '">'
-            + '<span>' + (on ? '✓ ' : '') + esc(x.nom) + '</span><small style="font-size:14px;font-weight:600;white-space:nowrap;' + (anc && !on ? 'color:#8a93a8;' : 'color:#dfe6ff;') + '">' + esc(anc ? anc : st) + '</small></button>';
+            + '<span>' + (on ? '✓ ' : '') + esc(x.nom) + (x.v ? ' <span style="font-weight:600;color:#c9d3ee;">(' + x.v + ')</span>' : '') + '</span><small style="font-size:14px;font-weight:600;white-space:nowrap;' + (anc && !on ? 'color:#8a93a8;' : 'color:#dfe6ff;') + '">' + esc(anc ? anc : st) + '</small></button>';
         };
         var G = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:4px 0 6px;';
         var CU = LJ.filter(function (x) { return CUR0[x.id]; }).map(function (x) { return { x: x, tri: stTxt(x.id).tri }; })
@@ -78524,7 +78525,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         var AN = LJ.filter(function (x) { return !CUR0[x.id]; });
         var SAi = ((S.data[nom] || {}).saisons || []), parti = function (a) { for (var q = 1; q < S.uiI.length; q++) { if (S.uiI[q] && S.uiI[q].joueurs && S.uiI[q].joueurs[a]) return SAi[q] && SAi[q].an ? 'parti en ' + (SAi[q].an + 1) : 'ancien'; } return 'ancien'; };
         var VJ = S.jgTout ? CU : CU.slice(0, 8); CU.forEach(function (x) { if (VJ.indexOf(x) < 0 && pris.indexOf(String(x.id)) >= 0) VJ.push(x); });
-        var t = '<div style="font-size:14px;color:#c9d3ee;margin:6px 0 2px;">' + esc(nom) + ' · saison en cours — touche jusqu\'à 3 joueurs</div><div style="' + G + '">' + VJ.map(function (x) { return bt(x); }).join('') + '</div>';
+        var t = '<div style="font-size:14px;color:#c9d3ee;margin:6px 0 2px;">' + esc(nom) + ' · à droite : saison en cours · entre parenthèses : total « ' + esc(RJS.lab || '') + ' » sur les ' + (S.uiI || []).length + ' saisons — touche jusqu\'à 3 joueurs</div><div style="' + G + '">' + VJ.map(function (x) { return bt(x); }).join('') + '</div>';
         if (CU.length > 8) t += '<button type="button" onclick="g45CrJVoir(\'jgTout\')" style="width:100%;padding:9px;border-radius:9px;border:1px dashed #3c5596;background:transparent;color:#8fb0ff;font-weight:700;font-size:15px;cursor:pointer;margin-bottom:6px;">' + (S.jgTout ? '▲ Moins' : '▼ Voir les ' + CU.length + ' joueurs') + '</button>';
         if (AN.length) {
           var VA = S.jgAnc ? AN : AN.filter(function (x) { return pris.indexOf(String(x.id)) >= 0; });
