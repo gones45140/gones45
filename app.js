@@ -80848,8 +80848,8 @@ window._G45_PAL_COUL = ['#1ed760', '#8fdc4a', '#f5c542', '#ffa53a', '#ff7a3a', '
   window._g45UlPaliers = function (u, C) {
     C = C || window._G45_PAL_COUL || ['#1ed760'];
     var L = [], comps = {};
-    Object.keys(u.lc || {}).forEach(function (k) { var m = String(k).split('|'); comps[m[0]] = 1; L.push({ c: m[0], l: m[1] || '', p: parseInt(u.lc[k], 10) || 1 }); });
-    if (!L.length) L.push({ c: '', l: '', p: parseInt(u.l, 10) || 1, seul: 1 });
+    Object.keys(u.lc || {}).forEach(function (k) { var m = String(k).split('|'); if (parseInt(u.lc[k], 10) === 0) { comps[m[0]] = 1; return; } comps[m[0]] = 1; L.push({ c: m[0], l: m[1] || '', p: parseInt(u.lc[k], 10) || 1 }); });   /* 20261128b : P0 = aucune montante → pas de pastille */
+    if (!L.length && !Object.keys(u.lc || {}).length) L.push({ c: '', l: '', p: parseInt(u.l, 10) || 1, seul: 1 });
     var plusieurs = Object.keys(comps).filter(Boolean).length > 1, ord = { '': 0, dom: 1, ext: 2 };
     L.sort(function (a, b) { return a.c.localeCompare(b.c) || ord[a.l] - ord[b.l]; });
     return L.map(function (x) {
@@ -91071,9 +91071,9 @@ window.g45SerNs = function (nom, n, el) {
   if (typeof ed0 !== 'function' || typeof sv0 !== 'function' || ed0._g45Pal) return;
   var lignes = function (u) {
     var L = [], vus = {}, comps = {};
-    Object.keys(u.lc || {}).forEach(function (k) { var m = String(k).split('|'); comps[m[0]] = 1; vus[k] = 1; L.push({ k: k, c: m[0], l: m[1] || '', p: parseInt(u.lc[k], 10) || 1 }); });
+    Object.keys(u.lc || {}).forEach(function (k) { var m = String(k).split('|'), pv = parseInt(u.lc[k], 10); comps[m[0]] = 1; vus[k] = 1; L.push({ k: k, c: m[0], l: m[1] || '', p: pv === 0 ? 0 : (pv || 1) }); });   /* 20261128b : P0 gardé */
     var cs = Object.keys(comps);
-    if (cs.length === 1) ['dom', 'ext'].forEach(function (l) { var k = cs[0] + '|' + l; if (!vus[k]) L.push({ k: k, c: cs[0], l: l, p: 1 }); });
+    if (cs.length === 1) ['dom', 'ext'].forEach(function (l) { var k = cs[0] + '|' + l; if (!vus[k]) L.push({ k: k, c: cs[0], l: l, p: 0 }); });   /* 20261128b : lieu sans montante → P0 */
     if (!L.length) L.push({ k: '', c: '', l: '', p: parseInt(u.l, 10) || 1 });
     var ord = { '': 0, dom: 1, ext: 2 };
     L.sort(function (a, b) { return a.c.localeCompare(b.c) || ord[a.l] - ord[b.l]; });
@@ -91087,11 +91087,11 @@ window.g45SerNs = function (nom, n, el) {
       var u = state.u[parseInt(i)], note = document.getElementById('edit-unit-note'); if (!u || !note) return r;
       var z = document.getElementById('edit-unit-pal');
       if (!z) { z = document.createElement('div'); z.id = 'edit-unit-pal'; z.className = 'fg'; z.style.marginBottom = '14px'; var bloc = note.closest('.fg') || note.parentNode; bloc.parentNode.insertBefore(z, bloc.nextSibling); }
-      var R = lignes(u), opt = function (p) { var o = ''; for (var n = 1; n <= 9; n++) o += '<option value="' + n + '"' + (n === p ? ' selected' : '') + '>P' + n + '</option>'; return o; };
+      var R = lignes(u), opt = function (p, k) { var o = k ? '<option value="0"' + (p === 0 ? ' selected' : '') + '>P0 · aucune</option>' : ''; for (var n = 1; n <= 9; n++) o += '<option value="' + n + '"' + (n === p ? ' selected' : '') + '>P' + n + '</option>'; return o; };   /* 20261128b : P0 = aucune montante (lieu sans pari) */
       z.innerHTML = '<label class="fl" style="font-size:14px;">🪜 Palier</label><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">'
         + R.L.map(function (x) {
           var ico = x.l === 'dom' ? '🏠' : x.l === 'ext' ? '✈️' : '🌍', cn = R.plusieurs && x.c ? x.c.charAt(0).toUpperCase() + x.c.slice(1) + ' ' : '';
-          return '<span style="font-size:15px;font-weight:800;color:#fff;">' + cn + ico + ' <select data-g45pk="' + x.k + '" data-g45p0="' + x.p + '" style="font-size:15px;font-weight:800;background:#16213f;color:#fff;border:2px solid #6d9dff;border-radius:8px;padding:5px 8px;">' + opt(x.p) + '</select></span>';
+          return '<span style="font-size:15px;font-weight:800;color:#fff;">' + cn + ico + ' <select data-g45pk="' + x.k + '" data-g45p0="' + x.p + '" style="font-size:15px;font-weight:800;background:#16213f;color:#fff;border:2px solid #6d9dff;border-radius:8px;padding:5px 8px;">' + opt(x.p, x.k) + '</select></span>';
         }).join('') + '</div>';
     } catch (e) {}
     return r;
@@ -91101,10 +91101,10 @@ window.g45SerNs = function (nom, n, el) {
     try {
       var i = parseInt((document.getElementById('edit-unit-idx') || {}).value), u = state.u[i];
       if (u) Array.prototype.forEach.call(document.querySelectorAll('#edit-unit-pal select[data-g45pk]'), function (s) {
-        var v = Math.max(1, Math.min(9, parseInt(s.value, 10) || 1)), k = s.getAttribute('data-g45pk');
+        var k = s.getAttribute('data-g45pk'), v0 = parseInt(s.value, 10), v = k && v0 === 0 ? 0 : Math.max(1, Math.min(9, v0 || 1));
         if (String(v) === s.getAttribute('data-g45p0')) return;   /* pas touché */
         if (k) { u.lc = u.lc || {}; u.lc[k] = v; }
-        u.l = v;
+        if (v > 0) u.l = v;   /* 20261128b : P0 ne touche pas u.l */
       });
     } catch (e) {}
     return sv0.apply(this, arguments);
