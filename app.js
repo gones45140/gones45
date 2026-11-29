@@ -79335,7 +79335,27 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var px = []; (D._px || []).forEach(function (sa) { if (!sa || !sa.ms) return; var ms = filtrer(sa.ms); if (!ms.length) return; var R = calc(c, ms); if (R.n) px.push(R.pire); });   /* 20261110b : saisons mises de côté (barrées) */
     return { lib: libCombo(c), ans: ans, p: p, px: px, ns: D._ns || 0, nt: (D.saisons || []).length + (D._px || []).length, tot: tous.length ? calc(c, tous).pire : 0, sq: sqDe(c, tous), cq: cqDe(c, tous) };   /* 20261102p : sq → 💶 ; 20261115y : cq = vraies cotes */
   }
+  /* ═══ 20261129e — 🏉 RUGBY dans « Ton pari » (capture France 🏉 vs Afrique du Sud « Pas de données (équipe introuvable) » → capture
+     Compétitions → Nations Champ. « les données existent ») : carte 🏉 (XV, sans 🇦🇺) → équipe cherchée dans l'index loi/equipes.json
+     (sport rugby : sélections 'rsel' + championnats des archives), nom français ou anglais ; chargement = chargerRg (comme les critères). ═══ */
+  var RG_FR = { 'afrique du sud': 'south africa', 'nouvelle-zelande': 'new zealand', 'nouvelle zelande': 'new zealand', angleterre: 'england', irlande: 'ireland', ecosse: 'scotland', 'pays de galles': 'wales', galles: 'wales', italie: 'italy', australie: 'australia', argentine: 'argentina', japon: 'japan', fidji: 'fiji', georgie: 'georgia', espagne: 'spain', roumanie: 'romania', namibie: 'namibia', chili: 'chile', 'etats-unis': 'united states' };
+  var rgIx = null;
+  async function serRugby(nom) {
+    var nz = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 -]/g, ' ').replace(/\s+/g, ' ').trim(); };
+    if (!rgIx) {
+      var O = window._g45LoiT && window._g45LoiT.LOI;
+      if (O && O.ix) rgIx = O.ix;
+      else { try { var r = await fetch('https://raw.githubusercontent.com/gones45140/gones45-archives/main/loi/equipes.json?h=' + Math.floor(Date.now() / 36e5)); var j = r.ok ? await r.json() : null; rgIx = j ? (Array.isArray(j) ? j : (j.ix || Object.keys(j).map(function (k) { return j[k]; }).filter(Array.isArray)[0] || null)) : null; } catch (e) {} }
+    }
+    if (!rgIx) return null;
+    var n = nz(String(nom).replace(/🏉/g, '')), en = RG_FR[n] || n, R = rgIx.filter(function (x) { return x && x[0] === 'rugby'; });
+    var hit = R.filter(function (x) { return x[1] === 'rsel' && nz(x[4]) === en; })[0] || R.filter(function (x) { return nz(x[4]) === en || nz(x[4]) === n; })[0];
+    return hit ? { sp: 'rugby', lg: String(hit[1]), id: String(hit[3]) } : null;
+  }
   async function serCtx(nom, ft) {   /* { sp, lg, id } ou { err } ; ft = carte ⚽ (sinon espnResolveTeam pourrait trouver un club de foot homonyme) */
+    try { var uRs = (state.u || []).filter(function (x) { return x && x.n === nom; }), uR = (!ft && uRs.filter(function (x) { return /🏉/.test(String(x.sport || '')); })[0]) || uRs[0], icR = String((uR && uR.sport) || '');   /* 2 cartes « France » (⚽ et 🏉) : ft faux → la 🏉 */
+      if (!uR) { var vis = function (id) { var e = document.getElementById(id); return e && e.offsetParent !== null ? String(e.value || '') : ''; }; icR = vis('c-sport') || vis('p-sport') || ''; }   /* adversaire (pas de carte) : sport du formulaire ouvert */
+      if (/🏉/.test(icR) && !/🇦🇺/.test(icR)) { var XR = await serRugby(nom); if (XR || uR) return XR || { err: 'équipe introuvable' }; } } catch (e) {}
     var x = null; try { x = await _g45CompoCtx(nom, ft); } catch (e) {}
     if (!x || !x.ref) return { err: 'équipe introuvable' };
     if (x.sp === 'soccer') {
@@ -79434,7 +79454,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       E = FP[k] = { t: Date.now(), p: (async function () {
         var X = await serCtx(nom, ft); if (X.err) return { err: X.err };
         var C = X.sp === 'soccer' ? null : X, D = null;
-        try { D = await avec(C, 'tout', function () { return C ? chargerHk(nom, C) : chargerFt(X.lg, X.id); }); } catch (e) {}
+        try { D = await avec(C, 'tout', function () { return (C && C.sp === 'rugby') ? chargerRg(nom).then(function () { return S.data[nom]; }) : C ? chargerHk(nom, C) : chargerFt(X.lg, X.id); }); } catch (e) {}   /* 20261129e : rugby */
         if (!D || !(D.saisons || []).some(function (s) { return s && s.ms; })) return { err: 'matchs illisibles (réseau)' };
         if (!D.tid && X.id) { try { D.tid = String(X.id); } catch (e) {} }   /* 20261119s : adversaires (mpmAdv / derOkHtml lisent D.tid) */
         return { C: C, D: D };
