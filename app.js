@@ -93576,7 +93576,7 @@ window._g45FaF = (function () {
     + '.g45lm-b .lm-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}'
     + '.g45lm-b .lm-h b{font-size:18px;font-weight:900}'
     + '.g45lm-b .lm-fsp{width:150px !important;flex:0 0 auto;min-width:0;padding:6px 8px;font-size:15px;background:#16213f;border:1px solid #2a3a63;border-radius:10px;color:#fff}'
-    + '.g45lm-b .lm-fco{width:160px !important;flex:0 0 auto;padding:6px 12px;font-size:15px;font-weight:800;background:#2f6bff;border:1px solid #6d9dff;border-radius:999px;color:#fff}'
+    + '.g45lm-b .lm-fco{width:auto !important;min-width:160px;max-width:100%;field-sizing:content;flex:0 1 auto;padding:6px 12px;font-size:15px;font-weight:800;background:#2f6bff;border:1px solid #6d9dff;border-radius:999px;color:#fff}'
     + '.g45lm-b .lm-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;background:#0b1226;border-radius:12px;padding:12px}'
     + '.g45lm-b .lm-eq{display:flex;align-items:center;gap:8px;min-width:0}'
     + '.g45lm-b .lm-eq.d{flex-direction:row-reverse;text-align:right}'
@@ -93615,7 +93615,7 @@ window._g45FaF = (function () {
     var mv = function (id, dest, cl) { var e = $(id), d = $(k(dest)); if (e && d) { d.appendChild(e); if (cl) e.classList.add(cl); } return e; };
     /* l'ancien titre du formulaire, cherché AVANT de déplacer les champs */
     var fc = wrap.parentNode.querySelector('.fc.g45-form') || document;
-    mv(C.sport, 'sport', 'lm-fsp'); mv(C.comp, 'comp', 'lm-fco'); var dl = $(C.dl); if (dl) $(k('comp')).appendChild(dl);
+    mv(C.sport, 'sport', 'lm-fsp'); mv(C.comp, 'comp', 'lm-fco'); try { var _ce = $(C.comp); if (_ce && !_ce._g45Sz) { _ce._g45Sz = 1; var _sz = function () { _ce.size = Math.max(12, String(_ce.value || '').length + 3); }; _ce.addEventListener('input', _sz); _ce.addEventListener('change', _sz); _sz(); setInterval(function () { if (_ce.isConnected) _sz(); }, 1500); } } catch (e) {}   /* 20261129d : « c'est pas écrit en entier » → la case s'élargit au texte */ var dl = $(C.dl); if (dl) $(k('comp')).appendChild(dl);
     var aWrap = function (id, dest, ph) {   /* champ + sa liste de recherche (bloc .fg position:relative) déplacés ensemble */
       var e = $(id), w = e && e.parentNode; if (!w) return;
       var lb = w.querySelector('label'); if (lb) lb.style.display = 'none';
