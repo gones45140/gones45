@@ -241,6 +241,13 @@ serveur.listen(0, async () => {
         const vide = cc.value === ''; cc.value = 'Mon tournoi'; un.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((r) => setTimeout(r, 30));
         const garde = cc.value === 'Mon tournoi'; state.u.pop(); op.remove(); un.value = v0; cc.value = c0;
         o.compSp = (vide && garde) || JSON.stringify({ vide, garde }); } catch (e) { o.compSp = 'erreur : ' + e.message; }
+      /* 20261129h : cote estimée sur la carte en cours */
+      try { const h0 = state.h.length; state.h.unshift({ id: 'ceT1', team: 'Ce Test', adv: 'Adv', type: 'Victoire', cote: 1.54, m: 7.74, b: 'Winamax', d: '2026-11-29', ce: '1,38' });
+        localStorage.setItem('g45ce_ceT1', '<div>DETAIL-OK</div>'); render(); await new Promise((r) => setTimeout(r, 400));
+        const T = document.body.textContent.replace(/\s+/g, ' '), b = [...document.querySelectorAll('button[onclick^="g45EcCe"]')].filter((x) => x.dataset.id === 'ceT1')[0];
+        if (b) b.click(); const T2 = document.body.textContent;
+        state.h = state.h.filter((x) => x.id !== 'ceT1'); localStorage.removeItem('g45ce_ceT1'); render();
+        o.ecCe = (/Cote estimée BET45 : 1,38 → book 1,54 ✅ \+12 %/.test(T) && /DETAIL-OK/.test(T2) && state.h.length === h0) || JSON.stringify({ b: !!b, t: (T.match(/Cote estimée BET45[^\n]*/) || [''])[0] }); } catch (e) { o.ecCe = 'erreur : ' + e.message; }
       /* 20261117q : 🕒 Dernières réussites (3 dernières, plus récente d'abord) */
       try { const C = window._g45Cr, ctx = { sp: 'football', lg: 'nfl', id: '14' };
         C.data['Der T'] = { t: Date.now(), lg: 'nfl', ligue: 'NFL', saisons: [{ an: 2025, ms: [['2025-09-07', 1, 24, 10, 0, 0, 'e1'], ['2025-09-14', 0, 20, 27, 0, 0, 'e2'], ['2025-09-21', 1, 30, 7, 0, 0, 'e3'], ['2025-09-28', 0, 31, 7, 0, 0, 'e4'], ['2025-10-05', 1, 3, 7, 0, 0, 'e5']] }] };
@@ -3136,6 +3143,7 @@ serveur.listen(0, async () => {
     ok('🪜 Montante ouverte par une pépite non comptée → non comptée', r.loiMo === true, r.loiMo);
     ok('🏀 Pépites joueurs NBA : 20 pts de moyenne minimum', r.nbaJ === true, r.nbaJ);
     ok('🏉 Carte d\'un autre sport : compétition de foot vidée', r.compSp === true, r.compSp);
+    ok('🎯 Cote estimée sur la carte en cours', r.ecCe === true, r.ecCe);
     ok('⏱️ Quart-temps / mi-temps (NBA / NFL)', r.qtCr === true, r.qtCr);
     ok('🎫 Ticket « A ou B » → 2 joueurs', r.tkJ2 === true, r.tkJ2);
     ok('👥 Ton pari : historique « A OU / ET B »', r.ficheMulti === true, r.ficheMulti);

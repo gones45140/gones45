@@ -76395,6 +76395,12 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       + '<div style="font-size:17px;font-weight:800;margin:3px 0;word-break:break-word;">' + esc(titre(h)) + '</div>'
       + '<div style="font-size:14px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;">' + photoJ(j, h) + (j ? '🎯 ' + esc(typ) + ' : <b style="background:rgba(0,0,0,.5);padding:2px 6px;border-radius:6px;">' + esc(j) + '</b>' : '<b style="background:rgba(0,0,0,.5);padding:2px 6px;border-radius:6px;">' + esc(typ) + '</b>')
       + (h.isFreebet ? ' <span style="font-size:13px;">🎟 Freebet</span>' : '') + (h.isLay ? ' <span style="font-size:13px;">↩️ Lay</span>' : '') + '</div>'
+      + (function () {   /* 20261129h (Antoine : cote estimée + détail sur la carte en cours → maquette « oui ») */
+          var e = parseFloat(String(h.ce || '').replace(',', '.')); if (!(e > 1) || !(c > 1)) return '';
+          var r = c / e - 1, ok = r >= 0, pc = Math.round(r * 100);
+          return '<div style="font-size:14px;margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">🎯 Cote estimée BET45 : <b>' + esc(e.toFixed(2).replace('.', ',')) + '</b> → book <b>' + esc(c.toFixed(2).replace('.', ',')) + '</b> <b style="color:' + (ok ? '#1ed760' : '#ff6b6b') + ';">' + (ok ? '✅ +' : '⚠️ ') + pc + ' %</b>'
+            + '<button data-id="' + id + '" onclick="g45EcCe(this)" style="padding:4px 10px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;color:#fff;background:#2f6bff;border:1px solid #6d9dff;">➕ Détail</button></div><div class="g45ec-ce" style="display:none;margin-top:6px;"></div>';
+        })()
       + '<div class="g45ec-live" data-g45ecl="' + id + '"></div></div>'
       + vsHtml(h)
       + '<div class="g45ec-dr" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end;">'
@@ -92262,6 +92268,8 @@ function _g45ScoreRedessiner() {
     var zi = mob ? zm : z.querySelector('.g45-tkpc-in');
     /* téléphone : une colonne (cellules dans l'ordre), repliée par défaut ; résumé = cote estimée → book */
     var sortie = function (C1, C2) {
+      /* 20261129h : dernier calcul gardé pour la carte « En cours » du pari validé (cote estimée + détail) */
+      try { var _tt = C1.join('') + C2.join(''), _me = _tt.match(/BET45 : ([0-9,]+)/); window._g45TkDer = window._g45TkDer || {}; window._g45TkDer[f] = { t: Date.now(), e: _me ? _me[1] : '', h: _tt.replace(/[\u0002\u0003]/g, '') }; } catch (e) {}
       if (!mob) return false;
       var tout = C1.join('') + C2.join(''), mE = tout.match(/BET45 : ([0-9,]+)/), dia = /💎/.test(String(C1[0] || ''));
       var res = '<div style="' + BOX + 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:' + (MOBO[f] ? '10px' : '0') + ';"><div style="font-size:15px;font-weight:800;">🎯 Cote estimée : ' + (mE ? mE[1] : (o.nom && o.lab ? '⏳' : '—')) + (o.cote ? ' <span style="font-weight:400;">→ book</span> ' + f2(o.cote) + (dia ? ' 💎' : '') : '') + '</div>'
@@ -94285,4 +94293,35 @@ window._g45TicketRemplirCombi = function (o) {
       } catch (x) {}
     }, 0);
   }, true);
+})();
+
+/* ═══ 20261129h — 🎯 COTE ESTIMÉE SUR LA CARTE « EN COURS » (Antoine : « cote estimée détail, je le rajouterais bien dans mon pari ? » → maquette
+   « oui »). Au clic « Valider le pari » (pari()), le dernier calcul du panneau Ton pari (window._g45TkDer, moins de 30 min) est collé au(x) pari(s)
+   créé(s) : h.ce = cote estimée (synchronisée avec le pari) ; le DÉTAIL (HTML du panneau) est gardé sur l'appareil (localStorage g45ce_<id>,
+   60 Ko max, 40 derniers). Carte en cours : « 🎯 Cote estimée BET45 : x → book y ✅ +n % » + « ➕ Détail » (repli / dépli). ═══ */
+(function () {
+  var p0 = window.pari; if (typeof p0 !== 'function' || p0._g45Ce) return;
+  var f = function () {
+    var av = {}; try { (state.h || []).forEach(function (b) { if (b && b.id != null) av[String(b.id)] = 1; }); } catch (e) {}
+    var r = p0.apply(this, arguments);
+    try {
+      var D = window._g45TkDer || {}, best = null; Object.keys(D).forEach(function (k) { if (D[k] && (!best || D[k].t > best.t)) best = D[k]; });
+      if (best && best.e && Date.now() - best.t < 30 * 60e3) {
+        var nv = (state.h || []).filter(function (b) { return b && b.id != null && !av[String(b.id)]; });
+        nv.forEach(function (b) {
+          b.ce = best.e;
+          try { if (best.h && best.h.length < 60000) { localStorage.setItem('g45ce_' + b.id, best.h); var L = JSON.parse(localStorage.getItem('g45ce_L') || '[]'); L.push(String(b.id)); while (L.length > 40) localStorage.removeItem('g45ce_' + L.shift()); localStorage.setItem('g45ce_L', JSON.stringify(L)); } } catch (e) {}
+        });
+        if (nv.length) { try { save(); } catch (e) {} }
+      }
+    } catch (e) {}
+    return r;
+  };
+  Object.keys(p0).forEach(function (k) { f[k] = p0[k]; }); f._g45Ce = 1; window.pari = f; try { pari = f; } catch (e) {}
+  window.g45EcCe = function (btn) {
+    var z = btn && btn.parentNode && btn.parentNode.nextElementSibling; if (!z) return;
+    var on = z.style.display === 'none'; z.style.display = on ? '' : 'none'; btn.textContent = on ? '➖ Fermer' : '➕ Détail';
+    if (on && !z.innerHTML) { var h = ''; try { h = localStorage.getItem('g45ce_' + btn.getAttribute('data-id')) || ''; } catch (e) {}
+      z.innerHTML = h || '<div style="font-size:14px;color:#c9d3ee;">Détail gardé seulement sur l\'appareil où le pari a été validé.</div>'; }
+  };
 })();
