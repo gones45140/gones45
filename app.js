@@ -88632,6 +88632,9 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     h += '</div>';
     var ag = null; try { ag = window._g45CkAg || JSON.parse(localStorage.getItem('g45ck_ag') || 'null'); } catch (e) {}
     var now = Date.now(), M = ((ag && ag.L) || []).filter(function (m) { return m.t > now - 3 * 3600000 && m.t < now + 24 * 3600000; }).sort(function (a, b) { return a.t - b.t; });
+    /* 20261129b (même capture City ✈️ : la liste du jour est GARDÉE (g45ck_ag) → 29a ne joue qu'à la relecture de l'Agenda) : lieu revérifié à
+       l'affichage avec la carte ACTUELLE (pari 📌 de ce lieu, ou série > P1 en cours à ce lieu, _g45AgLieuOk). */
+    try { M = M.filter(function (m) { var u = (state.u || []).filter(function (x) { return x.n === m.n; })[0]; return !u || typeof window._g45AgLieuOk !== 'function' || window._g45AgLieuOk({ isDom: m.d === 1, sp: 'x' }, u); }); } catch (e) {}
     h += '<div style="' + CARTE + '"><div style="font-size:16px;font-weight:800;margin-bottom:6px;">📅 Prochaines 24 h</div>';
     if (!ag) h += '<div style="color:#c9d3ee;">Ouvre l\'onglet 📅 Agenda une fois : les matchs de tes équipes apparaîtront ici. <button onclick="g45CkOnglet(\'ag\')" style="' + BTN + '">📅 Ouvrir l\'Agenda</button></div>';
     else if (!M.length) h += '<div style="color:#c9d3ee;">Aucun match de tes équipes dans les prochaines 24 h.</div>';
