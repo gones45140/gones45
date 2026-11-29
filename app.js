@@ -94128,7 +94128,7 @@ window._g45CkCompOk = function (m, u) {
     L.forEach(function (x) { var st = stat(dos, x.s, x.n); x.tri = st.tri; x.txt = st.txt; });
     L.sort(function (a, b) { return (b.tri - a.tri) || ((+b.n || 0) - (+a.n || 0)) || String(a.nom).localeCompare(String(b.nom)); });
     var V = TOUT[cle] ? L : L.slice(0, 6);
-    var h = '<div><div style="font-size:15px;font-weight:800;padding:8px 10px;background:#1a2547;border-radius:8px;margin:0 0 6px;color:#fff;">' + ico + ' ' + esc(nom) + '</div>';
+    var h = '<div style="min-width:0;"><div style="font-size:15px;font-weight:800;padding:8px 10px;background:#1a2547;border-radius:8px;margin:0 0 6px;color:#fff;">' + ico + ' ' + esc(nom) + '</div>';
     if (!L.length) return h + '<div style="font-size:14px;color:#c9d3ee;padding:6px 2px;">Pas de joueurs dans les archives.</div></div>';
     h += V.map(function (x) {
       return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 10px;border-radius:9px;background:#2a3d70;border:1px solid #3c5596;font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;">'
@@ -94147,7 +94147,8 @@ window._g45CkCompOk = function (m, u) {
     var J = await lire(dos, lg);
     if (!J) { c.innerHTML = '<div style="font-size:14px;color:#c9d3ee;">Pas de joueurs dans les archives pour ce championnat.</div>'; return; }
     var nm = function (t) { return t.team.displayName || t.team.shortDisplayName || '?'; };
-    c.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' + colonne(J, dos, ho.team.id, nm(ho), '🏠', eid + '|h') + colonne(J, dos, aw.team.id, nm(aw), '✈️', eid + '|a') + '</div>'
+    /* 20261129g (capture téléphone : colonne ✈️ coupée à droite) : 2 colonnes si la place le permet, sinon l'une sous l'autre */
+    c.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;">' + colonne(J, dos, ho.team.id, nm(ho), '🏠', eid + '|h') + colonne(J, dos, aw.team.id, nm(aw), '✈️', eid + '|a') + '</div>'
       + '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">Saison en cours (archives).</div>';
   }
   window.g45JdsTout = function (b) { var k = b.getAttribute('data-k'); TOUT[k] = !TOUT[k]; var u = b.closest('[data-g45jds]'); if (u) remplir(u); };
