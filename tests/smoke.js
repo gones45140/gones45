@@ -234,6 +234,13 @@ serveur.listen(0, async () => {
         const m1 = { sp: 'basketball', jo: 1, jid: '2', k: 'ast', id: 'j2', lieu: 'tout', t: 1, r: 0, nc: 0, nf: 0 }, m2 = { sp: 'basketball', jo: 1, jid: '2', k: 'ast', id: 'j2', lieu: 'tout', t: 2, r: 0, mo: 1, nc: 0, nf: 0 }, m3 = { sp: 'basketball', jo: 1, jid: '2', k: 'ast', id: 'j2', lieu: 'tout', t: 3, r: null, mo: 1, nc: 0, nf: 0 };
         window._g45LoiExclure([m3, m1, m2]); const chaine = m1.nc === 1 && m2.nc === 1 && m3.nc === 1;
         o.nbaJ = (chaine && s1.nc === 0 && s2.nc === 1 && s2.nf === 11 && s3.nc === 1 && s4.nc === 1 && /moins de 20 points/.test(window._g45LoiNfTxt(s2))) || JSON.stringify([s1, s2, s3, s4]); } catch (e) { o.nbaJ = 'erreur : ' + e.message; }
+      /* 20261129c : carte d'un autre sport → compétition de foot restée dans #c-comp vidée */
+      try { const un = document.getElementById('c-unit'), cc = document.getElementById('c-comp'), v0 = un.value, c0 = cc.value;
+        state.u.push({ n: 'Test XV', sport: '🏉', s: 3, l: 1 }); const op = document.createElement('option'); op.value = 'Test XV'; op.textContent = 'Test XV'; un.appendChild(op);
+        cc.value = 'Ligue 1'; un.value = 'Test XV'; un.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((r) => setTimeout(r, 30));
+        const vide = cc.value === ''; cc.value = 'Mon tournoi'; un.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((r) => setTimeout(r, 30));
+        const garde = cc.value === 'Mon tournoi'; state.u.pop(); op.remove(); un.value = v0; cc.value = c0;
+        o.compSp = (vide && garde) || JSON.stringify({ vide, garde }); } catch (e) { o.compSp = 'erreur : ' + e.message; }
       /* 20261117q : 🕒 Dernières réussites (3 dernières, plus récente d'abord) */
       try { const C = window._g45Cr, ctx = { sp: 'football', lg: 'nfl', id: '14' };
         C.data['Der T'] = { t: Date.now(), lg: 'nfl', ligue: 'NFL', saisons: [{ an: 2025, ms: [['2025-09-07', 1, 24, 10, 0, 0, 'e1'], ['2025-09-14', 0, 20, 27, 0, 0, 'e2'], ['2025-09-21', 1, 30, 7, 0, 0, 'e3'], ['2025-09-28', 0, 31, 7, 0, 0, 'e4'], ['2025-10-05', 1, 3, 7, 0, 0, 'e5']] }] };
@@ -3128,6 +3135,7 @@ serveur.listen(0, async () => {
     ok('🎫 Ticket combiné → lignes du combiné', r.tkCombi === true, r.tkCombi);
     ok('🪜 Montante ouverte par une pépite non comptée → non comptée', r.loiMo === true, r.loiMo);
     ok('🏀 Pépites joueurs NBA : 20 pts de moyenne minimum', r.nbaJ === true, r.nbaJ);
+    ok('🏉 Carte d\'un autre sport : compétition de foot vidée', r.compSp === true, r.compSp);
     ok('⏱️ Quart-temps / mi-temps (NBA / NFL)', r.qtCr === true, r.qtCr);
     ok('🎫 Ticket « A ou B » → 2 joueurs', r.tkJ2 === true, r.tkJ2);
     ok('👥 Ton pari : historique « A OU / ET B »', r.ficheMulti === true, r.ficheMulti);

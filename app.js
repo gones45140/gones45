@@ -94240,3 +94240,25 @@ window._g45TicketRemplirCombi = function (o) {
   };
   f._g45Mo = 1; window._g45LoiExclure = f;
 })();
+
+/* ═══ 20261129c — COMPÉTITION D'UN AUTRE SPORT RESTÉE DANS LE FORMULAIRE (capture Ton pari « France 🏉 vs Afrique du Sud » : Rugby · « Ligue 1 »).
+   La compétition de la carte d'avant (foot) restait dans #c-comp quand on passe à une carte d'un autre sport (updMise ne la remplit que si
+   CLUB_DB connaît la carte). Changement de carte → si le sport de la carte n'est pas le foot et que la compétition est une ligue de foot
+   connue (CLUB_DB), elle est vidée (le palier se recalcule sur « aucune compétition »). ═══ */
+(function () {
+  var foot = null;
+  var ligues = function () { if (foot) return foot; foot = {}; try { (CLUB_DB || []).forEach(function (c) { if (c && c.league) foot[String(c.league).toLowerCase()] = 1; }); } catch (e) {} return foot; };
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'c-unit') return;
+    setTimeout(function () {
+      try {
+        var u = (state.u || []).filter(function (x) { return x && x.n === e.target.value; })[0], cc = document.getElementById('c-comp');
+        if (!u || !cc || !cc.value) return;
+        var v = String(cc.value).trim().toLowerCase(), US = { nhl: 1, nba: 1, mlb: 1 }, estFoot = /⚽/.test(String(u.sport || '')) || !String(u.sport || '').trim();
+        if (!ligues()[v]) return;   /* compétition inconnue (tapée à la main) : gardée */
+        if (estFoot ? !US[v] : !!US[v]) return;   /* même sport : gardée */
+        cc.value = ''; try { cc.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) {}
+      } catch (x) {}
+    }, 0);
+  }, true);
+})();
