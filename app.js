@@ -73816,6 +73816,8 @@ async function _g45TicketIa(dataUrl) {
     /* 20261118a (ticket Winamax NHL « Vainqueur Edmonton Oilers » lu « Victoire » : « victoire et vainqueur… ») : au hockey / basket / foot US,
        « Vainqueur » = prolongation et tirs au but COMPRIS, « Victoire » = temps réglementaire seul → deux paris différents, à ne pas mélanger. */
     + 'Un marché « Vainqueur <équipe> » (ou « Vainqueur du match », « Gagnant prolongation comprise ») reste « Vainqueur <équipe> » : ne le change JAMAIS en « Victoire » (ce n\'est pas le même pari). '
+    /* 20261129i (ticket Winamax « 2e quart-temps - Écart de points (handicap) Cleveland Cavaliers +1.5 » lu « Gagne le 2 ») */
+    + 'Un marché d\'UN quart-temps (ou d\'une mi-temps / période) avec une équipe, avec ou sans handicap (« 2e quart-temps - Écart de points (handicap) Cleveland Cavaliers +1.5 », « Vainqueur du 1er quart-temps ») s\'écrit « 2e quart-temps : Cleveland Cavaliers +1,5 » (sans handicap : « 1er quart-temps : <équipe> ») : garde TOUJOURS le numéro du quart-temps, l\'équipe et le handicap. '
     + '"selections":["TOUS les pilotes / coureurs choisis, pour une COURSE (F1, MotoGP, cyclisme)"] ou null,'
     /* 20261127r (capture ticket combiné Sinayoko décisif / Chelsea / Kelleher essai, onglet Combiné : « rien se lit sur un combiné ») */
     + '"legs":[{"equipe":"équipe de la sélection (pour un joueur : SON équipe)","adversaire":"l\'autre équipe du match","joueur":"joueur ou null","type":"marché court en français (ex : Victoire Chelsea, Buteur, Joueur décisif, Marqueur d\'essai)","cote":cote de CETTE sélection,"sport":"football, rugby, hockey…","competition":"ou null","date":"AAAA-MM-JJ ou null","heure":"HH:MM ou null"}] : pour un COMBINÉ (plusieurs sélections sur UN même ticket), UNE entrée par sélection, dans l\'ordre du ticket ; sinon null,'
@@ -76692,7 +76694,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   /* 20261021d (« on va rajouter des trucs » : duo / trio buteurs, double chance buteur, tirs, tirs par équipe + mi-temps, marque en premier,
      match précédent ; maquette maquette-criteres « oui ») : valeurs par défaut des nouveaux critères (aussi pour les combinés de « Reprendre ma note »). */
   function norm(c) {
-    var D0 = { tq: '1', tqr: '', tqp: '', tqo: '', TQL: 1.5, tqb: '', tqm: '', qtm: '', mtm: '', jx: 'cha', mh: '', fs: '', FL: 24.5, ts: '', TSL: 12.5, as: '', ASL: 10.5, cad: '', CL: 4.5, mt: '', mp: '', bo: '', BL: 4.5, pm: '', m1: '', M1L: 1, m2: '', M2L: 1, ha: '', HAL: 0.25, ess: '', esm: '', ESL: 5.5, esb: '', jtit: '', otp: '', hf: '' };   /* 20261103k : essais rugby */   /* 20261024b : m1 / m2 = buts 1re / 2e mi-temps */
+    var D0 = { tq: '1', tqr: '', tqp: '', tqo: '', TQL: 1.5, tqb: '', tqm: '', qtm: '', mtm: '', qgq: '', qgs: 'e', QGH: 0, jx: 'cha', mh: '', fs: '', FL: 24.5, ts: '', TSL: 12.5, as: '', ASL: 10.5, cad: '', CL: 4.5, mt: '', mp: '', bo: '', BL: 4.5, pm: '', m1: '', M1L: 1, m2: '', M2L: 1, ha: '', HAL: 0.25, ess: '', esm: '', ESL: 5.5, esb: '', jtit: '', otp: '', hf: '' };   /* 20261103k : essais rugby */   /* 20261024b : m1 / m2 = buts 1re / 2e mi-temps */
     for (var k in D0) if (c[k] == null) c[k] = D0[k];
     return c;
   }
@@ -76757,6 +76759,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       if (c.tqp) p.push(c.tqp === 'x' ? 'Aucun but au ' + tN + ' tiers' : (c.tqp === 'e' ? 'Marque le 1er but du ' : 'L\'adversaire marque le 1er but du ') + tN + ' tiers');   /* 20261106v */
       if (c.tqm) p.push(c.tqm === 'p' ? 'Plusieurs tiers à égalité de buts' : 'Le ' + ({ '1': '1er', '2': '2e', '3': '3e' }[c.tqm]) + ' tiers a le plus de buts'); }
     if (qtBesoin(c)) {   /* 20261123e */
+      if (c.qgq) { var qh = +c.QGH || 0; p.push(({ '1': '1er', '2': '2e', '3': '3e', '4': '4e' }[c.qgq]) + ' quart-temps gagné par ' + (c.qgs === 'a' ? 'l\'adversaire' : 'l\'équipe') + (qh ? ' (' + (qh > 0 ? '+' : '') + String(qh).replace('.', ',') + ')' : '')); }   /* 20261129i */
       if (c.qtm) p.push(c.qtm === 'p' ? 'Plusieurs quart-temps à égalité de points' : 'Le ' + ({ '1': '1er', '2': '2e', '3': '3e', '4': '4e' }[c.qtm]) + ' quart-temps a le plus de points');
       if (c.mtm) p.push(c.mtm === 'e' ? 'Autant de points dans les deux mi-temps' : 'La ' + (c.mtm === '1' ? '1re' : '2de') + ' mi-temps a le plus de points'); }
     if (rg() && c.ess) p.push('Essais équipe ' + c.ess + ' ou +' + (c.ess === '4' ? ' (bonus offensif)' : ''));   /* 20261103k */
@@ -76845,6 +76848,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var Q4 = [0, 1, 2, 3].map(function (i) { return (+PQ[i][0] || 0) + (+PQ[i][1] || 0); });
       if (c.qtm) { var mxQ = Math.max.apply(null, Q4), nmQ = Q4.filter(function (x) { return x === mxQ; }).length;
         if (c.qtm === 'p' ? nmQ < 2 : (nmQ > 1 || Q4[+c.qtm - 1] !== mxQ)) return false; }
+      if (c.qgq) { var Pq = PQ[+c.qgq - 1] || [], hq = +c.QGH || 0, mi = +Pq[0] || 0, lu = +Pq[1] || 0; if (c.qgs === 'a') { var tq = mi; mi = lu; lu = tq; } if (!(mi + hq > lu)) return false; }   /* 20261129i : quart-temps gagné (handicap) */
       if (c.mtm) { var h1 = Q4[0] + Q4[1], h2 = Q4[2] + Q4[3]; if (c.mtm === '1' ? !(h1 > h2) : c.mtm === '2' ? !(h2 > h1) : h1 !== h2) return false; }
     }
     if (c.res === 'vqr' && !(gf > ga)) return false;
@@ -77341,7 +77345,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   }
   function tqBesoin(c) { return !!(c && (c.tqr || c.tqo || c.tqb || c.tqm || c.tqp)); }   /* 20261106m */
   function qtOk() { return !!(S.ctx && (S.ctx.sp === 'basketball' || S.ctx.sp === 'football')); }   /* 20261123e : quarts-temps NBA / NFL */
-  function qtBesoin(c) { return !!(c && qtOk() && (c.qtm || c.mtm)); }
+  function qtBesoin(c) { return !!(c && qtOk() && (c.qtm || c.mtm || c.qgq)); }
   /* 20261106v : qui marque le 1er but du tiers t — archives ms[14], sinon déduit du score du tiers quand c'est sûr ; null = inconnu (non compté) */
   function tqPrem(m, t) { var B = m[14]; if (B && B[t - 1] != null) return B[t - 1]; var P = m[13] && m[13][t - 1]; if (!P) return null; return P[0] && P[1] ? null : (P[0] ? 'e' : P[1] ? 'a' : 'x'); }
   function valeur(c, m) {
@@ -78595,12 +78599,15 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (qtOk()) {   /* 20261123e — ⏱️ onglet Quart-temps NBA / NFL (maquette maq_qt.png « oui ») */
       h += lab('Quart-temps avec le plus de points (les 2 équipes)') + ['1', '2', '3', '4'].map(function (t) { return b(c.qtm === t, t === '1' ? '1er' : t + 'e', "g45CrSet('qtm','" + t + "')"); }).join('') + b(c.qtm === 'p', 'Égalité', "g45CrSet('qtm','p')") + b(!c.qtm, 'Peu importe', "g45CrSet('qtm','')")
         + lab('Mi-temps avec le plus de points (les 2 équipes)') + b(c.mtm === '1', '1re', "g45CrSet('mtm','1')") + b(c.mtm === '2', '2de', "g45CrSet('mtm','2')") + b(c.mtm === 'e', 'Égalité', "g45CrSet('mtm','e')") + b(!c.mtm, 'Peu importe', "g45CrSet('mtm','')")
+        + lab('Gagner un quart-temps') + ['1', '2', '3', '4'].map(function (t) { return b(c.qgq === t, t === '1' ? '1er' : t + 'e', "g45CrSet('qgq','" + t + "')"); }).join('') + b(!c.qgq, 'Peu importe', "g45CrSet('qgq','')")
+        + (c.qgq ? lab('Qui gagne ce quart-temps') + b(c.qgs !== 'a', esc(nom), "g45CrSet('qgs','e')") + b(c.qgs === 'a', 'Adversaire', "g45CrSet('qgs','a')")
+          + lab('Handicap') + [-3.5, -1.5, 0, 1.5, 3.5].map(function (v) { return b((+c.QGH || 0) === v, v ? (v > 0 ? '+' : '') + String(v).replace('.', ',') : 'Aucun', "g45CrSet('QGH','" + v + "')"); }).join('') : '')   /* 20261129i */
         + '<div style="font-size:13px;color:#c9d3ee;margin:6px 0;">Prolongation non comptée (comme le book). Scores de chaque quart-temps gardés dans les archives (NBA 5 saisons, NFL 4 saisons). Match sans quart-temps gardés = non compté.</div>';
     }
     var q9 = h.length;
     var PAN = { qt: h.slice(q8, q9), tiers: h.slice(q7, q8), res: h.slice(q0, q1) + h.slice(q2, q3), buts: h.slice(q1, q2) + h.slice(q6, q6b), ess: h.slice(q6b, q7), jou: h.slice(q3, q4), feu: h.slice(q4, q5), ctx: h.slice(q5, q6) };   /* 20261103k : ess */
     var NB = { res: (c.res ? 1 : 0) + (c.ec ? 1 : 0) + (c.ha ? 1 : 0) + (c.hb ? 1 : 0), buts: (c.ou ? 1 : 0) + (c.tb ? 1 : 0) + (c.qb ? 1 : 0) + (c.te ? 1 : 0) + (c.ad ? 1 : 0) + (c.bts ? 1 : 0) + (c.m1 ? 1 : 0) + (c.m2 ? 1 : 0), jou: joueurs(c).length ? 1 : 0,
-      feu: ['fs', 'ts', 'as', 'cad', 'mt', 'mh', 'mp', 'bo'].filter(function (k) { return c[k]; }).length, ctx: c.pm ? 1 : 0, ess: rg() ? ['ess', 'esm', 'esb'].filter(function (k) { return c[k]; }).length : 0, tiers: hk() ? ['tqr', 'tqo', 'tqb', 'tqm', 'tqp'].filter(function (k) { return c[k]; }).length : 0, qt: qtOk() ? ['qtm', 'mtm'].filter(function (k) { return c[k]; }).length : 0 };
+      feu: ['fs', 'ts', 'as', 'cad', 'mt', 'mh', 'mp', 'bo'].filter(function (k) { return c[k]; }).length, ctx: c.pm ? 1 : 0, ess: rg() ? ['ess', 'esm', 'esb'].filter(function (k) { return c[k]; }).length : 0, tiers: hk() ? ['tqr', 'tqo', 'tqb', 'tqm', 'tqp'].filter(function (k) { return c[k]; }).length : 0, qt: qtOk() ? ['qtm', 'mtm', 'qgq'].filter(function (k) { return c[k]; }).length : 0 };
     var ONG = [['res', '🏁 Résultat'], ['buts', '⚽ ' + motUnite()], ['ess', '🏉 Essais'], ['tiers', '⏱️ Tiers-temps'], ['qt', '⏱️ Quart-temps'], ['jou', '👤 Joueurs'], ['feu', '🎯 Feuille'], ['ctx', '🔁 Contexte']].filter(function (o) { return PAN[o[0]]; });
     var TB = 'res'; try { TB = localStorage.getItem('g45_cr_tab') || 'res'; } catch (e) {}
     if (!PAN[TB]) TB = 'res';
@@ -79307,6 +79314,18 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     else if (/couvre\s+le\s+handicap\s+du\s+book/i.test(tx)) { hb = 'c'; tx = tx.replace(/couvre\s+le\s+handicap\s+du\s+book/ig, ' '); }
     if ((mq = tx.match(/(over|under)\s+du\s+total\s+[ée]quipe\s+du\s+book/i))) { qb = /over/i.test(mq[1]) ? 'ov' : 'un'; tx = tx.replace(mq[0], ' '); }
     if ((mq = tx.match(/(over|under)\s+du\s+total\s+du\s+book/i))) { tb = /over/i.test(mq[1]) ? 'ov' : 'un'; tx = tx.replace(mq[0], ' '); }
+    /* 20261129i (ticket Winamax « 2e quart-temps - Écart de points (handicap) Cleveland Cavaliers +1.5 ») : « 2e quart-temps : <équipe> +1,5 »
+       (texte du pari écrit par Ton pari / la lecture du ticket) → quart-temps gagné qgq / qgs / QGH ; le reste du texte passe comme avant. */
+    var qg = null;
+    if ((mq = tx.match(/([1-4])\s*(?:er|re|e|ème)?\s*quart[- ]temps\s*[:\-–]\s*([^+\n]*?)\s*([+-]\s*\d+(?:[.,]\d+)?)?\s*$/i)) && mq[2] && nom) {
+      qg = { q: mq[1], s: serNz(mq[2]) && (function (x) { var a = serNz(x), n = serNz(nom); return n === a || (' ' + n + ' ').indexOf(' ' + a + ' ') >= 0 || (' ' + a + ' ').indexOf(' ' + n + ' ') >= 0; })(mq[2]) ? 'e' : 'a', h: mq[3] ? +mq[3].replace(/\s/g, '').replace(',', '.') : 0 };
+      tx = tx.replace(mq[0], ' ');
+    }
+    if (qg) {
+      var rq = tx.replace(/[+·,;&\/|📌-]|\bet\b/gi, ' ').trim(), cq;
+      if (!rq) { cq = combo0(); cq.res = ''; } else { cq = serCombo(rq, nom); if (!cq) return null; }
+      cq.qgq = qg.q; cq.qgs = qg.s; cq.QGH = qg.h; return cq;
+    }
     if (hb || tb || qb) {
       var rest = tx.replace(/[+·,;&\/|📌-]|\bet\b/gi, ' ').trim(), cb;
       if (!rest) { cb = combo0(); cb.res = ''; }
@@ -93111,7 +93130,7 @@ window._g45FaF = (function () {
    Choix incompatibles : GRISÉS (maquette « plus de rouge barré »), aussi dans l'ancienne liste (_g45MmCouleurs).
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
-  var S = { nbJ: { c: 1, n: 1 }, tab: { c: 0, n: 0 }, ln: { c: {}, n: {} }, ti: { c: 1, n: 1 }, st: { c: 'pts', n: 'pts' }, jn: { c: null, n: null }, sp: { c: '', n: '' } };
+  var S = { qgh: { c: 0, n: 0 }, nbJ: { c: 1, n: 1 }, tab: { c: 0, n: 0 }, ln: { c: {}, n: {} }, ti: { c: 1, n: 1 }, st: { c: 'pts', n: 'pts' }, jn: { c: null, n: null }, sp: { c: '', n: '' } };
   var Z = {
     c: { types: 'mm-types', sport: 'c-sport', lieu: 'c-lieu', adv: 'c-target', mise: 'c-mise', rows: function () { return typeof mmRows !== 'undefined' ? mmRows : []; }, render: function () { if (typeof renderMmRows === 'function') renderMmRows(); }, ajout: function () { if (typeof addMmRow === 'function') addMmRow(); } },
     n: { types: 'mm-types-simple', sport: 'p-sport', lieu: 'n-lieu', adv: 'n-analysis', mise: 'n-mise', rows: function () { return typeof mmRowsSimple !== 'undefined' ? mmRowsSimple : []; }, render: function () { if (typeof renderMmRowsSimple === 'function') renderMmRowsSimple(); }, ajout: function () { if (typeof addMmRowSimple === 'function') addMmRowSimple(); } }
@@ -93191,6 +93210,7 @@ window._g45FaF = (function () {
       case 'mtnul': return 'Nul à la mi-temps';
       case 'mtpp': return 'Mi-temps la plus prolifique : ' + a.v;
       case 'qtpp': return 'Quart-temps le plus prolifique : ' + a.v;
+      case 'qtg': { var hq = +a.h || 0; return a.v + ' quart-temps : ' + nom(a.q) + (hq ? ' ' + (hq > 0 ? '+' : '') + String(hq).replace('.', ',') : ''); }   /* 20261129i */
       case 'tipp': return 'Tiers le plus prolifique : ' + a.v;
       case 'prem': return eq + ' marque en premier';
       case 'jb': return sp === 'foot' ? jNu(a.nu, a.mot) : jp(a.mot);
@@ -93437,7 +93457,10 @@ window._g45FaF = (function () {
       if (tab === 0) return res([['Vainqueur', 'prolong. comprise'], ['Défaite', 'perdant']]) + hcLigne(z, Lp.hc);
       if (tab === 1) return ligne(z, 'm', 'Points du match', Lp.m, 'tot', {}) + ligne(z, 'e', 'Points de ' + eq, Lp.e, 'eqp', { q: 'eq' }) + ligne(z, 'a', 'Points de ' + ad, Lp.e, 'eqp', { q: 'ad' });
       if (tab === 2) return fam('Quart-temps avec le + de points') + grille(z, [['qtpp', { v: '1er' }, '1er'], ['qtpp', { v: '2e' }, '2e'], ['qtpp', { v: '3e' }, '3e'], ['qtpp', { v: '4e' }, '4e']], 4)
-        + fam('Mi-temps avec le + de points') + grille(z, [['mtpp', { v: '1re' }, '1re'], ['mtpp', { v: 'égalité' }, 'Égalité'], ['mtpp', { v: '2e' }, '2e']]);
+        + fam('Mi-temps avec le + de points') + grille(z, [['mtpp', { v: '1re' }, '1re'], ['mtpp', { v: 'égalité' }, 'Égalité'], ['mtpp', { v: '2e' }, '2e']])
+        /* 20261129i (ticket Winamax « 2e quart-temps - Écart de points (handicap) Cleveland Cavaliers +1.5 » lu « Gagne le 2 » → maquette « oui ») */
+        + (sp === 'basket' ? fam('Gagner un quart-temps') + puces(z, 'qgh', [[-3.5, '-3,5'], [-1.5, '-1,5'], [0, 'Aucun'], [1.5, '+1,5'], [3.5, '+3,5']], 'Handicap')
+          + ['eq', 'ad'].map(function (q) { var h = S.qgh[z] || 0; return '<div class="g45tp-f" style="font-size:13px;">' + esc(q === 'eq' ? eq : ad) + '</div>' + grille(z, ['1er', '2e', '3e', '4e'].map(function (v) { return ['qtg', { v: v, q: q, h: h }, v]; }), 4); }).join('') : '');
       if (sp === 'basket') { var st = S.st[z], s0 = STATS.basket.filter(function (x) { return x[0] === st; })[0] || STATS.basket[0];
         return champJoueur(z) + puces(z, 'st', STATS.basket.map(function (x) { return [x[0], x[1]]; }), 'Stat')
           + ligne(z, 'j_' + st, 'Ligne (' + s0[1] + ')', Lp.j, 'jl', { mot: s0[1], pl: s0[2] }); }

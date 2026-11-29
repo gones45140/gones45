@@ -735,6 +735,18 @@ serveur.listen(0, async () => {
         S.ctx = cx; o.qtCr = t.every(Boolean) || JSON.stringify(t);
       } catch (e) { o.qtCr = 'erreur : ' + e.message; }
       try {
+        /* 20261129i : quart-temps gagné avec handicap (qgq / qgs / QGH) + lecture du texte « 2e quart-temps : Lakers +1,5 » */
+        const S = window._g45CrS, P = window._g45CrPasse, cx = S.ctx; S.ctx = { sp: 'basketball', lg: 'nba', id: '13' };
+        const m = ['2026-01-01', 1, 113, 97, 0, 0, 'X']; m[13] = [[30, 25], [28, 20], [35, 30], [20, 22]];
+        const t = [P({ qgq: '2', qgs: 'e', QGH: 0 }, m), !P({ qgq: '4', qgs: 'e', QGH: 0 }, m), !P({ qgq: '4', qgs: 'e', QGH: 1.5 }, m), P({ qgq: '4', qgs: 'e', QGH: 3.5 }, m),
+          P({ qgq: '4', qgs: 'a', QGH: 0 }, m), !P({ qgq: '1', qgs: 'a', QGH: 1.5 }, m), P({ qgq: '1', qgs: 'a', QGH: 5.5 }, m)];
+        S.ctx = cx;
+        const l1 = window._g45SerCombo('2e quart-temps : Lakers +1,5', { sp: 'basketball', lg: 'nba', id: '13' }, 'Lakers') || '';
+        const l2 = window._g45SerCombo('3e quart-temps : Celtics', { sp: 'basketball', lg: 'nba', id: '13' }, 'Lakers') || '';
+        t.push(/2e quart-temps gagné par l'équipe \(\+1,5\)/.test(l1), /3e quart-temps gagné par l'adversaire/.test(l2) && !/\(/.test(l2));
+        o.qgCr = t.every(Boolean) || JSON.stringify({ t, l1, l2 });
+      } catch (e) { o.qgCr = 'erreur : ' + e.message; }
+      try {
         /* 20261123i : ticket « Kelce ou Rice » → 2 joueurs (mode ou) ; « A et B » → mode et ; objet testé sans formulaire : découpage seul */
         const o1 = { joueur: 'Travis Kelce ou Rashee Rice' }, o2 = { joueur: 'A Un + B Deux & C Trois' }, o3 = { joueur: 'Kylian Mbappé' };
         _g45TkJoueurs(o1); _g45TkJoueurs(o2); _g45TkJoueurs(o3);
@@ -3145,6 +3157,7 @@ serveur.listen(0, async () => {
     ok('🏉 Carte d\'un autre sport : compétition de foot vidée', r.compSp === true, r.compSp);
     ok('🎯 Cote estimée sur la carte en cours', r.ecCe === true, r.ecCe);
     ok('⏱️ Quart-temps / mi-temps (NBA / NFL)', r.qtCr === true, r.qtCr);
+    ok('🏀 Gagner un quart-temps (handicap)', r.qgCr === true, r.qgCr);
     ok('🎫 Ticket « A ou B » → 2 joueurs', r.tkJ2 === true, r.tkJ2);
     ok('👥 Ton pari : historique « A OU / ET B »', r.ficheMulti === true, r.ficheMulti);
     ok('🔄 Séries carte : pari à plusieurs joueurs', r.serMulti === true, r.serMulti);
