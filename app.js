@@ -26839,6 +26839,9 @@ async function loadCalendrier() {
         if (u) dS = 1; else { u = _agMur({ ourName: m.adv, sp: 'x' }); if (u) { dS = 0; inv = true; } }
         if (u) { var ics = String(u.sport || ''); spS = /🏒/.test(ics) ? 'hockey' : /🏀/.test(ics) ? 'basketball' : /🏈/.test(ics) ? 'football' : /⚾/.test(ics) ? 'baseball' : 'soccer'; }
       }
+      /* 20261129a (capture Prochaines 24 h « Manchester City ✈️ contre Arsenal · P1 », carte City « 📌 🏠 Victoire + Under 4.5 » seulement) :
+         le lieu FINAL de la carte (dS, après la recherche du match ⭐ suivi / inversé) repasse par _g45AgLieuOk → pas de pari à ce lieu = pas de ligne. */
+      try { if (u && !window._g45AgLieuOk({ isDom: dS === 1, sp: 'x' }, u)) return; } catch (e) {}
       var t = Date.parse(m.date) || 0; if (!u || !t || (window._g45CkCompOk && !window._g45CkCompOk(m, u)) || _ckV[u.n + '|' + t]) return; _ckV[u.n + '|' + t] = 1;
       _ckL.push({ t: t, n: u.n, d: dS, adv: String((inv ? m.ourName : m.adv) || ''), sp: spS || 'soccer' });
     });
