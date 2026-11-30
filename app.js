@@ -94901,3 +94901,39 @@ window._g45TicketRemplirCombi = function (o) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poser); else setTimeout(poser, 0);
   setTimeout(poser, 1700);
 })();
+
+/* ═══ 20261130za — ✏️ MODIFIER UNE CARTE (Antoine, capture Hurricanes : « pourrais-tu mettre en vert les sélections remplies : pari à l'extérieur,
+   club… et choisir le mode ici × 2 / × 3 » → maquette « oui ») : 1) cases Club / 🌍 / 🏠 / ✈️ REMPLIES = encadré vert (CSS :placeholder-shown,
+   aussi dans le formulaire d'ajout) ; 2) sous les paris, « ✖️ P2 de cette carte » ⚙️ Général / 🛡️ × 2,5 puis × 3 / ✖️ × 3 partout = u.p2
+   (même réglage que 🚀 Engager, 20261130z), appliqué à l'enregistrement. ═══ */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  try {
+    if (!$('g45-uf-vert')) { var st = document.createElement('style'); st.id = 'g45-uf-vert';
+      var ids = ['club', 'ppart', 'pdom', 'pext'], sel = []; ['edit-unit-', 'u-'].forEach(function (p) { ids.forEach(function (k) { sel.push('html body input#' + p + k + '.fi:not(:placeholder-shown)');   /* sélecteur fort : d'autres règles !important visent déjà .fi */ }); });
+      st.textContent = sel.join(',') + '{border:2px solid #1ed760!important;background:rgba(30,215,96,.12)!important;color:#fff!important;}';
+      document.head.appendChild(st); }
+  } catch (e) {}
+  window._g45P2Sel = 'g';
+  function rangee() {
+    var v = window._g45P2Sel || 'g', gen = (typeof state !== 'undefined' && state && state.p2x3) ? '× 3' : '× 2,5';
+    var b = function (k, t) { var on = k === v; return '<button type="button" onclick="g45UfP2(\'' + k + '\')" style="border-radius:12px;padding:8px 12px;font-size:15px;font-weight:800;cursor:pointer;color:#fff;margin:0 6px 6px 0;border:2px solid ' + (on ? '#1ed760' : '#2a3a63') + ';background:' + (on ? '#14532d' : '#0b1226') + ';">' + t + '</button>'; };
+    return '<div id="g45uf-p2" style="margin:4px 0 12px;"><div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:6px;">✖️ P2 de cette carte (Cockpit)</div>'
+      + b('g', '⚙️ Général (' + gen + ')') + b('s', '🛡️ × 2,5 puis × 3') + b('t', '✖️ × 3 partout') + '</div>';
+  }
+  function poser() { var lx = $('g45uf-lieux-e'); if (!lx) return; var z = $('g45uf-p2'), h = rangee(); if (z) { if (z.outerHTML !== h) z.outerHTML = h; } else lx.insertAdjacentHTML('afterend', h); }
+  window.g45UfP2 = function (k) { window._g45P2Sel = k === 's' || k === 't' ? k : 'g'; poser(); };
+  var ed0 = window.editUnit;
+  if (typeof ed0 === 'function' && !ed0._g45P2) {
+    var ed = function (i) { var r = ed0.apply(this, arguments); try { var u = state.u[parseInt(i)]; window._g45P2Sel = (u && u.p2) || 'g'; poser(); } catch (e) {} return r; };
+    for (var k in ed0) { try { ed[k] = ed0[k]; } catch (e) {} } ed._g45P2 = 1; window.editUnit = ed; try { editUnit = ed; } catch (e) {}
+  }
+  var sv0 = window.saveEditUnit;
+  if (typeof sv0 === 'function' && !sv0._g45P2) {
+    var sv = function () {
+      try { var u = state.u[parseInt(($('edit-unit-idx') || {}).value)]; if (u) { var v = window._g45P2Sel; if (v === 's' || v === 't') u.p2 = v; else delete u.p2; } } catch (e) {}
+      return sv0.apply(this, arguments);
+    };
+    for (var k2 in sv0) { try { sv[k2] = sv0[k2]; } catch (e) {} } sv._g45P2 = 1; window.saveEditUnit = sv; try { saveEditUnit = sv; } catch (e) {}
+  }
+})();
