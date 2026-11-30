@@ -58964,7 +58964,8 @@ window.g45FondSolo = g45FondSolo;
    se remplit par les autres vues. */
 /* 20261130c (carte Shiffrin sans image : « pas moyen de trouver une image de ski alpin ? » ; SONDÉ PAR ANTOINE : API Wikipédia pageimages
    Mikaela_Shiffrin → Commons « Mikaela_Shiffrin_Méribel_2023.jpg », photo libre) : visuels FIXES par nom normalisé, après l'image perso. */
-window._G45_VIS_FIXE = { shiffrin: 'https://upload.wikimedia.org/wikipedia/commons/8/81/Mikaela_Shiffrin_M%C3%A9ribel_2023.jpg', mikaelashiffrin: 'https://upload.wikimedia.org/wikipedia/commons/8/81/Mikaela_Shiffrin_M%C3%A9ribel_2023.jpg' };
+/* 20261130g : PSG = « Parc des Princes depuis le parcage visiteurs 02.jpg » (Commons, Zakarie Faibis, CC BY-SA 4.0, 04/01/2026), choisie par Antoine. */
+window._G45_VIS_FIXE = { parissaintgermain: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Parc_des_Princes_depuis_le_parcage_visiteurs_02.jpg/1280px-Parc_des_Princes_depuis_le_parcage_visiteurs_02.jpg', psg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Parc_des_Princes_depuis_le_parcage_visiteurs_02.jpg/1280px-Parc_des_Princes_depuis_le_parcage_visiteurs_02.jpg', parissg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Parc_des_Princes_depuis_le_parcage_visiteurs_02.jpg/1280px-Parc_des_Princes_depuis_le_parcage_visiteurs_02.jpg', shiffrin: 'https://upload.wikimedia.org/wikipedia/commons/8/81/Mikaela_Shiffrin_M%C3%A9ribel_2023.jpg', mikaelashiffrin: 'https://upload.wikimedia.org/wikipedia/commons/8/81/Mikaela_Shiffrin_M%C3%A9ribel_2023.jpg' };
 function g45VisuelCache(nom) {
   try {
     if (!nom) return '';
