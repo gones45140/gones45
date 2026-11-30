@@ -94523,7 +94523,7 @@ window._g45TicketRemplirCombi = function (o) {
     if (top.length) {
       h += '<div style="' + H3 + '">⭐ Meneurs de l\'équipe</div><div style="display:flex;gap:10px;margin:0 12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;">' + top.map(function (x) {
         var r = RI[x.id], nm = (r && r.displayName) || x.a[0], ps = String(nm).split(' '), pre = ps.shift(), ph = photo(sp, lg, x.id, r, nm), pos = r ? ((sp === 'soccer' ? (POSF[(r.position || {}).abbreviation] || '') : ((r.position || {}).abbreviation || '')) + (r.jersey ? ' #' + r.jersey : '')) : '';
-        return '<div style="flex:0 0 250px;scroll-snap-align:start;background:linear-gradient(160deg,' + c1 + ',' + c2 + ');border-radius:14px;overflow:hidden;position:relative;color:#fff;min-height:200px;">'
+        return '<div' + (ph ? '' : ' data-g45fhc="' + esc(nm) + '"') + ' style="flex:0 0 250px;scroll-snap-align:start;background:linear-gradient(160deg,' + c1 + ',' + c2 + ');border-radius:14px;overflow:hidden;position:relative;color:#fff;min-height:200px;">'
           + (ph ? '<img src="' + esc(ph) + '" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;right:0;top:18px;height:120px;max-width:55%;object-fit:contain;object-position:bottom right;">' : '')
           + '<div style="position:relative;padding:12px;font-size:21px;font-weight:900;font-style:italic;line-height:1.05;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,.6);">' + esc(pre) + '<br>' + esc(ps.join(' ')) + (pos ? '<span style="display:block;font-size:14px;opacity:.9;margin-top:4px;">' + esc(pos) + '</span>' : '') + '</div>'
           + '<div style="position:relative;padding:0 12px 8px;font-size:14px;text-shadow:0 2px 6px rgba(0,0,0,.6);">' + esc(x.m.kl) + '<b style="display:block;font-size:30px;font-style:italic;">' + esc(x.m.kv) + '</b></div>'
@@ -94535,7 +94535,7 @@ window._g45TicketRemplirCombi = function (o) {
       var ligne = function (r) {
         var x = MI[String(r.id)], ph = photo(sp, lg, r.id, r, r.displayName), pos = sp === 'soccer' ? (POSF[(r.position || {}).abbreviation] || '') : ((r.position || {}).abbreviation || '');
         return '<div style="display:flex;align-items:center;gap:10px;background:#151c30;border:1px solid #2a3a63;border-radius:10px;margin-bottom:6px;padding:6px;">'
-          + '<div style="width:46px;height:46px;flex:none;border-radius:8px;background:' + c1 + ';overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;">' + (ph ? '<img src="' + esc(ph) + '" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(\'' + esc(init(r.displayName)) + '\'))" style="width:100%;height:100%;object-fit:cover;object-position:top;">' : esc(init(r.displayName))) + '</div>'
+          + '<div' + (ph ? '' : ' data-g45fhp="' + esc(r.displayName || '') + '"') + ' style="position:relative;width:46px;height:46px;flex:none;border-radius:8px;background:' + c1 + ';overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;">' + (ph ? '<img src="' + esc(ph) + '" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode(\'' + esc(init(r.displayName)) + '\'))" style="width:100%;height:100%;object-fit:cover;object-position:top;">' : esc(init(r.displayName))) + '</div>'
           + '<div style="flex:1;min-width:0;font-size:15px;font-weight:700;color:#fff;">' + esc(r.shortName || r.displayName) + '<span style="display:block;font-size:13px;color:#c9d3ee;font-weight:400;">' + esc([pos + (r.jersey ? ' #' + r.jersey : ''), r.age ? r.age + ' ans' : ''].filter(Boolean).join(' · ')) + '</span></div>'
           + (x && x.m.ef ? '<div style="font-size:14px;color:#fff;white-space:nowrap;">' + esc(x.m.ef) + '</div>' : '') + '</div>';
       };
@@ -94573,7 +94573,29 @@ window._g45TicketRemplirCombi = function (o) {
     if (!D || (typeof _currentTeam !== 'undefined' && _currentTeam !== nom)) return;
     D.u = u; D.paris = ((typeof state !== 'undefined' && state.a) || []).filter(function (h) { return h && h.n === nom; });
     box.innerHTML = html(D); hero.style.display = 'none';
+    /* 20261130f (capture onglet effectif de l'OL : photos de Tolisso, Nakamura, Bidstrup… alors que la nouvelle fiche n'avait que des
+       initiales) : joueurs sans photo ESPN → MÊME recherche que cet écran (_g45SquadPhotos : _g45PhotosFoot du club + _g45PhotoDe, puis
+       _g45WkPhoto), posée après coup, 3 à la fois. */
+    try { photosApres(box, nom); } catch (e) {}
   };
+  async function photosApres(box, club) {
+    var E = Array.prototype.slice.call(box.querySelectorAll('[data-g45fhp],[data-g45fhc]')); if (!E.length) return;
+    var liste = []; try { if (typeof _g45PhotosFoot === 'function') liste = (await _g45PhotosFoot(club)) || []; } catch (e) {}
+    var vu = {};
+    var cherche = async function (nm) { if (vu[nm] !== undefined) return vu[nm]; var u = ''; try { u = (typeof _g45PhotoDe === 'function') ? _g45PhotoDe(liste, nm) : ''; } catch (e) {}
+      if (!u && typeof _g45WkPhoto === 'function') { try { u = await _g45WkPhoto(nm); } catch (e) {} } return (vu[nm] = u || ''); };
+    var travail = async function () {
+      while (E.length) {
+        var el = E.shift(), carte = el.hasAttribute('data-g45fhc'), nm = el.getAttribute(carte ? 'data-g45fhc' : 'data-g45fhp'), u = await cherche(nm);
+        if (!u || !el.isConnected) continue;
+        var im = document.createElement('img'); im.src = u; im.alt = ''; im.loading = 'lazy'; im.onerror = function () { this.remove(); };
+        if (carte) { im.style.cssText = 'position:absolute;right:8px;top:22px;width:110px;height:110px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid rgba(255,255,255,.8);'; el.insertBefore(im, el.firstChild); }
+        else { im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;'; el.appendChild(im); }
+        try { if (typeof _g45Cadrer === 'function') im.onload = function () { _g45Cadrer(this); }; } catch (e) {}
+      }
+    };
+    await Promise.all([travail(), travail(), travail()]);
+  }
   window._g45FhT = { rang: rang, bilan: bilan, matchs: matchs, html: html, couleur: couleur };   /* tests */
   if (typeof openClub === 'function' && !openClub._g45Fh) {
     var o = openClub;
