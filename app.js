@@ -94735,3 +94735,61 @@ window._g45TicketRemplirCombi = function (o) {
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
+
+/* ═══ 20261130u — 🙈 NOMS « SOFASCORE » / « FLASHSCORE » CACHÉS À L'ÉCRAN (Antoine, capture Squad Lyon avec l'étiquette « sofascore » :
+   « tout ce qui est sofascore flashscore enlève les noms sans rien casser » / « ou cache-les ») : POURQUOI ici et pas dans les ~190
+   endroits du code — les noms servent aussi d'adresses, de clés de cache et de tests ; on ne touche donc QUE le texte affiché :
+   chaque texte qui apparaît (MutationObserver) est nettoyé (« Match introuvable sur Sofascore. » → « Match introuvable. ») ; un
+   bouton / lien / étiquette dont il ne reste que des icônes (« ⚡ Sofascore », « 📊 Voir sur Sofascore ») est caché. Adresses,
+   attributs, données : intacts. Bulles d'aide (title) nettoyées aussi. ═══ */
+(function () {
+  var RX = /sofa\s?score|flash\s?score/i;
+  function net(t) {
+    var s = String(t)
+      .replace(/\(\s*(?:sofa\s?score|flash\s?score)(?:\s*\(rapidapi\))?\s*·\s*/gi, '(')
+      .replace(/\s*(?:→\s*)?(?:voir\s+(?:aussi\s+)?)?(?:sur|par|de|via|chez)\s+(?:sofa\s?score|flash\s?score)(?:\s*\(rapidapi\))?/gi, '')
+      .replace(/(?:sofa\s?score|flash\s?score)(?:\s*\(rapidapi\))?\s*[—–-]\s*/gi, '')
+      .replace(/\s*(?:sofa\s?score|flash\s?score)(?:\s*\(rapidapi\))?/gi, '')
+      .replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ');
+    if (RX.test(String(t).slice(0, 12))) s = s.replace(/^\s+/, '');
+    if (/^\s*[a-zà-ÿ]/.test(s) && RX.test(String(t).slice(0, 12))) s = s.replace(/^(\s*)([a-zà-ÿ])/, function (m, a, b) { return a + b.toUpperCase(); });
+    return s;
+  }
+  var SAUF = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, NOSCRIPT: 1 };
+  function vide(el) { return !/[a-z0-9à-ÿ]/i.test(net(el.textContent || '')) && !el.querySelector('img,svg,canvas,input,select,textarea'); }
+  function texte(n) {
+    var p = n.parentElement; if (!p || SAUF[p.tagName] || p.isContentEditable) return;
+    if (!RX.test(n.nodeValue || '')) return;
+    if (vide(p) && /^(A|BUTTON|SPAN|DIV|SMALL|B|I|EM|STRONG|LABEL|P)$/.test(p.tagName)) {
+      var cible = p; while (cible.parentElement && /^(A|BUTTON)$/.test(cible.parentElement.tagName) === false && cible.parentElement.closest && cible.parentElement.closest('a,button') && vide(cible.parentElement)) cible = cible.parentElement;
+      var lien = cible.closest && cible.closest('a,button'); if (lien && vide(lien)) cible = lien;
+      cible.style.display = 'none'; return;
+    }
+    n.nodeValue = net(n.nodeValue);
+  }
+  function passer(r) {
+    try {
+      if (r.nodeType === 3) { texte(r); return; }
+      if (r.nodeType !== 1 || SAUF[r.tagName]) return;
+      if (r.getAttribute && RX.test(r.getAttribute('title') || '')) r.setAttribute('title', net(r.getAttribute('title')));
+      if (!RX.test(r.textContent || '') && !(r.querySelector && r.querySelector('[title*="score" i]'))) return;
+      r.querySelectorAll && r.querySelectorAll('[title]').forEach(function (e) { var t = e.getAttribute('title'); if (RX.test(t)) e.setAttribute('title', net(t)); });
+      var w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT, null), L = [], x;
+      while ((x = w.nextNode())) if (RX.test(x.nodeValue)) L.push(x);
+      L.forEach(texte);
+    } catch (e) {}
+  }
+  window._g45SansNomNet = net; window._g45SansNomPasser = passer;   /* tests */
+  function go() {
+    if (!document.body || typeof MutationObserver !== 'function') return;
+    passer(document.body);
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i];
+        if (m.type === 'characterData') texte(m.target);
+        else for (var j = 0; j < m.addedNodes.length; j++) passer(m.addedNodes[j]);
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();

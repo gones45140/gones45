@@ -2086,6 +2086,15 @@ serveur.listen(0, async () => {
           && /Bénéfice\+10,00€/.test(G) && /TestStars›?🏠1\/1100%\+10,00€📌🏠vainqueur1\/1100%·\+10,00€/.test(G) && D.nt && D.nt['Test Stars'] === '🏠 vainqueur' && /g45CkFicheDist/.test(document.getElementById('t-tend').innerHTML + G0) && p1ok && suivOk && F.vis === 'block' && /TestStars/.test(F.hero.replace(/\s/g, '')) && /\+10/.test(F.bil) && F.same && F.tend === 'none' && F.live === 'none' && F.types !== 'none' && back === 'block') || JSON.stringify({ gs: typeof Gs !== 'undefined' ? [Gs.slice(0, 300), Gs2.slice(0, 300)] : 0, p1: typeof Gp !== 'undefined' ? Gp.slice(0, 500) : 0, g0: (typeof G0 !== 'undefined' ? G0.match(/Par carte.{0,400}/) : 0), F: typeof F !== 'undefined' ? Object.assign({}, F, { hero: F.hero.slice(0, 80), bil: F.bil.slice(0, 80) }) : 0, back: typeof back !== 'undefined' ? back : 0, G: G.slice(0, 200) });
         state.ckOn = true;
       } catch (e) { o.ckPub = 'erreur : ' + e.message; }
+      /* 20261130u — noms Sofascore / Flashscore cachés à l'écran (adresses intactes) */
+      try {
+        const z = document.createElement('div'); z.id = 'g45-test-sn';
+        z.innerHTML = '<a href="https://www.sofascore.com/x" id="sn1">⚡ Sofascore</a><span id="sn2">Match introuvable sur Sofascore.</span><button id="sn3" title="Ouvrir Flashscore">📡 Flashscore ↗</button><span id="sn4">Sofascore (RapidAPI) ne couvre pas ce sport</span>';
+        document.body.appendChild(z); await new Promise(r => setTimeout(r, 50));
+        const g = id => document.getElementById(id);
+        o.sansNom = (g('sn1').style.display === 'none' && g('sn1').getAttribute('href').indexOf('sofascore') > 0 && g('sn2').textContent === 'Match introuvable.' && g('sn3').style.display === 'none' && g('sn4').textContent === 'Ne couvre pas ce sport') || JSON.stringify([g('sn1').style.display, g('sn2').textContent, g('sn3').style.display, g('sn4').textContent]);
+        z.remove();
+      } catch (e) { o.sansNom = 'erreur : ' + e.message; }
       /* 20261130m — ← Retour de la fiche : revient sur l'onglet de départ (Mur), plus sur Pari → Bilan */
       try {
         const u0 = state.u; state.u = [{ n: 'Test Retour', sport: '⚽', color: '#004170', s: 5, l: 1 }].concat(u0 || []);
@@ -3457,6 +3466,7 @@ serveur.listen(0, async () => {
     ok('🔍 Recherche + puces dans 🃏 Mes cartes', r.mcRech === true, r.mcRech);
     ok('🏁 Cockpit BET45 publié (gones) et lu sur bet45', r.ckPub === true, r.ckPub);
     ok('← Retour de la fiche : revient au Mur (pas Pari → Bilan)', r.ficheRetour === true, r.ficheRetour);
+    ok('Noms Sofascore / Flashscore cachés à l\'écran', r.sansNom === true, r.sansNom);
     ok('Fiche : filtre Lieu + Types en entier colorés', r.lieuF === true, r.lieuF);
     ok('🏉 Critères rugby : phases finales reconnues (Compétition)', r.rgPo === true, r.rgPo);
     ok('Critères : sélecteurs redessinés dans la zone visible', r.crVis === true, r.crVis);
