@@ -94711,3 +94711,21 @@ window._g45TicketRemplirCombi = function (o) {
   }
   window._g45FicheOrig = function () { return orig; };   /* tests */
 })();
+
+/* ═══ 20261130r — ✍️ BAS DE LA FICHE D'ÉQUIPE ÉCRIT COMME LE HAUT (Antoine, 2 captures fiche OL : « il y a 2 types d'écriture et la 1ère est
+   la mieux » → maquette « oui ») : POURQUOI — même police (Barlow) partout, mais le nouveau haut (g45FicheHero) est blanc / gras / grand alors
+   que l'ancien bas (onglets Bilan…, cases Bénéfice / ROI, objectif, analyse IA) était gris (--t2 / --t3), fin et petit (étiquettes 9 px).
+   Dans #detail SEULEMENT : gris redéfinis en blanc (les couleurs vert / rouge / or des valeurs ne bougent pas), texte en gras 700, onglets
+   14 px 800, étiquettes 13 px 800, grandes valeurs 24 px 900. ═══ */
+(function () {
+  try {
+    if (document.getElementById('g45-detail-ecr')) return;
+    var st = document.createElement('style'); st.id = 'g45-detail-ecr';
+    st.textContent = '#detail{--t2:#ffffff;--t3:#e6ecf5;}'
+      + '#detail .ipanel{font-weight:700;}'
+      + '#detail .itab{font-size:14px;font-weight:800;}'
+      + '#detail .kpi-l{font-size:13px;font-weight:800;letter-spacing:.3px;}'
+      + '#detail .kpi-v{font-size:24px;font-weight:900;}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+})();
