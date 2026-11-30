@@ -94721,11 +94721,13 @@ window._g45TicketRemplirCombi = function (o) {
   try {
     if (document.getElementById('g45-detail-ecr')) return;
     var st = document.createElement('style'); st.id = 'g45-detail-ecr';
-    st.textContent = '#detail{--t2:#ffffff;--t3:#e6ecf5;}'
-      + '#detail .ipanel{font-weight:700;}'
-      + '#detail .itab{font-size:14px;font-weight:800;}'
-      + '#detail .kpi-l{font-size:13px;font-weight:800;letter-spacing:.3px;}'
-      + '#detail .kpi-v{font-size:24px;font-weight:900;}';
+    /* 20261130s (Antoine : « d'ailleurs l'écriture devrait être appliquée partout au même modèle ») : les mêmes règles pour TOUTE l'appli
+       (:root / body au lieu de #detail). Pour revenir à la fiche seule : remettre le préfixe #detail. */
+    st.textContent = ':root{--t2:#ffffff;--t3:#e6ecf5;}'
+      + 'body{font-weight:700;}'
+      + '.itab{font-size:14px;font-weight:800;}'
+      + '.kpi-l{font-size:13px;font-weight:800;letter-spacing:.3px;}'
+      + '.kpi-v{font-size:24px;font-weight:900;}';
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
