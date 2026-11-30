@@ -94475,7 +94475,7 @@ window._g45TicketRemplirCombi = function (o) {
       var c0 = (e.competitions || [])[0] || {}, st = ((c0.status || {}).type || {}), mo = null, ad = null;
       (c0.competitors || []).forEach(function (q) { if (String((q.team || {}).id || q.id) === String(id)) mo = q; else ad = q; });
       if (!mo || !ad) return; var t = Date.parse(e.date) || 0, at = ad.team || {};
-      var x = { t: t, dom: mo.homeAway === 'home', adv: at.abbreviation || at.shortDisplayName || at.displayName || '', advN: at.displayName || '' };
+      var x = { t: t, dom: mo.homeAway === 'home', adv: at.abbreviation || at.shortDisplayName || at.displayName || '', advN: at.displayName || '', advL: (at.logos && at.logos[0] && at.logos[0].href) || at.logo || '' };   /* advL : 20261130n logo adverse */
       if (st.completed || st.state === 'post') {
         var a = sc(mo), b = sc(ad); x.r = mo.winner === true || (a != null && b != null && a > b) ? 'v' : (ad.winner === true || (a != null && b != null && a < b) ? 'd' : 'n'); P.push(x);
       } else if (t > Date.now() - 3 * 3600e3) F.push(x);
@@ -94525,10 +94525,17 @@ window._g45TicketRemplirCombi = function (o) {
     var H3 = 'font-size:19px;font-weight:800;color:#fff;margin:16px 12px 8px;';
     if (D.F.length) {
       var J = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
-      h += '<div style="' + H3 + '">📅 Prochains matchs</div><div style="display:flex;gap:6px;margin:0 12px;">' + D.F.slice(0, 5).map(function (x, i) { var d = new Date(x.t);
-        return '<div title="' + esc(x.advN) + '" style="flex:1;min-width:0;background:#151c30;border:1px solid ' + (i ? '#2a3a63' : '#f5c542') + ';border-radius:10px;text-align:center;padding:6px 2px;font-size:13px;color:#fff;">' + J[d.getDay()] + '<b style="display:block;font-size:20px;">' + d.getDate() + '</b>'
-          /* 20261130j (Antoine : « c'est quel mois et année ? » sur « jeu. 25 @ ESP ») : mois sous le jour, année seulement si ce n'est pas l'année en cours */
-          + '<span style="display:block;font-size:13px;color:#c9d3ee;white-space:nowrap;">' + ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '') + '</span><span style="white-space:nowrap;">' + (x.dom ? '' : '@ ') + esc(x.adv) + '</span></div>'; }).join('') + '</div>';
+      /* 20261130n (Antoine : « on pourrait mettre le logo et le nom entier adverse » → maquette liste « oui ») : une LIGNE par match —
+         date (mois, année si autre année), logo adverse (rond avec l'abréviation si pas de logo), nom ENTIER, 🏠 Domicile / ✈️ Extérieur + heure */
+      var MO = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+      h += '<div style="' + H3 + '">📅 Prochains matchs</div><div style="display:flex;flex-direction:column;gap:6px;margin:0 12px;">' + D.F.slice(0, 5).map(function (x, i) { var d = new Date(x.t);
+        var hr = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        var rond = '<span style="width:38px;height:38px;border-radius:50%;background:#2a3a63;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;flex:none;">' + esc(String(x.adv || '?').slice(0, 4)) + '</span>';
+        var lg0 = x.advL ? '<img src="' + esc(x.advL) + '" alt="" style="width:38px;height:38px;object-fit:contain;flex:none;" onerror="this.outerHTML=this.getAttribute(\'data-r\')" data-r="' + esc(rond) + '">' : rond;
+        return '<div style="display:flex;align-items:center;gap:10px;background:#151c30;border:1px solid ' + (i ? '#2a3a63' : '#f5c542') + ';border-radius:10px;padding:7px 10px;color:#fff;">'
+          + '<div style="width:62px;flex:none;text-align:center;font-size:13px;color:#c9d3ee;">' + J[d.getDay()] + ' <b style="color:#fff;font-size:17px;">' + d.getDate() + '</b><br>' + MO[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '') + '</div>'
+          + lg0 + '<div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(x.advN || x.adv) + '</div>'
+          + '<div style="font-size:13px;color:#c9d3ee;">' + (x.dom ? '🏠 Domicile' : '✈️ Extérieur') + ' · ' + hr + '</div></div></div>'; }).join('') + '</div>';
     }
     var R = D.roster || [], RI = {}; R.forEach(function (r) { RI[String(r.id)] = r; });
     var AR = D.ar || {}, MJ = Object.keys(AR).filter(function (k) { return String(AR[k][1]) === String(D.id); }).map(function (k) { return { id: k, a: AR[k], m: meneur(sp, lg, AR[k]) }; });

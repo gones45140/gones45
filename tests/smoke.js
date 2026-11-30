@@ -771,6 +771,8 @@ serveur.listen(0, async () => {
           roster: [{ id: '3139477', displayName: 'Patrick Mahomes', shortName: 'P. Mahomes', jersey: '15', age: 31, position: { abbreviation: 'QB' }, headshot: { href: 'https://a.espncdn.com/x.png' } }, { id: '15847', displayName: 'Travis Kelce', shortName: 'T. Kelce', jersey: '87', age: 37, position: { abbreviation: 'TE' } }],
           ar: { 3139477: ['Patrick Mahomes', '12', 11, { pTD: 22, rTD: 1 }], 15847: ['Travis Kelce', '12', 12, { reTD: 4, rTD: 1 }], 99: ['Autre', '5', 10, { rTD: 9 }] }, paris: [{ win: true, m: 10, cote: 1.8 }, { win: false, m: 5, cote: 2 }] });
         t.push(/1er de l'AFC Ouest/.test(H), /8 V · 3 D/.test(H), /📅 Prochains matchs/.test(H), /⭐ Meneurs/.test(H), /TD à la passe/.test(H) && />22</.test(H), /👥 Effectif/.test(H), /QB #15 · 31 ans/.test(H), !/Autre/.test(H), /1\/2 · <b[^>]*>\+3,00 €/.test(H), /🪜 P2/.test(H));
+        /* 20261130n : prochains matchs = nom ENTIER de l'adversaire + 🏠 / ✈️ */
+        t.push(!!Mk.F[0] && H.indexOf(Mk.F[0].advN) > 0 && (Mk.F[0].dom ? /🏠 Domicile/ : /✈️ Extérieur/).test(H));
         o.ficheEq = t.every(Boolean) || JSON.stringify(t);
       } catch (e) { o.ficheEq = 'erreur : ' + e.message; }
       try {
