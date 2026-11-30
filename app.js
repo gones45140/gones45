@@ -68851,7 +68851,10 @@ function _g45AccRegrouper() {
       }
       if (!g.vis && g.jv) g.vis = g.jv;
       if (!g.vis && !g.logo) { var li = _g45AccLigueImg(k); if (li) g.vis = li; }
-      var fond = g.vis ? '<img src="' + _g45AccEsc(g.vis) + '" alt="" loading="lazy" onerror="this.remove()" onload="if(this.naturalWidth<this.naturalHeight*1.3){this.style.objectFit=\'contain\';this.style.height=\'62%\';this.style.top=\'4px\';this.style.inset=\'4px 0 auto 0\';this.style.opacity=\'.75\';}else if(this.naturalWidth>this.naturalHeight*2.2){this.style.objectFit=\'contain\';this.style.inset=\'2px 0 auto 0\';this.style.height=\'64%\';}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;">'
+      /* 20261130h (capture tuile ⛷ Ski alpin : photo de Shiffrin toute petite au centre) : une PHOTO fixe (Commons, _G45_VIS_FIXE) en hauteur
+         n'est pas un logo → plein cadre, cadrée vers le haut (visage), pas de « contain ». */
+      var gPh = /upload\.wikimedia\.org\/wikipedia\/commons\/.+\.jpe?g/i.test(g.vis || '');
+      var fond = g.vis ? '<img src="' + _g45AccEsc(g.vis) + '" alt="" loading="lazy" onerror="this.remove()" onload="if(' + (gPh ? 'false' : 'true') + '&&this.naturalWidth<this.naturalHeight*1.3){this.style.objectFit=\'contain\';this.style.height=\'62%\';this.style.top=\'4px\';this.style.inset=\'4px 0 auto 0\';this.style.opacity=\'.75\';}else if(this.naturalWidth>this.naturalHeight*2.2){this.style.objectFit=\'contain\';this.style.inset=\'2px 0 auto 0\';this.style.height=\'64%\';}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;' + (gPh ? 'object-position:center 22%;' : '') + 'pointer-events:none;">'
         : g.logo ? '<img src="' + _g45AccEsc(g.logo) + '" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;left:0;right:0;margin:auto;top:6px;height:58%;width:auto;max-width:80%;opacity:.7;object-fit:contain;pointer-events:none;">'
         : '<span aria-hidden="true" style="position:absolute;left:0;right:0;top:2px;text-align:center;font-size:52px;opacity:.6;pointer-events:none;">' + g.s.v + '</span>';
       var ligne;
