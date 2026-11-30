@@ -3269,7 +3269,7 @@ function render(){
       var _lu=(typeof g45LogoUrlDe==='function')?g45LogoUrlDe(u.n):'';
       /* 27/09 : un JOUEUR porte le logo de son club (voir _g45JoueurClubLogo). */
       if(u.type==='joueur' && typeof _g45JoueurClubLogo==='function') _lu=_g45JoueurClubLogo(u)||_lu;
-      var _vis=(typeof g45VisuelCache==='function')?g45VisuelCache(u.n):'';
+      var _vis=(typeof g45VisuelCache==='function')?g45VisuelCache(u.n,u):'';
       /* CORRECTION DU 22/08 : le pictogramme d'une categorie ne doit PAS servir
          de fond. La ligne est en `background-size:cover`, pensee pour une photo
          de club ; un SVG s'y retrouve agrandi jusqu'a ce qu'on n'en voie plus
@@ -11757,7 +11757,7 @@ function render(){
       var _lu=(typeof g45LogoUrlDe==='function')?g45LogoUrlDe(u.n):'';
       /* 27/09 : un JOUEUR porte le logo de son club (voir _g45JoueurClubLogo). */
       if(u.type==='joueur' && typeof _g45JoueurClubLogo==='function') _lu=_g45JoueurClubLogo(u)||_lu;
-      var _vis=(typeof g45VisuelCache==='function')?g45VisuelCache(u.n):'';
+      var _vis=(typeof g45VisuelCache==='function')?g45VisuelCache(u.n,u):'';
       /* CORRECTION DU 22/08 : le pictogramme d'une categorie ne doit PAS servir
          de fond. La ligne est en `background-size:cover`, pensee pour une photo
          de club ; un SVG s'y retrouve agrandi jusqu'a ce qu'on n'en voie plus
@@ -44181,7 +44181,7 @@ window.g45F1Session=g45F1Session;
    et les données utilisateur n'étaient JAMAIS écrites — l'ajout apparaissait à l'écran puis
    disparaissait au rechargement. Ce n'était ni la synchro GitHub, ni Dropbox, ni le cache
    du navigateur. Tous ces caches sont reconstructibles : ils cèdent la place aux données. */
-var _G45_CACHE_PREFIXES=['g45tw1',/* 23/11 : vainqueur des matchs de tennis des paris réglés (ESPN) */'g45ban1',/* 20/11 : archive des bannières (robot) */'g45nhlGA2_',/* 20/11 : moyennes « encaissés » par ligue / saison / lieu (panneau Ton pari, joueurs) */'g45age1|',/* 06/11 : âge + pays des joueurs */'g45reg4f_',/* 27/10 : journaux foot des saisons finies */'g45mlbk1_',/* 27/10 : journaux strikeouts MLB */'g45reg4n_',/* 27/10 : journaux NFL des saisons finies */'g45reg4_',/* 27/10 : journaux NHL des saisons finies (4 saisons) */'g45nflyd1_',/* 27/10 : journaux yards NFL */'g45f1cr1_',/* 27/10 : résultats F1 Jolpica (critères 4 saisons) */'g45nfltd1_',/* 22/10 : TD / FG NFL par match */'g45cr1u_','g45cr3v_',/* 03/11 : g45cr3u_ → v (phase finale rugby) ; 22/10 : critères US avec n° de match */'g45cr1e_','g45crf1_','g45crid1_',/* 21/10 : feuilles de match des critères */'g45cr3_','g45cr1_',/* 14/10 : critères sur 4 saisons */'g45agoa2_',/* 11/10 : cotes Agenda (The Odds API) */'g45reg1_',/* 08/10 : régularité buteurs NHL */'g45bb1_','g45bbst1_','g45bbld1_','g45bbf1_',/* 03/10 : Pro A be-basketball */'g45es1_',/* 01/10 : stats Euroleague */'g45kbo1_',/* 01/10 : KBO (mykbostats) */'g45t14lg1',/* 01/10 : logos Top 14 (LNR) */'g45pd2_',/* 01/10 : Pro D2 (LNR) */'g45t14sq1_',/* 01/10 : effectifs Top 14 (LNR) */'g45nrlm1_','g45nrldr1_',/* 01/10 : feuilles et calendriers NRL */'g45nrlsq1_',/* 01/10 : effectifs NRL */'g45nrlst2_',/* 01/10 : classements NRL */'g45proacid1_',/* 30/09 : numéros LNB par saison */'g45proast1_',/* 30/09 : stats Pro A */'g45proa1_',/* 30/09 : Pro A par journée */'g45el1_',/* 30/09 : Euroleague (compact) */'g45buts1_',/* 30/09 : buts en action (match fini) */'g45prad1_','g45vsj1_','g45vse1_',/* 30/09 : radars joueurs */'g45ia1_',/* 29/09 : avis IA gardés 6 h */'g45_mmeta2_','g45_mmeta1_','g45_tennis4_','g45_tennis3_',/* 16/09 : meta de match (domicile/lieu) et score tennis, reconstructibles */'g45rcP_','g45rcD_','g45rcY_','g45rc_','g45dcm_','g45dcf_','g45dc_',
+var _G45_CACHE_PREFIXES=['g45tw1',/* 23/11 : vainqueur des matchs de tennis des paris réglés (ESPN) */'g45ban2',/* 20/11 : archive des bannières (robot) ; 30/11 : g45ban1 → g45ban2 (par sport) */'g45nhlGA2_',/* 20/11 : moyennes « encaissés » par ligue / saison / lieu (panneau Ton pari, joueurs) */'g45age1|',/* 06/11 : âge + pays des joueurs */'g45reg4f_',/* 27/10 : journaux foot des saisons finies */'g45mlbk1_',/* 27/10 : journaux strikeouts MLB */'g45reg4n_',/* 27/10 : journaux NFL des saisons finies */'g45reg4_',/* 27/10 : journaux NHL des saisons finies (4 saisons) */'g45nflyd1_',/* 27/10 : journaux yards NFL */'g45f1cr1_',/* 27/10 : résultats F1 Jolpica (critères 4 saisons) */'g45nfltd1_',/* 22/10 : TD / FG NFL par match */'g45cr1u_','g45cr3v_',/* 03/11 : g45cr3u_ → v (phase finale rugby) ; 22/10 : critères US avec n° de match */'g45cr1e_','g45crf1_','g45crid1_',/* 21/10 : feuilles de match des critères */'g45cr3_','g45cr1_',/* 14/10 : critères sur 4 saisons */'g45agoa2_',/* 11/10 : cotes Agenda (The Odds API) */'g45reg1_',/* 08/10 : régularité buteurs NHL */'g45bb1_','g45bbst1_','g45bbld1_','g45bbf1_',/* 03/10 : Pro A be-basketball */'g45es1_',/* 01/10 : stats Euroleague */'g45kbo1_',/* 01/10 : KBO (mykbostats) */'g45t14lg1',/* 01/10 : logos Top 14 (LNR) */'g45pd2_',/* 01/10 : Pro D2 (LNR) */'g45t14sq1_',/* 01/10 : effectifs Top 14 (LNR) */'g45nrlm1_','g45nrldr1_',/* 01/10 : feuilles et calendriers NRL */'g45nrlsq1_',/* 01/10 : effectifs NRL */'g45nrlst2_',/* 01/10 : classements NRL */'g45proacid1_',/* 30/09 : numéros LNB par saison */'g45proast1_',/* 30/09 : stats Pro A */'g45proa1_',/* 30/09 : Pro A par journée */'g45el1_',/* 30/09 : Euroleague (compact) */'g45buts1_',/* 30/09 : buts en action (match fini) */'g45prad1_','g45vsj1_','g45vse1_',/* 30/09 : radars joueurs */'g45ia1_',/* 29/09 : avis IA gardés 6 h */'g45_mmeta2_','g45_mmeta1_','g45_tennis4_','g45_tennis3_',/* 16/09 : meta de match (domicile/lieu) et score tennis, reconstructibles */'g45rcP_','g45rcD_','g45rcY_','g45rc_','g45dcm_','g45dcf_','g45dc_',
   'g45trv3_','g45trv2_','g45trOdds2_',/* 13/10 : cotes The Odds API par marchés */'g45tr_','g45but_st_','g45butL_','g45butA_','g45but_mur_',
   '_g45clv','g45clv_snaps','g45_saisons_cache_v3_','g45_saisons_cache_v2_',
   /* Ajoutes le 20/08 : ces caches, tous reconstructibles, n'etaient PAS declares
@@ -58972,13 +58972,13 @@ window.g45FondSolo = g45FondSolo;
    Mikaela_Shiffrin → Commons « Mikaela_Shiffrin_Méribel_2023.jpg », photo libre) : visuels FIXES par nom normalisé, après l'image perso. */
 /* 20261130g : PSG = « Parc des Princes depuis le parcage visiteurs 02.jpg » (Commons, Zakarie Faibis, CC BY-SA 4.0, 04/01/2026), choisie par Antoine. */
 window._G45_VIS_FIXE = { parissaintgermain: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Parc_des_Princes_depuis_le_parcage_visiteurs_02.jpg/1280px-Parc_des_Princes_depuis_le_parcage_visiteurs_02.jpg', psg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Parc_des_Princes_depuis_le_parcage_visiteurs_02.jpg/1280px-Parc_des_Princes_depuis_le_parcage_visiteurs_02.jpg', parissg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Parc_des_Princes_depuis_le_parcage_visiteurs_02.jpg/1280px-Parc_des_Princes_depuis_le_parcage_visiteurs_02.jpg', shiffrin: 'https://upload.wikimedia.org/wikipedia/commons/8/81/Mikaela_Shiffrin_M%C3%A9ribel_2023.jpg', mikaelashiffrin: 'https://upload.wikimedia.org/wikipedia/commons/8/81/Mikaela_Shiffrin_M%C3%A9ribel_2023.jpg' };
-function g45VisuelCache(nom) {
+function g45VisuelCache(nom, u) {
   try {
     if (!nom) return '';
     return (typeof _g45ImgPersoLire === 'function' ? (_g45ImgPersoLire(nom) || '') : '')
         || (window._G45_VIS_FIXE[_g45SgNorm(nom)] || '')   /* 20261130c */
         || (typeof _g45FanLire === 'function' ? (_g45FanLire(nom) || '') : '')
-        || _g45BanArch(nom);   /* 20261120i : archive des bannières (robot gones45-archives) */
+        || _g45BanArch(nom, u);   /* 20261120i : archive des bannières (robot gones45-archives) ; 20261130q : + carte (sport) */
   } catch (e) { return ''; }
 }
 window.g45VisuelCache = g45VisuelCache;
@@ -58987,20 +58987,32 @@ window.g45VisuelCache = g45VisuelCache;
    Lu une fois (gardé 1 jour dans localStorage g45ban1), index par nom normalisé ; à l'arrivée, un seul redessin. Lecture en mémoire
    seulement : aucune recherche lancée à l'affichage. ═══ */
 var _G45_BAN = { m: null, en: 0 };
-function _g45BanArch(nom) {
+/* 20261130q (capture fiche OL foot avec une photo du LOU rugby / Champions Cup : « Euh 🤣 ») : POURQUOI — l'archive des bannières est rangée
+   par « sport|id » (soccer|167 Lyon, rugby|143736 Lyon ; aussi Pau, Dragons, Sharks) mais l'appli la rangeait par NOM seul → le dernier
+   (rugby) écrasait le foot. Maintenant : _G45_BAN.s[sport|nom] + nom seul = FOOT en priorité ; avec la carte (u.sport emoji) on prend son
+   sport, et un nom partagé sans bannière pour ce sport ne prend plus celle d'un autre sport. Clé locale g45ban1 → g45ban2. */
+function _g45BanSp(u) {
+  var e = String((u && (u.sport || u.sp)) || '');
+  if (/⚽/.test(e)) return 'soccer'; if (/🏉/.test(e)) return 'rugby'; if (/🏒/.test(e)) return 'hockey';
+  if (/🏀/.test(e)) return 'basketball'; if (/🏈/.test(e)) return 'football'; if (/⚾/.test(e)) return 'baseball';
+  return '';
+}
+function _g45BanArch(nom, u) {
   try {
     if (!_G45_BAN.m && !_G45_BAN.en) {
-      var c0 = null; try { c0 = JSON.parse(localStorage.getItem('g45ban1') || 'null'); } catch (e) {}
-      if (c0 && c0.m && Object.keys(c0.m).length && Date.now() - c0.t < 864e5) _G45_BAN.m = c0.m;   /* 20261120p : copie VIDE (1er fichier du robot, 19/11 18 h 16) ignorée → relue */
+      var c0 = null; try { c0 = JSON.parse(localStorage.getItem('g45ban2') || 'null'); } catch (e) {}
+      if (c0 && c0.m && c0.s && Object.keys(c0.m).length && Date.now() - c0.t < 864e5) { _G45_BAN.m = c0.m; _G45_BAN.s = c0.s; }   /* 20261120p : copie VIDE (1er fichier du robot, 19/11 18 h 16) ignorée → relue */
       else { _G45_BAN.en = 1;
         fetch('https://raw.githubusercontent.com/gones45140/gones45-archives/main/bannieres/bannieres.json?h=' + Math.floor(Date.now() / 36e5)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-          var m = {}; if (j && j.E) Object.keys(j.E).forEach(function (k) { var e = j.E[k]; if (e && e.u && e.n) m[_g45SgNorm(e.n)] = e.u; });
-          _G45_BAN.m = m; if (j && j.E && Object.keys(m).length) { try { localStorage.setItem('g45ban1', JSON.stringify({ t: Date.now(), m: m })); } catch (e) {} }
+          var m = {}, sm = {}; if (j && j.E) Object.keys(j.E).forEach(function (k) { var e = j.E[k]; if (e && e.u && e.n) { var nk = _g45SgNorm(e.n), sp = String(k).split('|')[0]; sp = sp === 'rugby-league' ? 'rugby' : sp; if (!sm[sp + '|' + nk]) sm[sp + '|' + nk] = e.u; if (!m[nk] || sp === 'soccer') m[nk] = e.u; } });
+          _G45_BAN.m = m; _G45_BAN.s = sm; if (j && j.E && Object.keys(m).length) { try { localStorage.setItem('g45ban2', JSON.stringify({ t: Date.now(), m: m, s: sm })); } catch (e) {} }
           if (Object.keys(m).length) { try { if (typeof render === 'function') render(); } catch (e) {} }
         }).catch(function () { _G45_BAN.m = {}; }); }
     }
     var M = _G45_BAN.m; if (!M || !nom) return '';
-    var k = _g45SgNorm(nom); if (M[k]) return M[k];
+    var k = _g45SgNorm(nom), sp = _g45BanSp(u), S = _G45_BAN.s || {};
+    if (sp) { if (S[sp + '|' + k]) return S[sp + '|' + k]; if (M[k] && Object.keys(S).some(function (x) { return x.slice(x.indexOf('|') + 1) === k; })) return ''; }
+    if (M[k]) return M[k];
     var ks = Object.keys(M).filter(function (x) { return k.length >= 6 && x.length >= 6 && (x.indexOf(k) >= 0 || k.indexOf(x) >= 0); });
     return ks.length === 1 ? M[ks[0]] : '';
   } catch (e) { return ''; }
@@ -59013,7 +59025,7 @@ function _g45ClubVis(u) {
     if (!u || u.type !== 'joueur') return '';
     var cl = typeof _g45UClub === 'function' ? _g45UClub(u) : (u.club || ''); if (!cl) return '';
     var CS = [cl]; ((typeof state !== 'undefined' && state.u) || []).forEach(function (x) { if (x && x.type !== 'joueur' && x.n && x.n !== cl && typeof _g45BandMeme === 'function' && _g45BandMeme(x.n, cl)) CS.push(x.n); });
-    for (var i = 0; i < CS.length; i++) { var v = g45VisuelCache(CS[i]); if (v) return v; }
+    for (var i = 0; i < CS.length; i++) { var v = g45VisuelCache(CS[i], u); if (v) return v; }
     return '';
   } catch (e) { return ''; }
 }
@@ -68166,7 +68178,7 @@ window._g45ClvSelection = _g45ClvSelection; window._g45ClvPoser = _g45ClvPoser; 
       (setItem et save) puisse les vider.
    3) Au-delà de 4 millions de caractères stockés, purge préventive des
       caches (jamais g45v5, les données). */
-var _G45_CACHE_MORTS = ['g45cr1z_' /* 23/11 : → g45cr1zq_ (quarts-temps NBA / NFL ms[13]) */, 'g45nhlGA1_' /* 20/11 : → g45nhlGA2_ (buts encaissés : score domicile – extérieur mal lu) */, 'g45compet3_' /* 14/11 : → g45compet4_ (V / D rugby) */, 'g45cr1y_' /* 06/11 : → g45cr1z_ (1er but des tiers ms[14]) */, 'g45cr1x_' /* 06/11 : → g45cr1y_ (tiers-temps ms[13]) */, 'g45cr3u_' /* 03/11 : → g45cr3v_ (phase finale rugby m[7]) */, 'g45cr1w_' /* 03/11 : → g45cr1x_ (cotes 1N2) */, 'g45cr1v_' /* 03/11 : → g45cr1w_ (total) */, 'g45cr1u_' /* 03/11 : → g45cr1v_ (handicap) */, 'g45_jou_v2_baseball_' /* 25/10 : → v3 (lanceur partant) */, 'g45reg1_v5_', 'g45reg1_f8_' /* 16/10 : → v6_ / f9_ (valeurs par match, seuil 2+) */, 'g45trOdds_' /* 13/10 : → g45trOdds2_ (marchés dans la clé) */, 'g45agoa1_' /* 11/10 : → g45agoa2_ (nom des books) */, 'g45nrlcal11_' /* 06/10 : → g45nrlcal12_ (présaison US écartée) */, 'g45f1tr1_' /* 04/10 : → g45f1tr2_ (voie des stands) */, 'g45bbjc1' /* 03/10 : → g45bbjc2 (clubs par saison) */, 'g45bbph1_' /* 03/10 : → g45bbph2_ (secours Wikipédia) */, 'g45cm10_' /* 07/10 : → g45cm11_ (statut OT/SO gardé) */, 'g45_jou_v1_' /* 07/10 : → g45_jou_v2_ (présence par match) */, 'g45cm9_' /* 01/10 : → g45cm10_ (présaison NHL marquée PO) */, 'g45nrlst1_' /* 01/10 : → g45nrlst2_ */, 'g45_cfai_veille' /* 29/09 : Workers AI supprimé */, 'g45cls4_' /* 29/09 : → g45cls5_ (stats de match) */, 'g45news7_', 'g45cm_', 'g45cm2_', 'g45cm3_', 'g45cm4_', 'g45cm5_', 'g45cm6_', 'g45cm7_', 'g45cm8_',
+var _G45_CACHE_MORTS = ['g45ban1' /* 30/11 : → g45ban2 (bannières par sport, Lyon foot / rugby) */, 'g45cr1z_' /* 23/11 : → g45cr1zq_ (quarts-temps NBA / NFL ms[13]) */, 'g45nhlGA1_' /* 20/11 : → g45nhlGA2_ (buts encaissés : score domicile – extérieur mal lu) */, 'g45compet3_' /* 14/11 : → g45compet4_ (V / D rugby) */, 'g45cr1y_' /* 06/11 : → g45cr1z_ (1er but des tiers ms[14]) */, 'g45cr1x_' /* 06/11 : → g45cr1y_ (tiers-temps ms[13]) */, 'g45cr3u_' /* 03/11 : → g45cr3v_ (phase finale rugby m[7]) */, 'g45cr1w_' /* 03/11 : → g45cr1x_ (cotes 1N2) */, 'g45cr1v_' /* 03/11 : → g45cr1w_ (total) */, 'g45cr1u_' /* 03/11 : → g45cr1v_ (handicap) */, 'g45_jou_v2_baseball_' /* 25/10 : → v3 (lanceur partant) */, 'g45reg1_v5_', 'g45reg1_f8_' /* 16/10 : → v6_ / f9_ (valeurs par match, seuil 2+) */, 'g45trOdds_' /* 13/10 : → g45trOdds2_ (marchés dans la clé) */, 'g45agoa1_' /* 11/10 : → g45agoa2_ (nom des books) */, 'g45nrlcal11_' /* 06/10 : → g45nrlcal12_ (présaison US écartée) */, 'g45f1tr1_' /* 04/10 : → g45f1tr2_ (voie des stands) */, 'g45bbjc1' /* 03/10 : → g45bbjc2 (clubs par saison) */, 'g45bbph1_' /* 03/10 : → g45bbph2_ (secours Wikipédia) */, 'g45cm10_' /* 07/10 : → g45cm11_ (statut OT/SO gardé) */, 'g45_jou_v1_' /* 07/10 : → g45_jou_v2_ (présence par match) */, 'g45cm9_' /* 01/10 : → g45cm10_ (présaison NHL marquée PO) */, 'g45nrlst1_' /* 01/10 : → g45nrlst2_ */, 'g45_cfai_veille' /* 29/09 : Workers AI supprimé */, 'g45cls4_' /* 29/09 : → g45cls5_ (stats de match) */, 'g45news7_', 'g45cm_', 'g45cm2_', 'g45cm3_', 'g45cm4_', 'g45cm5_', 'g45cm6_', 'g45cm7_', 'g45cm8_',
   'g45khl_fiche_', 'g45_saisons_cache_v2_', 'g45_score_', 'g45_score2_', 'g45_score3_'];
 try {
   ['g45cm11_', 'g45xgj1_', 'g45khl_fiche2_', 'g45khl_plage_', 'g45cls3_', 'g45cls5_', 'g45photostsdb_', 'g45wk1_', 'g45jv_', 'g45art1_', 'g45clv1_', 'g45arb1_', 'g45_herologo_', 'g45cm3_']
@@ -68829,7 +68841,7 @@ function _g45AccRegrouper() {
     var u = U[c.getAttribute('data-nom')] || { n: c.getAttribute('data-nom') }, s = _g45AccSport(u);
     if (!G[s.v]) { G[s.v] = { s: s, d: null, c: [], p: 0, vis: '' }; ordre.push(s.v); }
     G[s.v].c.push(c); G[s.v].p += _g45AccProfit(u.n);
-    if (typeof g45VisuelCache === 'function') { var v = g45VisuelCache(u.n);
+    if (typeof g45VisuelCache === 'function') { var v = g45VisuelCache(u.n, u);
       /* bannière d'une carte « catégorie » (FORMULE 1…) prioritaire, sinon 1er visuel trouvé */
       if (v && (!G[s.v].vis || (_G45_ACC_NOMS.some(function (x) { return x[0].test(String(u.n).trim()); }) && !G[s.v].cat))) { G[s.v].vis = v; if (_G45_ACC_NOMS.some(function (x) { return x[0].test(String(u.n).trim()); })) G[s.v].cat = 1; } }
     if (!G[s.v].logo && typeof g45LogoUrlDe === 'function') G[s.v].logo = g45LogoUrlDe(u.n) || '';
@@ -79972,12 +79984,12 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
        g45VisuelCache, fanart joueur), photo détourée au centre (cut, joueur), logo net à droite (logo : club / club du joueur). */
     var ok = function (x) { return /^https?:|^images\//.test(x || '') ? x : ''; }, vis = '', cut = '', logo = '', jv = null;
     try { vis = (typeof _g45ImgPersoLire === 'function' && _g45ImgPersoLire(n)) || ''; } catch (e) {}
-    try { if (!vis && typeof g45VisuelCache === 'function') vis = g45VisuelCache(n) || ''; } catch (e) {}
+    try { if (!vis && typeof g45VisuelCache === 'function') vis = g45VisuelCache(n, u) || ''; } catch (e) {}
     /* 20261130c (captures Cockpit « Par carte » : PSG, Atlético sans photo ; Antoine : « Cockpit pour ceux manquant ») : cartes de la liste
        « logo au centre » du MUR (_G45_FOND_LOGO) → dans le Cockpit, BANNIÈRE derrière (TheSportsDB gardée / archive des bannières) et logo à
        droite comme les autres. France ⚽ exclue (bannière avec Griezmann refusée le 17/10, photo à choisir par Antoine). */
     try { if (window._g45FondLogo && window._g45FondLogo(n, u) && _g45SgNorm(n) !== 'france') {
-      var bF = (typeof _g45FanLire === 'function' && _g45FanLire(n)) || (typeof _g45BanArch === 'function' && _g45BanArch(n)) || ''; if (bF) vis = bF; } } catch (e) {}
+      var bF = (typeof _g45FanLire === 'function' && _g45FanLire(n)) || (typeof _g45BanArch === 'function' && _g45BanArch(n, u)) || ''; if (bF) vis = bF; } } catch (e) {}
     /* 20261130d (« France foot tu as pas plus récent, 2018 ») : photo choisie par Antoine sur Wikimedia Commons (libre) = XI de départ
        France – Sénégal, 16 juin 2026 (miniature 1280 px) ; carte ⚽ seulement (la carte 🏉 porte le même nom). */
     try { if (_g45SgNorm(n) === 'france' && !/🏉/.test(u.sport || '')) vis = 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/France_Starting_XI_France_v_Senegal_16_June_2026-308.jpg/1280px-France_Starting_XI_France_v_Senegal_16_June_2026-308.jpg'; } catch (e) {}
@@ -94521,7 +94533,7 @@ window._g45TicketRemplirCombi = function (o) {
        rien → fond couleur du club comme avant. Calques en z-index -1 dans un bloc « isolation:isolate » (le contenu reste devant). */
     var fl = '', ban = '';
     try { if (u.n && window._g45FondLogo && window._g45FondLogo(u.n, u)) { var fv = window._g45FondVal ? window._g45FondVal(u) : (window._G45_FOND_LOGO || {})[_g45SgNorm(u.n)]; fl = (typeof fv === 'string' ? fv : '') || (typeof g45LogoUrlDe === 'function' ? g45LogoUrlDe(u.n) : '') || u.logoUrl || ''; } } catch (e) {}
-    if (!fl) try { ban = (u.n && typeof g45VisuelCache === 'function' && g45VisuelCache(u.n)) || (u.n && typeof _g45ClubVis === 'function' && _g45ClubVis(u)) || ''; } catch (e) {}
+    if (!fl) try { ban = (u.n && typeof g45VisuelCache === 'function' && g45VisuelCache(u.n, u)) || (u.n && typeof _g45ClubVis === 'function' && _g45ClubVis(u)) || ''; } catch (e) {}
     var bande = (fl || ban) ? 'display:inline-block;background:rgba(11,16,29,.62);border-radius:12px;padding:4px 14px;' : '';
     var fondH = fl ? 'radial-gradient(ellipse at center,#24345e 0%,#141b2e 70%)' : (ban ? '#141b2e' : 'linear-gradient(160deg,' + c1 + ',' + c2 + ')');
     var h = '<div style="background:' + fondH + ';border-radius:0 0 26px 26px;padding:12px 14px 18px;text-align:center;position:relative;overflow:hidden;color:#fff;isolation:isolate;">'
@@ -94567,7 +94579,7 @@ window._g45TicketRemplirCombi = function (o) {
           + '<div style="position:relative;padding:12px;font-size:21px;font-weight:900;font-style:italic;line-height:1.05;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,.6);">' + esc(pre) + '<br>' + esc(ps.join(' ')) + (pos ? '<span style="display:block;font-size:14px;opacity:.9;margin-top:4px;">' + esc(pos) + '</span>' : '') + '</div>'
           + '<div style="position:relative;padding:0 12px 8px;font-size:14px;text-shadow:0 2px 6px rgba(0,0,0,.6);">' + esc(x.m.kl) + '<b style="display:block;font-size:30px;font-style:italic;">' + esc(x.m.kv) + '</b></div>'
           + '<div style="position:relative;display:flex;background:rgba(0,0,0,.4);padding:8px 4px;">' + x.m.st.map(function (s) { return '<div style="flex:1;text-align:center;font-size:13px;">' + esc(s[0]) + '<b style="display:block;font-size:19px;">' + esc(s[1]) + '</b></div>'; }).join('') + '</div></div>';
-      }).join('') + '</div><div style="font-size:13px;color:#c9d3ee;margin:6px 12px 0;">' + (top.length > 1 ? '← glisser pour voir les autres · ' : '') + 'saison ' + esc(D.saison) + '</div>';
+      }).join('') + '</div><div style="font-size:13px;color:#c9d3ee;margin:6px 12px 0;">' + /* 20261130q : « glisser pour voir les autres » retiré (Antoine) */ 'Saison ' + esc(D.saison) + '</div>';
     }
     if (R.length) {
       var MI = {}; MJ.forEach(function (x) { MI[x.id] = x; });
