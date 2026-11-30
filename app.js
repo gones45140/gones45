@@ -80955,7 +80955,15 @@ window._G45_PAL_COUL = ['#1ed760', '#8fdc4a', '#f5c542', '#ffa53a', '#ff7a3a', '
       at = Math.max(at, R.at || 0);
       var pa = window._g45PalCarte(R.tot, u, k[0]);
       h += '<div>📊 ' + k[1] + ' pire série ' + R.p.map(function (v) { return '<span style="color:' + col(v) + ';">' + v + '</span>'; }).join(' · ') + (R.px || []).map(function (v) { return ' · <span style="color:#7d89a8;text-decoration:line-through;">' + v + '</span>'; }).join('')   /* 20261110b : saisons mises de côté */
-        + ' → <b>' + pa.p + ' palier' + (pa.p > 1 ? 's' : '') + ' ' + pa.ico + '</b>' + (pa.mise != null ? ' <span style="font-weight:400;color:#c9d3ee;">· ' + pa.mise + ' €</span>' : '') + (pa.cum != null ? ' <span style="color:#ffb3b3;">(total misé ' + (Math.round(pa.cum * 100) / 100).toLocaleString('fr-FR') + ' €)</span>' : '') + window._g45SimTxt(R.sim, u) + '</div><!--g45BT:' + k[0] + '-->';   /* 20261105j : place du bouton 🎯 de ce lieu */   /* 20261030d (« rajoute ici aussi le total », Outils → Équipes) */
+        + ' → <b>' + pa.p + ' palier' + (pa.p > 1 ? 's' : '') + ' ' + pa.ico + '</b>' + (pa.mise != null ? ' <span style="font-weight:400;color:#c9d3ee;">· ' + pa.mise + ' €</span>' : '') + (pa.cum != null ? ' <span style="color:#ffb3b3;">(total misé ' + (Math.round(pa.cum * 100) / 100).toLocaleString('fr-FR') + ' €)</span>' : '') + window._g45SimTxt(R.sim, u) + '</div>' + (function () {
+          /* 20261201b (capture carte Hurricanes : « sur mes cartes il faudrait voir la meilleure et la pire série actuelle » → maquette « oui ») :
+             depuis la série gardée R.sq (« 1101… », ordre des matchs, la plus récente à la fin) : 🏆 plus longue suite de ✅ ; 📍 suite en cours. */
+          var q = Array.isArray(R.sq) ? R.sq.map(function (x) { return x ? '1' : '0'; }).join('') : String(R.sq || ''); if (!/^[01]+$/.test(q)) return '';
+          var best = 0, c = 0; for (var i = 0; i < q.length; i++) { c = q[i] === '1' ? c + 1 : 0; if (c > best) best = c; }
+          var der = q[q.length - 1], n = 0; for (var j = q.length - 1; j >= 0 && q[j] === der; j--) n++;
+          return '<div style="background:rgba(10,14,26,.6);border-radius:10px;padding:6px 10px;margin:4px 0 6px;">🏆 ' + k[1] + ' meilleure série : <span style="color:#1ed760;">' + best + ' ✅ d\'affilée</span><br>📍 ' + k[1] + ' en ce moment : '
+            + (der === '1' ? '<span style="color:#1ed760;">' + n + ' ✅ d\'affilée</span>' : '<span style="color:#ff9f43;">' + n + ' ❌ d\'affilée</span>') + '</div>';
+        })() + '<!--g45BT:' + k[0] + '-->';   /* 20261105j : place du bouton 🎯 de ce lieu */   /* 20261030d (« rajoute ici aussi le total », Outils → Équipes) */
     });
     if (!h) return '';
     /* 20261105g (A) : « 🎯 Régler ma mise sur N paliers → P1 = X € » (pire des séries de la carte + 1, entre 6 et 9) */

@@ -1898,6 +1898,11 @@ serveur.listen(0, async () => {
           && /🏠 pire série/.test(H) && /g45SerUne\('Test Avs'/.test(H) && typeof g45SerUne === 'function' && /4 paliers/.test(H) && /3 paliers/.test(H) && bar && _g45SerCombo('victoire ou nul') === 'Victoire' && _g45SerCombo('buteur') === null && /Vainqueur.*équipe Over 2\.5/.test(_g45SerCombo('vainqueur + buts de Dallas plus de 2,5', { sp: 'hockey', lg: 'nhl', id: '1' }, 'Dallas Stars'))
           && /adversaire Under 3\.5/.test(_g45SerCombo('buts de Chicago moins de 3,5', { sp: 'hockey', lg: 'nhl', id: '1' }, 'Dallas Stars'))) || JSON.stringify({ P, L, bar, H: H.replace(/<[^>]+>/g, ' '), d: _g45SerCombo('vainqueur + buts de Dallas plus de 2,5', { sp: 'hockey', lg: 'nhl', id: '1' }, 'Dallas Stars') });
       } catch (e) { o.serie = 'erreur : ' + e.message; }
+      /* 20261201b — 🏆 meilleure série + 📍 en ce moment sur la carte */
+      try {
+        const H2 = _g45UlPsLHtml({ n: 'Test Sq', sport: '🏒', psL: { dom: { t: 'victoire', p: [2, 3], tot: 3, sq: '1111001110100', at: Date.now() } } }).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        o.serSq = (/meilleure série : 4 ✅ d'affilée/.test(H2) && /en ce moment : 2 ❌ d'affilée/.test(H2)) || H2.slice(0, 300);
+      } catch (e) { o.serSq = 'erreur : ' + e.message; }
       /* 20261028k — 🔄 Calculer mes séries : joueurs (NHL + foot) */
       try {
         const lg1 = _g45SerLegsJ('Passeur'), lg2 = _g45SerLegsJ('Victoire Edmonton + Nugent-Hopkins 1 point ou plus'), lg3 = _g45SerLegsJ('Victoire + Over 2.5 + buteur'), lg4 = _g45SerLegsJ('2 tirs cadrés');
@@ -3487,6 +3492,7 @@ serveur.listen(0, async () => {
     ok('Noms Sofascore / Flashscore cachés à l\'écran', r.sansNom === true, r.sansNom);
     ok('🧮 Simulateur de série + seuil 1,50 / 1,60', r.simSerie === true, r.simSerie);
     ok('✏️ Modifier : P2 de la carte + cases remplies en vert', r.ufP2 === true, r.ufP2);
+    ok('🏆 Meilleure série + 📍 en ce moment sur la carte', r.serSq === true, r.serSq);
     ok('Fiche : filtre Lieu + Types en entier colorés', r.lieuF === true, r.lieuF);
     ok('🏉 Critères rugby : phases finales reconnues (Compétition)', r.rgPo === true, r.rgPo);
     ok('Critères : sélecteurs redessinés dans la zone visible', r.crVis === true, r.crVis);
