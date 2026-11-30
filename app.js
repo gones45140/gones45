@@ -17883,8 +17883,9 @@ function sortSquad(uid, col) {
    avec le meme algorithme, et remplacer les deux constantes.
    RAPPEL : c'est un masquage d'interface, pas un verrou (gones45_admin='1'
    reste posable a la main dans la console). */
-var G45_ADMIN_SEL  = '0c1265400d9f69cdc6965485a63d9079';
-var G45_ADMIN_HASH = '97af2fe8e8a17138c12dbcb9e45e2051f784bc3b8c3909c950ef9adb6a1de13f';
+/* 20261130v : code admin oublié → nouveau code choisi par Antoine ; empreinte (sel + PBKDF2) calculée dans SA console, le code n'est passé nulle part. */
+var G45_ADMIN_SEL  = '9fd7fefa3ee7530cf302314467a4e578';
+var G45_ADMIN_HASH = 'b84d0fa3b20a32b81a6b7664e5c47822ec2cac6d6608142bfccd352c3cc5f98e';
 var G45_ADMIN_ITER = 600000;
 
 /* Purge de l'ancienne copie en clair laissee par les versions precedentes. */
