@@ -94727,7 +94727,11 @@ window._g45TicketRemplirCombi = function (o) {
       + 'body{font-weight:700;}'
       + '.itab{font-size:14px;font-weight:800;}'
       + '.kpi-l{font-size:13px;font-weight:800;letter-spacing:.3px;}'
-      + '.kpi-v{font-size:24px;font-weight:900;}';
+      + '.kpi-v{font-size:24px;font-weight:900;}'
+      /* 20261130t (capture PC : menu de gauche Mur / Pari / Cockpit… encore petit et fin) : boutons du menu en gras 800 partout ; sur PC
+         (menu latéral, ≥ 1100 px) 15 px. Barre du bas du téléphone : taille gardée (6 boutons sur 412 px), seulement en gras. */
+      + '.ni{font-weight:800;color:#e6ecf5;}'
+      + '@media(min-width:1100px){.ni{font-size:15px;}}';
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
