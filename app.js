@@ -3328,6 +3328,9 @@ function render(){
           +'pointer-events:none;">'
           +'<div style="position:absolute;inset:0;pointer-events:none;'
           +'background:rgba(10,14,26,'+_vl+');"></div>';
+        /* 20261130o (capture carte Shiffrin en Bannières sur PC : on ne voyait que les lunettes et le dossard ; choix 2 d'Antoine) :
+           photo Commons EN HAUTEUR (vérifié au chargement) → plus de débord -25 % / 150 %, cadrée vers le HAUT (visage) comme la tuile ; photos en largeur (PSG, France) inchangées. */
+        if(/upload\.wikimedia\.org\/wikipedia\/commons\/.+\.jpe?g/i.test(_vis)) _couche=_couche.replace('<img ','<img onload="if(this.naturalWidth<this.naturalHeight){this.style.top=\'0\';this.style.height=\'100%\';this.style.objectPosition=\'center 14%\';}" ');
         /* 20261002f — LOGO PERSO D'UN CLUB DE BASKET (ASVEL, Euroleague) : images/equipes/asvel.png est un logo CARRE
            blanc ; en plein cadre (cover, 150 %) on n'en voyait qu'une tranche. Pose en FILIGRANE centre, entier. */
         if(_fl || (/\ud83c\udfc0|🏀/.test(u.sport||'') && /images\/(equipes|joueurs)\//.test(_vis))){
@@ -11813,6 +11816,9 @@ function render(){
           +'pointer-events:none;">'
           +'<div style="position:absolute;inset:0;pointer-events:none;'
           +'background:rgba(10,14,26,'+_vl+');"></div>';
+        /* 20261130o (capture carte Shiffrin en Bannières sur PC : on ne voyait que les lunettes et le dossard ; choix 2 d'Antoine) :
+           photo Commons EN HAUTEUR (vérifié au chargement) → plus de débord -25 % / 150 %, cadrée vers le HAUT (visage) comme la tuile ; photos en largeur (PSG, France) inchangées. */
+        if(/upload\.wikimedia\.org\/wikipedia\/commons\/.+\.jpe?g/i.test(_vis)) _couche=_couche.replace('<img ','<img onload="if(this.naturalWidth<this.naturalHeight){this.style.top=\'0\';this.style.height=\'100%\';this.style.objectPosition=\'center 14%\';}" ');
         /* 20261002f — LOGO PERSO D'UN CLUB DE BASKET (ASVEL, Euroleague) : images/equipes/asvel.png est un logo CARRE
            blanc ; en plein cadre (cover, 150 %) on n'en voyait qu'une tranche. Pose en FILIGRANE centre, entier. */
         if(_fl || (/\ud83c\udfc0|🏀/.test(u.sport||'') && /images\/(equipes|joueurs)\//.test(_vis))){
