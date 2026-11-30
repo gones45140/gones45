@@ -2089,10 +2089,10 @@ serveur.listen(0, async () => {
       /* 20261130w — 🧮 simulateur de série + seuil de la formule (1,50 par défaut, 1,60 en mode lissé) */
       try {
         const S1 = window._g45SimSerie(5, 1.5, 1.5, 4), S2 = window._g45SimSerie(5, 1.5, 1.6, 4), d0 = window._g45Seuil();
-        state.seuil160 = 1; const d1 = window._g45Seuil(); delete state.seuil160;
+        state.seuil160 = 1; const d1 = window._g45Seuil(), dA = window._g45Seuil({ seuil: 'a' }), dG = window._g45Seuil({}); delete state.seuil160; const dL = window._g45Seuil({ seuil: 'l' });
         showTab('t-calc', document.querySelector('.ni[onclick*="t-calc"]')); swCalc('sim'); await new Promise(r => setTimeout(r, 50));
         const z = document.getElementById('calc-sim'), txt = (z && z.textContent || '').replace(/\s/g, '');
-        o.simSerie = (JSON.stringify(S1) === '[5,12.5,37.5,112.5]' && JSON.stringify(S2) === '[5,20,80,320]' && d0 === 1.5 && d1 === 1.6 && z.style.display === 'block' && /Simulateurdesérie/.test(txt) && /P9/.test(txt)) || JSON.stringify({ S1, S2, d0, d1, v: z && z.style.display, t: txt.slice(0, 120) });
+        o.simSerie = (JSON.stringify(S1) === '[5,12.5,37.5,112.5]' && JSON.stringify(S2) === '[5,20,80,320]' && d0 === 1.5 && d1 === 1.6 && dA === 1.5 && dG === 1.6 && dL === 1.6 && typeof window.g45CarteSeuil === 'function' && z.style.display === 'block' && /Simulateurdesérie/.test(txt) && /P9/.test(txt)) || JSON.stringify({ S1, S2, d0, d1, v: z && z.style.display, t: txt.slice(0, 120) });
         swCalc('sb'); showTab('t-dash', document.querySelector('.ni[onclick*="t-dash"]'));
       } catch (e) { o.simSerie = 'erreur : ' + e.message; }
       /* 20261130u — noms Sofascore / Flashscore cachés à l'écran (adresses intactes) */

@@ -28,7 +28,9 @@
    (+1,25 € pour 5 €) alors qu'à 1,49 la formule × (1 ÷ (cote − 1) + 2) rapporte bien plus (simulations d'Antoine : +785 € contre +50 €).
    state.seuil160 = 1 → la formule s'applique jusqu'à 1,60 (exclu), × 2,5 / × 3 à partir de 1,60 ; sinon (défaut) seuil 1,50 comme avant.
    Utilisé par 🚀 Engager (monMise), 📉 (cbMise), « Si tu l'avais joué en… » (simCalc), simulation 📉, Mes grilles, 🧮 Simulateur de série. */
-window._g45Seuil = function () { try { return (typeof state !== 'undefined' && state && state.seuil160) ? 1.6 : 1.5; } catch (e) { return 1.5; } };
+/* 20261130x (« d'ailleurs il pourra être choisi par carte » → maquette « oui ») : u.seuil 'l' = 🆕 lissé (1,60) / 'a' = 🚀 aujourd'hui (1,50) pour
+   CETTE carte ; absent = ⚙️ général (state.seuil160). */
+window._g45Seuil = function (u) { try { if (u && u.seuil === 'l') return 1.6; if (u && u.seuil === 'a') return 1.5; return (typeof state !== 'undefined' && state && state.seuil160) ? 1.6 : 1.5; } catch (e) { return 1.5; } };
 window._g45CoteBasse = function (h) { var c = parseFloat(String((h && (h.coteB || h.cote)) || '').replace(',', '.')); return c > 1 && c < 1.5; };
 function _g45EstCk(h){ if(!h) return false; var m=(typeof window!=='undefined'&&window._g45BilMeth)||'mont'; if(m==='tout') return !!h.isS||!!h.meth; if(m==='mont') return !!h.isS; if(m==='mb') return !!h.isS&&window._g45CoteBasse(h); if(m==='mh') return !!h.isS&&!window._g45CoteBasse(h); return h.meth===m; }
 /* 20261105a : vrai si le monde du Cockpit est COUPÉ (critères : on cache paliers / mise max / ⭐). */
@@ -3451,7 +3453,7 @@ function render(){
           +'background:linear-gradient(90deg,rgba(8,11,20,.74) 0%,rgba(8,11,20,.55) 82%,transparent 100%);'
           +'text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.7);">'
         +'<div style="font-size:12px;font-weight:700;">'+(u.sport||'')+' '+u.n+'</div>'
-        +'<div style="font-size:9px;color:var(--t3);">'+'⭐'.repeat(u.s)+' · '+_g45PalLabel(u)+' · '+pc+'% réussite</div>'
+        +'<div style="font-size:9px;color:var(--t3);">'+'⭐'.repeat(u.s)+' · '+_g45PalLabel(u)+' · '+pc+'% réussite'+(u.seuil==='l'?' · <b style="color:#fff;">🆕 1,60</b>':(u.seuil==='a'?' · <b style="color:#fff;">🚀 1,50</b>':''))+'</div>'   /* 20261130x : pastille du mode de la carte */
         +(u.note?'<div style="font-size:10px;color:var(--a);margin-top:2px;font-style:italic;">📌 '+u.note+'</div>':'')
         +forme
         +serieFeu
@@ -11939,7 +11941,7 @@ function render(){
           +'background:linear-gradient(90deg,rgba(8,11,20,.74) 0%,rgba(8,11,20,.55) 82%,transparent 100%);'
           +'text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.7);">'
         +'<div style="font-size:12px;font-weight:700;">'+(u.sport||'')+' '+u.n+'</div>'
-        +'<div style="font-size:9px;color:var(--t3);">'+'⭐'.repeat(u.s)+' · '+_g45PalLabel(u)+' · '+pc+'% réussite</div>'
+        +'<div style="font-size:9px;color:var(--t3);">'+'⭐'.repeat(u.s)+' · '+_g45PalLabel(u)+' · '+pc+'% réussite'+(u.seuil==='l'?' · <b style="color:#fff;">🆕 1,60</b>':(u.seuil==='a'?' · <b style="color:#fff;">🚀 1,50</b>':''))+'</div>'   /* 20261130x : pastille du mode de la carte */
         +(u.note?'<div style="font-size:10px;color:var(--a);margin-top:2px;font-style:italic;">📌 '+u.note+'</div>':'')
         +forme
         +serieFeu
@@ -77569,7 +77571,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       if (meth === 'cb' || uni) {
         var cC = x.c > 1 ? x.c : cote; if (!uni && cC < 1.2 - 1e-9) return;
         if (cap > 0 && mises[0] > cap + tot + 1e-9) { ruine = { s: x.s, n: det.length }; return; }
-        var mC = i === 0 ? mises[0] : Math.ceil((cC < (window._g45Seuil ? window._g45Seuil() : 1.5) ? prevC * (1 / (cC - 1) + 2) : prevC * (i === 1 ? 2.5 : 3)) * 100 - 1e-6) / 100;   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
+        var mC = i === 0 ? mises[0] : Math.ceil((cC < (window._g45Seuil ? window._g45Seuil(window._g45SeuilU) : 1.5) ? prevC * (1 / (cC - 1) + 2) : prevC * (i === 1 ? 2.5 : 3)) * 100 - 1e-6) / 100;   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
         if (cap > 0 && i > 0 && mC > cap + tot + 1e-9) { P.e++; bo++; bk++; i = 0; eng = 0; prevC = 0; mC = mises[0]; if (det.length) det[det.length - 1].b = 2; }
         var dC = { p: i + 1, m: mC, c: cC, g: 0, b: 0 }; if (mC > max) max = mC;
         if (x.ok) { var gC = mC * (cC - 1); P.ok++; P.bo += gC; tot += gC; if (eng > 0) dC.ser = gC - eng; i = 0; eng = 0; prevC = 0; dC.g = gC; }
@@ -77600,7 +77602,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (typeof sq === 'string') sq = sq.split('').map(function (x) { return x === '1'; });   /* 20261102q : série gardée en texte « 1101… » */
     if (!sq || !sq.length) return null;
     var M = (u && u.s != null && typeof STRATS !== 'undefined' && _g45Grille(u)) || (typeof STRATS !== 'undefined' && (STRATS[(typeof _g45PalEt === 'function') ? _g45PalEt() : '1'] || STRATS['1'])) || [1, 2, 6, 18, 54, 162, 486, 1458];
-    var c = (u && u.ck > 1) ? u.ck : ckCote(), R = simCalc(sq.map(function (ok) { return { s: '', ok: !!ok }; }), M, c, capT());   /* 20261104b : + capital */
+    var c = (u && u.ck > 1) ? u.ck : ckCote(); window._g45SeuilU = u; var R; try { R = simCalc(sq.map(function (ok) { return { s: '', ok: !!ok }; }), M, c, capT()); } finally { window._g45SeuilU = null; }   /* 20261130x : mode de la carte */   /* 20261104b : + capital */
     return { e: Math.round(R.tot), bo: R.bo, c: c };
   }
   function sqDe(c, ms) { return jFiltre(c, ms).filter(function (m) { return valeur(c, m).n > 0; }).map(function (m) { var v = valeur(c, m); return v.ok * 2 >= v.n; }); }
@@ -89439,7 +89441,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
      PAR CARTE u.cbR : 's' 🛡️ (par défaut) = mise d'avant × 2,5 au P2 puis × 3 (à 1,50 : +2,50 € par série gagnée) ; 'a' 🔥 = pertes × 3 (l'ancienne). */
   var cbR = function (u) { return u && u.cbR === 'a' ? 'a' : 's'; };
   var cbMise = function (u, k, c) { if (cbSaute(u, c)) return 0; var st = cbSt(u, k); if (st.p <= 1) return Math.round(cbP1(u) * 100) / 100; if (!(c > 1)) return 0;
-    return Math.ceil((c < (window._g45Seuil ? window._g45Seuil() : 1.5) ? st.prev * (1 / (c - 1) + 2) : (cbR(u) === 'a' ? st.per * 3 : st.prev * (st.p === 2 ? 2.5 : 3))) * 100 - 1e-6) / 100; };   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
+    return Math.ceil((c < (window._g45Seuil ? window._g45Seuil(u) : 1.5) ? st.prev * (1 / (c - 1) + 2) : (cbR(u) === 'a' ? st.per * 3 : st.prev * (st.p === 2 ? 2.5 : 3))) * 100 - 1e-6) / 100; };   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
   /* part de BK couverte par N paliers (règle à 1,50+) : 🔥 4^(N−1) ; 🛡️ 1 + 2,5 × (3^(N−1) − 1) / 2 */
   var cbDiv = function (u, n) { return cbR(u) === 'a' ? Math.pow(4, n - 1) : 1 + 2.5 * (Math.pow(3, n - 1) - 1) / 2; };
   var cbAvance = function (u, k, mise, gagne) { u.lcb = u.lcb || {}; var st = cbSt(u, k);
@@ -89460,7 +89462,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     if (mg) L = L.filter(function (b) { return (+b.id || 0) > (mg.t || 0); });   /* 20261122w : série 📉 reprise → ses pertes + les pertes 🚀 depuis */
     if (mg ? L.length < p - mg.p : (L.length < p - 1 || !L.length)) return 0;
     var prev = L.length ? parseFloat(L[0].m) || 0 : (+mg.prev || 0), per = L.reduce(function (a, b) { return a + (parseFloat(b.m) || 0); }, mg ? (+mg.per || 0) : 0); if (!(prev > 0)) return 0;
-    return Math.ceil((c < (window._g45Seuil ? window._g45Seuil() : 1.5) ? prev * (1 / (c - 1) + 2) : (cbR(u) === 'a' ? per * 3 : prev * (p === 2 ? 2.5 : 3))) * 100 - 1e-6) / 100;   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
+    return Math.ceil((c < (window._g45Seuil ? window._g45Seuil(u) : 1.5) ? prev * (1 / (c - 1) + 2) : (cbR(u) === 'a' ? per * 3 : prev * (p === 2 ? 2.5 : 3))) * 100 - 1e-6) / 100;   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
   };
   window._g45MonMise = monMise;   /* tests */
   /* 20261122x (maquette « Cote 1,42 → 📉 sous 1,50 · mise … / Cote 1,65 → 🚀 1,50 et + ») : étiquette sous la mise du formulaire 🚀 Engager */
@@ -89469,10 +89471,19 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     var c = cbCote(), on = meth() === 'mont' && c > 1;
     if (!on) { if (z) z.remove(); return; }
     if (!z) { z = document.createElement('div'); z.id = 'g45-mon-tag'; z.style.cssText = 'font-size:14px;font-weight:800;margin-top:4px;'; (mi.parentNode || mi).appendChild(z); }
-    var _se = (window._g45Seuil ? window._g45Seuil() : 1.5), b = c < _se, t = (b ? '📉 sous ' + String(_se.toFixed(2)).replace('.', ',') : '🚀 ' + String(_se.toFixed(2)).replace('.', ',') + ' et +') + ' · cote ' + String(c).replace('.', ',');
-    if (z.textContent !== t) { z.textContent = t; z.style.color = b ? '#ff9f43' : '#6d9dff'; }
+    var _cu = null; try { _cu = carte(); } catch (e) {} var _se = (window._g45Seuil ? window._g45Seuil(_cu) : 1.5), b = c < _se, t = (b ? '📉 sous ' + String(_se.toFixed(2)).replace('.', ',') : '🚀 ' + String(_se.toFixed(2)).replace('.', ',') + ' et +') + ' · cote ' + String(c).replace('.', ',');
+    /* 20261130x : mode de CETTE carte (⚙️ général / 🚀 aujourd'hui / 🆕 lissé) sous l'étiquette — en mode unique seulement */
+    var md = (_cu && _cu.seuil) || 'g', gen = (typeof state !== 'undefined' && state && state.seuil160) ? 'lissé' : 'aujourd\'hui';
+    var bt = function (v, tx) { var on = md === v; return '<button type="button" onclick="g45CarteSeuil(\'' + v + '\')" style="cursor:pointer;margin:0 6px 6px 0;padding:6px 10px;border-radius:10px;font-size:14px;font-weight:800;color:#fff;border:2px solid ' + (on ? '#1ed760' : '#6d9dff') + ';background:' + (on ? '#14532d' : '#16213f') + ';">' + tx + '</button>'; };
+    var H = '<div style="color:' + (b ? '#ff9f43' : '#6d9dff') + ';">' + t + '</div>'
+      + ((_cu && typeof state !== 'undefined' && state && state.mode1) ? '<div style="color:#fff;font-size:14px;margin:6px 0 4px;">📐 Mode de cette carte</div>' + bt('g', '⚙️ Général (' + gen + ')') + bt('a', '🚀 Aujourd\'hui · sous 1,50') + bt('l', '🆕 Lissé · jusqu\'à 1,60') : '');
+    if (z.innerHTML !== H) { z.innerHTML = H; z.style.color = ''; }
   };
   window._g45MonTag = monTag;   /* tests */
+  window.g45CarteSeuil = function (v) { var u = null; try { u = carte(); } catch (e) {} if (!u) return;
+    if (v === 'l' || v === 'a') u.seuil = v; else delete u.seuil;
+    try { save(); } catch (e) {} var mi = $('c-mise'); if (mi) mi._g45Man = false;
+    try { var v2 = monMise(u, cle(), cbCote()); if (v2 && mi) mi.value = v2; } catch (e) {} try { monTag(); } catch (e) {} try { if (typeof render === 'function') render(); } catch (e) {} };
   window._g45CbMeth = { mise: cbMise, avance: cbAvance, st: cbSt, saute: cbSaute, stop: cbStop };   /* tests ; 20261121f : stop pour Prochaines 24 h */
   /* la mise dépend de la cote : on recalcule quand la cote du ticket change (renderMmCote = cote combinée / cote réelle) */
   try { if (typeof renderMmCote === 'function' && !renderMmCote._cb) { var _rmc0 = renderMmCote; renderMmCote = window.renderMmCote = function () { var r = _rmc0.apply(this, arguments);
