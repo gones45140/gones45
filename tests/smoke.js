@@ -2080,6 +2080,16 @@ serveur.listen(0, async () => {
           && /Bénéfice\+10,00€/.test(G) && /TestStars›?🏠1\/1100%\+10,00€📌🏠vainqueur1\/1100%·\+10,00€/.test(G) && D.nt && D.nt['Test Stars'] === '🏠 vainqueur' && /g45CkFicheDist/.test(document.getElementById('t-tend').innerHTML + G0) && p1ok && suivOk && F.vis === 'block' && /TestStars/.test(F.hero.replace(/\s/g, '')) && /\+10/.test(F.bil) && F.same && F.tend === 'none' && F.live === 'none' && F.types !== 'none' && back === 'block') || JSON.stringify({ gs: typeof Gs !== 'undefined' ? [Gs.slice(0, 300), Gs2.slice(0, 300)] : 0, p1: typeof Gp !== 'undefined' ? Gp.slice(0, 500) : 0, g0: (typeof G0 !== 'undefined' ? G0.match(/Par carte.{0,400}/) : 0), F: typeof F !== 'undefined' ? Object.assign({}, F, { hero: F.hero.slice(0, 80), bil: F.bil.slice(0, 80) }) : 0, back: typeof back !== 'undefined' ? back : 0, G: G.slice(0, 200) });
         state.ckOn = true;
       } catch (e) { o.ckPub = 'erreur : ' + e.message; }
+      /* 20261130m — ← Retour de la fiche : revient sur l'onglet de départ (Mur), plus sur Pari → Bilan */
+      try {
+        const u0 = state.u; state.u = [{ n: 'Test Retour', sport: '⚽', color: '#004170', s: 5, l: 1 }].concat(u0 || []);
+        showTab('t-dash', document.querySelector('.ni[onclick*="t-dash"]'));
+        openClubFromDash('Test Retour'); await new Promise(r => setTimeout(r, 200));
+        const ouv = document.getElementById('detail').style.display, bil = document.getElementById('t-bilan').style.display;
+        closeClub(); const dash = document.getElementById('t-dash').style.display, bil2 = document.getElementById('t-bilan').style.display;
+        state.u = u0;
+        o.ficheRetour = (ouv === 'block' && bil === 'none' && dash === 'block' && bil2 === 'none') || JSON.stringify({ ouv, bil, dash, bil2 });
+      } catch (e) { o.ficheRetour = 'erreur : ' + e.message; }
       /* 20261029i / j — fiche d'une carte : filtre Lieu + Types en entier et colorés */
       try {
         const u0 = state.u, a0 = state.a;
@@ -3440,6 +3450,7 @@ serveur.listen(0, async () => {
     ok('🏁 Duos NHL / NBA (Jouable en Cockpit)', r.duos === true, r.duos);
     ok('🔍 Recherche + puces dans 🃏 Mes cartes', r.mcRech === true, r.mcRech);
     ok('🏁 Cockpit BET45 publié (gones) et lu sur bet45', r.ckPub === true, r.ckPub);
+    ok('← Retour de la fiche : revient au Mur (pas Pari → Bilan)', r.ficheRetour === true, r.ficheRetour);
     ok('Fiche : filtre Lieu + Types en entier colorés', r.lieuF === true, r.lieuF);
     ok('🏉 Critères rugby : phases finales reconnues (Compétition)', r.rgPo === true, r.rgPo);
     ok('Critères : sélecteurs redessinés dans la zone visible', r.crVis === true, r.crVis);

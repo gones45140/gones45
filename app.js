@@ -93018,7 +93018,7 @@ setTimeout(_g45PhEspRemplir, 8000);
   function fermer() {
     var f = false; MOD.forEach(function (id) { var e = document.getElementById(id); if (vis(e)) { e.style.display = 'none'; f = true; } });
     if (f) return true;
-    var d = document.getElementById('detail'); if (vis(d) && cur && typeof st0 === 'function') { nav = true; try { st0(cur, btnDe(cur)); } catch (x) {} nav = false; return true; }
+    var d = document.getElementById('detail'); if (vis(d) && cur && typeof st0 === 'function') { nav = true; try { if (typeof window.closeClub === 'function') window.closeClub(); else st0(cur, btnDe(cur)); } catch (x) {} nav = false; cur = tabVisible() || cur; return true; }   /* 20261130m : comme « ← Retour » (onglet d'origine) */
     return false;
   }
   function btnDe(id) { try { return document.querySelector('.ni[onclick*="\'' + id + '\'"]'); } catch (e) { return null; } }
@@ -94616,4 +94616,60 @@ window._g45TicketRemplirCombi = function (o) {
     for (var k in o) { try { openClub[k] = o[k]; } catch (e) {} }
     openClub._g45Fh = true;
   }
+})();
+
+/* ═══ 20261130m — ← RETOUR DE LA FICHE D'ÉQUIPE (Antoine, captures fiche PSG puis Pari → Bilan : « pourquoi quand je fais retour je
+   tombe sur cette page ») : POURQUOI — à l'origine la fiche (#detail) s'ouvrait DANS l'onglet #t-bilan (alors la liste des équipes) ;
+   openClubFromDash / l'ouverture depuis Compétitions basculent d'abord sur t-bilan, et closeClub ré-affiche toujours t-bilan. Or
+   t-bilan est devenu Pari → Bilan → Retour y menait quel que soit l'écran de départ (Mur, Compétitions, Outils…).
+   Correctif : on note l'onglet VISIBLE juste avant l'ouverture (avant le passage forcé par t-bilan) + la position de défilement ;
+   au Retour, on revient sur cet onglet. Cockpit (g45-fiche-ck) : son propre retour vers Tendances est laissé tel quel.
+   Le retour du navigateur / Android passe aussi par closeClub (bloc 20261123m). ═══ */
+(function () {
+  var avant = null, orig = null;
+  function vis(e) { return !!(e && e.style.display !== 'none' && e.getClientRects().length); }
+  function tabVisible() { var t = null; document.querySelectorAll('.tab').forEach(function (x) { if (!t && x.id && vis(x)) t = x.id; }); return t; }
+  function btnDe(id) { try { return document.querySelector('.ni[onclick*="\'' + id + '\'"]'); } catch (e) { return null; } }
+  var st0 = window.showTab;
+  if (typeof st0 === 'function' && !st0._g45Orig) {
+    var st = function (id) {
+      try { if (id === 't-bilan' && !vis(document.getElementById('detail'))) { var v = tabVisible(); if (v && v !== 't-bilan') avant = { id: v, y: window.scrollY || 0, t: Date.now() }; } } catch (e) {}
+      return st0.apply(this, arguments);
+    };
+    for (var k in st0) { try { st[k] = st0[k]; } catch (e) {} }
+    st._g45Orig = true; window.showTab = st; try { showTab = st; } catch (e) {}
+  }
+  var oc = window.openClub;
+  if (typeof oc === 'function' && !oc._g45Orig) {
+    var f = function () {
+      try {
+        if (!vis(document.getElementById('detail'))) {
+          var v = tabVisible();
+          if (v === 't-bilan' && avant && Date.now() - avant.t < 3000) orig = { id: avant.id, y: avant.y };
+          else orig = v ? { id: v, y: window.scrollY || 0 } : null;
+          avant = null;
+        }
+      } catch (e) {}
+      return oc.apply(this, arguments);
+    };
+    for (var k2 in oc) { try { f[k2] = oc[k2]; } catch (e) {} }
+    f._g45Orig = true; window.openClub = f; try { openClub = f; } catch (e) {}
+  }
+  var cc = window.closeClub;
+  if (typeof cc === 'function' && !cc._g45Orig) {
+    var g = function () {
+      var ck = document.body.classList.contains('g45-fiche-ck'), o = orig; orig = null;
+      var r = cc.apply(this, arguments);
+      try {
+        if (!ck && o && o.id && o.id !== 't-bilan' && document.getElementById(o.id)) {
+          window.showTab(o.id, btnDe(o.id));
+          setTimeout(function () { try { window.scrollTo(0, o.y || 0); } catch (e) {} }, 60);
+        }
+      } catch (e) {}
+      return r;
+    };
+    for (var k3 in cc) { try { g[k3] = cc[k3]; } catch (e) {} }
+    g._g45Orig = true; window.closeClub = g; try { closeClub = g; } catch (e) {}
+  }
+  window._g45FicheOrig = function () { return orig; };   /* tests */
 })();
