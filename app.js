@@ -79963,6 +79963,9 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
        droite comme les autres. France ⚽ exclue (bannière avec Griezmann refusée le 17/10, photo à choisir par Antoine). */
     try { if (window._g45FondLogo && window._g45FondLogo(n, u) && _g45SgNorm(n) !== 'france') {
       var bF = (typeof _g45FanLire === 'function' && _g45FanLire(n)) || (typeof _g45BanArch === 'function' && _g45BanArch(n)) || ''; if (bF) vis = bF; } } catch (e) {}
+    /* 20261130d (« France foot tu as pas plus récent, 2018 ») : photo choisie par Antoine sur Wikimedia Commons (libre) = XI de départ
+       France – Sénégal, 16 juin 2026 (miniature 1280 px) ; carte ⚽ seulement (la carte 🏉 porte le même nom). */
+    try { if (_g45SgNorm(n) === 'france' && !/🏉/.test(u.sport || '')) vis = 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/France_Starting_XI_France_v_Senegal_16_June_2026-308.jpg/1280px-France_Starting_XI_France_v_Senegal_16_June_2026-308.jpg'; } catch (e) {}
     try { var spJ = (typeof g45SportDe === 'function' ? g45SportDe(u) : '') || ''; jv = (spJ && spJ !== 'soccer' ? _g45JoueurVisLire(n, spJ) : null) || _g45JoueurVisLire(n); } catch (e) {}
     /* 20261120g (capture Cockpit Aujourd'hui : cartes joueurs sur fond bleu « la bannière du club en gardant la photo du joueur ? » → vraie maquette
        Jarvis / Carolina → « oui ») : carte JOUEUR → bannière de SON CLUB (🏟️ de la carte, sinon carte d'équipe du mur au nom proche) avant son
