@@ -3320,7 +3320,7 @@ function render(){
       }
       if(_clubV && !_vis){ _jCut=_couche; _vis=_clubV; }   /* 20261120j : la photo est remise par-dessus la bannière plus bas ; 20261120q : bannière posée MÊME sans photo */
       /* 20261016x (Canucks : bannière TheSportsDB illisible, choix 1 d'Antoine) : club listé dans window._G45_FOND_LOGO → LOGO entier au centre. */
-      var _fl=false; try{ if(window._g45FondLogo && window._g45FondLogo(u.n)){ var _flv=window._G45_FOND_LOGO[_g45SgNorm(u.n)], _flu=(typeof _flv==='string'?_flv:'')||((typeof g45LogoUrlDe==='function')?g45LogoUrlDe(u.n):'')||u.logoUrl||''; if(_flu){ _vis=_flu; _fl=true; } } }catch(e){}
+      var _fl=false; try{ if(window._g45FondLogo && window._g45FondLogo(u.n, u)){ var _flv=(window._g45FondVal?window._g45FondVal(u):window._G45_FOND_LOGO[_g45SgNorm(u.n)]), _flu=(typeof _flv==='string'?_flv:'')||((typeof g45LogoUrlDe==='function')?g45LogoUrlDe(u.n):'')||u.logoUrl||''; if(_flu){ _vis=_flu; _fl=true; } } }catch(e){}
       if(_vis){
         var _vl=(typeof _G45_FOND_NIV!=='undefined')?_G45_FOND_NIV.voileVis:0.30;
         _couche='<img src="'+_vis+'" alt="" loading="lazy" onerror="this.style.display=\'none\'" '
@@ -11805,7 +11805,7 @@ function render(){
       }
       if(_clubV && !_vis){ _jCut=_couche; _vis=_clubV; }   /* 20261120j : la photo est remise par-dessus la bannière plus bas ; 20261120q : bannière posée MÊME sans photo */
       /* 20261016x (Canucks : bannière TheSportsDB illisible, choix 1 d'Antoine) : club listé dans window._G45_FOND_LOGO → LOGO entier au centre. */
-      var _fl=false; try{ if(window._g45FondLogo && window._g45FondLogo(u.n)){ var _flv=window._G45_FOND_LOGO[_g45SgNorm(u.n)], _flu=(typeof _flv==='string'?_flv:'')||((typeof g45LogoUrlDe==='function')?g45LogoUrlDe(u.n):'')||u.logoUrl||''; if(_flu){ _vis=_flu; _fl=true; } } }catch(e){}
+      var _fl=false; try{ if(window._g45FondLogo && window._g45FondLogo(u.n, u)){ var _flv=(window._g45FondVal?window._g45FondVal(u):window._G45_FOND_LOGO[_g45SgNorm(u.n)]), _flu=(typeof _flv==='string'?_flv:'')||((typeof g45LogoUrlDe==='function')?g45LogoUrlDe(u.n):'')||u.logoUrl||''; if(_flu){ _vis=_flu; _fl=true; } } }catch(e){}
       if(_vis){
         var _vl=(typeof _G45_FOND_NIV!=='undefined')?_G45_FOND_NIV.voileVis:0.30;
         _couche='<img src="'+_vis+'" alt="" loading="lazy" onerror="this.style.display=\'none\'" '
@@ -58962,10 +58962,14 @@ window.g45FondSolo = g45FondSolo;
 /* Visuel d'un club LU DANS LE CACHE seulement : aucune recherche declenchee au
    rendu, sinon afficher le mur partirait en rafale vers TheSportsDB. Le cache
    se remplit par les autres vues. */
+/* 20261130c (carte Shiffrin sans image : « pas moyen de trouver une image de ski alpin ? » ; SONDÉ PAR ANTOINE : API Wikipédia pageimages
+   Mikaela_Shiffrin → Commons « Mikaela_Shiffrin_Méribel_2023.jpg », photo libre) : visuels FIXES par nom normalisé, après l'image perso. */
+window._G45_VIS_FIXE = { shiffrin: 'https://upload.wikimedia.org/wikipedia/commons/8/81/Mikaela_Shiffrin_M%C3%A9ribel_2023.jpg', mikaelashiffrin: 'https://upload.wikimedia.org/wikipedia/commons/8/81/Mikaela_Shiffrin_M%C3%A9ribel_2023.jpg' };
 function g45VisuelCache(nom) {
   try {
     if (!nom) return '';
     return (typeof _g45ImgPersoLire === 'function' ? (_g45ImgPersoLire(nom) || '') : '')
+        || (window._G45_VIS_FIXE[_g45SgNorm(nom)] || '')   /* 20261130c */
         || (typeof _g45FanLire === 'function' ? (_g45FanLire(nom) || '') : '')
         || _g45BanArch(nom);   /* 20261120i : archive des bannières (robot gones45-archives) */
   } catch (e) { return ''; }
@@ -79954,6 +79958,11 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var ok = function (x) { return /^https?:|^images\//.test(x || '') ? x : ''; }, vis = '', cut = '', logo = '', jv = null;
     try { vis = (typeof _g45ImgPersoLire === 'function' && _g45ImgPersoLire(n)) || ''; } catch (e) {}
     try { if (!vis && typeof g45VisuelCache === 'function') vis = g45VisuelCache(n) || ''; } catch (e) {}
+    /* 20261130c (captures Cockpit « Par carte » : PSG, Atlético sans photo ; Antoine : « Cockpit pour ceux manquant ») : cartes de la liste
+       « logo au centre » du MUR (_G45_FOND_LOGO) → dans le Cockpit, BANNIÈRE derrière (TheSportsDB gardée / archive des bannières) et logo à
+       droite comme les autres. France ⚽ exclue (bannière avec Griezmann refusée le 17/10, photo à choisir par Antoine). */
+    try { if (window._g45FondLogo && window._g45FondLogo(n, u) && _g45SgNorm(n) !== 'france') {
+      var bF = (typeof _g45FanLire === 'function' && _g45FanLire(n)) || (typeof _g45BanArch === 'function' && _g45BanArch(n)) || ''; if (bF) vis = bF; } } catch (e) {}
     try { var spJ = (typeof g45SportDe === 'function' ? g45SportDe(u) : '') || ''; jv = (spJ && spJ !== 'soccer' ? _g45JoueurVisLire(n, spJ) : null) || _g45JoueurVisLire(n); } catch (e) {}
     /* 20261120g (capture Cockpit Aujourd'hui : cartes joueurs sur fond bleu « la bannière du club en gardant la photo du joueur ? » → vraie maquette
        Jarvis / Carolina → « oui ») : carte JOUEUR → bannière de SON CLUB (🏟️ de la carte, sinon carte d'équipe du mur au nom proche) avant son
@@ -82548,12 +82557,22 @@ window._G45_FOND_LOGO = { vancouvercanucks: 1, parissaintgermain: 1, psg: 1, par
   france: 'https://thumb.wikimedia.org/wikipedia/fr/thumb/a/aa/Logo_%C3%89quipe_France_Football_2026.svg/500px-Logo_%C3%89quipe_France_Football_2026.svg.png',
   /* 20261017c : Stade Toulousain (« et on est bon ») */
   stadetoulousain: 1, toulouse: 1 };   /* 20261017a : Atlético (« l'atm ») */   /* 20261016y : PSG (« c'est moche ») ; 20261016z : Arsenal (« trouver l'intrus » : photo de joueurs au milieu des blasons) */
-window._g45FondLogo = function (nom) {
+window._g45FondLogo = function (nom, u) {
   try {
     var k = (typeof _g45SgNorm === 'function') ? _g45SgNorm(nom) : String(nom || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    /* 20261130c (capture Mur → Rugby : carte 🏉 France avec le COQ de la FFF (foot)) : les cartes ⚽ et 🏉 « France » ont le même nom → la
+       clé « france » (coq foot) répondait aussi pour le rugby. Carte 🏉 d'un PAYS (u passé par le mur) → clé à part « <pays>_r » (écusson
+       Wikipédia « Équipe … de rugby à XV », comme les autres pays). Sans u : comme avant. */
+    if (u && /🏉/.test(u.sport || '') && !/🇦🇺/.test(u.sport || '') && typeof _G45_PAYS !== 'undefined' && _G45_PAYS[k]) {
+      if (window._G45_FOND_LOGO[k + '_r']) return true;
+      return _g45PaysLogo(nom, k, true);
+    }
     if (window._G45_FOND_LOGO[k]) return true;
     return _g45PaysLogo(nom, k);   /* 20261017e : sélections nationales */
   } catch (e) { return false; }
+};
+window._g45FondVal = function (u) {   /* 20261130c : valeur de la liste pour une CARTE (clé rugby à part) */
+  try { var k = _g45SgNorm(u.n || ''); if (/🏉/.test(u.sport || '') && !/🇦🇺/.test(u.sport || '') && typeof _G45_PAYS !== 'undefined' && _G45_PAYS[k]) k += '_r'; return window._G45_FOND_LOGO[k]; } catch (e) { return undefined; }
 };
 /* 20261017e (« logo national pour les pays ») — SÉLECTION NATIONALE au mur (France, Espagne, Brazil…) → écusson de la fédération au centre de la
    carte, comme le coq (20261017d). Source = image de la page Wikipédia fr « Équipe <de/d'/du/des> <pays> de football » (ou « de rugby à XV » pour
@@ -82583,15 +82602,16 @@ var _G45_PAYS = {
   fidji: "des Fidji", fiji: "des Fidji", samoa: "des Samoa", tonga: "des Tonga", georgie: "de Géorgie", georgia: "de Géorgie"
 };
 window._g45PaysEnCours = {};
-function _g45PaysLogo(nom, k) {
+function _g45PaysLogo(nom, k, rugF) {
   var art = _G45_PAYS[k]; if (!art) return false;
-  var u = (state.u || []).filter(function (x) { return x && _g45SgNorm(x.n || '') === k; })[0];
+  var u = (state.u || []).filter(function (x) { return x && _g45SgNorm(x.n || '') === k && (rugF == null || /🏉/.test(x.sport || '') === !!rugF); })[0];
   if (u && u.type === 'joueur') return false;
-  var rug = !!(u && /🏉/.test(u.sport || '') && !/🇦🇺/.test(u.sport || ''));
+  var rug = rugF != null ? !!rugF : !!(u && /🏉/.test(u.sport || '') && !/🇦🇺/.test(u.sport || ''));
+  var kS = rug && rugF ? k + '_r' : k;   /* 20261130c : clé rugby à part quand la carte est connue */
   if (k === 'france' && !rug) return false;   /* coq déjà fixé (20261017d) */
   var ck = 'g45pays1_' + (rug ? 'r_' : 'f_') + k, c = null;
   try { c = JSON.parse(localStorage.getItem(ck) || 'null'); } catch (e) {}
-  if (c && c.u && Date.now() - (c.t || 0) < 30 * 86400000) { window._G45_FOND_LOGO[k] = c.u; return true; }
+  if (c && c.u && Date.now() - (c.t || 0) < 30 * 86400000) { window._G45_FOND_LOGO[kS] = c.u; return true; }
   if (c && !c.u && Date.now() - (c.t || 0) < 7 * 86400000) return false;
   if (window._g45PaysEnCours[ck]) return false;
   window._g45PaysEnCours[ck] = 1;
@@ -82603,7 +82623,7 @@ function _g45PaysLogo(nom, k) {
       var pg = j.query && j.query.pages, url = '';
       if (pg) Object.keys(pg).forEach(function (id) { if (!url && pg[id].thumbnail) url = pg[id].thumbnail.source || ''; });
       try { localStorage.setItem(ck, JSON.stringify({ u: url, t: Date.now() })); } catch (e) {}
-      if (url) { window._G45_FOND_LOGO[k] = url; setTimeout(function () { try { render(); } catch (e) {} }, 50); }
+      if (url) { window._G45_FOND_LOGO[kS] = url; setTimeout(function () { try { render(); } catch (e) {} }, 50); }
     }).catch(function () {});
   return false;
 }

@@ -774,6 +774,13 @@ serveur.listen(0, async () => {
         o.ficheEq = t.every(Boolean) || JSON.stringify(t);
       } catch (e) { o.ficheEq = 'erreur : ' + e.message; }
       try {
+        /* 20261130c : France 🏉 ≠ coq foot ; Shiffrin = photo Wikipédia fixe */
+        const F = window._G45_FOND_LOGO, coq = F.france; F.france_r = 'https://x/ffr.png';
+        const uR = { n: 'France', sport: '🏉' }, uF = { n: 'France', sport: '⚽' };
+        const t = [window._g45FondLogo('France', uR) === true, window._g45FondVal(uR) === 'https://x/ffr.png', window._g45FondVal(uF) === coq, /Shiffrin_M%C3%A9ribel/.test(g45VisuelCache('Shiffrin'))];
+        delete F.france_r; o.fondRg = t.every(Boolean) || JSON.stringify(t);
+      } catch (e) { o.fondRg = 'erreur : ' + e.message; }
+      try {
         /* 20261123i : ticket « Kelce ou Rice » → 2 joueurs (mode ou) ; « A et B » → mode et ; objet testé sans formulaire : découpage seul */
         const o1 = { joueur: 'Travis Kelce ou Rashee Rice' }, o2 = { joueur: 'A Un + B Deux & C Trois' }, o3 = { joueur: 'Kylian Mbappé' };
         _g45TkJoueurs(o1); _g45TkJoueurs(o2); _g45TkJoueurs(o3);
@@ -3187,6 +3194,7 @@ serveur.listen(0, async () => {
     ok('🏀 Gagner un quart-temps (handicap)', r.qgCr === true, r.qgCr);
     ok('🏒 Vidéos des buts NHL', r.nhlVid === true, r.nhlVid);
     ok('🏟️ Nouvelle fiche d\'équipe', r.ficheEq === true, r.ficheEq);
+    ok('🖼️ France 🏉 / Shiffrin', r.fondRg === true, r.fondRg);
     ok('🎫 Ticket « A ou B » → 2 joueurs', r.tkJ2 === true, r.tkJ2);
     ok('👥 Ton pari : historique « A OU / ET B »', r.ficheMulti === true, r.ficheMulti);
     ok('🔄 Séries carte : pari à plusieurs joueurs', r.serMulti === true, r.serMulti);

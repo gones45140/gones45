@@ -1,7 +1,7 @@
 # CLAUDE.md — GONES45 / BET45
 
 Lis ce fichier EN ENTIER avant toute action (il est court exprès). Le détail de tout l'historique est dans HISTORIQUE.md
-(à chercher avec grep, jamais à lire en entier). Mis à jour le 31/10/2026 (version déployée : 20261130b, même app.js sur gones45 et fenotte45).
+(à chercher avec grep, jamais à lire en entier). Mis à jour le 31/10/2026 (version déployée : 20261130c, même app.js sur gones45 et fenotte45).
 
 ## 1. Le projet
 
@@ -166,7 +166,7 @@ PIÈGES À NE JAMAIS OUBLIER :
 - 🏎 20261121a : vérifier le 1er passage du robot f1-traces (hors séance) et le rappel 🔔 au GP du Qatar (FP1 27/11 13:30 UTC).
 - 🎯 Cote estimée foot : « par les buts » (Poisson archives, 20261122m) + « 📚 Calée sur DraftKings » (20261122n, 1N2 + BTS 152 + buts par équipe 253) + Calculatrice Cote juste (20261122u) — à confirmer à l'écran par Antoine.
 - 🚀 MODE UNIQUE 🚀 + 📉 (maquette 21/11) : FAIT 20261122v-x (mise selon la cote, fusion + reprise des séries 📉 state.mode1, pastilles + filtre Bilan) — à confirmer à l'écran par Antoine.
-- 🖼️ BANNIÈRES (30/11, en attente des sondes d'Antoine) : Cockpit « Par carte » → bannière + logo pour PSG, Atletico (archive bannieres.json « Atlético Madrid »), France ⚽ / 🏉 (cartes du _G45_FOND_LOGO) ; Mur France 🏉 = bannière XV de France + logo RUGBY (affiche le coq FFF foot à tort) ; Shiffrin = photo Wikipédia. Liens à ouvrir par Antoine : TheSportsDB searchteams t=France et t=Paris SG, API Wikipédia pageimages Mikaela_Shiffrin.
+- 🖼️ BANNIÈRES : FAIT 20261130c (Cockpit bannière + logo pour les cartes « logo au centre » sauf France ⚽, France 🏉 = écusson rugby, Shiffrin = photo Wikipédia) ; RESTE France ⚽ : Antoine choisit entre 2 fanarts TheSportsDB (hzqkcg1565185909 / vgjt391592038717) ; PSG : recherche « Paris SG » = Torcy → sonder searchteams t=Paris_Saint-Germain.
 - Cédric : toucher 🤍 sur Portugal. Worker : budget `_lourd` 4 → 2 proposé.
 
 ## 8. Façon de travailler en session cloud
