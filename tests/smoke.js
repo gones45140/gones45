@@ -773,6 +773,10 @@ serveur.listen(0, async () => {
         t.push(/1er de l'AFC Ouest/.test(H), /8 V · 3 D/.test(H), /📅 Prochains matchs/.test(H), /⭐ Meneurs/.test(H), /TD à la passe/.test(H) && />22</.test(H), /👥 Effectif/.test(H), /QB #15 · 31 ans/.test(H), !/Autre/.test(H), /1\/2 · <b[^>]*>\+3,00 €/.test(H), /🪜 P2/.test(H));
         /* 20261130n : prochains matchs = nom ENTIER de l'adversaire + 🏠 / ✈️ */
         t.push(!!Mk.F[0] && H.indexOf(Mk.F[0].advN) > 0 && (Mk.F[0].dom ? /🏠 Domicile/ : /✈️ Extérieur/).test(H));
+        /* 20261130p : fiche d'une carte « logo au centre » (France ⚽) → grand blason, plus de fond bleu ; sans bannière → fond couleur */
+        const Hf = T.html({ nom: 'France', u: { n: 'France', sport: '⚽', l: 1 }, sp: 'soccer', lg: 'fifa.world', id: '478', c1: '#1a3c8f', rang: '', bilan: '', P: [], F: [], saison: '2026-27', lgNom: 'UEFA', roster: [], ar: {}, paris: [] });
+        window._g45HfTest = Hf;
+        t.push(!!(window._g45FondLogo && window._g45FondLogo('France', { n: 'France', sport: '⚽' })) ? (/height:150px/.test(Hf) && !/linear-gradient\(160deg,#1a3c8f/.test(Hf)) : true, /linear-gradient\(160deg,#e31837/.test(H) || /<img src="[^"]+" alt="" aria-hidden="true"/.test(H));
         o.ficheEq = t.every(Boolean) || JSON.stringify(t);
       } catch (e) { o.ficheEq = 'erreur : ' + e.message; }
       try {

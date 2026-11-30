@@ -94515,12 +94515,25 @@ window._g45TicketRemplirCombi = function (o) {
     var eur = function (v) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2).replace('.', ',') + ' €'; };
     var note = ''; try { if (u.note && typeof _g45UfDecoupe === 'function') { var Dn = _g45UfDecoupe(u.note), L = []; if (Dn.glob) L.push('🌍 ' + Dn.glob); if (Dn.dom && Dn.ext && Dn.dom === Dn.ext) L.push('🏠/✈️ ' + Dn.dom); else { if (Dn.dom) L.push('🏠 ' + Dn.dom); if (Dn.ext) L.push('✈️ ' + Dn.ext); } note = L.slice(0, 2).map(function (x) { return '📌 ' + esc(x); }).join('<br>'); } } catch (e) {}
     var logo = D.logo ? '<img src="' + esc(D.logo) + '" alt="" style="width:84px;height:84px;object-fit:contain;" onerror="this.replaceWith(document.createTextNode(\'' + esc(init(D.nom)) + '\'))">' : esc(init(D.nom));
-    var h = '<div style="background:linear-gradient(160deg,' + c1 + ',' + c2 + ');border-radius:0 0 26px 26px;padding:12px 14px 18px;text-align:center;position:relative;overflow:hidden;color:#fff;">'
+    /* 20261130p (captures fiche France sur fond bleu + carte France du mur avec le coq FFF : « au lieu d'un fond bleu on pourrait reprendre
+       notre bannière » → maquette « oui ») : carte « logo au centre » (_g45FondLogo, même source que le mur) → fond sombre et ce GRAND
+       blason à la place du rond blanc ; sinon photo de bannière du mur (g45VisuelCache / _g45ClubVis) en fond, assombrie, logo gardé ;
+       rien → fond couleur du club comme avant. Calques en z-index -1 dans un bloc « isolation:isolate » (le contenu reste devant). */
+    var fl = '', ban = '';
+    try { if (u.n && window._g45FondLogo && window._g45FondLogo(u.n, u)) { var fv = window._g45FondVal ? window._g45FondVal(u) : (window._G45_FOND_LOGO || {})[_g45SgNorm(u.n)]; fl = (typeof fv === 'string' ? fv : '') || (typeof g45LogoUrlDe === 'function' ? g45LogoUrlDe(u.n) : '') || u.logoUrl || ''; } } catch (e) {}
+    if (!fl) try { ban = (u.n && typeof g45VisuelCache === 'function' && g45VisuelCache(u.n)) || (u.n && typeof _g45ClubVis === 'function' && _g45ClubVis(u)) || ''; } catch (e) {}
+    var bande = (fl || ban) ? 'display:inline-block;background:rgba(11,16,29,.62);border-radius:12px;padding:4px 14px;' : '';
+    var fondH = fl ? 'radial-gradient(ellipse at center,#24345e 0%,#141b2e 70%)' : (ban ? '#141b2e' : 'linear-gradient(160deg,' + c1 + ',' + c2 + ')');
+    var h = '<div style="background:' + fondH + ';border-radius:0 0 26px 26px;padding:12px 14px 18px;text-align:center;position:relative;overflow:hidden;color:#fff;isolation:isolate;">'
+      + (ban ? '<img src="' + esc(ban) + '" alt="" aria-hidden="true" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;"><div style="position:absolute;inset:0;background:rgba(10,14,26,.55);z-index:-1;pointer-events:none;"></div>' : '')
       + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><button onclick="closeClub()" style="' + pill + 'border:0;cursor:pointer;font-weight:700;">← Retour</button>'
       + '<span style="' + pill + '">' + esc(u.sport || '') + ' ' + esc(D.lgNom || '') + '</span></div>'
+      + (bande ? '<div style="' + bande + '">' : '')
       + (D.rang ? '<div style="font-size:15px;font-weight:800;letter-spacing:1px;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,.6);">' + esc(D.rang) + '</div>' : '')
       + '<div style="font-size:30px;font-weight:900;font-style:italic;line-height:1.05;margin:6px 0;text-transform:uppercase;text-shadow:0 2px 8px rgba(0,0,0,.6);">' + esc(D.nom) + '</div>'
-      + '<div style="width:112px;height:112px;border-radius:50%;background:#fff;color:' + c1 + ';font-size:36px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:8px auto;box-shadow:0 10px 30px rgba(0,0,0,.45);">' + logo + '</div>'
+      + (bande ? '</div>' : '')
+      + (fl ? '<img src="' + esc(fl) + '" alt="" style="display:block;height:150px;max-width:70%;object-fit:contain;margin:8px auto;filter:drop-shadow(0 8px 20px rgba(0,0,0,.5));" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\'">' : '')
+      + '<div style="' + (fl ? 'display:none;' : 'display:flex;') + 'width:112px;height:112px;border-radius:50%;background:#fff;color:' + c1 + ';font-size:36px;font-weight:900;align-items:center;justify-content:center;margin:8px auto;box-shadow:0 10px 30px rgba(0,0,0,.45);">' + logo + '</div>'
       + (D.bilan ? '<div style="font-size:28px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.6);">' + D.bilan + '</div>' : '')
       + (d5 ? '<div style="font-size:15px;margin-top:2px;"><span style="' + pill + 'padding:3px 10px;">5 derniers : ' + d5 + '</span></div>' : '')
       + '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;">'
