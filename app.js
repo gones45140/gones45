@@ -94461,6 +94461,8 @@ window._g45TicketRemplirCombi = function (o) {
   /* « 6-2-4 » foot = V-N-D ; NHL « 18-7-4 » = V-D-DP ; sinon V-D(-N) */
   function bilan(s, sp, lg) {
     var p = String(s || '').split('-').map(function (x) { return +x; }); if (!p.length || p.some(isNaN)) return esc(s || '');
+    /* 20261130k (capture fiche France : « 0 V · undefined D ») : sélections nationales → recordSummary vide ou un seul nombre → pas de ligne de bilan */
+    if (p.length < 2) return '';
     if (sp === 'soccer' && p.length >= 3) return p[0] + ' V · ' + p[1] + ' N · ' + p[2] + ' D';
     if (lg === 'nhl' && p.length >= 3) return p[0] + ' V · ' + p[1] + ' D · ' + p[2] + ' DP';
     return p[0] + ' V · ' + p[1] + ' D' + (p.length >= 3 && p[2] ? ' · ' + p[2] + ' N' : '');
