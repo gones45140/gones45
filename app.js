@@ -94541,7 +94541,7 @@ window._g45TicketRemplirCombi = function (o) {
       };
       var tri = R.slice().sort(function (a, b) { var va = (MI[String(a.id)] || { m: { v: 0 } }).m.v, vb = (MI[String(b.id)] || { m: { v: 0 } }).m.v; return vb - va; });
       h += '<div style="' + H3 + '">👥 Effectif</div><div style="margin:0 12px;">' + tri.slice(0, 3).map(ligne).join('')
-        + (tri.length > 3 ? '<details><summary style="cursor:pointer;font-size:14px;color:#fff;background:rgba(11,16,29,.62);border:1px solid #2a3a63;border-radius:10px;padding:8px 12px;margin-bottom:6px;">▾ Voir tout l\'effectif (' + tri.length + ' joueurs)</summary>' + tri.slice(3).map(ligne).join('') + '</details>' : '') + '</div>';
+        + (tri.length > 3 ? '<details><summary style="cursor:pointer;font-size:14px;color:#fff;background:rgba(11,16,29,.62);border:1px solid #2a3a63;border-radius:10px;padding:8px 12px;margin-bottom:6px;">Voir tout l\'effectif (' + tri.length + ' joueurs)</summary>' + tri.slice(3).map(ligne).join('') + '</details>' : '') + '</div>';
     }
     return h + '<div style="height:10px;"></div>';
   }
