@@ -134,6 +134,7 @@ PIÈGES À NE JAMAIS OUBLIER :
 
 ## 7. Reste à faire / en attente (détail : HISTORIQUE.md § 7)
 
+- ⏸️ PAUSE DÉCEMBRE 2026 (Antoine, 30/11 : « coupure en décembre, reprise en janvier ; ça me permettra de voir ce qui ne fonctionne pas et de profiter de Noël »). À LA REPRISE : demander à Antoine sa liste de ce qui ne marche pas ; faire les bilans prévus mi-décembre (Loi des séries 16/12, pépites joueurs 19/12) ; confirmations à l'écran en attente (fiche d'équipe 20261130b → v : bannière / blason, prochains matchs, écriture blanche partout, noms Sofascore cachés).
 - ⚾ Lanceurs MLB dans l'Agenda : sonde probables à faire par Antoine (ou mars).
 - 🏒 1N2 NHL 60 min = ESTIMÉ (_g45Nhl1N2, 20261031x, vainqueur DraftKings + propBet 153 prolongation, marge type Winamax) ; vraie source 3-way à chercher : TheRundown (sonde à faire, quota).
 - Cotes en direct hors foot : NBA (20261020q), MLB et NHL (20261024p), NFL (20261025l) BRANCHÉES (core odds provider 200).
