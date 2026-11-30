@@ -58795,6 +58795,19 @@ function _g45UsDeroule(data, sport) {
       + '<div style="margin-top:10px;border-top:1px solid rgba(255,255,255,.06);padding-top:8px;">'
       + '<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#8aa0ff;margin-bottom:6px;">Déroulé des points</div>';
     var perCourante = null;
+    /* 20261130a (capture appli NHL VAN @ BOS « est-ce qu'on peut récupérer ses vidéos par but ? » ; SONDÉ par Antoine : api-web /v1/score/<date>
+       games[].goals[] { homeScore, awayScore, highlightClipSharingUrlFr … } — vidéo présente même EN DIRECT — + threeMinRecapFr / condensedGameFr
+       pour un match fini ; maquette « oui ») : NHL seulement, un ▶️ Vidéo par but (LIEN vers nhl.com en français, rien n'est copié chez nous),
+       but retrouvé par le score après le but (« 2-1 »), puis 🎬 Résumé 3 min / 🎞️ Match condensé. Rempli après coup par _g45NhlVids. */
+    var vid = '';
+    if (sport === 'hockey') {
+      var co0 = (((data.header || {}).competitions) || [])[0] || {}, vH = '', vA = '';
+      cps.forEach(function (c) { var nm = (c.team || {}).displayName || ''; if (c.homeAway === 'home') vH = nm; else vA = nm; });
+      if (vH && vA && co0.date) {
+        vid = 'g45vb' + Math.random().toString(36).slice(2, 9);
+        (function (id, a, b, d) { var n = 0; var go = function () { if (document.getElementById(id)) _g45NhlVids(id, a, b, d); else if (++n < 20) setTimeout(go, 150); }; setTimeout(go, 60); })(vid, vH, vA, co0.date);
+      }
+    }
     src.forEach(function (p) {
       var per = (p.period && (p.period.number != null ? p.period.number : p.period)) || 0;
       if (per !== perCourante) {
@@ -58816,9 +58829,9 @@ function _g45UsDeroule(data, sport) {
         + _g45UsActionFr(p.text || p.shortText, sport) + '</span>'
         + (hor ? '<span style="font-size:13px;color:#c9d3ee;width:44px;text-align:right;flex:none;">' + _g45Esc(hor) + '</span>' : '')
         + (score ? '<span style="font-size:15px;font-weight:900;color:#fff;width:50px;text-align:right;flex:none;font-variant-numeric:tabular-nums;">' + score + '</span>' : '')
-        + '</div>';
+        + '</div>' + (vid && score ? '<div class="g45vb" data-s="' + hs + '-' + as + '" style="text-align:right;margin:-1px 0 4px;"></div>' : '');
     });
-    return h + '</div>';
+    return h + (vid ? '<div id="' + vid + '"></div>' : '') + '</div>';
   } catch (e) { return ''; }
 }
 
@@ -58876,6 +58889,37 @@ function _g45UsTeamStats(data) {
   } catch (e) { return ''; }
 }
 window._g45UsDeroule = _g45UsDeroule;
+/* 20261130a : vidéos des buts NHL (voir _g45UsDeroule). Cache 2 min par match (le déroulé se redessine en direct). */
+var _g45NhlVidC = {};
+async function _g45NhlVids(id, hN, aN, dIso) {
+  try {
+    var eh = (typeof _g45RegEquipe === 'function') ? _g45RegEquipe(hN) : null, ea = (typeof _g45RegEquipe === 'function') ? _g45RegEquipe(aN) : null;
+    if (!eh || !ea) return;
+    var k = eh[0] + '@' + ea[0] + '@' + String(dIso).slice(0, 10), g = _g45NhlVidC[k];
+    if (!g || Date.now() - g.t > 120e3) {
+      var t0 = Date.parse(dIso), P = FD_PROXY + '?key=nhl&host=nhl&path=', jeu = null;
+      var jours = [new Date(t0 - 5 * 3600e3).toISOString().slice(0, 10)]; jours.push(new Date(t0).toISOString().slice(0, 10));
+      for (var i = 0; i < jours.length && !jeu; i++) {
+        if (i && jours[i] === jours[0]) break;
+        var r = await fetch(P + encodeURIComponent('/v1/score/' + jours[i])); if (!r.ok) continue;
+        var j = await r.json();
+        jeu = (j.games || []).filter(function (x) { return x && x.homeTeam && x.awayTeam && x.homeTeam.abbrev === eh[0] && x.awayTeam.abbrev === ea[0]; })[0] || null;
+      }
+      g = _g45NhlVidC[k] = { t: Date.now(), j: jeu };
+    }
+    _g45NhlVidsPoser(id, g.j);
+  } catch (e) {}
+}
+function _g45NhlVidsPoser(id, jeu) {
+  var fin = document.getElementById(id); if (!fin || !jeu) return;
+  var bloc = fin.parentNode, U = {};
+  (jeu.goals || []).forEach(function (b) { var u = b.highlightClipSharingUrlFr || b.highlightClipSharingUrl; if (u && /^https:\/\/(www\.)?nhl\.com\//.test(u)) U[(+b.homeScore) + '-' + (+b.awayScore)] = u; });
+  var bt = function (u, t) { return '<a href="' + _g45Esc(u) + '" target="_blank" rel="noopener" style="display:inline-block;background:#1e6fd9;color:#fff;font-size:14px;font-weight:800;padding:5px 12px;border-radius:7px;text-decoration:none;margin:2px 0 2px 6px;">' + t + '</a>'; };
+  Array.prototype.forEach.call(bloc.querySelectorAll('.g45vb'), function (el) { var u = U[el.getAttribute('data-s')]; el.innerHTML = u ? bt(u, '▶️ Vidéo') : ''; });
+  var R = function (p) { return p && /^\//.test(p) ? 'https://www.nhl.com' + p : ''; }, r3 = R(jeu.threeMinRecapFr || jeu.threeMinRecap), cg = R(jeu.condensedGameFr || jeu.condensedGame);
+  fin.innerHTML = (r3 || cg) ? '<div style="margin-top:8px;">' + (r3 ? bt(r3, '🎬 Résumé 3 min') : '') + (cg ? bt(cg, '🎞️ Match condensé') : '') + '</div>' : '';
+}
+window._g45NhlVidsPoser = _g45NhlVidsPoser;   /* tests */
 window._g45UsTeamStats = _g45UsTeamStats;
 
 function g45UsPanneauOuvrir(nom, blason){

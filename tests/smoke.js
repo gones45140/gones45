@@ -747,6 +747,19 @@ serveur.listen(0, async () => {
         o.qgCr = t.every(Boolean) || JSON.stringify({ t, l1, l2 });
       } catch (e) { o.qgCr = 'erreur : ' + e.message; }
       try {
+        /* 20261130a : ▶️ vidéo par but NHL (lien nhl.com/fr, but retrouvé par le score) + résumé / match condensé */
+        const D = { header: { competitions: [{ date: '2026-11-29T22:00Z', competitors: [{ homeAway: 'home', team: { id: '1', abbreviation: 'BOS', displayName: 'Boston Bruins' } }, { homeAway: 'away', team: { id: '2', abbreviation: 'VAN', displayName: 'Vancouver Canucks' } }] }] },
+          plays: [{ scoringPlay: true, period: { number: 1 }, team: { id: '1' }, text: 'Pavel Zacha Goal', homeScore: 1, awayScore: 0, clock: { displayValue: '17:13' } },
+                  { scoringPlay: true, period: { number: 2 }, team: { id: '2' }, text: 'Zeev Buium Goal', homeScore: 1, awayScore: 1, clock: { displayValue: '14:45' } }] };
+        const H = window._g45UsDeroule(D, 'hockey'), box = document.createElement('div'); box.innerHTML = H; document.body.appendChild(box);
+        const id = (H.match(/id="(g45vb[a-z0-9]+)"/) || [])[1];
+        window._g45NhlVidsPoser(id, { goals: [{ homeScore: 1, awayScore: 0, highlightClipSharingUrlFr: 'https://nhl.com/fr/video/van-bos-zacha-1' }, { homeScore: 1, awayScore: 1, highlightClipSharingUrl: 'javascript:alert(1)' }], threeMinRecapFr: '/fr/video/resume-1' });
+        const as = Array.from(box.querySelectorAll('a')).map(x => x.textContent + '|' + x.href);
+        o.nhlVid = (!!id && as.length === 2 && /▶️ Vidéo\|https:\/\/nhl\.com\/fr\/video\/van-bos-zacha-1/.test(as[0]) && /Résumé 3 min\|https:\/\/www\.nhl\.com\/fr\/video\/resume-1/.test(as[1])
+          && !/g45vb/.test(window._g45UsDeroule(D, 'football'))) || JSON.stringify({ id, as });
+        box.remove();
+      } catch (e) { o.nhlVid = 'erreur : ' + e.message; }
+      try {
         /* 20261123i : ticket « Kelce ou Rice » → 2 joueurs (mode ou) ; « A et B » → mode et ; objet testé sans formulaire : découpage seul */
         const o1 = { joueur: 'Travis Kelce ou Rashee Rice' }, o2 = { joueur: 'A Un + B Deux & C Trois' }, o3 = { joueur: 'Kylian Mbappé' };
         _g45TkJoueurs(o1); _g45TkJoueurs(o2); _g45TkJoueurs(o3);
@@ -3158,6 +3171,7 @@ serveur.listen(0, async () => {
     ok('🎯 Cote estimée sur la carte en cours', r.ecCe === true, r.ecCe);
     ok('⏱️ Quart-temps / mi-temps (NBA / NFL)', r.qtCr === true, r.qtCr);
     ok('🏀 Gagner un quart-temps (handicap)', r.qgCr === true, r.qgCr);
+    ok('🏒 Vidéos des buts NHL', r.nhlVid === true, r.nhlVid);
     ok('🎫 Ticket « A ou B » → 2 joueurs', r.tkJ2 === true, r.tkJ2);
     ok('👥 Ton pari : historique « A OU / ET B »', r.ficheMulti === true, r.ficheMulti);
     ok('🔄 Séries carte : pari à plusieurs joueurs', r.serMulti === true, r.serMulti);
