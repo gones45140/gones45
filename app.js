@@ -23,6 +23,12 @@
 /* 20261106h (« fais le filtre Bilan / Archive ») : un pari compte dans le Bilan / l'Archive du Cockpit selon la méthode choisie (window._g45BilMeth) :
    'mont' (défaut) = montante Cockpit (isS) · 'fib' / 'dal' = paris Fibonacci / D'Alembert (h.meth) · 'tout' = les trois. */
 /* 20261122x (mode unique étape 3) : pari Cockpit pris sous 1,50 (cote d'origine avant commission d'exchange) ; filtres « 📉 sous 1,50 » (mb) / « 🚀 1,50 et + » (mh) */
+/* 20261130w — 🆕 SEUIL DE LA FORMULE DU COCKPIT (Antoine : « je veux bien le mode jusqu'à 1,6 mais avoir la possibilité de choisir entre le mode
+   d'aujourd'hui et celui-là » ; « je garde le mode actuel pour l'instant ») : POURQUOI — à 1,50 la règle × 3 ne rapporte que P1 ÷ 4 par série
+   (+1,25 € pour 5 €) alors qu'à 1,49 la formule × (1 ÷ (cote − 1) + 2) rapporte bien plus (simulations d'Antoine : +785 € contre +50 €).
+   state.seuil160 = 1 → la formule s'applique jusqu'à 1,60 (exclu), × 2,5 / × 3 à partir de 1,60 ; sinon (défaut) seuil 1,50 comme avant.
+   Utilisé par 🚀 Engager (monMise), 📉 (cbMise), « Si tu l'avais joué en… » (simCalc), simulation 📉, Mes grilles, 🧮 Simulateur de série. */
+window._g45Seuil = function () { try { return (typeof state !== 'undefined' && state && state.seuil160) ? 1.6 : 1.5; } catch (e) { return 1.5; } };
 window._g45CoteBasse = function (h) { var c = parseFloat(String((h && (h.coteB || h.cote)) || '').replace(',', '.')); return c > 1 && c < 1.5; };
 function _g45EstCk(h){ if(!h) return false; var m=(typeof window!=='undefined'&&window._g45BilMeth)||'mont'; if(m==='tout') return !!h.isS||!!h.meth; if(m==='mont') return !!h.isS; if(m==='mb') return !!h.isS&&window._g45CoteBasse(h); if(m==='mh') return !!h.isS&&!window._g45CoteBasse(h); return h.meth===m; }
 /* 20261105a : vrai si le monde du Cockpit est COUPÉ (critères : on cache paliers / mise max / ⭐). */
@@ -77563,7 +77569,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       if (meth === 'cb' || uni) {
         var cC = x.c > 1 ? x.c : cote; if (!uni && cC < 1.2 - 1e-9) return;
         if (cap > 0 && mises[0] > cap + tot + 1e-9) { ruine = { s: x.s, n: det.length }; return; }
-        var mC = i === 0 ? mises[0] : Math.ceil((cC < 1.5 ? prevC * (1 / (cC - 1) + 2) : prevC * (i === 1 ? 2.5 : 3)) * 100 - 1e-6) / 100;   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
+        var mC = i === 0 ? mises[0] : Math.ceil((cC < (window._g45Seuil ? window._g45Seuil() : 1.5) ? prevC * (1 / (cC - 1) + 2) : prevC * (i === 1 ? 2.5 : 3)) * 100 - 1e-6) / 100;   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
         if (cap > 0 && i > 0 && mC > cap + tot + 1e-9) { P.e++; bo++; bk++; i = 0; eng = 0; prevC = 0; mC = mises[0]; if (det.length) det[det.length - 1].b = 2; }
         var dC = { p: i + 1, m: mC, c: cC, g: 0, b: 0 }; if (mC > max) max = mC;
         if (x.ok) { var gC = mC * (cC - 1); P.ok++; P.bo += gC; tot += gC; if (eng > 0) dC.ser = gC - eng; i = 0; eng = 0; prevC = 0; dC.g = gC; }
@@ -89433,7 +89439,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
      PAR CARTE u.cbR : 's' 🛡️ (par défaut) = mise d'avant × 2,5 au P2 puis × 3 (à 1,50 : +2,50 € par série gagnée) ; 'a' 🔥 = pertes × 3 (l'ancienne). */
   var cbR = function (u) { return u && u.cbR === 'a' ? 'a' : 's'; };
   var cbMise = function (u, k, c) { if (cbSaute(u, c)) return 0; var st = cbSt(u, k); if (st.p <= 1) return Math.round(cbP1(u) * 100) / 100; if (!(c > 1)) return 0;
-    return Math.ceil((c < 1.5 ? st.prev * (1 / (c - 1) + 2) : (cbR(u) === 'a' ? st.per * 3 : st.prev * (st.p === 2 ? 2.5 : 3))) * 100 - 1e-6) / 100; };   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
+    return Math.ceil((c < (window._g45Seuil ? window._g45Seuil() : 1.5) ? st.prev * (1 / (c - 1) + 2) : (cbR(u) === 'a' ? st.per * 3 : st.prev * (st.p === 2 ? 2.5 : 3))) * 100 - 1e-6) / 100; };   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
   /* part de BK couverte par N paliers (règle à 1,50+) : 🔥 4^(N−1) ; 🛡️ 1 + 2,5 × (3^(N−1) − 1) / 2 */
   var cbDiv = function (u, n) { return cbR(u) === 'a' ? Math.pow(4, n - 1) : 1 + 2.5 * (Math.pow(3, n - 1) - 1) / 2; };
   var cbAvance = function (u, k, mise, gagne) { u.lcb = u.lcb || {}; var st = cbSt(u, k);
@@ -89454,7 +89460,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     if (mg) L = L.filter(function (b) { return (+b.id || 0) > (mg.t || 0); });   /* 20261122w : série 📉 reprise → ses pertes + les pertes 🚀 depuis */
     if (mg ? L.length < p - mg.p : (L.length < p - 1 || !L.length)) return 0;
     var prev = L.length ? parseFloat(L[0].m) || 0 : (+mg.prev || 0), per = L.reduce(function (a, b) { return a + (parseFloat(b.m) || 0); }, mg ? (+mg.per || 0) : 0); if (!(prev > 0)) return 0;
-    return Math.ceil((c < 1.5 ? prev * (1 / (c - 1) + 2) : (cbR(u) === 'a' ? per * 3 : prev * (p === 2 ? 2.5 : 3))) * 100 - 1e-6) / 100;   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
+    return Math.ceil((c < (window._g45Seuil ? window._g45Seuil() : 1.5) ? prev * (1 / (c - 1) + 2) : (cbR(u) === 'a' ? per * 3 : prev * (p === 2 ? 2.5 : 3))) * 100 - 1e-6) / 100;   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
   };
   window._g45MonMise = monMise;   /* tests */
   /* 20261122x (maquette « Cote 1,42 → 📉 sous 1,50 · mise … / Cote 1,65 → 🚀 1,50 et + ») : étiquette sous la mise du formulaire 🚀 Engager */
@@ -89463,7 +89469,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     var c = cbCote(), on = meth() === 'mont' && c > 1;
     if (!on) { if (z) z.remove(); return; }
     if (!z) { z = document.createElement('div'); z.id = 'g45-mon-tag'; z.style.cssText = 'font-size:14px;font-weight:800;margin-top:4px;'; (mi.parentNode || mi).appendChild(z); }
-    var b = c < 1.5, t = (b ? '📉 sous 1,50' : '🚀 1,50 et +') + ' · cote ' + String(c).replace('.', ',');
+    var _se = (window._g45Seuil ? window._g45Seuil() : 1.5), b = c < _se, t = (b ? '📉 sous ' + String(_se.toFixed(2)).replace('.', ',') : '🚀 ' + String(_se.toFixed(2)).replace('.', ',') + ' et +') + ' · cote ' + String(c).replace('.', ',');
     if (z.textContent !== t) { z.textContent = t; z.style.color = b ? '#ff9f43' : '#6d9dff'; }
   };
   window._g45MonTag = monTag;   /* tests */
@@ -91297,7 +91303,7 @@ window.g45SerNs = function (nom, n, el) {
     var p1 = o.p1 || 10, stop = o.stop || 0;
     var pal = 0, prev = 0, per = 0, g = 0, mx = 0, ab = 0, n = 0;
     ms.forEach(function (x) { if (!(x.c > 1.05)) return;
-      var m = pal === 0 ? p1 : (x.c < 1.5 ? prev * (1 / (x.c - 1) + 2) : (o.r === 's' ? prev * (pal === 1 ? 2.5 : 3) : per * 3)); n++; if (m > mx) mx = m;   /* 20261114t : o.r 's' = ×2,5 puis ×3 */
+      var m = pal === 0 ? p1 : (x.c < (window._g45Seuil ? window._g45Seuil() : 1.5) ? prev * (1 / (x.c - 1) + 2) : (o.r === 's' ? prev * (pal === 1 ? 2.5 : 3) : per * 3)); n++; if (m > mx) mx = m;   /* 20261114t : o.r 's' = ×2,5 puis ×3 */
       if (x.w) { g += m * (x.c - 1); pal = 0; prev = 0; per = 0; }
       else { g -= m; per += m; prev = m; pal++; if (stop && pal >= stop) { ab++; pal = 0; prev = 0; per = 0; } } });
     var G = [1, 2, 6, 18, 54, 162, 486, 1458, 4374], q = 0, g2 = 0, mx2 = 0, ab2 = 0, n2 = 0;
@@ -91316,7 +91322,7 @@ window.g45SerNs = function (nom, n, el) {
       var r = { g: 0, mx: 0, ab: 0, pp: 0, d: {} }, k = { g: 0, mx: 0, ab: 0, pp: 0, d: {} };   /* 20261114v : d = paliers gagnés de la saison */   /* pp = pire palier joué dans la saison */
       sx.ms.forEach(function (x) {
         if (x.c > 1.05 && !(pl && x.c < pl - 1e-9)) {   /* 20261114q : sous le plancher → match sauté */
-          var m = A.pal === 0 ? p1 : (x.c < 1.5 ? A.prev * (1 / (x.c - 1) + 2) : (o.r === 's' ? A.prev * (A.pal === 1 ? 2.5 : 3) : A.per * 3)); if (m > r.mx) r.mx = m;   /* 20261114t */
+          var m = A.pal === 0 ? p1 : (x.c < (window._g45Seuil ? window._g45Seuil() : 1.5) ? A.prev * (1 / (x.c - 1) + 2) : (o.r === 's' ? A.prev * (A.pal === 1 ? 2.5 : 3) : A.per * 3)); if (m > r.mx) r.mx = m;   /* 20261114t */
           if (A.pal + 1 > r.pp) r.pp = A.pal + 1; if (x.w) { DR[A.pal + 1] = (DR[A.pal + 1] || 0) + 1; r.d[A.pal + 1] = (r.d[A.pal + 1] || 0) + 1; }
           if (x.w) { r.g += m * (x.c - 1); A.pal = 0; A.prev = 0; A.per = 0; }
           else { r.g -= m; A.per += m; A.prev = m; A.pal++; if (stop && A.pal >= stop) { r.ab++; A.pal = 0; A.prev = 0; A.per = 0; } }
@@ -92946,7 +92952,7 @@ setTimeout(_g45PhEspRemplir, 8000);
 (function () {
   var f2 = function (x) { return (Math.round(x * 100) / 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }); };
   window._g45MgCote = 1.3; try { var v0 = parseFloat(localStorage.getItem('g45mgc')); if (v0 > 1) window._g45MgCote = v0; } catch (e) {}
-  var serie = function (G, c) { var L = [], p = +G[0] || 0; for (var i = 0; i < G.length; i++) { if (i) p = Math.ceil((c < 1.5 ? p * (1 / (c - 1) + 2) : p * (i === 1 ? 2.5 : 3)) * 100 - 1e-6) / 100; L.push(p); } return L; };   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
+  var serie = function (G, c) { var L = [], p = +G[0] || 0; for (var i = 0; i < G.length; i++) { if (i) p = Math.ceil((c < (window._g45Seuil ? window._g45Seuil() : 1.5) ? p * (1 / (c - 1) + 2) : p * (i === 1 ? 2.5 : 3)) * 100 - 1e-6) / 100; L.push(p); } return L; };   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
   window._g45MgHtml = function (G, c) { var L = serie(G, c), tot = L.reduce(function (a, b) { return a + b; }, 0); return L.map(function (m, i) { return 'P' + (i + 1) + ' <b>' + f2(m) + ' €</b>'; }).join(' · ') + ' <span style="color:#c9d3ee;">(tout perdu : ' + f2(tot) + ' €)</span>'; };
   window.g45MgCote = function (c) { window._g45MgCote = +c || 1.3; try { localStorage.setItem('g45mgc', String(window._g45MgCote)); } catch (e) {} try { renderPaliers(); } catch (e) {} };
   var r0 = window.renderPaliers; if (typeof r0 !== 'function' || r0._g45Mg) return;
@@ -94793,4 +94799,73 @@ window._g45TicketRemplirCombi = function (o) {
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+
+/* ═══ 20261130w — 🧮 SIMULATEUR DE SÉRIE (Calculatrice → 🚀 Mes séries & stats ; maquette « simulateur de série » + « je garde le mode actuel pour
+   l'instant ») : mise de départ + cote → mises P1 à P9 selon la règle du Cockpit (mode unique : formule sous le seuil, × 2,5 au P2 puis × 3 au-
+   dessus), total misé, bénéfice de la série si gagné, ✅ / ❌ selon la bankroll (_g45CapCk) ; « jusqu'au Pn » + astuce (mise de départ maximale
+   pour tenir jusqu'au P8) ; choix du MODE 🚀 Aujourd'hui (seuil 1,50) / 🆕 Lissé (seuil 1,60) = state.seuil160, valable pour toute l'appli ;
+   ⚖️ Comparer = les deux tableaux. ═══ */
+(function () {
+  var S = { p1: 5, c: 1.5, cmp: false };
+  try { var o = JSON.parse(localStorage.getItem('g45simS') || 'null'); if (o && o.p1 > 0) S.p1 = o.p1; if (o && o.c > 1) S.c = o.c; } catch (e) {}
+  var eu = function (x) { return (Math.round(x * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
+  var cap = function () { try { if (window._g45CapCk) return +window._g45CapCk() || 0; return Object.keys(state.b || {}).reduce(function (a, k) { var n = parseFloat(state.b[k]); return a + (isNaN(n) ? 0 : n); }, 0); } catch (e) { return 0; } };
+  function serie(p1, c, se, n) { var L = [], p = p1; for (var i = 0; i < (n || 9); i++) { if (i) p = Math.ceil((c < se ? p * (1 / (c - 1) + 2) : p * (i === 1 ? 2.5 : 3)) * 100 - 1e-6) / 100; L.push(p); } return L; }
+  window._g45SimSerie = serie;   /* tests */
+  function bloc(se, titre) {
+    var L = serie(S.p1, S.c, se), bk = cap(), tot = 0, n = 0, rows = '';
+    L.forEach(function (m, i) { tot += m; var g = m * (S.c - 1) - (tot - m), ok = !(bk > 0) || tot <= bk + 1e-9; if (ok) n = i + 1;
+      rows += '<tr style="background:' + (ok ? '#151c30' : '#3a1620') + ';"><td style="padding:5px;">P' + (i + 1) + '</td><td><b>' + eu(m) + '</b></td><td>' + eu(tot) + '</td><td style="color:' + (g >= 0 ? '#4ade80' : '#ff6b6b') + ';">' + (g >= 0 ? '+' : '') + eu(g) + '</td><td>' + (bk > 0 ? (ok ? '✅' : '❌') : '') + '</td></tr>'; });
+    var astuce = '';
+    if (bk > 0 && n < 8) { var u = serie(1, S.c, se, 8).reduce(function (a, b) { return a + b; }, 0), mx = Math.floor(bk * 0.97 / u * 100) / 100;
+      if (mx > 0) astuce = '<div style="font-size:13px;color:#c9d3ee;margin-top:4px;">💡 Pour tenir jusqu\'au P8 à cette cote : mise de départ ≤ <b style="color:#fff;">' + eu(mx) + '</b>.</div>'; }
+    return (titre ? '<div style="font-size:16px;font-weight:800;margin:10px 0 4px;">' + titre + '</div>' : '')
+      + '<table style="width:100%;border-collapse:separate;border-spacing:0 4px;font-size:14px;text-align:center;"><tr style="color:#c9d3ee;"><td>Palier</td><td>Mise</td><td>Total misé</td><td>Bénéfice si gagné</td><td></td></tr>' + rows + '</table>'
+      + (bk > 0 ? '<div style="font-size:14px;margin-top:6px;font-weight:800;">' + (n ? '✅ Ta bankroll tient jusqu\'au <span style="color:#f5c542;">P' + n + '</span> à cette cote.' : '❌ Ta bankroll ne couvre même pas le P1.') + '</div>' : '') + astuce;
+  }
+  function dessiner() {
+    var z = document.getElementById('calc-sim'); if (!z) return;
+    var se = window._g45Seuil ? window._g45Seuil() : 1.5, bk = cap();
+    var btn = function (t, on, js) { return '<button onclick="' + js + '" style="cursor:pointer;margin:0 6px 6px 0;padding:8px 12px;border-radius:10px;font-size:15px;font-weight:800;color:#fff;border:1px solid ' + (on ? '#f5c542' : '#2a3a63') + ';background:' + (on ? '#2a2410' : '#0b1226') + ';">' + t + '</button>'; };
+    var inp = 'style="width:90px;padding:7px 10px;border:1px solid #4d84ff;border-radius:9px;background:#0b1226;color:#fff;font-size:16px;font-weight:800;text-align:center;"';
+    z.innerHTML = '<div style="background:rgba(10,14,24,.93);border:1px solid #2a3a63;border-radius:14px;padding:14px;color:#fff;font-size:14px;max-width:900px;">'
+      + '<div style="font-size:19px;font-weight:800;margin-bottom:8px;">🧮 Simulateur de série</div>'
+      + '<div style="font-size:14px;font-weight:800;margin-bottom:4px;">Mode du Cockpit :</div>'
+      + btn('🚀 Aujourd\'hui (formule sous 1,50)', se < 1.55, 'g45SimMode(0)') + btn('🆕 Lissé (formule jusqu\'à 1,60)', se > 1.55, 'g45SimMode(1)')
+      + '<div style="font-size:13px;color:#c9d3ee;margin:2px 0 10px;">Ce choix s\'applique aussi à 🚀 Engager et aux simulations.</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:8px;"><label>Mise de départ <input id="g45sim-p1" inputmode="decimal" ' + inp + ' value="' + String(S.p1).replace('.', ',') + '" onchange="g45SimMaj()"> €</label>'
+      + '<label>Cote <input id="g45sim-c" inputmode="decimal" ' + inp + ' value="' + S.c.toFixed(2).replace('.', ',') + '" onchange="g45SimMaj()"></label></div>'
+      + '<div style="font-size:14px;margin-bottom:6px;">🏦 Bankroll : <b>' + (bk > 0 ? Math.round(bk).toLocaleString('fr-FR') + ' €' : '—') + '</b> · la même cote à chaque palier, tous perdus jusqu\'au palier gagné</div>'
+      + (S.cmp ? bloc(1.5, '🚀 Aujourd\'hui (formule sous 1,50)') + bloc(1.6, '🆕 Lissé (formule jusqu\'à 1,60)') : bloc(se, ''))
+      + '<div style="margin-top:10px;">' + btn(S.cmp ? '⬅️ Un seul tableau' : '⚖️ Comparer les 2 modes', false, 'g45SimCmp()') + '</div></div>';
+  }
+  window._g45SimDessiner = dessiner;
+  var lit = function (id) { var e = document.getElementById(id); return e ? parseFloat(String(e.value).replace(',', '.')) : NaN; };
+  window.g45SimMaj = function () { var a = lit('g45sim-p1'), b = lit('g45sim-c'); if (a > 0) S.p1 = Math.round(a * 100) / 100; if (b > 1) S.c = Math.round(b * 100) / 100;
+    try { localStorage.setItem('g45simS', JSON.stringify({ p1: S.p1, c: S.c })); } catch (e) {} dessiner(); };
+  window.g45SimCmp = function () { S.cmp = !S.cmp; dessiner(); };
+  window.g45SimMode = function (v) { try { if (v) state.seuil160 = 1; else delete state.seuil160; if (typeof save === 'function') save(); } catch (e) {}
+    try { if (typeof toast === 'function') toast(v ? '🆕 Mode lissé : formule jusqu\'à 1,60' : '🚀 Mode d\'aujourd\'hui : formule sous 1,50'); } catch (e) {} dessiner(); };
+  function poser() {
+    var tc = document.getElementById('t-calc'), barre = tc && tc.querySelector('.calc-tabs'); if (!tc || !barre) return false;
+    if (!document.getElementById('calc-sim')) { var c = document.createElement('div'); c.id = 'calc-sim'; c.style.display = 'none'; tc.appendChild(c); }
+    if (!document.getElementById('ct-sim')) { var b = document.createElement('button'); b.className = 'ctbtn'; b.id = 'ct-sim'; b.textContent = '🧮 Simulateur de série'; b.setAttribute('onclick', "swCalc('sim')"); barre.appendChild(b); }
+    return true;
+  }
+  var sw0 = window.swCalc;
+  window.swCalc = swCalc = function (m) {
+    poser();
+    var tc = document.getElementById('t-calc'), z = document.getElementById('calc-sim'), b = document.getElementById('ct-sim');
+    if (m === 'sim') {
+      try { Array.prototype.slice.call(tc.children).forEach(function (el) { if (/^calc-/.test(el.id || '') && el.id !== 'calc-sim') el.style.display = 'none'; });
+        var fm = tc.querySelector(':scope>.fc.g45-form'); if (fm) fm.style.display = 'none';
+        tc.querySelectorAll('.ctbtn').forEach(function (x) { x.classList.remove('on'); }); } catch (e) {}
+      if (z) z.style.display = 'block'; if (b) b.classList.add('on'); dessiner(); return;
+    }
+    if (z) z.style.display = 'none'; if (b) b.classList.remove('on');
+    if (typeof sw0 === 'function') return sw0.apply(this, arguments);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poser); else setTimeout(poser, 0);
+  setTimeout(poser, 1700);
 })();

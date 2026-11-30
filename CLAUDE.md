@@ -1,7 +1,7 @@
 # CLAUDE.md — GONES45 / BET45
 
 Lis ce fichier EN ENTIER avant toute action (il est court exprès). Le détail de tout l'historique est dans HISTORIQUE.md
-(à chercher avec grep, jamais à lire en entier). Mis à jour le 31/10/2026 (version déployée : 20261130v, même app.js sur gones45 et fenotte45).
+(à chercher avec grep, jamais à lire en entier). Mis à jour le 31/10/2026 (version déployée : 20261130w, même app.js sur gones45 et fenotte45).
 
 ## 1. Le projet
 
@@ -111,7 +111,7 @@ Index des zones (fonction d'entrée → mot à chercher dans HISTORIQUE.md) :
 - Stockage `_G45_CACHE_PREFIXES` / `_G45_CACHE_MORTS` (nouvelle version de clé = ancienne dans MORTS), nettoyage ?menage=1, diagnostic ?diag=1
 - 🏉 Pro D2 historique LOCAL (CGU LNR : jamais dans gones45-archives) : IndexedDB g45pd2h, `_g45Pd2Hist` / `_g45Pd2Arch` (archives virtuelles rugby/prod2/… lues par aLire), worker host=lnr &ex=lite / &ex=st (20261127h)
 - 📊 Loi des séries (onglet Cockpit 'loi', 20261105r) : robot gones45-archives loi-series.yml / .github/scripts/loi_series.mjs (chaque matin) → loi/loi_series.json ; app `loiHtml` / `g45LoiCreer` ; 🔎 Critères de n'importe quelle équipe (20261106i, index loi/equipes.json, `loiCrHtml` / `g45LoiCrCarte`)
-- 🏁 Monde du Cockpit (onglet #t-cockpit, bouton barre du bas, interrupteur state.ckOn dans Outils → ➕ Équipes, 20261104o) `_g45CkTableau` / `g45CkOuvrir` / `_g45CkPoser` ; grilles `_g45Grille(u)` (u.g perso / STRATS), `_g45GrilleDemande`, mise % `_g45PctDessiner`
+- 🏁 Monde du Cockpit (onglet #t-cockpit, bouton barre du bas, interrupteur state.ckOn dans Outils → ➕ Équipes, 20261104o) `_g45CkTableau` / `g45CkOuvrir` / `_g45CkPoser` ; grilles `_g45Grille(u)` (u.g perso / STRATS), `_g45GrilleDemande`, mise % `_g45PctDessiner` ; seuil de la formule `_g45Seuil` (1,50 défaut / 1,60 si state.seuil160), 🧮 Simulateur de série (Calculatrice, `_g45SimSerie`, 20261130w)
 - Secours ESPN : 2e adresse site.web (20261101s) puis 🪞 miroir GitHub gones45-archives/miroir (robot miroir.mjs, 20261101u) puis copie IndexedDB g45esp ; relais TheSportsDB (worker host=tsdb), Social (social.js, 2 projets Supabase)
 
 PIÈGES À NE JAMAIS OUBLIER :
@@ -134,7 +134,7 @@ PIÈGES À NE JAMAIS OUBLIER :
 
 ## 7. Reste à faire / en attente (détail : HISTORIQUE.md § 7)
 
-- ⏸️ PAUSE DÉCEMBRE 2026 (Antoine, 30/11 : « coupure en décembre, reprise en janvier ; ça me permettra de voir ce qui ne fonctionne pas et de profiter de Noël »). À LA REPRISE : demander à Antoine sa liste de ce qui ne marche pas ; faire les bilans prévus mi-décembre (Loi des séries 16/12, pépites joueurs 19/12) ; confirmations à l'écran en attente (fiche d'équipe 20261130b → v : bannière / blason, prochains matchs, écriture blanche partout, noms Sofascore cachés).
+- ⏸️ PAUSE DÉCEMBRE 2026 (Antoine, 30/11 : « coupure en décembre, reprise en janvier ; ça me permettra de voir ce qui ne fonctionne pas et de profiter de Noël »). À LA REPRISE : demander à Antoine sa liste de ce qui ne marche pas ; faire les bilans prévus mi-décembre (Loi des séries 16/12, pépites joueurs 19/12) ; confirmations à l'écran en attente (fiche d'équipe 20261130b → v : bannière / blason, prochains matchs, écriture blanche partout, noms Sofascore cachés). Mode 🆕 Lissé (formule jusqu'à 1,60) DISPONIBLE mais Antoine garde le mode d'aujourd'hui (30/11) : à reparler avec le 🧮 simulateur.
 - ⚾ Lanceurs MLB dans l'Agenda : sonde probables à faire par Antoine (ou mars).
 - 🏒 1N2 NHL 60 min = ESTIMÉ (_g45Nhl1N2, 20261031x, vainqueur DraftKings + propBet 153 prolongation, marge type Winamax) ; vraie source 3-way à chercher : TheRundown (sonde à faire, quota).
 - Cotes en direct hors foot : NBA (20261020q), MLB et NHL (20261024p), NFL (20261025l) BRANCHÉES (core odds provider 200).

@@ -2086,6 +2086,15 @@ serveur.listen(0, async () => {
           && /Bénéfice\+10,00€/.test(G) && /TestStars›?🏠1\/1100%\+10,00€📌🏠vainqueur1\/1100%·\+10,00€/.test(G) && D.nt && D.nt['Test Stars'] === '🏠 vainqueur' && /g45CkFicheDist/.test(document.getElementById('t-tend').innerHTML + G0) && p1ok && suivOk && F.vis === 'block' && /TestStars/.test(F.hero.replace(/\s/g, '')) && /\+10/.test(F.bil) && F.same && F.tend === 'none' && F.live === 'none' && F.types !== 'none' && back === 'block') || JSON.stringify({ gs: typeof Gs !== 'undefined' ? [Gs.slice(0, 300), Gs2.slice(0, 300)] : 0, p1: typeof Gp !== 'undefined' ? Gp.slice(0, 500) : 0, g0: (typeof G0 !== 'undefined' ? G0.match(/Par carte.{0,400}/) : 0), F: typeof F !== 'undefined' ? Object.assign({}, F, { hero: F.hero.slice(0, 80), bil: F.bil.slice(0, 80) }) : 0, back: typeof back !== 'undefined' ? back : 0, G: G.slice(0, 200) });
         state.ckOn = true;
       } catch (e) { o.ckPub = 'erreur : ' + e.message; }
+      /* 20261130w — 🧮 simulateur de série + seuil de la formule (1,50 par défaut, 1,60 en mode lissé) */
+      try {
+        const S1 = window._g45SimSerie(5, 1.5, 1.5, 4), S2 = window._g45SimSerie(5, 1.5, 1.6, 4), d0 = window._g45Seuil();
+        state.seuil160 = 1; const d1 = window._g45Seuil(); delete state.seuil160;
+        showTab('t-calc', document.querySelector('.ni[onclick*="t-calc"]')); swCalc('sim'); await new Promise(r => setTimeout(r, 50));
+        const z = document.getElementById('calc-sim'), txt = (z && z.textContent || '').replace(/\s/g, '');
+        o.simSerie = (JSON.stringify(S1) === '[5,12.5,37.5,112.5]' && JSON.stringify(S2) === '[5,20,80,320]' && d0 === 1.5 && d1 === 1.6 && z.style.display === 'block' && /Simulateurdesérie/.test(txt) && /P9/.test(txt)) || JSON.stringify({ S1, S2, d0, d1, v: z && z.style.display, t: txt.slice(0, 120) });
+        swCalc('sb'); showTab('t-dash', document.querySelector('.ni[onclick*="t-dash"]'));
+      } catch (e) { o.simSerie = 'erreur : ' + e.message; }
       /* 20261130u — noms Sofascore / Flashscore cachés à l'écran (adresses intactes) */
       try {
         const z = document.createElement('div'); z.id = 'g45-test-sn';
@@ -3467,6 +3476,7 @@ serveur.listen(0, async () => {
     ok('🏁 Cockpit BET45 publié (gones) et lu sur bet45', r.ckPub === true, r.ckPub);
     ok('← Retour de la fiche : revient au Mur (pas Pari → Bilan)', r.ficheRetour === true, r.ficheRetour);
     ok('Noms Sofascore / Flashscore cachés à l\'écran', r.sansNom === true, r.sansNom);
+    ok('🧮 Simulateur de série + seuil 1,50 / 1,60', r.simSerie === true, r.simSerie);
     ok('Fiche : filtre Lieu + Types en entier colorés', r.lieuF === true, r.lieuF);
     ok('🏉 Critères rugby : phases finales reconnues (Compétition)', r.rgPo === true, r.rgPo);
     ok('Critères : sélecteurs redessinés dans la zone visible', r.crVis === true, r.crVis);
