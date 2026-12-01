@@ -50314,8 +50314,8 @@ async function g45LeadersGen(c, box, an) {
 
   var chips = cats.map(function (x) {
     var on = (x.name === cat.name);
-    return '<button onclick="g45LdCat(\'' + c.s + '\',\'' + x.name + '\')" style="padding:6px 11px;margin:0 5px 5px 0;font-size:11px;font-weight:700;cursor:pointer;border-radius:16px;'
-      + (on ? 'background:#2563eb;border:1px solid #3b82f6;color:#fff;' : 'background:#1a2235;border:1px solid rgba(255,255,255,.14);color:#9fb0c7;')
+    return '<button onclick="g45LdCat(\'' + c.s + '\',\'' + x.name + '\')" style="padding:6px 11px;margin:0 5px 5px 0;font-size:14px;font-weight:800;cursor:pointer;border-radius:16px;'
+      + (on ? 'background:#2563eb;border:1px solid #3b82f6;color:#fff;' : 'background:#1a2235;border:1px solid rgba(255,255,255,.14);color:#fff;')  /* 20261201h : puces 14 px, blanc */
       + '">' + _g45LdLibelle(x) + '</button>';
   }).join('');
 
@@ -50337,18 +50337,43 @@ async function g45LeadersGen(c, box, an) {
     });
   }
 
-  box.innerHTML = '<div style="margin-bottom:10px;">' + chips + '</div>'
-    + '<div style="font-size:10px;color:var(--t3);margin-bottom:8px;">'
-      + _g45LdLibelle(cat) + ' \u00b7 saison ' + ((typeof _g45SgLabel === 'function') ? _g45SgLabel(c.s, an) : an) + '</div>'   /* 20261027r : « 2026-27 » et pas « 2027 » */
+  /* 20261201h (capture PC 🏅 Classements → 👤 Joueurs, même vide que les équipes → maquette « oui ») : écriture 15 px ; sur PC (≥ 1000 px)
+     colonnes des archives de la saison (joueurs.json : [nom, club, matchs, stats]) selon le sport + encadré ⭐ Mes joueurs (cartes joueur du Mur). */
+  var PCj = (window.innerWidth || 0) >= 1000, AJ = null, nzJ = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); };
+  var DIRJ = { hockey: 'hockey', basketball: 'basket', football: 'football-us', baseball: 'baseball' }[c.sp], SAJ = (typeof _g45SgLabel === 'function') ? _g45SgLabel(c.s, an) : String(an);
+  if (PCj && DIRJ && typeof _g45ArchLire === 'function') { try { var J0 = await _g45ArchLire(DIRJ + '/' + c.s + '/' + SAJ + '/joueurs.json'); if (J0) { AJ = {}; Object.keys(J0).forEach(function (q) { var x = J0[q]; if (x && x[0]) AJ[nzJ(x[0])] = x; }); } } catch (e) {} }
+  var COLJ = c.sp === 'hockey' ? [['MJ', function (x) { return x[2]; }], ['Buts', function (x, t) { return t.G || 0; }], ['Passes', function (x, t) { return t.A || 0; }], ['Points', function (x, t) { return (t.G || 0) + (t.A || 0); }], ['Pts / match', function (x, t) { return x[2] ? (((t.G || 0) + (t.A || 0)) / x[2]).toFixed(2).replace('.', ',') : '—'; }]]
+    : c.sp === 'basketball' ? [['MJ', function (x) { return x[2]; }], ['Pts / m', function (x, t) { return x[2] ? ((t.PTS || 0) / x[2]).toFixed(1).replace('.', ',') : '—'; }], ['Reb / m', function (x, t) { return x[2] ? ((t.REB || 0) / x[2]).toFixed(1).replace('.', ',') : '—'; }], ['Pass / m', function (x, t) { return x[2] ? ((t.AST || 0) / x[2]).toFixed(1).replace('.', ',') : '—'; }]]
+    : c.sp === 'football' ? [['MJ', function (x) { return x[2]; }], ['TD course', function (x, t) { return t.rTD || 0; }], ['TD récep.', function (x, t) { return t.reTD || 0; }], ['TD passe', function (x, t) { return t.pTD || 0; }]]
+    : [['MJ', function (x) { return x[2]; }]];
+  if (!AJ) COLJ = [];
+  var GCJ = '28px 22px minmax(0,1fr) 56px 64px' + COLJ.map(function () { return ' 74px'; }).join('');
+  var tabJ = '<div style="background:rgba(11,16,29,.55);border-radius:10px;overflow:hidden;">'
+    + (COLJ.length ? '<div style="display:grid;grid-template-columns:' + GCJ + ';gap:6px;padding:8px 10px;font-size:13px;color:#c9d3ee;font-weight:700;"><span>#</span><span></span><span>Joueur</span><span>Équipe</span><span>' + _g45LdLibelle(cat) + '</span>' + COLJ.map(function (k) { return '<span style="text-align:right;">' + k[0] + '</span>'; }).join('') + '</div>' : '')
     + lignes.map(function (t) {
-        return '<div style="display:flex;align-items:center;gap:9px;padding:8px 9px;margin-bottom:5px;background:rgba(255,255,255,.04);border-radius:8px;">'
-          + '<span style="color:#9fb0c7;font-size:11px;min-width:20px;text-align:right;">' + t.rang + '</span>'
-          + (t.logo ? '<img src="' + t.logo + '" style="width:20px;height:20px;object-fit:contain;" loading="lazy" onerror="this.style.display=\'none\'">' : '<span style="width:20px;"></span>')
-          + '<span style="flex:1;font-size:11.5px;font-weight:700;">' + t.joueur + '</span>'
-          + '<span style="font-size:10.5px;color:#9fb0c7;">' + t.equipe + '</span>'
-          + '<span style="font-size:12px;font-weight:800;color:var(--a);text-align:right;">' + _g45LdValFr(t.val) + '</span>'
+        var x = AJ ? AJ[nzJ(t.joueur)] : null, st = (x && x[3]) || {};
+        return '<div style="display:grid;grid-template-columns:' + GCJ + ';gap:6px;align-items:center;padding:9px 10px;border-top:1px solid rgba(255,255,255,.08);">'
+          + '<span style="color:' + (t.rang === 1 ? '#f0b020' : '#c9d3ee') + ';font-size:14px;font-weight:800;text-align:right;">' + t.rang + '</span>'
+          + (t.logo ? '<img src="' + t.logo + '" style="width:22px;height:22px;object-fit:contain;" loading="lazy" onerror="this.style.display=\'none\'">' : '<span></span>')
+          + '<span style="font-size:15px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + t.joueur + '</span>'
+          + '<span style="font-size:14px;color:#c9d3ee;">' + t.equipe + '</span>'
+          + '<span style="font-size:16px;font-weight:900;color:#6d9dff;text-align:right;">' + _g45LdValFr(t.val) + '</span>'
+          + COLJ.map(function (k) { return '<span style="text-align:right;font-size:14px;font-weight:800;color:#fff;">' + (x ? k[1](x, st) : '—') + '</span>'; }).join('')
           + '</div>';
-      }).join('');
+      }).join('') + '</div>';
+  var sideJ = '';
+  if (PCj) {
+    var UJ = ((typeof state !== 'undefined' && state.u) || []).filter(function (u) { return u && u.n && u.type === 'joueur'; }), dans = [], hors = [];
+    UJ.forEach(function (u) { var a0 = nzJ(u.n), t = lignes.filter(function (l) { var b0 = nzJ(l.joueur); return a0.length >= 4 && (a0 === b0 || b0.indexOf(a0) >= 0 || a0.indexOf(b0) >= 0); })[0]; if (t) dans.push(t); else hors.push(u.n); });
+    dans.sort(function (p1, p2) { return p1.rang - p2.rang; });
+    sideJ = '<div><div style="font-size:16px;font-weight:900;color:#f5c542;margin-bottom:6px;">⭐ Mes joueurs</div><div style="background:rgba(11,16,29,.72);border:1px solid #f5c542;border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.9;color:#fff;">'
+      + (dans.length ? dans.map(function (t) { return '<div><b>' + t.rang + (t.rang === 1 ? 'ᵉʳ' : 'ᵉ') + '</b> · ' + t.joueur + ' · <b style="color:' + (t.rang <= 3 ? '#1ed760' : '#fff') + ';">' + _g45LdValFr(t.val) + '</b></div>'; }).join('') : '')
+      + (hors.length ? '<div style="color:#c9d3ee;font-size:14px;">Hors top ' + lignes.length + ' : ' + hors.slice(0, 8).join(', ') + '</div>' : '')
+      + (!dans.length && !hors.length ? '<div style="color:#c9d3ee;">Aucune carte joueur sur ton Mur.</div>' : '') + '</div></div>';
+  }
+  box.innerHTML = '<div style="margin-bottom:10px;">' + chips + '</div>'
+    + '<div style="font-size:14px;color:#fff;font-weight:800;margin-bottom:8px;">' + _g45LdLibelle(cat) + ' · saison ' + SAJ + '</div>'   /* 20261027r : « 2026-27 » et pas « 2027 » */
+    + (PCj ? '<div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start;"><div>' + tabJ + '</div>' + sideJ + '</div>' : tabJ);
 }
 window.g45LeadersGen = g45LeadersGen;
 

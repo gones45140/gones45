@@ -2102,6 +2102,28 @@ serveur.listen(0, async () => {
         g45NhlClsGrp('c'); box.remove(); delete _g45DivC.nhl; delete window._g45NhlClsT.M['hockey|nhl'];
         o.stdDiv = (/Toute la ligue/.test(T) && /Metropolitan/.test(T) && /Atlantic/.test(T) && /Pacific/.test(T) && /Équipe Un/.test(T) && /🌍 Global/.test(T)) || T.slice(0, 400);
       } catch (e) { o.stdDiv = 'erreur : ' + e.message; }
+      /* 20261201h — 👤 Joueurs PC : colonnes des archives + ⭐ Mes joueurs (fetch et largeur simulés) */
+      try {
+        const f0 = window.fetch, u0 = state.u, w0 = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+        const js = (o) => Promise.resolve(new Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+        window.fetch = function (u) { u = String(u);
+          if (/zzleaders\/seasons\/2027\/types\/2\/leaders/.test(u)) return js({ categories: [{ name: 'points', displayName: 'Points', leaders: [{ displayValue: '30', athlete: { $ref: 'https://x/sports/hockey/leagues/zzleaders/athletes/1' }, team: { $ref: 'https://x/sports/hockey/leagues/zzleaders/teams/1' } }, { displayValue: '25', athlete: { $ref: 'https://x/sports/hockey/leagues/zzleaders/athletes/2' }, team: { $ref: 'https://x/sports/hockey/leagues/zzleaders/teams/1' } }] }] });
+          if (/zzleaders\/athletes\/1/.test(u)) return js({ displayName: 'Connor Testdavid' }); if (/zzleaders\/athletes\/2/.test(u)) return js({ displayName: 'Leon Testaitl' });
+          if (/zzleaders\/teams\/1/.test(u)) return js({ displayName: 'Oilers', abbreviation: 'EDM' });
+          if (/cotes\/hockey\/zzleaders\/2027-28\/joueurs\.json/.test(u)) return js({ '1': ['Connor Testdavid', 'EDM', 20, { G: 12, A: 18 }] });
+          return f0.apply(this, arguments); };
+        state.u = (u0 || []).concat([{ n: 'Connor Testdavid', type: 'joueur' }, { n: 'Joueur Absent', type: 'joueur' }]);
+        const box = document.createElement('div'); document.body.appendChild(box);
+        await g45LeadersGen({ s: 'zzleaders', n: 'NHL', sp: 'hockey' }, box, 2027);
+        const Tm = box.textContent.replace(/\s+/g, ' ');
+        Object.defineProperty(window, 'innerWidth', { value: 1400, configurable: true });
+        await g45LeadersGen({ s: 'zzleaders', n: 'NHL', sp: 'hockey' }, box, 2027);
+        const Tp = box.textContent.replace(/\s+/g, ' ');
+        if (w0) Object.defineProperty(window, 'innerWidth', w0); else delete window.innerWidth;
+        window.fetch = f0; state.u = u0; box.remove();
+        o.ldPc = (/Connor Testdavid/.test(Tm) && !/Pts \/ match/.test(Tm) && !/Mes joueurs/.test(Tm) && /saison 2027-28/.test(Tm)
+          && /Pts \/ match/.test(Tp) && /1,50/.test(Tp) && /⭐ Mes joueurs/.test(Tp) && /1ᵉʳ · Connor Testdavid · 30/.test(Tp) && /Hors top 2 : Joueur Absent/.test(Tp)) || ('M: ' + Tm.slice(0, 200) + ' | P: ' + Tp.slice(0, 400));
+      } catch (e) { o.ldPc = 'erreur : ' + e.message; }
       /* 20261201d — classement US par conférence / division */
       try {
         _g45DivC.nhl = { '1': { c: 'Eastern Conference', ca: 'East', d: 'Metropolitan Division' }, '2': { c: 'Eastern Conference', ca: 'East', d: 'Atlantic Division' }, '3': { c: 'Western Conference', ca: 'West', d: 'Pacific Division' } };
@@ -3518,6 +3540,7 @@ serveur.listen(0, async () => {
     ok('✏️ Modifier : P2 de la carte + cases remplies en vert', r.ufP2 === true, r.ufP2);
     ok('🏆 Meilleure série + 📍 en ce moment sur la carte', r.serSq === true, r.serSq);
     ok('Classement US par conférence / division', r.clsDiv === true, r.clsDiv);
+    ok('Joueurs PC : colonnes archives + Mes joueurs', r.ldPc === true, r.ldPc);
     ok('📊 Classement : ligue / conférence / division', r.stdDiv === true, r.stdDiv);
     ok('Fiche : filtre Lieu + Types en entier colorés', r.lieuF === true, r.lieuF);
     ok('🏉 Critères rugby : phases finales reconnues (Compétition)', r.rgPo === true, r.rgPo);
