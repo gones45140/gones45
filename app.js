@@ -50342,12 +50342,13 @@ async function g45LeadersGen(c, box, an) {
   var PCj = (window.innerWidth || 0) >= 1000, AJ = null, nzJ = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); };
   var DIRJ = { hockey: 'hockey', basketball: 'basket', football: 'football-us', baseball: 'baseball' }[c.sp], SAJ = (typeof _g45SgLabel === 'function') ? _g45SgLabel(c.s, an) : String(an);
   if (PCj && DIRJ && typeof _g45ArchLire === 'function') { try { var J0 = await _g45ArchLire(DIRJ + '/' + c.s + '/' + SAJ + '/joueurs.json'); if (J0) { AJ = {}; Object.keys(J0).forEach(function (q) { var x = J0[q]; if (x && x[0]) AJ[nzJ(x[0])] = x; }); } } catch (e) {} }
-  var COLJ = c.sp === 'hockey' ? [['MJ', function (x) { return x[2]; }], ['Buts', function (x, t) { return t.G || 0; }], ['Passes', function (x, t) { return t.A || 0; }], ['Points', function (x, t) { return (t.G || 0) + (t.A || 0); }], ['Pts / match', function (x, t) { return x[2] ? (((t.G || 0) + (t.A || 0)) / x[2]).toFixed(2).replace('.', ',') : '—'; }]]
+  var COLJ = c.sp === 'hockey' ? [['MJ', function (x) { return x[2]; }], ['Buts', function (x, t) { return t.G || 0; }], ['Buts / m', (function (k) { return function (x, t) { return x[2] ? ((t[k] || 0) / x[2]).toFixed(2).replace('.', ',') : '—'; }; })('G')], ['Passes', function (x, t) { return t.A || 0; }], ['Pass. / m', (function (k) { return function (x, t) { return x[2] ? ((t[k] || 0) / x[2]).toFixed(2).replace('.', ',') : '—'; }; })('A')], ['Points', function (x, t) { return (t.G || 0) + (t.A || 0); }], ['Pts / match', function (x, t) { return x[2] ? (((t.G || 0) + (t.A || 0)) / x[2]).toFixed(2).replace('.', ',') : '—'; }]]
     : c.sp === 'basketball' ? [['MJ', function (x) { return x[2]; }], ['Pts / m', function (x, t) { return x[2] ? ((t.PTS || 0) / x[2]).toFixed(1).replace('.', ',') : '—'; }], ['Reb / m', function (x, t) { return x[2] ? ((t.REB || 0) / x[2]).toFixed(1).replace('.', ',') : '—'; }], ['Pass / m', function (x, t) { return x[2] ? ((t.AST || 0) / x[2]).toFixed(1).replace('.', ',') : '—'; }]]
     : c.sp === 'football' ? [['MJ', function (x) { return x[2]; }], ['TD course', function (x, t) { return t.rTD || 0; }], ['TD récep.', function (x, t) { return t.reTD || 0; }], ['TD passe', function (x, t) { return t.pTD || 0; }]]
     : [['MJ', function (x) { return x[2]; }]];
   if (!AJ) COLJ = [];
-  var GCJ = '28px 22px minmax(0,1fr) 56px 64px' + COLJ.map(function () { return ' 74px'; }).join('');
+  /* 20261201i (Antoine : « manque le but / match, pareil pour les passes ») : NHL 7 colonnes → largeur 66 px */
+  var GCJ = '28px 22px minmax(0,1fr) 56px 64px' + COLJ.map(function () { return COLJ.length > 5 ? ' 66px' : ' 74px'; }).join('');
   var tabJ = '<div style="background:rgba(11,16,29,.55);border-radius:10px;overflow:hidden;">'
     + (COLJ.length ? '<div style="display:grid;grid-template-columns:' + GCJ + ';gap:6px;padding:8px 10px;font-size:13px;color:#c9d3ee;font-weight:700;"><span>#</span><span></span><span>Joueur</span><span>Équipe</span><span>' + _g45LdLibelle(cat) + '</span>' + COLJ.map(function (k) { return '<span style="text-align:right;">' + k[0] + '</span>'; }).join('') + '</div>' : '')
     + lignes.map(function (t) {
@@ -50363,7 +50364,7 @@ async function g45LeadersGen(c, box, an) {
       }).join('') + '</div>';
   var sideJ = '';
   if (PCj) {
-    var UJ = ((typeof state !== 'undefined' && state.u) || []).filter(function (u) { return u && u.n && u.type === 'joueur'; }), dans = [], hors = [];
+    var UJ = ((typeof state !== 'undefined' && state.u) || []).filter(function (u) { var sj = (typeof _g45BanSp === 'function') ? _g45BanSp(u) : ''; return u && u.n && u.type === 'joueur' && (!sj || sj === c.sp); })   /* 20261201i : seulement les joueurs du MÊME sport (capture : Haaland, Wembanyama dans « Hors top 20 » NHL) */, dans = [], hors = [];
     UJ.forEach(function (u) { var a0 = nzJ(u.n), t = lignes.filter(function (l) { var b0 = nzJ(l.joueur); return a0.length >= 4 && (a0 === b0 || b0.indexOf(a0) >= 0 || a0.indexOf(b0) >= 0); })[0]; if (t) dans.push(t); else hors.push(u.n); });
     dans.sort(function (p1, p2) { return p1.rang - p2.rang; });
     sideJ = '<div><div style="font-size:16px;font-weight:900;color:#f5c542;margin-bottom:6px;">⭐ Mes joueurs</div><div style="background:rgba(11,16,29,.72);border:1px solid #f5c542;border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.9;color:#fff;">'

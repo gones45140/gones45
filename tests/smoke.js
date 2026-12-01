@@ -2112,7 +2112,7 @@ serveur.listen(0, async () => {
           if (/zzleaders\/teams\/1/.test(u)) return js({ displayName: 'Oilers', abbreviation: 'EDM' });
           if (/cotes\/hockey\/zzleaders\/2027-28\/joueurs\.json/.test(u)) return js({ '1': ['Connor Testdavid', 'EDM', 20, { G: 12, A: 18 }] });
           return f0.apply(this, arguments); };
-        state.u = (u0 || []).concat([{ n: 'Connor Testdavid', type: 'joueur' }, { n: 'Joueur Absent', type: 'joueur' }]);
+        state.u = (u0 || []).concat([{ n: 'Connor Testdavid', type: 'joueur' }, { n: 'Joueur Absent', type: 'joueur' }, { n: 'Foot Hors', type: 'joueur', sport: '⚽' }]);
         const box = document.createElement('div'); document.body.appendChild(box);
         await g45LeadersGen({ s: 'zzleaders', n: 'NHL', sp: 'hockey' }, box, 2027);
         const Tm = box.textContent.replace(/\s+/g, ' ');
@@ -2122,7 +2122,7 @@ serveur.listen(0, async () => {
         if (w0) Object.defineProperty(window, 'innerWidth', w0); else delete window.innerWidth;
         window.fetch = f0; state.u = u0; box.remove();
         o.ldPc = (/Connor Testdavid/.test(Tm) && !/Pts \/ match/.test(Tm) && !/Mes joueurs/.test(Tm) && /saison 2027-28/.test(Tm)
-          && /Pts \/ match/.test(Tp) && /1,50/.test(Tp) && /⭐ Mes joueurs/.test(Tp) && /1ᵉʳ · Connor Testdavid · 30/.test(Tp) && /Hors top 2 : Joueur Absent/.test(Tp)) || ('M: ' + Tm.slice(0, 200) + ' | P: ' + Tp.slice(0, 400));
+          && /Pts \/ match/.test(Tp) && /1,50/.test(Tp) && /⭐ Mes joueurs/.test(Tp) && /1ᵉʳ · Connor Testdavid · 30/.test(Tp) && /Hors top 2 : Joueur Absent/.test(Tp) && !/Foot Hors/.test(Tp) && /Buts \/ m/.test(Tp) && /0,60/.test(Tp) && /0,90/.test(Tp)) || ('M: ' + Tm.slice(0, 200) + ' | P: ' + Tp.slice(0, 400));
       } catch (e) { o.ldPc = 'erreur : ' + e.message; }
       /* 20261201d — classement US par conférence / division */
       try {
