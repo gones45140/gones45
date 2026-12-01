@@ -5558,7 +5558,7 @@ function renderCombiRows() {
     html += '</div>';
     // Sport + Compet
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">';
-    html += '<select class="fi" style="font-size:11px;" onchange="combiRows['+i+'].sport=this.value">';
+    html += '<select class="fi" style="font-size:14px;font-weight:800;" onchange="combiRows['+i+'].sport=this.value">';
     sports.forEach(function(s){ var v=s.split(' ')[0]; html += '<option value="'+v+'"'+(row.sport===v?' selected':'')+'>'+s+'</option>'; });
     html += '</select>';
     html += '<input class="fi" placeholder="Compétition" value="'+(row.comp||'')+'" oninput="combiRows['+i+'].comp=this.value" style="font-size:11px;">';
@@ -13389,7 +13389,7 @@ function renderCombiRows() {
     html += '</div>';
     // Sport + Compet
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">';
-    html += '<select class="fi" style="font-size:11px;" onchange="combiRows['+i+'].sport=this.value">';
+    html += '<select class="fi" style="font-size:14px;font-weight:800;" onchange="combiRows['+i+'].sport=this.value">';
     sports.forEach(function(s){ var v=s.split(' ')[0]; html += '<option value="'+v+'"'+(row.sport===v?' selected':'')+'>'+s+'</option>'; });
     html += '</select>';
     html += '<input class="fi" placeholder="Compétition" value="'+(row.comp||'')+'" oninput="combiRows['+i+'].comp=this.value" style="font-size:11px;">';
@@ -18419,7 +18419,7 @@ async function loadFdSquad(el, nom, teamId, noTerrain, terrainOnly) {
     var lastJ = localStorage.getItem(lastJKey)||'';
     html += '<div style="margin-bottom:8px;display:'+(_estSel?'none':'flex')+';align-items:center;gap:6px;flex-wrap:wrap;">'   /* 20261117i : J1-J38 / MD inutiles pour une sélection (le select reste, caché, sur « Global ») */
       +'<span style="font-size:10px;color:var(--t3);">Journée :</span>'
-      +'<select id="fbref-journee-'+uid+'" onchange="loadTeamCompo&&loadTeamCompo()" style="padding:3px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:var(--bg2,#1a1f2e);color:var(--t2);font-size:10px;font-weight:700;cursor:pointer;">'
+      +'<select id="fbref-journee-'+uid+'" onchange="loadTeamCompo&&loadTeamCompo()" style="padding:3px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:var(--bg2,#1a1f2e);color:var(--t2);font-size:14px;font-weight:800;font-weight:700;cursor:pointer;">'
       +'<option value="global">Global (total)</option>';
     html += '<optgroup label="Championnat">';
     for(var jj=1;jj<=38;jj++){ html += '<option value="J'+jj+'"'+(lastJ==='J'+jj?' selected':'')+'>J'+jj+'</option>'; }
@@ -36523,7 +36523,7 @@ async function g45RcOpen(raceId, stage){
   var dd=cur?Date.parse(cur.date||''):NaN;
   var info='<div style="background:rgba(240,200,40,.07);border:1px solid rgba(240,200,40,.2);border-radius:9px;padding:9px 11px;margin-bottom:9px;">'
     +((stages.length>1)
-      ?('<select onchange="g45RcOpen(\''+race.id+'\',parseInt(this.value,10))" style="width:100%;box-sizing:border-box;background:rgba(8,10,16,.8);color:var(--t1);border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:7px;font-size:11px;font-weight:700;">'+opts+'</select>')
+      ?('<select onchange="g45RcOpen(\''+race.id+'\',parseInt(this.value,10))" style="width:100%;box-sizing:border-box;background:rgba(8,10,16,.8);color:var(--t1);border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:7px;font-size:14px;font-weight:800;font-weight:700;">'+opts+'</select>')
       :('<div style="font-size:12px;font-weight:800;color:var(--t1);">'+_g45CyEa(((cur&&cur.departureCity&&cur.departureCity.label)||'')+' \u203a '+((cur&&cur.arrivalCity&&cur.arrivalCity.label)||''))+'</div>'))
     +(cur?('<div style="font-size:9px;color:var(--t2);margin-top:6px;">'
         +(isNaN(dd)?'':('📅 '+new Date(dd).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})))
@@ -39041,7 +39041,7 @@ async function _g45ApplyMatchdays(slug, mb){
     var jump=document.getElementById('g45-md-jump');
     if(jump && mds.length){
       var opts='<option value="">⤵️ Aller à la journée…</option>'+mds.map(function(n){ return '<option value="'+n+'">Journée '+n+'</option>'; }).join('');
-      jump.innerHTML='<select onchange="g45JumpMatchday(this.value)" style="width:100%;background:var(--bg3,#0d1220);color:var(--t1);border:1px solid var(--card-border,rgba(77,132,255,.32));border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer;">'+opts+'</select>';
+      jump.innerHTML='<select onchange="g45JumpMatchday(this.value)" style="width:100%;background:var(--bg3,#0d1220);color:var(--t1);border:1px solid var(--card-border,rgba(77,132,255,.32));border-radius:8px;padding:8px 10px;font-size:14px;font-weight:800;font-weight:700;cursor:pointer;">'+opts+'</select>';
     }
   }catch(e){}
 }
@@ -47615,7 +47615,7 @@ async function loadCompetTab() {
       + (_g45CompetLogos[c.s] ? '<img src="' + _g45CompetLogos[c.s] + '" style="width:22px;height:22px;object-fit:contain;" onerror="this.style.display=\'none\'">' : '')
       + '<span>' + _g45Drap(c.ico || '', 18) + ' ' + c.n + '</span></div>'
     + '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap;">'
-      + '<select onchange="g45CompetSaison(this.value)" style="padding:9px 11px;font-size:12px;border-radius:9px;background:#0f1626;border:1px solid rgba(255,255,255,.14);color:#e6ecf5;">' + opts + '</select>'
+      + '<select onchange="g45CompetSaison(this.value)" style="padding:9px 11px;font-size:15px;font-weight:800;border-radius:9px;background:#0f1626;border:1px solid rgba(255,255,255,.22);color:#fff;">' + opts + '</select>'
       + '</div>'
     + '<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">' + onglets + '</div>'
     + '<div id="g45-compet-body" class="fc"><div style="color:#9fb0c7;font-size:11.5px;">\u23f3 Chargement\u2026</div></div>';
@@ -48029,7 +48029,7 @@ async function g45TrfRender(c, body) {
   body.innerHTML = (_fige ? '<div style="color:#fff;font-size:14px;background:rgba(255,177,61,.18);border:1px solid rgba(255,177,61,.5);border-radius:10px;padding:9px 12px;margin-bottom:10px;">\u26a0\ufe0f Liste ESPN fig\u00e9e : dernier transfert publi\u00e9 le '
       + _dern.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + (c.sp === 'soccer' ? '. ESPN ne publie plus les transferts de football depuis.' : '.') + '</div>' : '')
     + '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">'
-      + '<select onchange="g45TrfFiltrer(this.value)" style="flex:1;min-width:180px;padding:9px 11px;font-size:12px;border-radius:9px;background:#0f1626;border:1px solid rgba(255,255,255,.14);color:#e6ecf5;">' + opts + '</select>'
+      + '<select onchange="g45TrfFiltrer(this.value)" style="flex:1;min-width:180px;padding:9px 11px;font-size:15px;font-weight:800;border-radius:9px;background:#0f1626;border:1px solid rgba(255,255,255,.22);color:#fff;">' + opts + '</select>'
       + '<span style="font-size:10px;color:var(--t3);">' + vis.length + ' transfert(s) \u00b7 saison ' + anAff + '</span>'
       + '</div>' + corps
     + '<div style="margin-top:10px;font-size:10px;color:var(--t3);">Source ESPN. Les indemnit\u00e9s sont rarement publi\u00e9es \u2014 la plupart des transferts sont annonc\u00e9s sans montant.</div>';
@@ -94865,7 +94865,12 @@ window._g45TicketRemplirCombi = function (o) {
       /* 20261130t (capture PC : menu de gauche Mur / Pari / Cockpit… encore petit et fin) : boutons du menu en gras 800 partout ; sur PC
          (menu latéral, ≥ 1100 px) 15 px. Barre du bas du téléphone : taille gardée (6 boutons sur 412 px), seulement en gras. */
       + '.ni{font-weight:800;color:#e6ecf5;}'
-      + '@media(min-width:1100px){.ni{font-size:15px;}}';
+      + '@media(min-width:1100px){.ni{font-size:15px;}}'
+      /* 20261201j (capture PC Compétitions → NFL, « Saison auto (2026) » entouré : « ancienne écriture ? ») : un <select> / <input> / <button>
+         NE PREND PAS la police de la page par défaut (police système du navigateur, fine) → on lui fait hériter la même écriture partout ;
+         les menus déroulants en plus en gras 800, 14 px mini, blanc. */
+      + 'select,input,button,textarea,option{font-family:inherit;}'
+      + 'select{font-weight:800;color:#fff;font-size:max(14px,1em);}';
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
