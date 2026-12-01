@@ -94979,3 +94979,25 @@ window._g45TicketRemplirCombi = function (o) {
     for (var k2 in sv0) { try { sv[k2] = sv0[k2]; } catch (e) {} } sv._g45P2 = 1; window.saveEditUnit = sv; try { saveEditUnit = sv; } catch (e) {}
   }
 })();
+
+/* ═══ 20261201e — 🕒 ARCHIVE / 📈 BILAN (capture Cockpit → Archive : « ce qui est bizarre c'est cette partie-là, les boutons sport ça fait
+   ancien mode » → maquette « oui ») : 1) BUG « Par mois » vide (‹ › sans année, case vide) : renderArchMois n'était appelé que par les flèches
+   (changeArchYear), jamais à l'ouverture → appelé après chaque renderArchive ; 2) boutons sport / résultat (.sfbtn de #bilan-arch et du Bilan)
+   au style récent : blanc gras 14 px, nombre en pastille, choix entouré d'or ; Gagnés / Perdus / En cours gardent leur bord coloré, en 2 × 2. ═══ */
+(function () {
+  try {
+    if (!document.getElementById('g45-arch-btn')) { var st = document.createElement('style'); st.id = 'g45-arch-btn';
+      var Z = '#bilan-arch .sfbtn,#t-bilan .sfbtn,#ck-bil .sfbtn';
+      st.textContent = Z.split(',').map(function (z) { return z; }).join(',') + '{font-size:14px!important;font-weight:800!important;color:#fff!important;border:2px solid #2a3a63!important;background:#0b1226!important;border-radius:12px!important;min-height:44px!important;white-space:normal;line-height:1.15;text-align:center;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;padding:6px 4px!important;}'
+        + Z.split(',').map(function (z) { return z + '.on'; }).join(',') + '{border-color:#f5c542!important;background:#2a2410!important;}'
+        + Z.split(',').map(function (z) { return z + ' span'; }).join(',') + '{opacity:1!important;padding:1px 6px;border-radius:9px;background:rgba(255,255,255,.14);font-size:12px;}'
+        + '#arch-f-w:not(.on){border-color:#1ed760!important}#arch-f-l:not(.on){border-color:#ff5a5a!important}#arch-f-p:not(.on){border-color:#f0a020!important}'
+        + 'div:has(> #arch-f-all){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important;}';
+      document.head.appendChild(st); }
+  } catch (e) {}
+  var r0 = window.renderArchive;
+  if (typeof r0 === 'function' && !r0._g45Mois) {
+    var f = function () { var r = r0.apply(this, arguments); try { if (typeof renderArchMois === 'function') renderArchMois(); } catch (e) {} return r; };
+    for (var k in r0) { try { f[k] = r0[k]; } catch (e) {} } f._g45Mois = 1; window.renderArchive = f; try { renderArchive = f; } catch (e) {}
+  }
+})();
