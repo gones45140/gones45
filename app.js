@@ -88810,7 +88810,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     else if (!M.length) h += '<div style="color:#c9d3ee;">Aucun match de tes équipes dans les prochaines 24 h.</div>';
     M.slice(0, 12).forEach(function (m) {
       var u = (state.u || []).filter(function (x) { return x.n === m.n; })[0], G = u && _g45Grille(u, m.d ? 'dom' : 'ext'), p = u ? ((typeof _g45PalLieu === 'function') ? _g45PalLieu(u, m.d ? 'dom' : 'ext') : (parseInt(u.l, 10) || 1)) : 1;
-      var mi = G ? (+G[Math.min(p, G.length) - 1] || 0) : 0, dt = new Date(m.t), hr = String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+      var mi = G ? (+G[Math.min(p, G.length) - 1] || 0) : 0, dt = new Date(m.t), hr = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][dt.getDay()] + ' ' + dt.getDate() + ' ' + ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][dt.getMonth()] + ' · ' + String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');   /* 20261201c (capture Prochaines 24 h : « faudrait les dates ») : jour + date avant l'heure */
       /* 20261104u (captures « Par carte » du Cockpit BET45 → « mettre le fond (bannière) du screen 1 sur le screen 2 ») : même fond que les lignes
          Par carte (window._g45CkFond : bannière vis, photo détourée cut, logo net à droite, liseré couleur de l'équipe), textes sur bande sombre. */
       var F = {}; try { F = (typeof window._g45CkFond === 'function' ? window._g45CkFond(m.n) : {}) || {}; } catch (e) {}
