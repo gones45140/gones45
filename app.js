@@ -77193,15 +77193,29 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
      1,20 » → bouton « pour tous les sports ») : S.pl12 = matchs dont la VRAIE cote du pari (coteM : résultat, joueurs NHL) est sous 1,20
      retirés de tout le bloc (tableau, pire série, paliers, 💶, séries) ; pari sans cote gardée = match gardé. ═══ */
   S.pl12 = (function () { try { return localStorage.getItem('g45cr_pl12') === '1'; } catch (e) { return false; } })();
+  /* 20261201l (capture « Ton pari » Rangers 5 saisons : « pourrait-on faire un curseur et changer la cote ? » → maquette « oui ») : cote
+     minimum réglable 1,10 → 2,00 (pas 0,05), retenue dans g45cr_pl12s (1,20 par défaut). Le 📉 Cotes basses du Cockpit reste à 1,20 (run). */
+  S.plS = (function () { try { var v = parseFloat(localStorage.getItem('g45cr_pl12s')); return v >= 1.1 && v <= 2 ? v : 1.2; } catch (e) { return 1.2; } })();
+  var plFr = function (v) { return (+v).toFixed(2).replace('.', ','); };
+  window.g45CrPlS = function (v, vivant) {
+    v = Math.round(Math.min(2, Math.max(1.1, +v || 1.2)) * 20) / 20;
+    if (vivant) { try { document.querySelectorAll('.g45-pls-v').forEach(function (e) { e.textContent = plFr(v); }); } catch (e) {} return; }
+    S.plS = v; try { localStorage.setItem('g45cr_pl12s', String(v)); } catch (e) {} try { redessiner(); } catch (e) {}
+  };
   window.g45CrPl12 = function () { S.pl12 = !S.pl12; try { localStorage.setItem('g45cr_pl12', S.pl12 ? '1' : '0'); } catch (e) {} try { redessiner(); } catch (e) {} };
   function pl12Btn(c) {
-    return '<div style="margin:8px 0 2px;"><span onclick="g45CrPl12()" style="display:inline-block;cursor:pointer;padding:6px 12px;border-radius:10px;font-size:14px;font-weight:800;color:#fff;' + (S.pl12 ? 'border:2px solid #1ed760;background:#14532d;' : 'border:1px solid #2a3a63;background:#16213f;') + '">' + (S.pl12 ? '☑' : '☐') + ' 📉 Sans les matchs sous 1,20</span>'
-      + (S.pl12 ? '<div style="font-size:13px;color:#c9d3ee;margin-top:3px;">Matchs à cote gardée sous 1,20 retirés (comme en 📉 Cotes basses). Paris sans cote gardée : tous les matchs comptent.</div>' : '') + '</div>';
+    return '<div style="margin:8px 0 2px;"><span onclick="g45CrPl12()" style="display:inline-block;cursor:pointer;padding:6px 12px;border-radius:10px;font-size:14px;font-weight:800;color:#fff;' + (S.pl12 ? 'border:2px solid #1ed760;background:#14532d;' : 'border:1px solid #2a3a63;background:#16213f;') + '">' + (S.pl12 ? '☑' : '☐') + ' 📉 Sans les matchs sous <span class="g45-pls-v">' + plFr(S.plS) + '</span></span>'
+      + (S.pl12 ? '<div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:800;color:#fff;flex-wrap:wrap;">Cote minimum :'
+        + '<button onclick="g45CrPlS(' + (S.plS - 0.05) + ')" style="width:40px;height:36px;border-radius:9px;border:1px solid #2a3a63;background:#16213f;color:#fff;font-size:20px;font-weight:900;cursor:pointer;">−</button>'
+        + '<input type="range" min="1.1" max="2" step="0.05" value="' + S.plS + '" oninput="g45CrPlS(this.value,1)" onchange="g45CrPlS(this.value)" style="flex:1;min-width:120px;accent-color:#1ed760;">'
+        + '<button onclick="g45CrPlS(' + (S.plS + 0.05) + ')" style="width:40px;height:36px;border-radius:9px;border:1px solid #2a3a63;background:#16213f;color:#fff;font-size:20px;font-weight:900;cursor:pointer;">+</button>'
+        + '<b class="g45-pls-v" style="font-size:17px;color:#1ed760;min-width:42px;">' + plFr(S.plS) + '</b></div>' : '')
+      + (S.pl12 ? '<div style="font-size:13px;color:#c9d3ee;margin-top:3px;">Matchs à cote gardée sous ' + plFr(S.plS) + ' retirés. Paris sans cote gardée : tous les matchs comptent.</div>' : '') + '</div>';
   }
   function jFiltre(c, ms) {
     var P = joueurs(c);
     return ms.filter(function (m) {
-      if (S.pl12) { var c12 = null; try { c12 = coteM(c, m); } catch (e) {} if (c12 && c12 < 1.2 - 1e-9) return false; }   /* 20261115l */
+      if (S.pl12) { var c12 = null; try { c12 = coteM(c, m); } catch (e) {} if (c12 && c12 < (S.plS || 1.2) - 1e-9) return false; }   /* 20261115l ; 20261201l : seuil réglable S.plS */
       if (P.length && P.some(function (x) { return !jValP(x.id, m); })) return false;
       if (S.ctx && c.jm === 'lp' && P.some(function (x) { var v = jValP(x.id, m); return !v || !v.lp; })) return false;   /* 20261025m : seulement ses départs */
       if (c.pm && !m.pr) return false;
@@ -79672,9 +79686,9 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
        pire, meilleure), total, paliers, meilleure série, dernières réussites (derOkHtml, adversaires lus après coup → R.der() redemandé au
        dessin) ; 📉 Cotes basses → matchs à cote gardée sous 1,20 retirés (S.pl12 forcé le temps du calcul, comme le bouton des critères). */
     var p12 = meth === 'cb', run = function (fn, lieuX) {   /* 20261119s : mpmBases lit S.data[S.nom].lg (foot) → équipe du panneau posée le temps du calcul */
-      var o12 = S.pl12, oN = S.nom, oD = S.data['\u0001tk'], oA = S.adv; S.pl12 = p12 || o12; S.data['\u0001tk'] = B.D; S.nom = '\u0001tk';
+      var o12 = S.pl12, oPS = S.plS, oN = S.nom, oD = S.data['\u0001tk'], oA = S.adv; S.pl12 = p12 || o12; if (p12) S.plS = 1.2;   /* 20261201l : 📉 Cotes basses = 1,20 fixe */ S.data['\u0001tk'] = B.D; S.nom = '\u0001tk';
       S.adv = B.adv = B.adv || {};   /* 20261119u : adversaires PAR ÉQUIPE (clé = championnat + saison seulement : Lyon et Lille se mélangeaient) */
-      try { return avec(B.C, lieuX || lk, fn); } finally { S.pl12 = o12; S.nom = oN; S.adv = oA; if (oD === undefined) delete S.data['\u0001tk']; else S.data['\u0001tk'] = oD; } };
+      try { return avec(B.C, lieuX || lk, fn); } finally { S.pl12 = o12; S.plS = oPS; S.nom = oN; S.adv = oA; if (oD === undefined) delete S.data['\u0001tk']; else S.data['\u0001tk'] = oD; } };
     return run(function () {
       var c = serCombo(texte, nom); if (!c) return { err: 'pari pas calculable', ligue: B.D.ligue || '' };
       var SA = (B.D.saisons || []).filter(function (s) { return s && s.ms; }).slice(0, Math.max(1, +ns || 5)), cur = B.D.saisons[0] && B.D.saisons[0].ms ? B.D.saisons[0] : null;   /* 20261122s : 📅 nombre de saisons choisi dans « Ton pari » */

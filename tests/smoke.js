@@ -995,6 +995,9 @@ serveur.listen(0, async () => {
         /* 20261115l : bouton « 📉 Sans les matchs sous 1,20 » des critères */
         const S0 = window._g45Cr.pl12; window.g45CrPl12(); const a = window._g45Cr.pl12; window.g45CrPl12();
         o.pl12 = (a === !S0 && window._g45Cr.pl12 === S0) || 'ko';
+        /* 20261201l : cote minimum réglable (curseur 1,10 → 2,00) */
+        const P0 = window._g45Cr.plS; window.g45CrPlS(1.37); const p1 = window._g45Cr.plS, l1 = localStorage.getItem('g45cr_pl12s'); window.g45CrPlS(9); const p2 = window._g45Cr.plS; window.g45CrPlS(P0);
+        o.plS = (P0 === 1.2 && p1 === 1.35 && l1 === '1.35' && p2 === 2 && window._g45Cr.plS === 1.2) || ('P0 ' + P0 + ' p1 ' + p1 + ' l1 ' + l1 + ' p2 ' + p2);
       } catch (e) { o.pl12 = 'erreur : ' + e.message; }
       try {
         /* 20261115m : arrêt 📉 au choix dans le 💶 des critères — 5 défaites puis 1 victoire : arrêt P5 = 💥 ; Aucun = pas de 💥 */
@@ -3320,6 +3323,7 @@ serveur.listen(0, async () => {
     ok('🖼️ Tuiles du mur : logo ligue US / club de cœur', r.tuileLg === true, r.tuileLg);
     ok('🏷️ Patch du type de pari (Bilan / Archive)', r.typeP === true, r.typeP);
     ok('📉 Critères : bouton sans les matchs sous 1,20', r.pl12 === true, r.pl12);
+    ok('📉 Critères : curseur de la cote minimum', r.plS === true, r.plS);
     ok('🛑 Critères 💶 📉 : arrêt au choix', r.cbStopCr === true, r.cbStopCr);
     ok('➕ Critères : ajouter une équipe au mur', r.ajoutEq === true, r.ajoutEq);
     ok('Saisons NHL : critères (temps réglementaire)', r.crh === true, r.crh);
