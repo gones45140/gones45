@@ -2119,10 +2119,11 @@ serveur.listen(0, async () => {
         Object.defineProperty(window, 'innerWidth', { value: 1400, configurable: true });
         await g45LeadersGen({ s: 'zzleaders', n: 'NHL', sp: 'hockey' }, box, 2027);
         const Tp = box.textContent.replace(/\s+/g, ' ');
+        const Hp = box.innerHTML;
         if (w0) Object.defineProperty(window, 'innerWidth', w0); else delete window.innerWidth;
         window.fetch = f0; state.u = u0; box.remove();
         o.ldPc = (/Connor Testdavid/.test(Tm) && !/Pts \/ match/.test(Tm) && !/Mes joueurs/.test(Tm) && /saison 2027-28/.test(Tm)
-          && /Pts \/ match/.test(Tp) && /1,50/.test(Tp) && /⭐ Mes joueurs/.test(Tp) && /1ᵉʳ · Connor Testdavid · 30/.test(Tp) && /Hors top 2 : Joueur Absent/.test(Tp) && !/Foot Hors/.test(Tp) && /Buts \/ m/.test(Tp) && /0,60/.test(Tp) && /0,90/.test(Tp)) || ('M: ' + Tm.slice(0, 200) + ' | P: ' + Tp.slice(0, 400));
+          && /Pts \/ match/.test(Tp) && /1,50/.test(Tp) && /⭐ Mes joueurs/.test(Tp) && /1ᵉʳ · Connor Testdavid · 30/.test(Tp) && /Hors top 2 : Joueur Absent/.test(Tp) && !/Foot Hors/.test(Tp) && (Hp.match(/data-g45moi/g) || []).length === 1 && /⭐ Connor Testdavid/.test(Tp) && /Buts \/ m/.test(Tp) && /0,60/.test(Tp) && /0,90/.test(Tp)) || ('M: ' + Tm.slice(0, 200) + ' | P: ' + Tp.slice(0, 400));
       } catch (e) { o.ldPc = 'erreur : ' + e.message; }
       /* 20261201d — classement US par conférence / division */
       try {
@@ -2132,10 +2133,12 @@ serveur.listen(0, async () => {
         const box = document.createElement('div'); document.body.appendChild(box);
         const X = _g45ClsCtx, sv = { grp: X.grp, grpV: X.grpV, mode: X.mode };
         X.mode = 'eq'; X.grp = 'd'; X.grpV = 'Metropolitan Division';
+        const uC0 = state.u; state.u = (uC0 || []).concat([{ n: 'Équipe Un' }]);
         await _g45ClsAfficherUS({ s: 'nhl', n: 'NHL', sp: 'hockey' }, box, 'hockey', D, null);
         const T = box.textContent.replace(/\s+/g, ' ');
+        const orC = (box.innerHTML.match(/data-g45moi/g) || []).length >= 1 && /⭐ Équipe Un/.test(T); state.u = uC0;
         X.grp = sv.grp; X.grpV = sv.grpV; X.mode = sv.mode; box.remove(); delete _g45DivC.nhl;
-        o.clsDiv = (/Toute la ligue/.test(T) && /Metropolitan/.test(T) && /Équipe Un/.test(T) && !/Équipe Trois/.test(T) && /Moyenne de la division/.test(T) && (window.innerWidth < 1000 || (/🏠 Dom/.test(T) && /5 der\./.test(T) && /⭐ Mes équipes/.test(T)))) || T.slice(0, 400);
+        o.clsDiv = (orC && /Toute la ligue/.test(T) && /Metropolitan/.test(T) && /Équipe Un/.test(T) && !/Équipe Trois/.test(T) && /Moyenne de la division/.test(T) && (window.innerWidth < 1000 || (/🏠 Dom/.test(T) && /5 der\./.test(T) && /⭐ Mes équipes/.test(T)))) || T.slice(0, 400);
       } catch (e) { o.clsDiv = 'erreur : ' + e.message; }
       /* 20261130za — ✏️ Modifier : ligne « ✖️ P2 de cette carte » + cases remplies en vert */
       try {

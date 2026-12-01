@@ -49789,13 +49789,19 @@ async function _g45ClsAfficherUS(c, body, sp, D, clic, joueurs) {
   h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;max-width:820px;margin:0 auto;">'   /* 20261201f : resserré sur PC */
     + '<div style="display:grid;grid-template-columns:' + GC + ';gap:6px;padding:8px 10px;font-size:12px;color:#c9d3ee;font-weight:700;">'
     + '<span>#</span><span>Équipe</span><span onclick="g45ClsSet(\'inv\')" style="text-align:right;cursor:pointer;text-decoration:underline;">' + (pct ? '%' : (T ? 'Total' : '/ match')) + (sens > 0 ? ' ▼' : ' ▲') + '</span>' + (PC ? ['🏠 Dom', '✈️ Ext', '10 der.', '5 der.'].map(function (t) { return '<span style="text-align:right;">' + t + '</span>'; }).join('') : '') + '<span style="text-align:right;">MJ</span></div>';
+  /* 20261201k (capture NBA, ligne des Lakers entourée : « pour mes équipes ou mes joueurs un fond en or ? » → maquette « OR ») : les lignes des
+     équipes du Mur (même sport) ont un fond doré léger + barre or à gauche + ⭐ devant le nom, sur PC ET téléphone. */
+  var nzM = function (x) { return typeof _g45SgNorm === 'function' ? _g45SgNorm(x) : String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  var UM = ((typeof state !== 'undefined' && state.u) || []).filter(function (u) { var sj = (typeof _g45BanSp === 'function') ? _g45BanSp(u) : ''; return u && u.n && u.type !== 'joueur' && (!sj || sj === sp); });
+  var estMoi = function (r) { var a = nzM(r.nom); return a.length >= 4 && UM.some(function (u) { var b = nzM(u.n); return b.length >= 4 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0); }); };
   rows.forEach(function (r, i) {
+    var moi = estMoi(r);
     var val = pct ? _g45ClsFr(r.v.v) + ' %' : (def[0] === 'ec' && r.v.v > 0 ? '+' : '') + _g45ClsFr(r.v.v, 1);
     var coul = i < 3 ? '#1ed760' : (i >= rows.length - 3 ? '#ff8a8a' : '#fff');
-    h += '<div' + (clic ? ' onclick="' + clic(r) + '"' : '') + ' style="display:grid;grid-template-columns:' + GC + ';gap:6px;padding:8px 10px;border-top:1px solid rgba(255,255,255,.08);align-items:center;' + (clic ? 'cursor:pointer;' : '') + '">'
+    h += '<div' + (clic ? ' onclick="' + clic(r) + '"' : '') + ' style="display:grid;grid-template-columns:' + GC + ';gap:6px;padding:8px 10px;border-top:1px solid rgba(255,255,255,.08);align-items:center;' + (clic ? 'cursor:pointer;' : '') + (moi ? 'background:rgba(245,197,66,.20);box-shadow:inset 5px 0 0 #f5c542;' : '') + '"' + (moi ? ' data-g45moi="1"' : '') + '>'
       + '<span style="font-size:13px;font-weight:800;color:' + (i ? '#c9d3ee' : '#f0b020') + ';">' + (i + 1) + '</span>'
       + '<span style="display:flex;align-items:center;gap:7px;min-width:0;">' + (r.logo ? '<img src="' + r.logo + '" alt="" loading="lazy" style="width:20px;height:20px;object-fit:contain;flex:none;" onerror="this.style.display=\'none\'">' : '')
-      + '<span style="font-size:14px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + r.nom + '</span></span>'
+      + '<span style="font-size:14px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (moi ? '⭐ ' : '') + r.nom + '</span></span>'
       + (pct ? '<span style="text-align:right;font-size:14px;font-weight:900;color:' + coul + ';">' + val + '<div style="font-size:11px;color:#c9d3ee;font-weight:700;">' + r.v.k + '/' + r.v.n + '</div></span>'
             : _g45ClsCelMoy(r.v, 1, _g45ClsUnite(sp, def[0]), def[0] === 'ec', coul))
       + (PC && r.x ? r.x.map(function (v) { return '<span style="text-align:right;font-size:14px;font-weight:800;color:#fff;">' + xf(v) + '</span>'; }).join('') : '')
@@ -50349,14 +50355,16 @@ async function g45LeadersGen(c, box, an) {
   if (!AJ) COLJ = [];
   /* 20261201i (Antoine : « manque le but / match, pareil pour les passes ») : NHL 7 colonnes → largeur 66 px */
   var GCJ = '28px 22px minmax(0,1fr) 56px 64px' + COLJ.map(function () { return COLJ.length > 5 ? ' 66px' : ' 74px'; }).join('');
+  var UJm = ((typeof state !== 'undefined' && state.u) || []).filter(function (u) { var sj = (typeof _g45BanSp === 'function') ? _g45BanSp(u) : ''; return u && u.n && u.type === 'joueur' && (!sj || sj === c.sp); });
   var tabJ = '<div style="background:rgba(11,16,29,.55);border-radius:10px;overflow:hidden;">'
     + (COLJ.length ? '<div style="display:grid;grid-template-columns:' + GCJ + ';gap:6px;padding:8px 10px;font-size:13px;color:#c9d3ee;font-weight:700;"><span>#</span><span></span><span>Joueur</span><span>Équipe</span><span>' + _g45LdLibelle(cat) + '</span>' + COLJ.map(function (k) { return '<span style="text-align:right;">' + k[0] + '</span>'; }).join('') + '</div>' : '')
     + lignes.map(function (t) {
         var x = AJ ? AJ[nzJ(t.joueur)] : null, st = (x && x[3]) || {};
-        return '<div style="display:grid;grid-template-columns:' + GCJ + ';gap:6px;align-items:center;padding:9px 10px;border-top:1px solid rgba(255,255,255,.08);">'
+        var moiJ = UJm.some(function (u) { var a0 = nzJ(u.n), b0 = nzJ(t.joueur); return a0.length >= 4 && (a0 === b0 || b0.indexOf(a0) >= 0 || a0.indexOf(b0) >= 0); });   /* 20261201k : fond or */
+        return '<div' + (moiJ ? ' data-g45moi="1"' : '') + ' style="display:grid;grid-template-columns:' + GCJ + ';gap:6px;align-items:center;padding:9px 10px;border-top:1px solid rgba(255,255,255,.08);' + (moiJ ? 'background:rgba(245,197,66,.20);box-shadow:inset 5px 0 0 #f5c542;' : '') + '">'
           + '<span style="color:' + (t.rang === 1 ? '#f0b020' : '#c9d3ee') + ';font-size:14px;font-weight:800;text-align:right;">' + t.rang + '</span>'
           + (t.logo ? '<img src="' + t.logo + '" style="width:22px;height:22px;object-fit:contain;" loading="lazy" onerror="this.style.display=\'none\'">' : '<span></span>')
-          + '<span style="font-size:15px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + t.joueur + '</span>'
+          + '<span style="font-size:15px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (moiJ ? '⭐ ' : '') + t.joueur + '</span>'
           + '<span style="font-size:14px;color:#c9d3ee;">' + t.equipe + '</span>'
           + '<span style="font-size:16px;font-weight:900;color:#6d9dff;text-align:right;">' + _g45LdValFr(t.val) + '</span>'
           + COLJ.map(function (k) { return '<span style="text-align:right;font-size:14px;font-weight:800;color:#fff;">' + (x ? k[1](x, st) : '—') + '</span>'; }).join('')
