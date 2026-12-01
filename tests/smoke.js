@@ -633,6 +633,14 @@ serveur.listen(0, async () => {
         try { localStorage.setItem('g45suivtend1', JSON.stringify(_g45TrSuivLire().filter(x => x.id !== 'x1'))); } catch (e) {}
       } catch (e) { o.trHockey = 'erreur : ' + e.message; }
       /* 20261013u — paris En cours en cartes */
+      /* 20261201o — pari en cours sport individuel : photo Wikipédia (cache) + « Les autres » */
+      try {
+        const K = 'g45wkp1_' + _g45SgNorm('Leon Marchand'); localStorage.setItem(K, JSON.stringify({ u: 'https://upload.wikimedia.org/x/lm.jpg', t: Date.now() }));
+        const H = window._g45EcCarte({ id: 'nat1', n: 'Leon Marchand', target: 'Leon Marchand – les autres', type: 'Vainqueur : Leon Marchand', sport: '🏊', cote: 1.1, m: 200, b: 'Winamax', domicile: 'dom' });
+        const H2 = window._g45EcCarte({ id: 'ft1', n: 'Lyon', target: 'Lyon – Lille', type: 'Victoire', sport: '⚽', cote: 2, m: 5, b: 'Winamax' });
+        localStorage.removeItem(K);
+        o.ecInd = (/lm\.jpg/.test(H) && /Les autres/.test(H) && /🏊/.test(H) && !/Les autres/.test(H2) && !/data-g45wkp/.test(H2)) || H.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 300);
+      } catch (e) { o.ecInd = 'erreur : ' + e.message; }
       try {
         const h0 = state.h; state.h = [{ id: 'xe1', n: 'SIMPLE', target: 'A vs B', b: 'betclic', m: 10, cote: 2, isS: false, type: 'Buteur', joueur: 'Joueur X', date: '2026-10-13', heure: '21:00' },
           { id: 'xe2', n: 'Test FC', target: 'vs C', b: 'betclic', m: 5, cote: 1.8, isS: true, type: 'Victoire', date: '2026-10-13', heure: '21:00' }];
@@ -3550,6 +3558,7 @@ serveur.listen(0, async () => {
     ok('✏️ Modifier : P2 de la carte + cases remplies en vert', r.ufP2 === true, r.ufP2);
     ok('🏆 Meilleure série + 📍 en ce moment sur la carte', r.serSq === true, r.serSq);
     ok('Classement US par conférence / division', r.clsDiv === true, r.clsDiv);
+    ok('Pari en cours sport individuel : photo + Les autres', r.ecInd === true, r.ecInd);
     ok('Joueurs PC : colonnes archives + Mes joueurs', r.ldPc === true, r.ldPc);
     ok('📊 Classement : ligue / conférence / division', r.stdDiv === true, r.stdDiv);
     ok('Fiche : filtre Lieu + Types en entier colorés', r.lieuF === true, r.lieuF);

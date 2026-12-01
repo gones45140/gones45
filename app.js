@@ -76543,6 +76543,34 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         + '<div style="text-align:center;"><b style="display:block;font-size:26px;color:#c9d3ee;">VS</b>' + (h.heure ? '<span style="background:#0b1226;border-radius:8px;padding:3px 9px;font-weight:800;font-size:17px;">' + esc(h.heure) + '</span>' : '') + '</div>'
         + av(P[1]) + '</div>';
     }
+    /* 20261201o (capture pari natation « Leon Marchand – les autres », ronds LM / LA : « pas de photo ») : sport INDIVIDUEL (pas un sport
+       d'équipe) → photo Wikipédia du sportif (même API titles + pageimages que les pays 20261130, origin=*, gardée dans g45wkp1_) et
+       « les autres » = rond avec l'emoji du sport. Initiales tant que la photo n'est pas arrivée ou si Wikipédia n'a rien. */
+    if (spT && /\p{Extended_Pictographic}/u.test(spT) && !/⚽|🏀|🏒|🏈|🏉|⚾|🏐|🤾|🎾|soccer|hockey|basket|football|rugby|baseball|volley|hand/i.test(spT)) {
+      var emo = (spT.match(/\p{Extended_Pictographic}/u) || [''])[0] || '🏅';
+      var rI = function (n) {
+        if (/^(les\s+)?autres?$|^le\s+reste$|^others?$/i.test(String(n).trim())) return '<span style="width:72px;height:72px;border-radius:50%;flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:2px solid #2a3a63;"><span style="font-size:28px;line-height:1;">' + emo + '</span><span style="font-size:11px;font-weight:800;color:#fff;margin-top:2px;">Les autres</span></span>';
+        var r0 = logoRond(n); if (/<img /.test(r0)) return r0;
+        var k = 'g45wkp1_' + (typeof _g45SgNorm === 'function' ? _g45SgNorm(n) : String(n).toLowerCase()), c0 = null; try { c0 = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
+        if (c0 && c0.u) return '<span style="width:72px;height:72px;border-radius:50%;flex:none;overflow:hidden;border:2px solid #f5c542;display:inline-flex;"><img src="' + esc(c0.u) + '" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 15%;" onerror="this.remove()"></span>';
+        if (!c0 || Date.now() - (c0.t || 0) > 7 * 86400000) {
+          window._g45WkpEnCours = window._g45WkpEnCours || {};
+          if (!window._g45WkpEnCours[k]) window._g45WkpEnCours[k] = fetch('https://fr.wikipedia.org/w/api.php?action=query&titles=' + encodeURIComponent(n) + '&prop=pageimages&piprop=thumbnail&pithumbsize=300&redirects=1&format=json&origin=*')
+            .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j) return null; var pg = j.query && j.query.pages, p0 = pg && pg[Object.keys(pg)[0]], u = p0 && p0.thumbnail && p0.thumbnail.source;
+              if (u) return u;   /* sans accent (« Leon ») le titre exact peut manquer → recherche, gardée seulement si le titre contient le nom de famille */
+              var nf = String(n).trim().split(/\s+/).pop(), nz = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); };
+              return fetch('https://fr.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(n) + '&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=300&format=json&origin=*')
+                .then(function (r) { return r.ok ? r.json() : null; }).then(function (j2) { var pg2 = j2 && j2.query && j2.query.pages, q = pg2 && pg2[Object.keys(pg2)[0]]; return q && q.thumbnail && nz(q.title).indexOf(nz(nf)) >= 0 ? q.thumbnail.source : ''; });
+            }).then(function (u) { if (u == null) return;
+              try { localStorage.setItem(k, JSON.stringify({ u: u || '', t: Date.now() })); } catch (e) {} if (u) try { if (typeof _g45EcRedessiner === 'function') _g45EcRedessiner(); else document.querySelectorAll('[data-g45wkp="' + k + '"]').forEach(function (el) { el.innerHTML = '<img src="' + u + '" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 15%;">'; el.style.borderColor = '#f5c542'; }); } catch (e) {} })
+            .catch(function () {}).then(function () { delete window._g45WkpEnCours[k]; });
+        }
+        return r0.replace('<span style="', '<span data-g45wkp="' + esc(k) + '" style="');
+      };
+      return '<div class="g45ec-vs" style="display:flex;align-items:center;justify-content:center;gap:16px;flex:0 1 300px;">' + rI(P[0])
+        + '<div style="text-align:center;"><b style="display:block;font-size:26px;color:#c9d3ee;">VS</b>' + (h.heure ? '<span style="background:#0b1226;border-radius:8px;padding:3px 9px;font-weight:800;font-size:17px;">' + esc(h.heure) + '</span>' : '') + '</div>'
+        + rI(P[1]) + '</div>';
+    }
     return '<div class="g45ec-vs" style="display:flex;align-items:center;justify-content:center;gap:16px;flex:0 1 300px;">' + logoRond(P[0])
       + '<div style="text-align:center;"><b style="display:block;font-size:26px;color:#c9d3ee;">VS</b>' + (h.heure ? '<span style="background:#0b1226;border-radius:8px;padding:3px 9px;font-weight:800;font-size:17px;">' + esc(h.heure) + '</span>' : '') + '</div>'
       + logoRond(P[1]) + '</div>';
