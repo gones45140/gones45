@@ -2091,6 +2091,17 @@ serveur.listen(0, async () => {
           && /Bénéfice\+10,00€/.test(G) && /TestStars›?🏠1\/1100%\+10,00€📌🏠vainqueur1\/1100%·\+10,00€/.test(G) && D.nt && D.nt['Test Stars'] === '🏠 vainqueur' && /g45CkFicheDist/.test(document.getElementById('t-tend').innerHTML + G0) && p1ok && suivOk && F.vis === 'block' && /TestStars/.test(F.hero.replace(/\s/g, '')) && /\+10/.test(F.bil) && F.same && F.tend === 'none' && F.live === 'none' && F.types !== 'none' && back === 'block') || JSON.stringify({ gs: typeof Gs !== 'undefined' ? [Gs.slice(0, 300), Gs2.slice(0, 300)] : 0, p1: typeof Gp !== 'undefined' ? Gp.slice(0, 500) : 0, g0: (typeof G0 !== 'undefined' ? G0.match(/Par carte.{0,400}/) : 0), F: typeof F !== 'undefined' ? Object.assign({}, F, { hero: F.hero.slice(0, 80), bil: F.bil.slice(0, 80) }) : 0, back: typeof back !== 'undefined' ? back : 0, G: G.slice(0, 200) });
         state.ckOn = true;
       } catch (e) { o.ckPub = 'erreur : ' + e.message; }
+      /* 20261201f — onglet Classement : Toute la ligue / Conférence / Division (archives) */
+      try {
+        _g45DivC.nhl = { '1': { c: 'Eastern Conference', ca: 'East', d: 'Metropolitan Division' }, '2': { c: 'Eastern Conference', ca: 'East', d: 'Atlantic Division' }, '3': { c: 'Western Conference', ca: 'West', d: 'Pacific Division' } };
+        const mm = (h, s1, s2) => [0, 0, 0, h, [s1, s2], 2, 0];
+        window._g45NhlClsT.M['hockey|nhl'] = Promise.resolve({ sa: '2026-27', T: [{ id: '1', nom: 'Équipe Un', ab: 'UN', m: [mm('h', 3, 1), mm('a', 2, 4)] }, { id: '2', nom: 'Équipe Deux', ab: 'DE', m: [mm('h', 1, 0)] }, { id: '3', nom: 'Équipe Trois', ab: 'TR', m: [mm('a', 1, 2)] }] });
+        const box = document.createElement('div'); document.body.appendChild(box);
+        g45NhlClsLieu('all'); await g45LoadStandings('nhl', 'hockey', box); g45NhlClsGrp('d'); await new Promise(r => setTimeout(r, 80));
+        const T = box.textContent.replace(/\s+/g, ' ');
+        g45NhlClsGrp('c'); box.remove(); delete _g45DivC.nhl; delete window._g45NhlClsT.M['hockey|nhl'];
+        o.stdDiv = (/Toute la ligue/.test(T) && /Metropolitan/.test(T) && /Atlantic/.test(T) && /Pacific/.test(T) && /Équipe Un/.test(T) && /🌍 Global/.test(T)) || T.slice(0, 400);
+      } catch (e) { o.stdDiv = 'erreur : ' + e.message; }
       /* 20261201d — classement US par conférence / division */
       try {
         _g45DivC.nhl = { '1': { c: 'Eastern Conference', ca: 'East', d: 'Metropolitan Division' }, '2': { c: 'Eastern Conference', ca: 'East', d: 'Atlantic Division' }, '3': { c: 'Western Conference', ca: 'West', d: 'Pacific Division' } };
@@ -3507,6 +3518,7 @@ serveur.listen(0, async () => {
     ok('✏️ Modifier : P2 de la carte + cases remplies en vert', r.ufP2 === true, r.ufP2);
     ok('🏆 Meilleure série + 📍 en ce moment sur la carte', r.serSq === true, r.serSq);
     ok('Classement US par conférence / division', r.clsDiv === true, r.clsDiv);
+    ok('📊 Classement : ligue / conférence / division', r.stdDiv === true, r.stdDiv);
     ok('Fiche : filtre Lieu + Types en entier colorés', r.lieuF === true, r.lieuF);
     ok('🏉 Critères rugby : phases finales reconnues (Compétition)', r.rgPo === true, r.rgPo);
     ok('Critères : sélecteurs redessinés dans la zone visible', r.crVis === true, r.crVis);

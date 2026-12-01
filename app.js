@@ -48978,7 +48978,7 @@ function _g45ClsTableEq(c, def, PE, saisonTxt, lieuTxt, ms) {
   if ((/^(p1|mt|bts1|o15mt)$/.test(def[0]) || (def[0] === 'ou' && X.ouP !== 'ft')) && nonFiables) sous += ' · ' + nonFiables + ' match(s) au détail incomplet écarté(s)';
   if (!pct) sous = sous.replace(/(\d)$/, '$1 par match');
   var h = (pct ? '' : _g45ClsBtnTot()) + _g45ClsEnTete(def[1] + (pct ? '' : (T ? ' (total)' : ' par match')) + ' · ' + c.n + ' ' + saisonTxt + ' · ' + lieuTxt, sous);
-  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;">'
+  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;max-width:820px;margin:0 auto;">'   /* 20261201f : resserré sur PC */
     + '<div style="display:grid;grid-template-columns:30px minmax(0,1fr) 78px 38px;gap:6px;padding:8px 10px;font-size:12px;color:#c9d3ee;font-weight:700;">'
     + '<span>#</span><span>Équipe</span><span onclick="g45ClsSet(\'inv\')" style="text-align:right;cursor:pointer;text-decoration:underline;">' + (pct ? '%' : (T ? 'Total' : '/ match')) + (sens > 0 ? ' ▼' : ' ▲') + '</span><span style="text-align:right;">MJ</span></div>';
   rows.forEach(function (r, i) {
@@ -49046,7 +49046,7 @@ function _g45ClsTableQuand(c, PE, saisonTxt, lieuTxt, ms) {
   var h = _g45ClsEnTete('\u23f1\ufe0f Quand ' + (X.qMode === 'pour' ? 'marque' : 'encaisse') + '-t-on ? \u00b7 ' + c.n + ' ' + saisonTxt + ' \u00b7 ' + lieuTxt, sous);
   var GR = 'display:grid;grid-template-columns:22px minmax(0,1fr) 50px 62px 38px 42px 28px;gap:4px;padding:8px 8px;align-items:center;';
   var th = function (k, t) { return '<span onclick="g45ClsSet(\'qTri\',\'' + k + '\')" style="text-align:right;cursor:pointer;text-decoration:underline;' + (X.qTri === k ? 'color:#fff;' : '') + '">' + t + (X.qTri === k ? (X.qInv ? '\u25b2' : '\u25bc') : '') + '</span>'; };
-  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;">'
+  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;max-width:820px;margin:0 auto;">'   /* 20261201f : resserré sur PC */
     + '<div style="' + GR + 'font-size:12px;color:#c9d3ee;font-weight:700;"><span>#</span><span>Équipe</span>'
     + th('m1', '1re') + th('m2', '2e MT') + th('prem', '1er') + th('der', 'Dern.') + th('g', 'Buts') + '</div>';
   rows.forEach(function (r, i) {
@@ -49099,7 +49099,7 @@ function _g45ClsTableOuVs(c, def, PE, saisonTxt, lieuTxt, ms) {
   var h = _g45ClsEnTete(def[1] + ' · ' + c.n + ' ' + saisonTxt + ' · ' + lieuTxt, sous);
   var GR = 'display:grid;grid-template-columns:24px minmax(0,1fr) 58px 58px 64px;gap:5px;padding:8px 10px;align-items:center;';
   var th = function (k, t) { return '<span onclick="g45ClsSet(\'vsTri\',\'' + k + '\')" style="text-align:right;cursor:pointer;text-decoration:underline;' + (X.vsTri === k ? 'color:#fff;' : '') + '">' + t + (X.vsTri === k ? (X.vsInv ? '▲' : '▼') : '') + '</span>'; };
-  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;">'
+  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;max-width:820px;margin:0 auto;">'   /* 20261201f : resserré sur PC */
     + '<div style="' + GR + 'font-size:12px;color:#c9d3ee;font-weight:700;"><span>#</span><span>Équipe</span>' + th('1', '1re MT') + th('2', '2e MT') + th('d', 'Écart') + '</div>';
   rows.forEach(function (r, i) {
     var d = Math.round(r.d), col = d > 0 ? '#1ed760' : (d < 0 ? '#ff8a8a' : '#c9d3ee');
@@ -49272,7 +49272,7 @@ function _g45ClsTableSerie(c, PE, saisonTxt, lieuTxt) {
   var h = _g45ClsEnTete('🔁 Série ' + (avec ? 'AVEC' : 'SANS') + ' « ' + lib + ' » · ' + c.n + ' ' + saisonTxt + ' · ' + lieuTxt,
     rows.length + ' équipe(s) en série' + (X.sCote ? ' avec une cote ≥ 1,5' : '') + ' · toute la saison (les filtres « derniers matchs » ne s’appliquent pas ici)');
   var GR = 'display:grid;grid-template-columns:22px minmax(0,1fr) 44px 48px 46px;gap:4px;padding:8px 8px 2px;align-items:center;';
-  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;">'
+  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;max-width:820px;margin:0 auto;">'   /* 20261201f : resserré sur PC */
     + '<div style="' + GR + 'padding-bottom:8px;font-size:12px;color:#c9d3ee;font-weight:700;"><span>#</span><span>Équipe</span><span style="text-align:right;">Série</span><span style="text-align:right;">Record</span><span style="text-align:right;">Saison</span></div>';
   rows.forEach(function (x, i) {
     var r = x.r, auRecord = r.serie >= r.rec && r.serie >= 2;
@@ -49529,7 +49529,7 @@ function _g45ClsTableXg(c, PE, saisonTxt, lieuTxt) {
   rows = rows.slice(0, 30);
   var col = function (k, lib) { return '<span onclick="g45ClsSet(\'xgTri\',\'' + k + '\')" style="text-align:right;cursor:pointer;text-decoration:underline;color:' + (cle === k ? '#fff' : '#c9d3ee') + ';">' + lib + (cle === k ? (sens < 0 ? ' ▼' : ' ▲') : '') + '</span>'; };
   var grille = 'display:grid;grid-template-columns:18px 42px minmax(0,1fr) 34px 38px 26px 42px;gap:5px;padding:8px 6px;';
-  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;">'
+  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;max-width:820px;margin:0 auto;">'   /* 20261201f : resserré sur PC */
     + '<div style="' + grille + 'font-size:12px;font-weight:700;color:#c9d3ee;"><span>#</span><span></span><span>Joueur</span>' + col('xg', 'xG') + col('xgot', 'xGOT') + col('buts', 'Buts') + col('diff', 'B−xG') + '</div>';
   rows.forEach(function (r, i) {
     var eq = (PE.info[r.tm] && PE.info[r.tm].nom) || '';
@@ -49563,7 +49563,7 @@ async function _g45ClsTableJo(c, def, PE, saisonTxt, lieuTxt, an, body) {
   rows = rows.slice(0, 30);
   var h = _g45ClsEnTete(def[1] + ' · ' + c.n + ' ' + saisonTxt + ' · ' + lieuTxt, def[0] === 'p1b' ? 'Auteur du 1er but du match (csc exclus)' : (def[0] === 'cj' ? 'Rouges indiqués sous le nom' : ''));
   if (!rows.length) return h + '<div style="color:#c9d3ee;font-size:13px;padding:8px;">Personne pour l\'instant.</div>';
-  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;">'
+  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;max-width:820px;margin:0 auto;">'   /* 20261201f : resserré sur PC */
     + '<div style="display:grid;grid-template-columns:24px 42px minmax(0,1fr) 50px;gap:6px;padding:8px 8px;font-size:12px;color:#c9d3ee;font-weight:700;">'
     + '<span>#</span><span></span><span>Joueur</span><span onclick="g45ClsSet(\'inv\')" style="text-align:right;cursor:pointer;text-decoration:underline;">' + (sens > 0 ? '▼' : '▲') + '</span></div>';
   rows.forEach(function (r, i) {
@@ -49779,7 +49779,7 @@ async function _g45ClsAfficherUS(c, body, sp, D, clic, joueurs) {
   if (/^(mtr|t1r|g2r)$/.test(def[0]) && window._g45ClsRgSansMt) sous += ' · ' + window._g45ClsRgSansMt + ' match(s) sans mi-temps connue écarté(s)';
   if (!pct) sous = sous.replace(/(\d)( ·|$)/, '$1 par match$2');
   h += (pct ? '' : _g45ClsBtnTot()) + _g45ClsEnTete(def[1] + (pct ? '' : (T ? ' (total)' : ' par match')) + ' · ' + c.n + ' ' + D.lbl + ' · ' + lieuTxt, sous);
-  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;">'
+  h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;max-width:820px;margin:0 auto;">'   /* 20261201f : resserré sur PC */
     + '<div style="display:grid;grid-template-columns:30px minmax(0,1fr) 78px 38px;gap:6px;padding:8px 10px;font-size:12px;color:#c9d3ee;font-weight:700;">'
     + '<span>#</span><span>Équipe</span><span onclick="g45ClsSet(\'inv\')" style="text-align:right;cursor:pointer;text-decoration:underline;">' + (pct ? '%' : (T ? 'Total' : '/ match')) + (sens > 0 ? ' ▼' : ' ▲') + '</span><span style="text-align:right;">MJ</span></div>';
   rows.forEach(function (r, i) {
@@ -90421,7 +90421,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
    (moins d'1/4 des matchs du plus gros total). ═══ */
 (function () {
   var L0 = window.g45LoadStandings; if (typeof L0 !== 'function') return;
-  var MODE = 'all', MEM = {};
+  var MODE = 'all', MEM = {}, GRP = 'c';   /* 20261201f : GRP l (ligue) / c (conférence, défaut) / d (division), sports US */
   var ARC = 'https://raw.githubusercontent.com/gones45140/gones45-archives/main/cotes/';
   var SPD = { soccer: 'foot', hockey: 'hockey', basketball: 'basket', football: 'football-us', baseball: 'baseball', rugby: 'rugby', 'rugby-league': 'rugby-xiii' };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -90446,7 +90446,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     var G = genre(sp), PV = { hk: 2, ft: 3, rg: 4, us: 1 }[G], PN = { hk: 0, ft: 1, rg: 2, us: 0 }[G];
     var R = D.T.map(function (t) {
       var o = { id: t.id, nom: t.nom, ab: t.ab, mj: 0, v: 0, n: 0, d: 0, dp: 0, bp: 0, bc: 0 };
-      t.m.forEach(function (m) { var h = m[3] === 'h'; if (lieu === 'dom' ? !h : h) return; var p = h ? +m[4][0] : +m[4][1], c = h ? +m[4][1] : +m[4][0];
+      t.m.forEach(function (m) { var h = m[3] === 'h'; if (lieu === 'dom' ? !h : (lieu === 'ext' ? h : false)) return;   /* 20261201f : 'all' = tous les matchs */ var p = h ? +m[4][0] : +m[4][1], c = h ? +m[4][1] : +m[4][0];
         o.mj++; o.bp += p; o.bc += c; if (p > c) o.v++; else if (p === c && G !== 'hk' && G !== 'us') o.n++; else if (G === 'hk' && m[6]) o.dp++; else o.d++; });
       o.pts = PV * o.v + PN * o.n + (G === 'hk' ? o.dp : 0); o.pc = o.mj ? o.v / o.mj : 0; return o;
     }).filter(function (o) { return o.mj; }).sort(function (a, b) { return (G === 'us' ? (b.pc - a.pc || b.v - a.v) : (b.pts - a.pts || b.v - a.v)) || (b.bp - b.bc) - (a.bp - a.bc) || a.nom.localeCompare(b.nom); });
@@ -90454,13 +90454,18 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
   }
   function boutons() {
     var b = function (k, t) { var on = MODE === k; return '<button onclick="g45NhlClsLieu(\'' + k + '\')" style="border-radius:10px;padding:9px;font-size:15px;font-weight:800;cursor:pointer;color:#fff;border:1px solid ' + (on ? '#6d9dff' : '#2a3a63') + ';background:' + (on ? '#2a4a9a' : '#0b1226') + ';">' + t + '</button>'; };
-    return '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px;">' + b('all', '🌍 Global') + b('dom', '🏠 Domicile') + b('ext', '✈️ Extérieur') + '</div>';
+    var r1 = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px;">' + b('all', '🌍 Global') + b('dom', '🏠 Domicile') + b('ext', '✈️ Extérieur') + '</div>';
+    if (!US4) return r1;
+    var g = function (k, t) { var on = GRP === k; return '<button onclick="g45NhlClsGrp(\'' + k + '\')" style="border-radius:10px;padding:9px;font-size:15px;font-weight:800;cursor:pointer;color:#fff;border:1px solid ' + (on ? '#6d9dff' : '#2a3a63') + ';background:' + (on ? '#2a4a9a' : '#0b1226') + ';">' + t + '</button>'; };
+    return r1.replace('margin-bottom:10px', 'margin-bottom:6px') + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px;">' + g('l', 'Toute la ligue') + g('c', 'Conférence') + g('d', 'Division') + '</div>';
   }
+  var US4 = false;
   var dernier = null;
   async function rendre(slug, sp, box) {
+    US4 = /^(nhl|nba|nfl|mlb)$/.test(String(slug));   /* 20261201f */
     box.innerHTML = boutons() + '<div id="g45-nhlcls"></div>';
     var z = box.querySelector('#g45-nhlcls');
-    if (MODE === 'all') return L0.call(this, slug, sp, z);
+    if (MODE === 'all' && (!US4 || GRP === 'c')) return L0.call(this, slug, sp, z);
     z.innerHTML = '<div style="color:#fff;font-size:14px;padding:10px;">⏳ Lecture des archives…</div>';
     var D = await table(slug, sp, MODE);
     if (!D || !D.R.length) { z.innerHTML = '<div style="color:#ffb13d;font-size:14px;padding:10px;">Archives indisponibles pour ce championnat.</div>'; return; }
@@ -90468,23 +90473,30 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     var W = { MJ: '30px', V: '30px', N: '30px', D: '30px', DP: '34px', Buts: '50px', Points: '62px', Pts: '38px', '%': '44px', 'Pts +/−': '62px' };
     var gc = 'display:grid;grid-template-columns:24px minmax(0,1fr) ' + cols.map(function (c) { return W[c]; }).join(' ') + ';gap:4px;padding:8px;align-items:center;';
     var LGN = { hk: '', ft: '', rg: '', us: '' };
-    var h = '<div style="font-size:16px;font-weight:900;color:#fff;margin:2px 0 8px;">' + (MODE === 'dom' ? '🏠 Domicile' : '✈️ Extérieur') + ' · ' + esc(String(slug).toUpperCase()) + ' ' + esc(D.sa) + '</div>'
-      + '<div style="background:rgba(11,16,29,.6);border-radius:8px;overflow:hidden;"><div style="' + gc + 'font-size:12px;color:#c9d3ee;font-weight:700;"><span>#</span><span>Équipe</span>' + cols.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>';
-    D.R.forEach(function (r, i) {
+    /* 20261201f : groupes (ligue / conférence / division) depuis miroir/<sp>/<lg>/divisions.json (_g45DivLire, 20261201d) */
+    var DVt = US4 && typeof _g45DivLire === 'function' ? await _g45DivLire(sp, String(slug)) : null, GR = [];
+    if (DVt && GRP !== 'l') { var gk = {}; D.R.forEach(function (r) { var x = DVt[String(r.id)]; var k = x ? (GRP === 'c' ? x.c : x.d) : '—'; (gk[k] = gk[k] || { x: x, L: [] }).L.push(r); });
+      Object.keys(gk).sort().forEach(function (k) { GR.push({ t: gk[k].x && typeof _g45DivNom === 'function' ? _g45DivNom(gk[k].x, GRP === 'c') : k, L: gk[k].L }); }); }
+    else GR.push({ t: '', L: D.R });
+    var tete = '<div style="background:rgba(11,16,29,.6);border-radius:8px;overflow:hidden;"><div style="' + gc + 'font-size:12px;color:#c9d3ee;font-weight:700;"><span>#</span><span>Équipe</span>' + cols.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>';
+    var h = '<div style="font-size:16px;font-weight:900;color:#fff;margin:2px 0 8px;">' + (MODE === 'dom' ? '🏠 Domicile' : MODE === 'ext' ? '✈️ Extérieur' : '🌍 Global') + ' · ' + esc(String(slug).toUpperCase()) + ' ' + esc(D.sa) + '</div>';
+    GR.forEach(function (gr, gi) { if (gr.t) h += '<div style="font-size:15px;font-weight:900;color:#f5c542;margin:' + (gi ? '12px' : '2px') + ' 0 4px;">' + esc(gr.t) + '</div>'; h += tete;
+    gr.L.forEach(function (r, i) {
       var lg = ''; try { lg = (typeof window._g45LogoIndex === 'function' && window._g45LogoIndex(r.nom)) || ''; } catch (e) {}
       if (!lg) lg = sp === 'soccer' ? 'https://a.espncdn.com/i/teamlogos/soccer/500/' + r.id + '.png' : (/^(hockey|basketball|football|baseball)$/.test(sp) && r.ab ? 'https://a.espncdn.com/i/teamlogos/' + String(slug) + '/500/' + String(r.ab).toLowerCase() + '.png' : '');
       var val = { MJ: r.mj, V: r.v, N: r.n, D: r.d, DP: r.dp, Buts: r.bp + '-' + r.bc, Points: r.bp + '-' + r.bc, Pts: '<b style="color:#1ed760;">' + r.pts + '</b>', '%': '<b style="color:#1ed760;">' + Math.round(100 * r.pc) + '</b>', 'Pts +/−': (r.bp - r.bc > 0 ? '+' : '') + (r.bp - r.bc) };
       h += '<div style="' + gc + 'border-top:1px solid rgba(255,255,255,.08);font-size:14px;color:#fff;"><span style="font-weight:800;color:' + (i ? '#c9d3ee' : '#f0b020') + ';">' + (i + 1) + '</span>'
         + '<span style="display:flex;gap:6px;align-items:center;min-width:0;">' + (lg ? '<img src="' + esc(lg) + '" alt="" loading="lazy" onerror="this.remove()" style="width:22px;height:22px;object-fit:contain;flex:none;">' : '') + '<b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(r.nom) + '</b></span>'
         + cols.map(function (c) { return '<span>' + val[c] + '</span>'; }).join('') + '</div>';
-    });
+    }); h += '</div>'; });
     var leg = G === 'hk' ? 'DP = défaite en prolongation / tirs au but · Pts = 2 par victoire, 1 par DP' : G === 'ft' ? 'Pts = 3 par victoire, 1 par nul' : G === 'rg' ? 'Pts = 4 par victoire, 2 par nul (sans les points de bonus)' : '% = victoires sur matchs joués';
-    z.innerHTML = h + '</div><div style="font-size:13px;color:#c9d3ee;margin-top:6px;">' + (MODE === 'dom' ? '🏠 = seulement les matchs à domicile' : '✈️ = seulement les matchs à l\'extérieur') + (G === 'hk' || G === 'us' ? ' (saison régulière)' : '') + ' · ' + leg + '.</div>';
+    z.innerHTML = h + '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">' + (MODE === 'dom' ? '🏠 = seulement les matchs à domicile' : MODE === 'ext' ? '✈️ = seulement les matchs à l\'extérieur' : '🌍 = tous les matchs (nos archives)') + (G === 'hk' || G === 'us' ? ' (saison régulière)' : '') + ' · ' + leg + '.</div>';
   }
   g45LoadStandings = window.g45LoadStandings = function (slug, sp, box) {
     if (!box || !ok(slug, sp)) return L0.apply(this, arguments);
     dernier = [slug, sp, box]; return rendre(slug, sp, box);
   };
+  window.g45NhlClsGrp = function (k) { GRP = ({ l: 1, c: 1, d: 1 })[k] ? k : 'c'; if (dernier && dernier[2].isConnected) rendre(dernier[0], dernier[1], dernier[2]); };   /* 20261201f */
   window.g45NhlClsLieu = function (k) { MODE = ({ all: 1, dom: 1, ext: 1 })[k] ? k : 'all'; if (dernier && dernier[2].isConnected) rendre(dernier[0], dernier[1], dernier[2]); };
   window._g45NhlClsT = { table: table, M: MEM };   /* tests */
 })();
