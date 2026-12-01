@@ -77545,10 +77545,12 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   }
   function calc(c, ms) {
     ms = jFiltre(c, ms);
-    var N = 0, ok = 0, pire = 0, run = 0, best = 0, rb = 0;   /* 20261018u (« faudrait meilleure série ») : best = plus longue suite de réussites */
+    var N = 0, ok = 0, pire = 0, run = 0, best = 0, rb = 0, pFin = null;   /* 20261018u (« faudrait meilleure série ») : best = plus longue suite de réussites */
     ms.forEach(function (m) { var v = valeur(c, m); if (!v.n) return; N += v.n; ok += v.ok;
-      if (v.ok * 2 >= v.n) { run = 0; rb++; if (rb > best) best = rb; } else { rb = 0; run++; if (run > pire) pire = run; } });
-    return { n: Math.round(N * 100) / 100, ok: Math.round(ok * 100) / 100, pire: pire, best: best };
+      if (v.ok * 2 >= v.n) { run = 0; rb++; if (rb > best) best = rb; } else { rb = 0; run++; if (run > pire) pire = run; if (run >= pire) pFin = m[0]; } });
+    /* 20261201m (capture Total « 7 défaites de suite » : « faudra la date de celle-ci, enfin sa fin » → maquette « oui ») : pFin = date du
+       DERNIER match perdu de la pire série (la plus récente si égalité, d'où >=) ; pCours = la pire série n'est pas finie (dernier match compté). */
+    return { n: Math.round(N * 100) / 100, ok: Math.round(ok * 100) / 100, pire: pire, best: best, pFin: pire ? pFin : null, pCours: !!pire && run === pire };
   }
   /* 20261117q — 🕒 DERNIÈRES RÉUSSITES (Antoine, Espagne « Défaite » : « faudra indiquer le dernier match perdu… hier c'est l'Angleterre
      mais je cherche celui d'avant » ; maquette texte « oui ») : les 3 derniers matchs où le combiné est passé, du plus récent au plus ancien,
@@ -78375,7 +78377,9 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var T = calc(c, tous);
       h += '<div style="margin-top:10px;background:#0f1730;border-radius:10px;padding:10px;font-size:14px;line-height:1.6;color:#fff;">'
         + '🧮 <b>Total' + (DX.length ? ' (' + NSc + ' saisons)' : '') + ' : ' + nbV(T.ok) + '/' + nbV(T.n) + ' · ' + Math.round(100 * T.ok / T.n) + ' %</b><br>'
-        + '🪜 Pire série : <b style="color:' + coul(T.pire) + ';">' + T.pire + ' défaite' + (T.pire > 1 ? 's' : '') + ' de suite</b>' + (_g45CkCoupe() ? '' : ' → il fallait <b>' + (T.pire + 1) + ' palier' + (T.pire ? 's' : '') + '</b>')   /* 20261105a : paliers / mise max = Cockpit → cachés s'il est coupé */
+        + '🪜 Pire série : <b style="color:' + coul(T.pire) + ';">' + T.pire + ' défaite' + (T.pire > 1 ? 's' : '') + ' de suite</b>'
+          + (T.pCours ? ' (toujours en cours)' : (function () { var d = String(T.pFin || '').slice(0, 10).split('-'); return d.length === 3 ? ' (finie le ' + d[2] + '/' + d[1] + '/' + d[0] + ')' : ''; })())   /* 20261201m */
+          + (_g45CkCoupe() ? '' : ' → il fallait <b>' + (T.pire + 1) + ' palier' + (T.pire ? 's' : '') + '</b>')   /* 20261105a : paliers / mise max = Cockpit → cachés s'il est coupé */
         + (_g45CkCoupe() ? '' : (function () { try { var pa = _g45F1CrPal(T.pire); return ' ' + pa.ico + (pa.mise != null ? ' · mise max <b>' + pa.mise + ' €</b> (' + new Array(+(pa.et || 1) + 1).join('⭐') + ')' : ' au-delà de tes ' + pa.max + ' paliers'); } catch (e) { return ''; } })())   /* 20261028c : mise max promise par la maquette 20261027h */
         + '<br>'
         + '🏆 Meilleure série : <b style="color:#5aa9ff;">' + T.best + ' réussite' + (T.best > 1 ? 's' : '') + ' de suite</b>'
