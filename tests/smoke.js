@@ -816,6 +816,9 @@ serveur.listen(0, async () => {
         const L1 = [{ gameDate: '2026-01-01', eid: '1', goals: 0, assists: 1 }, { gameDate: '2026-01-03', eid: '2', goals: 1, assists: 0 }, { gameDate: '2026-01-05', eid: '3', goals: 0, assists: 0 }];
         const L2 = [{ gameDate: '2026-01-01', eid: '1', goals: 1, assists: 0 }, { gameDate: '2026-01-03', eid: '2', goals: 0, assists: 0 }];
         const FU = window._g45SerFusionJ(L1, [L2], 'un'), FE = window._g45SerFusionJ(L1, [L2], 'et');
+        /* 20261201n : même soir, AUTRE match (Rantanen avec Colorado pendant Dallas) → pas compté */
+        const FX = window._g45SerFusionJ([{ gameDate: '2025-01-10', eid: '50', goals: 0 }, { gameDate: '2025-01-12', eid: '51', goals: 1 }], [[{ gameDate: '2025-01-10', eid: '99', goals: 2 }, { gameDate: '2025-01-12', eid: '51', goals: 0 }]], 'un');
+        if (!(FX.length === 1 && FX[0].eid === '51')) o.serMulti0 = 'duo autre match : ' + JSON.stringify(FX);
         const M4 = window._g45SerMultiJ('🏠 au moins un de (Kyle Connor ou Mark Scheifele) buteur'), LJ4 = window._g45SerLegsJ('🏠 buteur', 'Winnipeg Jets');
         const H5 = _g45UlPsHtml({ ps: { sig: 'glob|x', lib: 'au moins un de (A, B) buteur', k: 'glob', ans: ['2026-27'], p: [1], tot: 1, at: Date.now() }, note: 'Winnipeg Jets 🏠 au moins un de (A ou B) buteur' });
         if (!(M4 && M4.L.join('|') === 'Kyle Connor|Mark Scheifele' && LJ4 && LJ4.pj === 'g' && H5 === '')) o.serMulti0 = JSON.stringify({ M4, LJ4, H5: H5.slice(0, 60) });

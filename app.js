@@ -79957,7 +79957,10 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var IX = autres.map(function (L) { var o = {}; (L || []).forEach(function (g) { o[cle(g)] = g; o['d' + String(g.gameDate || g.d || '').slice(0, 10)] = o['d' + String(g.gameDate || g.d || '').slice(0, 10)] || g; }); return o; });
     var f = mo === 'et' ? Math.min : Math.max, v = function (g, k) { return k === 'points' ? (g.points != null ? +g.points || 0 : (+g.goals || 0) + (+g.assists || 0)) : +g[k] || 0; };
     return (log || []).map(function (g) {
-      var A = IX.map(function (o) { return o[cle(g)] || o['d' + String(g.gameDate || g.d || '').slice(0, 10)] || null; }); if (A.some(function (a) { return !a; })) return null;
+      /* 20261201n (carte Johnston ✈️ « au moins un de (Johnston, Rantanen) » : pire 2·2·5·3 alors que les critères disent 2·2·2·— → Antoine : « match
+         en duo, faut les 2 présents ») : la reprise PAR DATE prenait le match de Rantanen avec Colorado / Carolina le même soir que Dallas. Les deux
+         journaux portent un N° de match → il doit être LE MÊME ; la date ne sert plus que si l'un des deux n'a pas de N°. */
+      var A = IX.map(function (o) { var a = o[cle(g)] || o['d' + String(g.gameDate || g.d || '').slice(0, 10)] || null; if (a && g.eid && a.eid && String(a.eid) !== String(g.eid)) a = null; return a; }); if (A.some(function (a) { return !a; })) return null;
       var r = Object.assign({}, g); ['goals', 'assists', 'points'].forEach(function (k) { r[k] = f.apply(null, [v(g, k)].concat(A.map(function (a) { return v(a, k); }))); }); return r;
     }).filter(Boolean);
   }
@@ -80005,6 +80008,8 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       try { var pr = avec(C, 'tout', function () { return C ? chargerHk(club, C) : chargerFt(X.lg, X.id); }); D = await pr; } catch (e) {}
       (D && D.saisons || []).forEach(function (s) { if (s && s.ms) ms = ms.concat(s.ms); });
     }
+    var logArchC = null;   /* 20261201n : pari à plusieurs joueurs NHL → journal de la carte relu dans les archives (N° de match ESPN, comme les autres joueurs) */
+    if (hock && MJ.some(Boolean) && log && log.length && !log[0].eid) { try { logArchC = await serLogNhlArch(u.n); if (!logArchC || !logArchC.length) logArchC = null; } catch (e) { logArchC = null; } }
     P.forEach(function (q, i) {
       var c = CS[i];
       if (!c) { out[q.k] = { t: q.t, err: 'pari pas calculable (texte…)' }; return; }
@@ -80012,7 +80017,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var logQ = log, MQ = MJ[i];
       if (MQ) { var AU = MQ.L.filter(function (n) { return serNz(n) !== serNz(u.n); }).map(function (n) { return LA[serNz(n)]; });
         if (AU.some(function (a) { return !a; })) { out[q.k] = { t: q.t, err: 'un des joueurs introuvable dans les archives' }; return; }
-        logQ = serFusionJ(log, AU, MQ.m); }   /* 20261123l */
+        logQ = serFusionJ(logArchC || log, AU, MQ.m); }   /* 20261201n : journal de la carte AVEC N° de match (archives) si possible */   /* 20261123l */
       var R = serStatJ(c, logQ, ms, q.k, hock, civil); R.t = q.t; R.at = now;
       out[q.k] = R.p.length ? R : { t: q.t, err: 'aucun match compté' };
     });
