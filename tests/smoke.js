@@ -2113,7 +2113,7 @@ serveur.listen(0, async () => {
         await _g45ClsAfficherUS({ s: 'nhl', n: 'NHL', sp: 'hockey' }, box, 'hockey', D, null);
         const T = box.textContent.replace(/\s+/g, ' ');
         X.grp = sv.grp; X.grpV = sv.grpV; X.mode = sv.mode; box.remove(); delete _g45DivC.nhl;
-        o.clsDiv = (/Toute la ligue/.test(T) && /Metropolitan/.test(T) && /Équipe Un/.test(T) && !/Équipe Trois/.test(T) && /Moyenne de la division/.test(T)) || T.slice(0, 400);
+        o.clsDiv = (/Toute la ligue/.test(T) && /Metropolitan/.test(T) && /Équipe Un/.test(T) && !/Équipe Trois/.test(T) && /Moyenne de la division/.test(T) && (window.innerWidth < 1000 || (/🏠 Dom/.test(T) && /5 der\./.test(T) && /⭐ Mes équipes/.test(T)))) || T.slice(0, 400);
       } catch (e) { o.clsDiv = 'erreur : ' + e.message; }
       /* 20261130za — ✏️ Modifier : ligne « ✖️ P2 de cette carte » + cases remplies en vert */
       try {
