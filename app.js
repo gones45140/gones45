@@ -49699,6 +49699,21 @@ async function _g45ClsRenderUS(c, body, an) {
 /* Affichage commun (NBA, NFL, NHL, MLB, KHL). `D` = {info, ms, lbl} ;
    `clic(r)` = action au toucher d'une équipe (ou null) ; `joueurs(sub)` =
    remplissage du volet Joueurs. */
+/* 20261201d (capture classement NHL : « on pourrait avoir par conférence voire par division pour tous les sports US » → maquette « oui ») :
+   table équipe ESPN → { c, ca, d, da } lue dans gones45-archives/miroir/<sp>/<lg>/divisions.json (robot miroir, standings ?level=3, chaque jour ;
+   sondé le 01/12 : NHL 4 × 8, NBA 6 × 5, NFL 8 × 4, MLB 6 × 5). Gardée 24 h (g45div1_<lg>). Boutons Toute la ligue / Conférence / Division. */
+var _g45DivC = {};
+async function _g45DivLire(sp, lg) {
+  if (_g45DivC[lg]) return _g45DivC[lg];
+  try { var o = JSON.parse(localStorage.getItem('g45div1_' + lg) || 'null'); if (o && o.e && Date.now() - o.t < 864e5) return (_g45DivC[lg] = o.e); } catch (e) {}
+  try { var r = await fetch('https://raw.githubusercontent.com/gones45140/gones45-archives/main/miroir/' + sp + '/' + lg + '/divisions.json?h=' + Math.floor(Date.now() / 36e5));
+    if (r.ok) { var j = await r.json(); if (j && j.e) { try { localStorage.setItem('g45div1_' + lg, JSON.stringify({ t: Date.now(), e: j.e })); } catch (e) {} return (_g45DivC[lg] = j.e); } } } catch (e) {}
+  return null;
+}
+function _g45DivNom(x, conf) {
+  if (conf) return ({ East: 'Est', West: 'Ouest', AL: 'Ligue américaine', NL: 'Ligue nationale', AFC: 'AFC', NFC: 'NFC' })[x.ca] || x.c;
+  return String(x.d || '').replace(/ Division$/, '').replace(/^American League /, 'AL ').replace(/^National League /, 'NL ');
+}
 async function _g45ClsAfficherUS(c, body, sp, D, clic, joueurs) {
   var X = _g45ClsCtx, cats = _G45_CLS_US[sp], h = '';
   h += '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px;">'
@@ -49718,6 +49733,24 @@ async function _g45ClsAfficherUS(c, body, sp, D, clic, joueurs) {
     + _g45ClsBtn(X.lieu === 'all', 'Global', "g45ClsSet('lieu','all')") + _g45ClsBtn(X.lieu === 'dom', 'Dom', "g45ClsSet('lieu','dom')") + _g45ClsBtn(X.lieu === 'ext', 'Ext', "g45ClsSet('lieu','ext')") + '</div>'
     + '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px;">'
     + [[0, 'Saison'], [10, '10 der.'], [5, '5 der.'], [3, '3 der.']].map(function (x) { return _g45ClsBtn(X.n === x[0], x[1], "g45ClsSet('n'," + x[0] + ")"); }).join('') + '</div>';
+  /* 20261201d : conférence / division (NHL, NBA, NFL, MLB) */
+  var DV = /^(nhl|nba|nfl|mlb)$/.test(c.s || '') ? await _g45DivLire(sp, c.s) : null, grpOk = null, grpLib = '';
+  if (DV) {
+    var gm = X.grp === 'c' || X.grp === 'd' ? X.grp : '', opts = [];
+    Object.keys(DV).forEach(function (id) { var k = gm === 'c' ? DV[id].c : DV[id].d; if (gm && k && opts.indexOf(k) < 0) opts.push(k); });
+    opts.sort();
+    if (gm && opts.indexOf(X.grpV) < 0) X.grpV = opts[0] || '';
+    h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px;">'
+      + _g45ClsBtn(!gm, 'Toute la ligue', "g45ClsSet('grp','')") + _g45ClsBtn(gm === 'c', 'Conférence', "g45ClsSet('grp','c')") + _g45ClsBtn(gm === 'd', 'Division', "g45ClsSet('grp','d')") + '</div>';
+    if (gm) {
+      h += '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px;">' + opts.map(function (o) {
+        var ex = null; Object.keys(DV).some(function (id) { if ((gm === 'c' ? DV[id].c : DV[id].d) === o) { ex = DV[id]; return true; } return false; });
+        return _g45ClsBtn(X.grpV === o, ex ? _g45DivNom(ex, gm === 'c') : o, "g45ClsSet('grpV'," + JSON.stringify(o).replace(/"/g, '&quot;') + ")"); }).join('') + '</div>';
+      grpOk = function (id) { var x = DV[String(id)]; return !!x && (gm === 'c' ? x.c : x.d) === X.grpV; };
+      var ex0 = null; Object.keys(DV).some(function (id) { if ((gm === 'c' ? DV[id].c : DV[id].d) === X.grpV) { ex0 = DV[id]; return true; } return false; });
+      grpLib = ex0 ? _g45DivNom(ex0, gm === 'c') : X.grpV;
+    } else h += '<div style="margin-bottom:4px;"></div>';
+  }
 
   /* Matchs par équipe (récent d'abord), lieu puis N derniers ; repos calculé
      sur TOUS les matchs de l'équipe, comme dans le panneau Saisons. */
@@ -49728,6 +49761,7 @@ async function _g45ClsAfficherUS(c, body, sp, D, clic, joueurs) {
   var rows = [], tk = 0, tn = 0;
   Object.keys(tous).forEach(function (id) {
     if (!info[id]) return;
+    if (grpOk && !grpOk(id)) return;   /* 20261201d */
     var l = tous[id].filter(function (m) { return X.lieu === 'all' || (X.lieu === 'dom') === (m.h === id); });
     if (X.n) l = l.slice(0, X.n);
     var repos = def[0] === 'b2b' ? _g45SgReposCalc(tous[id]) : null;
@@ -49737,8 +49771,8 @@ async function _g45ClsAfficherUS(c, body, sp, D, clic, joueurs) {
   var sens = def[3] * (X.inv ? -1 : 1), pct = def[2] === 'pct', T = !pct && X.tot;
   rows.sort(function (a, b) { return (T ? (b.v.k - a.v.k) : (b.v.v - a.v.v)) * sens || b.v.n - a.v.n || a.nom.localeCompare(b.nom); });
   var moyC = tn ? (pct ? tk * 100 / tn : tk / tn) : 0;
-  var lieuTxt = _ph.lib.replace(/^ · /, '') + (_ph.lib ? ' · ' : '') + { all: 'Global', dom: 'Domicile', ext: 'Extérieur' }[X.lieu] + (X.n ? ' · ' + X.n + ' derniers' : '');
-  var sous = 'Moyenne du championnat : ' + (pct ? _g45ClsFr(moyC) + ' %' : _g45ClsFr(moyC, 1));
+  var lieuTxt = _ph.lib.replace(/^ · /, '') + (_ph.lib ? ' · ' : '') + { all: 'Global', dom: 'Domicile', ext: 'Extérieur' }[X.lieu] + (X.n ? ' · ' + X.n + ' derniers' : '') + (grpLib ? ' · ' + grpLib : '');
+  var sous = (grpLib ? 'Moyenne ' + (X.grp === 'c' ? 'de la conférence' : 'de la division') + ' : ' : 'Moyenne du championnat : ') + (pct ? _g45ClsFr(moyC) + ' %' : _g45ClsFr(moyC, 1));
   if (/^g\d|^f5/.test(def[0])) sous += ' · période à égalité : ni gagnée ni perdue';
   if (def[0] === 'b2b') sous += ' · seuls les matchs joués au lendemain d\'un autre comptent';
   if (def[0] === 'g2mt') sous += ' · prolongation exclue';
