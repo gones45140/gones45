@@ -649,8 +649,9 @@ serveur.listen(0, async () => {
         const box = document.createElement('div'); box.innerHTML = '<div data-g45ecl="fin1"></div><div data-g45ecl="fin2"></div>'; document.body.appendChild(box);
         await window._g45EcDirect();
         const A = box.children[0].textContent, B = box.children[1].textContent;
+        const cA = box.children[0].firstChild.style.background, cB = box.children[1].firstChild.style.background;
         box.remove(); window.fetch = f0; state.h = h0; localStorage.removeItem(_G45_META_CLE + 'fin1'); localStorage.removeItem(_G45_META_CLE + 'fin2');
-        o.ecFin = (/Terminé/.test(A) && /✅ gagné/.test(A) && /Johnston 0 \/ Rantanen 0/.test(B) && /❌ perdu/.test(B)) || (A + ' | ' + B);
+        o.ecFin = (/Terminé/.test(A) && /✅ gagné/.test(A) && /Johnston 0 \/ Rantanen 0/.test(B) && /❌ perdu/.test(B) && /20, 83, 45/.test(cA) && /107, 20, 20/.test(cB)) || (A + ' | ' + B);
       } catch (e) { o.ecFin = 'erreur : ' + e.message; }
       /* 20261201o — pari en cours sport individuel : photo Wikipédia (cache) + « Les autres » */
       try {

@@ -76691,7 +76691,8 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       else if (/vainqueur|gagne|victoire|win|resultat/.test(ty) && !/set/.test(ty)) ok = enCours ? null : gA > gB;
     }
     var col = enCours ? '#ff4545' : '#c9d3ee', nomA = esc(String(P[0]).split(/\s+/).slice(-1)[0]), nomB = esc(String(P[1]).split(/\s+/).slice(-1)[0]);
-    return '<span style="display:inline-block;margin-top:6px;font-size:13px;font-weight:800;background:' + (enCours ? 'rgba(255,69,69,.18)' : 'rgba(255,255,255,.08)') + ';border:1px solid ' + col + ';border-radius:6px;padding:2px 8px;">'
+    var fG = !enCours && ok === true, fP = !enCours && ok === false;   /* 20261202c : tennis aussi, vert / rouge une fois fini */
+    return '<span style="display:inline-block;margin-top:6px;font-size:13px;font-weight:800;background:' + (fG ? '#14532d' : fP ? '#6b1414' : enCours ? 'rgba(255,69,69,.18)' : 'rgba(255,255,255,.08)') + ';border:1px solid ' + (fG ? '#1ed760' : fP ? '#ff5a5a' : col) + ';color:#fff;border-radius:6px;padding:2px 8px;">'
       + (enCours ? '🔴 EN DIRECT · ' : '🏁 Terminé · ') + nomA + ' ' + sets.join(' · ') + ' ' + nomB + (enCours ? ' (' + nS + (nS === 1 ? 'er' : 'e') + ' set)' : '')
       + (ok === true ? ' · ✅ gagné' : ok === false ? ' · ❌ perdu' : (gA != null && enCours ? ' · ⏳' : '')) + '</span>';
   }
@@ -76790,7 +76791,9 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       } catch (e) {}
       /* 20261202b : match TERMINÉ → le verdict du pari d'équipe (avant : seulement « gagnant si ça reste comme ça » pendant le match) */
       if (!pj && !enCours && v === true) pj = ' · ✅ gagné'; else if (!pj && !enCours && v === false) pj = ' · ❌ perdu';
-      z.innerHTML = '<span style="display:inline-block;margin-top:6px;font-size:13px;font-weight:800;background:' + (enCours ? 'rgba(255,69,69,.18)' : 'rgba(255,255,255,.08)') + ';border:1px solid ' + col + ';border-radius:6px;padding:2px 8px;">'
+      /* 20261202c (capture « Terminé · Oilers 3-2 Sabres · ✅ gagné » : « en cours on laisse le fond noir, mais gagné on le met vert et perdu rouge ») */
+      var vG = !enCours && /✅ gagné/.test(pj), vP = !enCours && /❌ perdu/.test(pj);
+      z.innerHTML = '<span style="display:inline-block;margin-top:6px;font-size:13px;font-weight:800;background:' + (vG ? '#14532d' : vP ? '#6b1414' : enCours ? 'rgba(255,69,69,.18)' : 'rgba(255,255,255,.08)') + ';border:1px solid ' + (vG ? '#1ed760' : vP ? '#ff5a5a' : col) + ';color:#fff;border-radius:6px;padding:2px 8px;">'
         /* 20261124a (capture Inter – Atalanta à l'extérieur : « EN DIRECT · 1-2 » lu à l'envers, « le score m'a mis en erreur ») : score écrit
            AVEC les noms (domicile à gauche, comme ESPN) → « Atalanta 1-2 Inter ». */
         + (enCours ? '🔴 EN DIRECT · ' : '🏁 Terminé · ') + (function () { var nm = function (c) { var t = c.team || {}; return esc(t.shortDisplayName || t.abbreviation || t.displayName || ''); }, a1 = nm(ho), b1 = nm(aw); return (a1 ? a1 + ' ' : '') + hs + '-' + as + (b1 ? ' ' + b1 : ''); })() + (clk ? ' · ' + esc(clk) : '')
