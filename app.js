@@ -74099,6 +74099,13 @@ async function _g45TicketIa(dataUrl) {
     /* 20261023p : Pinnacle affiche le BÉNÉFICE net (« Gain EUR 1.48 » pour 3 € à 1,492) → si l'IA l'a pris tel quel (gains < mise), on rajoute la mise */
     if (/pinnacle/i.test(String(o.bookmaker || '')) && parseFloat(o.gains) > 0 && parseFloat(o.mise) > 0 && parseFloat(o.gains) < parseFloat(o.mise)) o.gains = Math.round((parseFloat(o.gains) + parseFloat(o.mise)) * 100) / 100;
   } catch (x) {}
+  /* 20261202t (capture ticket Betclic « L'équipe possède 2 buts d'avance ou gagne (t. rég) » lu tel quel dans « Ton pari ») : c'est une
+     VICTOIRE au temps réglementaire avec paiement anticipé si l'équipe mène de 2 buts → type « Victoire » (le reste de l'appli le comprend :
+     critères, direct, Cockpit) et la règle du book gardée dans les notes. */
+  try {
+    var _t2 = String(o.type || '');
+    if (/2\s*buts?\s*d.?avance/i.test(_t2) && /gagn|victoire/i.test(_t2) && !/\+|&/.test(_t2)) { o.type = 'Victoire'; o.notes = ((o.notes ? o.notes + ' · ' : '') + '💰 payé si 2 buts d\'avance (Betclic)'); }
+  } catch (x) {}
   /* 20261019b (capture Winamax « Résultat AS Rome » → pari enregistré en type « Résultat ») : « Résultat <équipe> » = marché 1N2 →
      « Victoire » (équipe pariée), « Nul » (match nul), « Défaite » si la sélection nomme l'adversaire. Marché combiné (buts, +, &…) : inchangé. */
   try {
@@ -95500,3 +95507,14 @@ function _g45RpParts(h) {
   return ord.map(function (b) { var x = G[b]; return Object.assign({}, h, { b: b, m: Math.round(x.m * 100) / 100, cote: x.m ? x.g / x.m : 0, ar: undefined, rpPart: 1 }); });
 }
 function _g45RpPart(h, bk) { var P = _g45RpParts(h).filter(function (x) { return x && x.b === bk; }); return P[0] || null; }
+
+/* 20261202t (suite) : la règle du book lue sur le ticket (o.notes, ex. « 💰 payé si 2 buts d'avance (Betclic) ») ajoutée aux notes du pari */
+(function () {
+  [['_g45TicketRemplir', 'n-notes'], ['_g45TicketRemplirCockpit', 'c-notes']].forEach(function (x) {
+    var f0 = window[x[0]]; if (typeof f0 !== 'function') return;
+    var f = function (o) { var r = f0.apply(this, arguments);
+      try { var e = document.getElementById(x[1]); if (o && o.notes && e && String(e.value || '').indexOf(o.notes) < 0) e.value = (e.value ? e.value + ' · ' : '') + o.notes; } catch (er) {}
+      return r; };
+    window[x[0]] = f; try { if (x[0] === '_g45TicketRemplir') _g45TicketRemplir = f; else _g45TicketRemplirCockpit = f; } catch (er) {}
+  });
+})();
