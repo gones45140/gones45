@@ -687,6 +687,8 @@ serveur.listen(0, async () => {
         result('rpT', true); const x2 = state.b.rpX, y2 = state.b.rpY;
         _g45BetAppliquer(state.a[0], 'a', -1); const x3 = state.b.rpX, y3 = state.b.rpY;
         state.b = JSON.parse(sb); state.h = h0; state.a = a0; window.prompt = pr0; window._g45PushBetsGithub = p0;
+        const Lg = window._g45RpLigneDe('n', { bookmaker: 'Betclic', mise: '50', cote: 1.54, gains: '80,00' }), Lg2 = window._g45RpLigneDe('n', { mise: 43.19, cote: 1.55 });
+        if (!(Lg.m === 50 && Lg.c === 1.6 && Lg2.c === 1.55 && Lg2.m === 43.19)) o.rpTk = 'lecture : ' + JSON.stringify([Lg, Lg2]);
         const Pp = _g45RpParts(Object.assign({}, bet, { win: true })), pf = Pp.map(x => Math.round((x.m * x.cote - x.m) * 100) / 100), pW = _g45RpPart(bet, 'rpY'), pN = _g45RpPart(bet, 'zz');
         if (!(Pp.length === 2 && pf[0] === 60 && pf[1] === 23.75 && pW && pW.m === 43.19 && pN === null && _g45RpParts({ id: 1, b: 'q', m: 1 }).length === 1)) o.rpTk = 'parts : ' + JSON.stringify(pf);
         o.rpTk = o.rpTk || (x1 === '0.00' && y1 === '56.81' && x2 === '160.00' && y2 === '123.75' && x3 === '100.00' && y3 === '100.00') || JSON.stringify({ x1, y1, x2, y2, x3, y3 });

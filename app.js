@@ -95355,7 +95355,8 @@ window._g45TicketRemplirCombi = function (o) {
     var row = s3.querySelector('.lm-row'), apres = row; if (row) { var nx = row.nextElementSibling; if (nx && /^g45pct-/.test(nx.id || '')) apres = nx; }
     if (apres && box.previousElementSibling !== apres) apres.insertAdjacentElement('afterend', box); else if (!apres && !box.parentNode) { var bt = s3.querySelector('button[onclick^="pari("]'); s3.insertBefore(box, bt || null); }
     var L = R[z], inp = 'padding:8px;border:1px solid #4d84ff;border-radius:9px;background:#0b1226;color:#fff;font-size:15px;font-weight:800;';
-    if (!L) { box.innerHTML = '<button type="button" onclick="g45RpOuvrir(\'' + z + '\')" style="width:100%;padding:11px;border-radius:12px;border:1px dashed #4d84ff;background:transparent;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">➕ Répartir sur plusieurs tickets (plusieurs bookmakers ou cotes)</button>'; return; }
+    if (!L) { box.innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" onclick="g45RpOuvrir(\'' + z + '\')" style="flex:1 1 220px;padding:11px;border-radius:12px;border:1px dashed #4d84ff;background:transparent;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">➕ Répartir sur plusieurs tickets (plusieurs bookmakers ou cotes)</button>'
+      + '<button type="button" onclick="g45RpLire(\'' + z + '\')" style="flex:1 1 150px;padding:11px;border-radius:12px;border:1px dashed #f5c542;background:transparent;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">📷 Lire 2 tickets ou plus</button></div>'; return; }
     var tot = 0, g = 0; L.forEach(function (l) { tot += +l.m || 0; g += (+l.m || 0) * (+l.c || 0); });
     box.innerHTML = '<div style="background:#0b1226;border:1px solid #f5c542;border-radius:12px;padding:10px;color:#fff;"><div style="font-size:16px;font-weight:900;margin-bottom:6px;">🧾 Tickets de ce pari (un seul palier)</div>'
       + L.map(function (l, i) { return '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;"><select onchange="g45RpMaj(\'' + z + '\',' + i + ',\'b\',this.value)" style="' + inp + 'flex:1 1 120px;">' + opts(z, l.b) + '</select>'
@@ -95363,16 +95364,42 @@ window._g45TicketRemplirCombi = function (o) {
           + ' @ <input inputmode="decimal" value="' + (l.c ? String(l.c).replace('.', ',') : '') + '" placeholder="cote" onchange="g45RpMaj(\'' + z + '\',' + i + ',\'c\',this.value)" style="' + inp + 'width:70px;text-align:center;">'
           + (L.length > 1 ? '<button type="button" onclick="g45RpSuppr(\'' + z + '\',' + i + ')" style="background:transparent;border:1px solid rgba(255,255,255,.25);border-radius:8px;color:#fff;font-size:15px;padding:6px 9px;cursor:pointer;">✕</button>' : '') + '</div>'; }).join('')
       + '<button type="button" onclick="g45RpAjout(\'' + z + '\')" style="padding:8px 12px;border-radius:10px;border:1px solid #4d84ff;background:#16213f;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">➕ Ajouter un ticket</button>'
+      + ' <button type="button" onclick="g45RpLire(\'' + z + '\')" style="padding:8px 12px;border-radius:10px;border:1px solid #f5c542;background:#2a2410;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">📷 Lire un ticket</button>'
+      + (R._lit ? '<div style="font-size:14px;color:#f5c542;margin-top:6px;font-weight:800;">⏳ Lecture ' + R._lit + '…</div>' : '')
       + '<div style="margin-top:8px;font-size:15px;font-weight:800;">= <b>' + fr(tot) + ' €</b> · gain <b style="color:#1ed760;">' + fr(g) + ' €</b>' + (tot > 0 ? ' · cote moyenne <b>' + (g / tot).toFixed(2).replace('.', ',') + '</b>' : '') + '</div>'
       + (function () { var mi = num(($(z + '-mise') || {}).value); return mi > 0 && Math.abs(mi - tot) > 0.004 ? '<div style="font-size:13px;color:#f5c542;margin-top:4px;">⚠️ La mise du palier est ' + fr(mi) + ' € : les tickets font ' + fr(tot) + ' € (c\'est le total des tickets qui sera enregistré).</div>' : ''; })()
       + '<button type="button" onclick="g45RpFermer(\'' + z + '\')" style="margin-top:8px;padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:13px;cursor:pointer;">Annuler la répartition</button></div>';
   }
   window._g45RpDessiner = dessiner;
-  window.g45RpOuvrir = function (z) { var mi = num(($(z + '-mise') || {}).value), b = ($(z + '-book') || {}).value || ''; R[z] = [{ b: b, m: mi, c: coteForm(z) }, { b: b, m: 0, c: 0 }]; dessiner(z); };
+  window.g45RpOuvrir = function (z) { var mi = num(($(z + '-mise') || {}).value), b = ($(z + '-book') || {}).value || ''; R[z] = [{ b: b, m: mi, c: coteForm(z) }, { b: b, m: 0, c: 0 }]; R[z]._auto = 1; dessiner(z); };
   window.g45RpFermer = function (z) { R[z] = null; dessiner(z); };
+  /* 20261202s (« lire un ticket, c'est cumulé 2 voire 3 tickets, faudrait lui faire une option ? » → maquette « oui ») : 📷 Lire un ticket
+     (une ou PLUSIEURS captures d'un coup) → _g45TicketIa (même lecture que « Colle ici la capture ») → une ligne par ticket : book retrouvé
+     dans la liste du formulaire, mise, cote = gains ÷ mise (boost compris) sinon la cote lue. Répartition pas encore ouverte → le 1er ticket
+     remplit aussi le pari (match, type…) avec le remplissage habituel, puis toutes les lignes viennent des tickets. */
+  function bookDe(z, nom) { var be = $(z + '-book'), bk = String(nom || '').toLowerCase().replace(/[^a-z0-9]/g, ''); if (!be || !bk) return be ? be.value : '';
+    if (be.tagName === 'SELECT') { var op = [].filter.call(be.options, function (x) { return (x.value + x.text).toLowerCase().replace(/[^a-z0-9]/g, '').indexOf(bk) >= 0; })[0]; if (op) return op.value; }
+    var k = Object.keys(state.b || {}).filter(function (x) { return (x + nomB(x)).toLowerCase().replace(/[^a-z0-9]/g, '').indexOf(bk) >= 0; })[0]; return k || be.value; }
+  window._g45RpLigneDe = function (z, o) { var m = num(o && o.mise), g = num(o && o.gains), c = num(o && o.cote); if (m > 0 && g > m) c = Math.round(g / m * 1000) / 1000; return { b: bookDe(z, o && o.bookmaker), m: m, c: c }; };   /* tests */
+  window.g45RpLire = function (z) {
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+    inp.onchange = async function () {
+      var fs = [].slice.call(inp.files || []); if (!fs.length) return;
+      var neuf = !R[z], lu = []; if (R[z] && R[z]._auto) R[z] = [];   /* lignes posées d'office, pas touchées → remplacées par les tickets */
+      for (var i = 0; i < fs.length; i++) {
+        R._lit = (i + 1) + ' / ' + fs.length; if (R[z]) dessiner(z); else { R[z] = []; dessiner(z); }
+        try { var d = await new Promise(function (ok, ko) { var rd = new FileReader(); rd.onload = function () { ok(rd.result); }; rd.onerror = ko; rd.readAsDataURL(fs[i]); });
+          var o = await _g45TicketIa(d); if (o) { if (neuf && !lu.length) { try { (z === 'c' ? _g45TicketRemplirCockpit : _g45TicketRemplir)(o); } catch (e) {} } lu.push(window._g45RpLigneDe(z, o)); } } catch (e) {}
+      }
+      R._lit = 0; R[z] = (R[z] || []).filter(function (l) { return l && l.m > 0; }).concat(lu);
+      if (!R[z].length) { R[z] = null; try { alert('Aucun ticket lu.'); } catch (e) {} }
+      dessiner(z);
+    };
+    inp.click();
+  };
   window.g45RpAjout = function (z) { if (!R[z]) return; var d = R[z][R[z].length - 1] || {}; R[z].push({ b: d.b || '', m: 0, c: 0 }); dessiner(z); };
   window.g45RpSuppr = function (z, i) { if (!R[z]) return; R[z].splice(i, 1); dessiner(z); };
-  window.g45RpMaj = function (z, i, k, v) { if (!R[z] || !R[z][i]) return; R[z][i][k] = k === 'b' ? v : num(v); dessiner(z); };
+  window.g45RpMaj = function (z, i, k, v) { if (!R[z] || !R[z][i]) return; R[z][i][k] = k === 'b' ? v : num(v); R[z]._auto = 0; dessiner(z); };
   var essais = 0; (function go() { var a = $('g45st3-c'), b = $('g45st3-n'); if (a) dessiner('c'); if (b) dessiner('n'); if (!(a && b) && ++essais < 60) setTimeout(go, 600); })();
 })();
 
