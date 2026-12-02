@@ -73642,6 +73642,14 @@ window._g45BetsFusion = _g45BetsFusion;
 
     /* Envoi : fusion avec la version distante si quelqu'un a écrit depuis notre dernière synchro. */
     var enCours = false, encore = false;
+    /* 20261203f (Antoine, 02/12 : « complètement disparu, comme si le pari n'avait jamais existé » — 4 paris NHL / NBA de la nuit, validés
+       sur le téléphone à 8 h 14, effacés à 9 h 53). Historique GitHub : le fichier perd ≈ 4 Ko à 9 h 53. CAUSE : une 2e fenêtre de l'appli
+       (onglet resté ouvert, ou appli + navigateur sur le même appareil) gardait en MÉMOIRE une copie ancienne des paris. Le localStorage, lui,
+       est PARTAGÉ entre fenêtres : l'autre fenêtre y avait écrit « dernière synchro = 8 h 14 ». Au moment d'envoyer, la vieille fenêtre
+       comparait la date GitHub (8 h 14) à CETTE date partagée → « rien de nouveau » → pas de fusion → sa vieille copie écrasait tout.
+       Désormais on retient AUSSI la date de synchro de la copie en mémoire de CETTE fenêtre (memTs) et on prend la plus ancienne des deux :
+       une fenêtre en retard fusionne toujours avant d'envoyer. */
+    var memTs = parseInt(localStorage.getItem('g45_betsync_ts') || '0', 10) || 0;
     var envoyer = async function () {
       if (enCours) { encore = true; return; }
       enCours = true;
@@ -73652,6 +73660,7 @@ window._g45BetsFusion = _g45BetsFusion;
           var cur = await _gh_getBets();
           if (!cur) return;
           var der = parseInt(localStorage.getItem('g45_betsync_ts') || '0', 10);
+          der = Math.min(der || 0, memTs);   /* 20261203f : la copie en mémoire de cette fenêtre peut être plus vieille que le localStorage partagé */
           if (cur.data && cur.data.enc && (+cur.data.ts || 0) > der) {
             var rem = null;
             try { rem = await _g45DecryptState(cur.data.enc, pass); }
@@ -73664,7 +73673,7 @@ window._g45BetsFusion = _g45BetsFusion;
           var ts = Date.now();
           var ok = await _gh_saveBets({ ts: ts, enc: enc }, cur.sha);
           if (ok) {
-            localStorage.setItem('g45_betsync_ts', String(ts));
+            localStorage.setItem('g45_betsync_ts', String(ts)); memTs = ts;   /* 20261203f */
             try { localStorage.removeItem('g45_dirty'); } catch (e) {}
             console.log('✅ paris poussés (chiffrés, fusionnés) sur GitHub');
             return;
@@ -95690,4 +95699,56 @@ function _g45RpPart(h, bk) { var P = _g45RpParts(h).filter(function (x) { return
   window.g45TkMode = function (v) { window._g45TkMulti = !!v; try { localStorage.setItem('g45_tk_multi', v ? '1' : '0'); } catch (e) {} poser();
     try { if (typeof toast === 'function') toast(v ? '🎫🎫 Plusieurs tickets : chaque collage ajoute une ligne' : '🎫 1 ticket'); } catch (e) {} };
   setInterval(poser, 1500); setTimeout(poser, 2100);
+})();
+
+/* ═══ 20261203f — 🛟 RÉCUPÉRATION DES PARIS EFFACÉS LE 02/12 À 9 H 53 (Oilers, Johnston / Rantanen, Draisaitl, Cavaliers… validés à 8 h 14 sur
+   le téléphone puis écrasés par une vieille fenêtre, cause corrigée dans l'envoi, voir memTs). La bonne version existe encore dans
+   l'historique GitHub (commit 903cccdd, 02/12 08:14:13). UNE FOIS par appareil : on la relit, et chaque pari qui y figure mais qui n'est plus
+   ici (et n'a pas été supprimé exprès : pierre tombale hOff) est remis, avec son effet sur le solde (_g45BetAppliquer, seule source de
+   vérité) et le palier de sa carte (si aucun pari plus récent de la même carte | compétition | lieu). Autre compte / clé différente →
+   rien (déchiffrement impossible). Le 2e appareil reçoit les paris par la fusion normale. ═══ */
+(function () {
+  var DRAP = 'g45_recup_20261203f', REF = '903cccdd911e4d24f64a4d3ede68eaa9f7b120bc';
+  var lancer = async function () {
+    try {
+      if (localStorage.getItem(DRAP)) return;
+      if (typeof _g45BetSyncOn !== 'function' || !_g45BetSyncOn() || typeof state === 'undefined' || !state) return;
+      var token = localStorage.getItem('gones45_github_token'), pass = _g45BetsPass(); if (!token || !pass) return;
+      var r = await fetch('https://api.github.com/repos/' + GITHUB_OWNER + '/' + GITHUB_REPO + '/contents/' + G45_BETS_FILE + '?ref=' + REF,
+        { headers: { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github.v3+json' } });
+      if (r.status === 404) { localStorage.setItem(DRAP, 'absent'); return; }
+      if (!r.ok) return;   /* réseau / quota : on réessaiera au prochain chargement */
+      var d = await r.json(), data = JSON.parse(decodeURIComponent(escape(atob((d.content || '').split('\n').join('')))));
+      var vieux = null; try { vieux = await _g45DecryptState(data.enc, pass); } catch (e) { localStorage.setItem(DRAP, 'autre-cle'); return; }
+      if (!vieux) return;
+      var off = state.hOff || {}, ici = {}, n = 0, noms = [];
+      (state.h || []).concat(state.a || []).forEach(function (b) { if (b && b.id != null) ici[String(b.id)] = 1; });
+      if (!state.h) state.h = []; if (!state.a) state.a = [];
+      ['a', 'h'].forEach(function (loc) {
+        (vieux[loc] || []).slice().reverse().forEach(function (b) {
+          if (!b || b.id == null) return; var id = String(b.id);
+          if (ici[id] || off[id]) return;
+          var cp = JSON.parse(JSON.stringify(b));
+          state[loc].unshift(cp); ici[id] = 1; n++;
+          try { _g45BetAppliquer(cp, loc, 1); } catch (e) {}
+          noms.push((loc === 'a' ? (cp.win ? '✅ ' : '❌ ') : '⏳ ') + ((cp.target && cp.target !== '-' ? cp.target : cp.n) || '?') + (cp.type ? ' · ' + cp.type : ''));
+          if (loc === 'a' && cp.isS) {
+            try {
+              var k = _g45PalKey(cp.comp, cp.domicile), ur = (vieux.u || []).filter(function (x) { return x && x.n === cp.n; })[0], ul = (state.u || []).filter(function (x) { return x && x.n === cp.n; })[0];
+              var plusRecent = (state.h || []).concat(state.a || []).some(function (x) { return x && x !== cp && x.n === cp.n && (+x.id || 0) > (+cp.id || 0) && _g45PalKey(x.comp, x.domicile) === k; });
+              if (ul && k && !plusRecent) { var v = (ur && ur.lc && ur.lc[k] != null) ? ur.lc[k] : (cp.win ? 1 : null); if (v != null) { if (!ul.lc) ul.lc = {}; ul.lc[k] = parseInt(v, 10) || 1; } }
+            } catch (e) {}
+          }
+        });
+      });
+      localStorage.setItem(DRAP, String(n));
+      if (!n) return;
+      try { save(); } catch (e) {} try { localStorage.setItem('g45_dirty', '1'); } catch (e) {}
+      try { _g45PushBetsGithub(true); } catch (e) {}
+      try { if (typeof render === 'function') render(); } catch (e) {} try { (window.updMise || updMise)(); } catch (e) {}
+      console.warn('🛟 ' + n + ' pari(s) récupéré(s) depuis la version GitHub du 02/12 08:14 : ' + noms.join(' | '));
+      setTimeout(function () { alert('🛟 ' + n + ' pari(s) effacé(s) le 02/12 retrouvé(s) et remis (solde corrigé) :\n\n' + noms.join('\n')); }, 300);
+    } catch (e) { console.warn('récup 20261203f', e); }
+  };
+  setTimeout(lancer, 9000);
 })();
