@@ -95525,3 +95525,72 @@ function _g45RpPart(h, bk) { var P = _g45RpParts(h).filter(function (x) { return
     window[x[0]] = f; try { if (x[0] === '_g45TicketRemplir') _g45TicketRemplir = f; else _g45TicketRemplirCockpit = f; } catch (er) {}
   });
 })();
+
+/* ═══ 20261202v — 🆚 « CHOISIS L'ADVERSAIRE » (capture de la liste native des adversaires : « avec logo du club, un truc sympa » → maquette
+   maquette_adversaire.png → « oui ») : toucher la case Adversaire (#c-target Engager, #n-analysis Pari simple) ouvre une fenêtre : le
+   PROCHAIN MATCH de la carte en vert (_g45AVenir, chargé par _g45AVenirLancer si besoin), 🔍 recherche, toutes les équipes de la liste du
+   championnat (datalist remplie par g45EquipesDeCompet, 20261202u) en grille 3 par ligne avec logo (g45LogoUrlDe / _g45LogoIndex). Toucher =
+   valeur dans la case + événements input / change (rien d'autre ne change). Taper au clavier reste possible : la fenêtre a sa recherche, et
+   « ✍️ Écrire moi-même » referme sans rien choisir. ═══ */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var nz = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); };
+  var CH = { 'c-target': { dl: 'dl-eq-combi', comp: 'c-comp', moi: function () { return ($('c-unit') || {}).value || ''; } },
+             'n-analysis': { dl: 'dl-eq-simple', comp: 'n-comp', moi: function () { return ($('n-team') || {}).value || ''; } } };
+  var S = { id: '', q: '', manuel: 0 };
+  function logo(n) { var l = ''; try { l = (typeof g45LogoUrlDe === 'function' && g45LogoUrlDe(n)) || ''; } catch (e) {} if (!/^https?:|^images\//.test(l)) { try { l = (typeof window._g45LogoIndex === 'function' && window._g45LogoIndex(n)) || ''; } catch (e) {} } return /^https?:|^images\//.test(l) ? l : ''; }
+  function rond(n, px) { var u = logo(n), ini = esc(String(n || '?').replace(/[^A-Za-zÀ-ÿ ]/g, '').split(' ').filter(Boolean).map(function (w) { return w[0]; }).join('').slice(0, 3).toUpperCase());
+    return '<span style="width:' + px + 'px;height:' + px + 'px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;margin:0 auto;font-size:14px;font-weight:900;color:#16213f;padding:4px;box-sizing:border-box;">'
+      + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain;" onerror="this.outerHTML=\'' + ini + '\'">' : ini) + '</span>'; }
+  function equipes() { var c = CH[S.id], dl = c && $(c.dl); return dl ? [].map.call(dl.options, function (o) { return o.value; }).filter(Boolean) : []; }
+  function prochain() { var c = CH[S.id], moi = c ? c.moi() : '', L = moi && typeof _g45AVenir !== 'undefined' ? (_g45AVenir[moi] || []) : [];
+    if (moi && !L.length && typeof _g45AVenirLancer === 'function' && !S['l' + moi]) { S['l' + moi] = 1; try { Promise.resolve(_g45AVenirLancer(null, null, moi)).then(function () { if ($('g45adv-ov')) dessiner(); }); } catch (e) {} }
+    var f = L.filter(function (m) { var t = Date.parse(m.date); return !isNaN(t) && t > Date.now() - 3 * 3600000; }).sort(function (a, b) { return Date.parse(a.date) - Date.parse(b.date); })[0];
+    if (!f) return null; var dom = f._dom != null ? f._dom : nz(f.homeTeam) === nz(moi); return { moi: moi, adv: dom ? f.awayTeam : f.homeTeam, dom: dom, d: new Date(f.date) }; }
+  function dessiner() {
+    var o = $('g45adv-ov'); if (!o) return;
+    var c = CH[S.id], comp = c ? (($(c.comp) || {}).value || '') : '', E = equipes(), q = nz(S.q), P = prochain();
+    var V = E.filter(function (n) { return !q || nz(n).indexOf(q) >= 0; }).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
+    var J = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'], MO = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    var h = '';
+    if (P && P.adv && (!q || nz(P.adv).indexOf(q) >= 0)) h += '<div style="font-size:15px;font-weight:900;color:#f5c542;margin:8px 2px 6px;">📅 Prochain match de ' + esc(P.moi) + '</div>'
+      + '<div onclick="g45AdvChoisir(this.getAttribute(\'data-n\'))" data-n="' + esc(P.adv) + '" style="display:flex;align-items:center;gap:12px;background:#14321f;border:2px solid #1ed760;border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer;">'
+      + rond(P.adv, 56) + '<div style="flex:1;min-width:0;"><div style="font-size:18px;font-weight:900;">' + esc(P.adv) + '</div><div style="font-size:14px;color:#c9d3ee;">' + (P.dom ? '🏠' : '✈️') + ' ' + J[P.d.getDay()] + ' ' + P.d.getDate() + ' ' + MO[P.d.getMonth()] + ' · ' + String(P.d.getHours()).padStart(2, '0') + ':' + String(P.d.getMinutes()).padStart(2, '0') + '</div></div><span style="font-size:24px;">👉</span></div>';
+    h += '<div style="font-size:15px;font-weight:900;color:#c9d3ee;margin:8px 2px 6px;">' + (E.length ? 'Toutes les équipes' : 'Choisis d\'abord la compétition, la liste des équipes arrive…') + '</div>'
+      + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">' + V.map(function (n) {
+        return '<div onclick="g45AdvChoisir(this.getAttribute(\'data-n\'))" data-n="' + esc(n) + '" style="background:#151c30;border:1px solid #2a3a63;border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;">' + rond(n, 52)
+          + '<b style="display:block;font-size:14px;line-height:1.2;margin-top:6px;word-break:break-word;">' + esc(n) + '</b></div>'; }).join('') + '</div>'
+      + (q && !V.length ? '<div style="font-size:14px;color:#c9d3ee;margin-top:8px;">Aucune équipe : « ✍️ Écrire moi-même » pour taper le nom.</div>' : '');
+    o.querySelector('.g45adv-t').textContent = (comp ? comp + ' · ' : '') + E.length + ' équipe' + (E.length > 1 ? 's' : '');
+    o.querySelector('.g45adv-l').innerHTML = h;
+  }
+  window.g45AdvOuvrir = function (id) {
+    S.id = id; S.q = ''; var o = $('g45adv-ov'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'g45adv-ov'; o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,8,16,.88);overflow-y:auto;padding:14px 12px;';
+    o.innerHTML = '<div style="max-width:560px;margin:0 auto;background:#111a30;border:1px solid #2a3a63;border-radius:16px;padding:12px;color:#fff;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:20px;">🆚 Choisis l\'adversaire</b><button onclick="g45AdvFermer()" style="width:40px;height:40px;border-radius:50%;border:1px solid #2a3a63;background:transparent;color:#fff;font-size:20px;cursor:pointer;">✕</button></div>'
+      + '<div class="g45adv-t" style="font-size:14px;color:#c9d3ee;margin:2px 0 10px;"></div>'
+      + '<input placeholder="🔍 Chercher une équipe…" oninput="g45AdvCherche(this.value)" style="width:100%;box-sizing:border-box;background:#0b1226;border:2px solid #4d84ff;border-radius:12px;padding:10px 12px;font-size:16px;font-weight:700;color:#fff;margin-bottom:6px;">'
+      + '<div class="g45adv-l"></div>'
+      + '<button onclick="g45AdvManuel()" style="margin-top:10px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">✍️ Écrire moi-même</button></div>';
+    o.addEventListener('click', function (e) { if (e.target === o) window.g45AdvFermer(); });
+    document.body.appendChild(o); dessiner();
+    try { var c = CH[id]; if (c && !equipes().length && typeof g45EquipesDeCompet === 'function') Promise.resolve(g45EquipesDeCompet(c.comp, c.dl)).then(dessiner); } catch (e) {}
+  };
+  window.g45AdvFermer = function () { var o = $('g45adv-ov'); if (o) o.remove(); };
+  window.g45AdvCherche = function (v) { S.q = v; dessiner(); };
+  window.g45AdvManuel = function () { var id = S.id; S.manuel = Date.now(); window.g45AdvFermer(); var e = $(id); if (e) { try { e.focus(); } catch (x) {} } };
+  window.g45AdvChoisir = function (n) {
+    var e = $(S.id); window.g45AdvFermer(); if (!e) return; e.value = n;
+    ['input', 'change'].forEach(function (t) { try { e.dispatchEvent(new Event(t, { bubbles: true })); } catch (x) {} });
+    setTimeout(function () { var r = $(S.id === 'c-target' ? 'adv-res-cock' : 'adv-res'); if (r) r.style.display = 'none'; }, 50);   /* l'ancienne liste de recherche reste fermée */
+  };
+  window._g45AdvEquipes = function (id) { S.id = id; return equipes(); };   /* tests */
+  /* la case Adversaire ouvre la fenêtre (sauf juste après « ✍️ Écrire moi-même ») */
+  document.addEventListener('pointerdown', function (ev) {
+    var t = ev.target; if (!t || !t.id || !CH[t.id]) return; if (Date.now() - S.manuel < 60000) return;
+    ev.preventDefault(); try { t.blur(); } catch (x) {} window.g45AdvOuvrir(t.id);
+  }, true);
+  document.addEventListener('focusin', function (ev) { var t = ev.target; if (t && t.id && CH[t.id] && $('g45adv-ov') && Date.now() - S.manuel > 60000) { try { t.blur(); } catch (x) {} } }, true);   /* pas de clavier sous la fenêtre */
+})();

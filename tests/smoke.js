@@ -666,6 +666,17 @@ serveur.listen(0, async () => {
         window.g45SimRp(); const T = z.textContent; window.g45SimRp(); if (cree) z.remove();
         if (!(/Reprendre en cours de série/.test(T) && /Lissé/.test(T) && /P4 👉/.test(T))) o.simRp = 'rendu : ' + T.slice(-400);
       } catch (e) { o.simRp = 'erreur : ' + e.message; }
+      /* 20261202v — 🆚 Choisis l'adversaire (logos, recherche, choix) */
+      try {
+        let dl = document.getElementById('dl-eq-combi'), cree = !dl; if (cree) { dl = document.createElement('datalist'); dl.id = 'dl-eq-combi'; document.body.appendChild(dl); }
+        const dl0 = dl.innerHTML, tg = document.getElementById('c-target'), v0 = tg.value;
+        dl.innerHTML = '<option value="Leeds United"><option value="Arsenal"><option value="Chelsea">';
+        window.g45AdvOuvrir('c-target'); const ov = document.getElementById('g45adv-ov'), T = ov ? ov.textContent : '';
+        window.g45AdvCherche('che'); const T2 = ov.querySelector('.g45adv-l').textContent;
+        window.g45AdvChoisir('Chelsea'); const v1 = tg.value, ferme = !document.getElementById('g45adv-ov');
+        tg.value = v0; if (cree) dl.remove(); else dl.innerHTML = dl0;
+        o.advCh = (/Choisis l'adversaire/.test(T) && /Arsenal/.test(T) && /3 équipes/.test(T) && /Chelsea/.test(T2) && !/Arsenal/.test(T2) && v1 === 'Chelsea' && ferme) || JSON.stringify({ T: T.slice(0, 160), T2, v1, ferme });
+      } catch (e) { o.advCh = 'erreur : ' + e.message; }
       /* 20261202o — 🎯 Choisis ta carte (remplace le menu #c-unit) */
       try {
         const u0 = state.u, s = document.getElementById('c-unit'), v0 = s.value, o0 = s.innerHTML;
@@ -3656,6 +3667,7 @@ serveur.listen(0, async () => {
     ok('➕ Répartir sur plusieurs tickets : argent par bookmaker', r.rpTk === true, r.rpTk);
     ok('➕ Répartir : pari simple sur 2 books', r.rpRan === true, r.rpRan);
     ok('🎯 Choisis ta carte : fenêtre, recherche, choix', r.ccCarte === true, r.ccCarte);
+    ok('🆚 Choisis l\'adversaire : logos, recherche, choix', r.advCh === true, r.advCh);
     ok('🧮 Simulateur : reprendre en cours de série', r.simRp === true, r.simRp);
     ok('Pari en cours terminé : gagné / perdu (équipe + 2 joueurs)', r.ecFin === true, r.ecFin);
     ok('Joueurs PC : colonnes archives + Mes joueurs', r.ldPc === true, r.ldPc);
