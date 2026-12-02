@@ -93292,6 +93292,18 @@ setTimeout(_g45PhEspRemplir, 8000);
   var f2 = function (x) { return (Math.round(x * 100) / 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }); };
   window._g45MgCote = 1.3; try { var v0 = parseFloat(localStorage.getItem('g45mgc')); if (v0 > 1) window._g45MgCote = v0; } catch (e) {}
   var serie = function (G, c) { var L = [], p = +G[0] || 0; for (var i = 0; i < G.length; i++) { if (i) p = Math.ceil((c < (window._g45Seuil ? window._g45Seuil() : 1.5) ? p * (1 / (c - 1) + 2) : p * (i === 1 ? (window._g45P2 ? window._g45P2() : 2.5) : 3)) * 100 - 1e-6) / 100; L.push(p); } return L; };   /* 20261124g : − 1e-6 = erreur d'arrondi (7,74 × 2,5 = 19,350000000002 → 19,36) */
+  /* 20261203o (capture des 5 grilles « les chiffres sont trop près, ça fait fouillis » → maquette gr.png « oui ») : chaque grille dans son cadre,
+     cases P1… 3 par ligne (P en petit, mise en gros), montants ≥ 1 000 € arrondis à l'euro, « Tout perdu » sur sa ligne. _g45MgHtml (texte en
+     ligne) reste pour les autres appels. */
+  window._g45MgGrille = function (G, c, titre) {
+    var L = serie(G, c), tot = L.reduce(function (a, b) { return a + b; }, 0);
+    var mt = function (v) { return v >= 1000 ? Math.round(v).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' €' : f2(v) + ' €'; };
+    return '<div style="border:1px solid #2a3656;border-radius:10px;padding:8px;margin:8px 0;background:#0f1730;">'
+      + '<div style="font-size:16px;font-weight:900;margin-bottom:6px;">' + titre + '</div>'
+      + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">'
+      + L.map(function (m, i) { return '<div style="background:#16213f;border-radius:8px;padding:5px 4px;text-align:center;font-size:15px;font-weight:800;"><span style="display:block;font-size:12px;color:#c9d3ee;font-weight:700;">P' + (i + 1) + '</span>' + mt(m) + '</div>'; }).join('')
+      + '</div><div style="margin-top:6px;font-size:14px;color:#ffb0b0;font-weight:800;">Tout perdu : ' + mt(tot) + '</div></div>';
+  };
   window._g45MgHtml = function (G, c) { var L = serie(G, c), tot = L.reduce(function (a, b) { return a + b; }, 0); return L.map(function (m, i) { return 'P' + (i + 1) + ' <b>' + f2(m) + ' €</b>'; }).join(' · ') + ' <span style="color:#c9d3ee;">(tout perdu : ' + f2(tot) + ' €)</span>'; };
   window.g45MgCote = function (c) { window._g45MgCote = +c || 1.3; try { localStorage.setItem('g45mgc', String(window._g45MgCote)); } catch (e) {} try { renderPaliers(); } catch (e) {} };
   var r0 = window.renderPaliers; if (typeof r0 !== 'function' || r0._g45Mg) return;
@@ -93304,7 +93316,7 @@ setTimeout(_g45PhEspRemplir, 8000);
         + '<div style="font-size:16px;font-weight:800;">📉 / 🚀 Mises selon la cote <span style="font-weight:400;color:#c9d3ee;font-size:13px;">(si tu perds à chaque fois à cette cote)</span></div>'
         + '<div style="margin:6px 0;">' + B.map(function (b) { var on = Math.abs(b[0] - c) < 1e-9; return '<button onclick="g45MgCote(' + b[0] + ')" style="cursor:pointer;margin:0 6px 6px 0;padding:6px 11px;border-radius:9px;font-size:14px;font-weight:800;color:#fff;border:1px solid ' + (on ? '#f5c542' : '#2a3a63') + ';background:' + (on ? '#2a2410' : '#0b1226') + ';">' + (b[0] < 1.5 ? '📉 ' : '🚀 ') + b[1] + '</button>'; }).join('') + '</div>'
         + '<div style="font-size:13px;color:#c9d3ee;margin-bottom:4px;">' + (c < 1.5 ? 'Sous 1,50 : mise d\'avant × (1 ÷ (cote − 1) + 2) = × ' + f2(1 / (c - 1) + 2) : 'À 1,50 et + : × 2,5 au P2, puis × 3') + '</div>'
-        + ['1', '2', '3', '4', '5'].filter(function (k) { return STRATS[k]; }).map(function (k) { return '<div style="margin:3px 0;">' + '⭐'.repeat(+k) + ' : ' + window._g45MgHtml(STRATS[k], c) + '</div>'; }).join('') + '</div>';
+        + ['1', '2', '3', '4', '5'].filter(function (k) { return STRATS[k]; }).map(function (k) { return window._g45MgGrille(STRATS[k], c, '⭐'.repeat(+k) + ' Grille ' + k); }).join('') + '</div>';   /* 20261203o */
       var z = document.getElementById('g45-mg-cote'); if (z) z.outerHTML = h; else el.insertAdjacentHTML('beforeend', h);
     } catch (e) {}
     return r;
