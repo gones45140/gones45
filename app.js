@@ -76513,7 +76513,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var b = document.createElement('div');
       b.className = 'g45-tk-ban';
       b.style.cssText = 'background:rgba(8,11,20,.85);border:1px dashed #6d9dff;border-radius:8px;padding:10px;margin-bottom:8px;text-align:center;font-size:14px;line-height:1.5;color:#fff;cursor:pointer;';
-      b.innerHTML = '📷 <b style="color:#6d9dff;">Colle ici la capture de ton ticket</b><br>(Ctrl+V ou glisser-déposer)<br>→ le pari se remplit tout seul<div style="font-size:13px;color:#f5c542;margin-top:4px;">Plusieurs tickets d\'un coup → une ligne par ticket</div>'
+      b.innerHTML = '📷 <b style="color:#6d9dff;">Colle ici la capture de ton ticket</b><br>(Ctrl+V ou glisser-déposer)'
         + '<div style="font-size:12px;color:#c9d3ee;margin-top:4px;">Winamax, Betclic, Unibet, PMU, bet365, Betsson, Pinnacle…</div>';
       b.onclick = function () { try { z.focus(); } catch (e) {} };
       b.addEventListener('dragover', function (e) { e.preventDefault(); });
@@ -95435,7 +95435,9 @@ window._g45TicketRemplirCombi = function (o) {
      est ouverte → une ligne de plus (sans re-remplir le pari) ; sinon lecture habituelle (window, phase de capture = avant l'écouteur d'origine). */
   function images(dt) { var l = (dt && (dt.files && dt.files.length ? dt.files : dt.items)) || [], out = [];
     for (var i = 0; i < l.length; i++) { var it = l[i]; if (it && /^image\//.test(it.type || '')) { var f = it.getAsFile ? it.getAsFile() : it; if (f) out.push(f); } } return out; }
-  function zone(t) { return !!(t && t.closest && (t.closest('#pc-note') || t.closest('.g45-tk-ban'))); }
+  var banT = 0; document.addEventListener('pointerdown', function (e) { var t = e.target; banT = (t && t.closest && t.closest('.g45-tk-ban')) ? Date.now() : 0; }, true);
+  /* 20261203b : Ctrl+V juste après avoir touché l'encadré (cible = body, rien d'autre de sélectionné) compte aussi */
+  function zone(t) { return !!(t && t.closest && (t.closest('#pc-note') || t.closest('.g45-tk-ban'))) || (Date.now() - banT < 120000 && (t === document.body || t === document.documentElement)); }
   ['paste', 'drop'].forEach(function (typ) {
     window.addEventListener(typ, function (e) {
       if (!zone(e.target)) return;
@@ -95447,7 +95449,11 @@ window._g45TicketRemplirCombi = function (o) {
       if (window._g45TkMulti) { /* 20261202za : mode 🎫🎫 Plusieurs tickets → chaque collage = une ligne (le 1er remplit aussi le pari) */ }
       else if (fs.length === 1 && !window._g45RpOuvert(z) && D && D.z === z && Date.now() - D.t < 15 * 60000) {
         R[z] = [window._g45RpLigneDe(z, D.o)]; window._g45TkDernier = null;
-      } else if (fs.length < 2 && !window._g45RpOuvert(z)) return;   /* un seul ticket, pas de répartition : lecture d'origine */
+      } else if (fs.length < 2 && !window._g45RpOuvert(z)) {   /* un seul ticket, pas de répartition : lecture d'origine */
+        var dedans = e.target && e.target.closest && (e.target.closest('#pc-note') || e.target.closest('.g45-tk-ban'));
+        if (!dedans && typeof window._g45TicketTraiter === 'function') { e.preventDefault(); e.stopImmediatePropagation(); window._g45TicketTraiter(fs[0]); }   /* 20261203b : collé hors de la zone juste après l'avoir touchée */
+        return;
+      }
       e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
       window._g45RpLireFichiers(z, fs);
       try { var s3 = $('g45rp-' + z); if (s3) s3.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {}
@@ -95648,11 +95654,16 @@ function _g45RpPart(h, bk) { var P = _g45RpParts(h).filter(function (x) { return
    jusqu'à ✅ Valider, qui le remet sur 🎫 1 ticket. ═══ */
 (function () {
   try { window._g45TkMulti = localStorage.getItem('g45_tk_multi') === '1'; } catch (e) { window._g45TkMulti = false; }
-  function bt(on, t, v) { return '<button type="button" onclick="event.stopPropagation();g45TkMode(' + v + ')" style="flex:1;padding:8px 6px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;color:#fff;border:1px solid ' + (on ? '#f5c542' : '#2a3a63') + ';background:' + (on ? '#2a2410' : '#0b1226') + ';">' + t + '</button>'; }
+  /* 20261203b (capture PC : « 1 impossible de coller ici, 2 bloc-note devenu trop petit ») : toucher un bouton remet le curseur dans le
+     pense-bête (sinon Ctrl+V tombait dans le vide) ; boutons et encadré plus compacts, pense-bête 110 px mini, colonne qui défile au besoin. */
+  function bt(on, t, v) { return '<button type="button" onclick="event.stopPropagation();g45TkMode(' + v + ');var z=document.getElementById(\'pc-note\');if(z)z.focus();" style="flex:1;padding:5px 4px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;color:#fff;border:1px solid ' + (on ? '#f5c542' : '#2a3a63') + ';background:' + (on ? '#2a2410' : '#0b1226') + ';">' + t + '</button>'; }
+  try { if (!document.getElementById('g45-tk-css')) { var st = document.createElement('style'); st.id = 'g45-tk-css';
+    st.textContent = '.g45-tk-ban{padding:6px 8px !important;margin-bottom:6px !important;line-height:1.35 !important;}.g45-tk-ban .g45-tk-mode{margin-top:5px !important;}#pc-note{min-height:110px !important;flex-shrink:0 !important;}.pc-note-area{overflow-y:auto;}';
+    (document.head || document.documentElement).appendChild(st); } } catch (e) {}
   function poser() {
     document.querySelectorAll('.g45-tk-ban').forEach(function (b) {
       var r = b.querySelector('.g45-tk-mode'); if (!r) { r = document.createElement('div'); r.className = 'g45-tk-mode'; r.style.cssText = 'display:flex;gap:6px;margin-top:8px;'; b.appendChild(r); }
-      var h = bt(!window._g45TkMulti, '🎫 1 ticket', 0) + bt(!!window._g45TkMulti, '🎫🎫 Plusieurs tickets', 1);
+      var h = bt(!window._g45TkMulti, '🎫 1 ticket', 0) + bt(!!window._g45TkMulti, '🎫🎫 Plusieurs', 1);
       if (r._h !== h) { r.innerHTML = h; r._h = h; }
     });
   }
