@@ -421,6 +421,13 @@ serveur.listen(0, async () => {
         pari(false);
         o.pariSimple = state.h.length === avant + 1 && state.h[0].joueur === 'Joueur Test';
         if (o.pariSimple) state.h.shift();
+        /* 20261202n : même pari simple réparti sur 2 tickets (2 books) → UN pari, débit par book */
+        { const opt = [].map.call(bk.options, o2 => o2.value), b2 = opt.filter(v => v !== b)[0];
+          o.rpRan = !!b2; if (b2) { state.b[b] = 1000; state.b[b2] = 1000; window.g45RpOuvrir('n'); window.g45RpMaj('n', 0, 'm', '10'); window.g45RpMaj('n', 0, 'c', '1,6'); window.g45RpMaj('n', 1, 'b', b2); window.g45RpMaj('n', 1, 'm', '5'); window.g45RpMaj('n', 1, 'c', '1,5');
+            const box = document.getElementById('g45rp-n'), Tb = box ? box.textContent : '', av2 = state.h.length;
+            document.getElementById('n-team').value = 'Test FC'; document.getElementById('n-analysis').value = 'Essai'; pari(false); const P = state.h[0];
+            const ok2 = state.h.length === av2 + 1 && P.m === 15 && Math.abs(P.cote * 15 - 23.5) < 1e-6 && P.rp && P.rp.length === 2 && +state.b[b] === 990 && +state.b[b2] === 995 && /cote moyenne/.test(Tb) && !window._g45RpL.n;
+            if (ok2) state.h.shift(); else o.pariSimple = 'répartition : ' + JSON.stringify({ n: state.h.length - av2, m: P && P.m, rp: P && P.rp, sb: state.b[b], sb2: state.b[b2], Tb: Tb.slice(0, 80) }); } }
       } catch (e) { o.pariSimple = 'erreur : ' + e.message; }
       try {
         state.u = state.u && state.u.length ? state.u : [{ n: 'Test FC', l: 1 }];
@@ -659,6 +666,17 @@ serveur.listen(0, async () => {
         window.g45SimRp(); const T = z.textContent; window.g45SimRp(); if (cree) z.remove();
         if (!(/Reprendre en cours de série/.test(T) && /Lissé/.test(T) && /P4 👉/.test(T))) o.simRp = 'rendu : ' + T.slice(-400);
       } catch (e) { o.simRp = 'erreur : ' + e.message; }
+      /* 20261202n — ➕ Répartir sur plusieurs tickets : débit et gain PAR bookmaker */
+      try {
+        const sb = JSON.stringify(state.b), h0 = state.h, a0 = state.a, pr0 = window.prompt, p0 = window._g45PushBetsGithub; window._g45PushBetsGithub = () => {}; window.prompt = () => '';
+        state.b = Object.assign({}, state.b, { rpX: '100.00', rpY: '100.00' }); state.h = []; state.a = [];
+        const bet = { id: 'rpT', n: 'SIMPLE', b: 'rpX', m: 143.19, cote: (100 * 1.6 + 43.19 * 1.55) / 143.19, rp: [{ b: 'rpX', m: 100, c: 1.6 }, { b: 'rpY', m: 43.19, c: 1.55 }], isS: false, date: '2026-12-02' };
+        state.h.push(bet); _g45BetAppliquer(bet, 'h', 1); const x1 = state.b.rpX, y1 = state.b.rpY;
+        result('rpT', true); const x2 = state.b.rpX, y2 = state.b.rpY;
+        _g45BetAppliquer(state.a[0], 'a', -1); const x3 = state.b.rpX, y3 = state.b.rpY;
+        state.b = JSON.parse(sb); state.h = h0; state.a = a0; window.prompt = pr0; window._g45PushBetsGithub = p0;
+        o.rpTk = (x1 === '0.00' && y1 === '56.81' && x2 === '160.00' && y2 === '123.75' && x3 === '100.00' && y3 === '100.00') || JSON.stringify({ x1, y1, x2, y2, x3, y3 });
+      } catch (e) { o.rpTk = 'erreur : ' + e.message; }
       /* 20261202b — carte en cours : match TERMINÉ → ✅ gagné / ❌ perdu (équipe, et pari à 2 joueurs « A ou B buteur ») */
       try {
         const f0 = window.fetch, h0 = state.h, d = new Date(Date.now() - 5 * 3600000), ds = d.toISOString().slice(0, 10), hr = String(d.getHours()).padStart(2, '0') + ':00';
@@ -3619,6 +3637,8 @@ serveur.listen(0, async () => {
     ok('Classement US par conférence / division', r.clsDiv === true, r.clsDiv);
     ok('💳 Abonnement : ↩️ Annuler un prélèvement', r.aboAnn === true, r.aboAnn);
     ok('Pari en cours sport individuel : photo + Les autres', r.ecInd === true, r.ecInd);
+    ok('➕ Répartir sur plusieurs tickets : argent par bookmaker', r.rpTk === true, r.rpTk);
+    ok('➕ Répartir : pari simple sur 2 books', r.rpRan === true, r.rpRan);
     ok('🧮 Simulateur : reprendre en cours de série', r.simRp === true, r.simRp);
     ok('Pari en cours terminé : gagné / perdu (équipe + 2 joueurs)', r.ecFin === true, r.ecFin);
     ok('Joueurs PC : colonnes archives + Mes joueurs', r.ldPc === true, r.ldPc);

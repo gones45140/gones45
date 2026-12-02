@@ -95284,3 +95284,87 @@ window._g45TicketRemplirCombi = function (o) {
     for (var k in r0) { try { f[k] = r0[k]; } catch (e) {} } f._g45Mois = 1; window.renderArchive = f; try { renderArchive = f; } catch (e) {}
   }
 })();
+
+/* ═══ 20261202n — ➕ RÉPARTIR UN PARI SUR PLUSIEURS TICKETS (Antoine, P4 Man City : 2 tickets Betclic 50 € @ 1,60 boostés + Winamax 43,19 €
+   @ 1,55 : « je remplis comment ici ? » → maquette « ➕ Répartir » → « oui ») : dans « 3 Ta mise » (Cockpit c- et pari simple n-), lignes
+   bookmaker / mise / cote. À l'enregistrement : UN seul pari (un seul palier), m = total, cote = gain total ÷ total (exacte, pas arrondie →
+   même argent), b = 1er book, rp = [{b, m, c}]. ARGENT par ticket : _g45BetAppliquer (seule source de vérité) et result() (gain crédité par
+   book) passent ticket par ticket ; ½✅ / ↩️ / ½❌ (ar) appliqués à chaque ticket. ═══ */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var R = window._g45RpL = window._g45RpL || { c: null, n: null };
+  var num = function (v) { return parseFloat(String(v == null ? '' : v).replace(',', '.')) || 0; };
+  var fr = function (x) { return (Math.round(x * 100) / 100).toFixed(2).replace('.', ','); };
+  var nomB = function (k) { try { return (typeof bki === 'function' && bki(k).n) || k; } catch (e) { return k; } };
+  function jambe(l, bet) { var m = +l.m || 0, c = +l.c || 0; if (bet.ar === 'hw') c = (c + 1) / 2; else if (bet.ar === 'v') c = 1; else if (bet.ar === 'hl') m = m / 2; return { m: m, c: c }; }
+  /* argent ticket par ticket */
+  var ap0 = _g45BetAppliquer;
+  _g45BetAppliquer = window._g45BetAppliquer = function (bet, loc, sens) {
+    if (!bet || !Array.isArray(bet.rp) || !bet.rp.length || bet.isFreebet || !state) return ap0.apply(this, arguments);
+    if (loc === 'a' && bet.isPending) return;
+    if (!state.b) state.b = {};
+    bet.rp.forEach(function (l) { if (!l || !l.b) return; var j = jambe(l, bet), e = (loc === 'a' && bet.win) ? j.m * j.c - j.m : -j.m;
+      state.b[l.b] = (parseFloat(state.b[l.b] || 0) + sens * e).toFixed(2); });
+  };
+  /* gain crédité par book (result() crédite tout sur bet.b) */
+  var re0 = window.result;
+  if (typeof re0 === 'function') window.result = result = function (id, win) {
+    var bet = (state.h || []).filter(function (x) { return x.id === id; })[0];
+    var rp = bet && Array.isArray(bet.rp) && bet.rp.length && !bet.isFreebet ? bet : null, b0 = rp ? bet.b : null, s0 = rp ? parseFloat(state.b[b0] || 0) : 0;
+    var r = re0.apply(this, arguments);
+    try { if (rp && win && !(state.h || []).some(function (x) { return x.id === id; })) {
+      state.b[b0] = s0.toFixed(2);   /* on retire le gain total mis sur le 1er book… */
+      rp.rp.forEach(function (l) { state.b[l.b] = (parseFloat(state.b[l.b] || 0) + (+l.m || 0) * (+l.c || 0)).toFixed(2); });   /* …et chaque ticket reçoit le sien */
+      try { save(); } catch (e) {} try { (window.updMise || updMise)(); } catch (e) {} try { if (typeof render === 'function') render(); } catch (e) {} } } catch (e) {}
+    return r;
+  };
+  /* enregistrement : un seul pari, puis l'argent remis ticket par ticket */
+  var pa0 = window.pari;
+  if (typeof pa0 === 'function') window.pari = pari = function (isS) {
+    var z = isS ? 'c' : 'n', L = (R[z] || []).filter(function (l) { return l && l.b && l.m > 0 && l.c > 1; });
+    if (!L || L.length < 2) return pa0.apply(this, arguments);
+    var tot = L.reduce(function (a, l) { return a + l.m; }, 0), gain = L.reduce(function (a, l) { return a + l.m * l.c; }, 0), parB = {};
+    L.forEach(function (l) { parB[l.b] = (parB[l.b] || 0) + l.m; });
+    for (var k in parB) if ((parseFloat(state.b[k]) || 0) < parB[k] - 1e-9) return alert('Solde insuffisant sur ' + nomB(k) + ' (' + fr(parB[k]) + ' € nécessaires).');
+    var mi = $(z + '-mise'), bk = $(z + '-book'), m0 = mi && mi.value, b0 = bk && bk.value;
+    if (mi) mi.value = String(L[0].m); if (bk) bk.value = L[0].b;
+    var top = state.h && state.h[0], n0 = (state.h || []).length, r = pa0.apply(this, arguments), b = state.h && state.h[0];
+    if (mi) mi.value = m0; if (bk) bk.value = b0;
+    if (b && b !== top && state.h.length > n0) {
+      state.b[b.b] = ((parseFloat(state.b[b.b]) || 0) + (+b.m || 0)).toFixed(2);   /* débit du 1er ticket fait par pari() annulé… */
+      b.rp = L.map(function (l) { return { b: l.b, m: Math.round(l.m * 100) / 100, c: Math.round(l.c * 1000) / 1000 }; });
+      b.m = Math.round(tot * 100) / 100; b.cote = gain / tot; b.b = L[0].b;
+      b.notes = '🧾 ' + b.rp.map(function (l) { return nomB(l.b) + ' ' + fr(l.m) + ' € @ ' + String(l.c).replace('.', ','); }).join(' + ') + (b.notes ? ' · ' + b.notes : '');
+      b.rp.forEach(function (l) { state.b[l.b] = ((parseFloat(state.b[l.b]) || 0) - l.m).toFixed(2); });   /* …puis chaque ticket débité */
+      R[z] = null; try { save(); } catch (e) {} try { if (typeof render === 'function') render(); } catch (e) {} try { dessiner(z); } catch (e) {}
+    }
+    return r;
+  };
+  /* ── panneau dans « 3 Ta mise » ── */
+  function opts(z, v) { var s = $(z + '-book'); if (s && s.tagName === 'SELECT') return [].map.call(s.options, function (o) { return '<option value="' + o.value + '"' + (o.value === v ? ' selected' : '') + '>' + o.textContent + '</option>'; }).join('');
+    return Object.keys(state.b || {}).map(function (k) { return '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + nomB(k) + '</option>'; }).join(''); }
+  function coteForm(z) { try { return z === 'c' ? (typeof getMmCote === 'function' ? getMmCote() : 0) : num(($(z + '-cote') || {}).value); } catch (e) { return 0; } }
+  function dessiner(z) {
+    var s3 = $('g45st3-' + z); if (!s3) return;
+    var box = $('g45rp-' + z); if (!box) { box = document.createElement('div'); box.id = 'g45rp-' + z; box.style.marginTop = '10px'; var bt = s3.querySelector('button[onclick^="pari("]'); s3.insertBefore(box, bt || null); }
+    var L = R[z], inp = 'padding:8px;border:1px solid #4d84ff;border-radius:9px;background:#0b1226;color:#fff;font-size:15px;font-weight:800;';
+    if (!L) { box.innerHTML = '<button type="button" onclick="g45RpOuvrir(\'' + z + '\')" style="width:100%;padding:11px;border-radius:12px;border:1px dashed #4d84ff;background:transparent;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">➕ Répartir sur plusieurs tickets (plusieurs bookmakers ou cotes)</button>'; return; }
+    var tot = 0, g = 0; L.forEach(function (l) { tot += +l.m || 0; g += (+l.m || 0) * (+l.c || 0); });
+    box.innerHTML = '<div style="background:#0b1226;border:1px solid #f5c542;border-radius:12px;padding:10px;color:#fff;"><div style="font-size:16px;font-weight:900;margin-bottom:6px;">🧾 Tickets de ce pari (un seul palier)</div>'
+      + L.map(function (l, i) { return '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;"><select onchange="g45RpMaj(\'' + z + '\',' + i + ',\'b\',this.value)" style="' + inp + 'flex:1 1 120px;">' + opts(z, l.b) + '</select>'
+          + '<input inputmode="decimal" value="' + (l.m ? String(l.m).replace('.', ',') : '') + '" placeholder="mise" onchange="g45RpMaj(\'' + z + '\',' + i + ',\'m\',this.value)" style="' + inp + 'width:84px;text-align:center;"> €'
+          + ' @ <input inputmode="decimal" value="' + (l.c ? String(l.c).replace('.', ',') : '') + '" placeholder="cote" onchange="g45RpMaj(\'' + z + '\',' + i + ',\'c\',this.value)" style="' + inp + 'width:70px;text-align:center;">'
+          + (L.length > 1 ? '<button type="button" onclick="g45RpSuppr(\'' + z + '\',' + i + ')" style="background:transparent;border:1px solid rgba(255,255,255,.25);border-radius:8px;color:#fff;font-size:15px;padding:6px 9px;cursor:pointer;">✕</button>' : '') + '</div>'; }).join('')
+      + '<button type="button" onclick="g45RpAjout(\'' + z + '\')" style="padding:8px 12px;border-radius:10px;border:1px solid #4d84ff;background:#16213f;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">➕ Ajouter un ticket</button>'
+      + '<div style="margin-top:8px;font-size:15px;font-weight:800;">= <b>' + fr(tot) + ' €</b> · gain <b style="color:#1ed760;">' + fr(g) + ' €</b>' + (tot > 0 ? ' · cote moyenne <b>' + (g / tot).toFixed(2).replace('.', ',') + '</b>' : '') + '</div>'
+      + (function () { var mi = num(($(z + '-mise') || {}).value); return mi > 0 && Math.abs(mi - tot) > 0.004 ? '<div style="font-size:13px;color:#f5c542;margin-top:4px;">⚠️ La mise du palier est ' + fr(mi) + ' € : les tickets font ' + fr(tot) + ' € (c\'est le total des tickets qui sera enregistré).</div>' : ''; })()
+      + '<button type="button" onclick="g45RpFermer(\'' + z + '\')" style="margin-top:8px;padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:13px;cursor:pointer;">Annuler la répartition</button></div>';
+  }
+  window._g45RpDessiner = dessiner;
+  window.g45RpOuvrir = function (z) { var mi = num(($(z + '-mise') || {}).value), b = ($(z + '-book') || {}).value || ''; R[z] = [{ b: b, m: mi, c: coteForm(z) }, { b: b, m: 0, c: 0 }]; dessiner(z); };
+  window.g45RpFermer = function (z) { R[z] = null; dessiner(z); };
+  window.g45RpAjout = function (z) { if (!R[z]) return; var d = R[z][R[z].length - 1] || {}; R[z].push({ b: d.b || '', m: 0, c: 0 }); dessiner(z); };
+  window.g45RpSuppr = function (z, i) { if (!R[z]) return; R[z].splice(i, 1); dessiner(z); };
+  window.g45RpMaj = function (z, i, k, v) { if (!R[z] || !R[z][i]) return; R[z][i][k] = k === 'b' ? v : num(v); dessiner(z); };
+  var essais = 0; (function go() { var a = $('g45st3-c'), b = $('g45st3-n'); if (a) dessiner('c'); if (b) dessiner('n'); if (!(a && b) && ++essais < 60) setTimeout(go, 600); })();
+})();
