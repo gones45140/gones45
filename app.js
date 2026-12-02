@@ -89154,7 +89154,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     h += '</div>';
     var A = [];
     en.forEach(function (x) { if (c > 0 && x.reste > c) A.push('🔴 <b>' + esc(x.u.n) + '</b> : ta bankroll (' + eu(c) + ') ne couvre pas la fin de la série (' + eu(x.reste) + ' jusqu\'à P' + x.N + ').'); });
-    S.forEach(function (x) { var b = x.u.ps && x.u.ps.b; if (b && b.cr >= 2 && b.n >= 5 && 100 * b.ok / b.n <= b.pt - 10) A.push('🛑 Bruno time : <b>' + esc(x.u.n) + '</b> a réussi ' + b.cr + ' fois de suite → après ' + b.k + ' réussites, ' + Math.round(100 * b.ok / b.n) + ' % seulement (' + b.pt + ' % d\'habitude).'); });
+    S.forEach(function (x) { var b = (typeof window._g45BrunoU === 'function' ? window._g45BrunoU(x.u) : null) || (x.u.ps && x.u.ps.b); /* 20261203s : série du jour */ if (b && b.cr >= 2 && b.n >= 5 && 100 * b.ok / b.n <= b.pt - 10) A.push('🛑 Bruno time : <b>' + esc(x.u.n) + '</b> a réussi ' + b.cr + ' fois de suite → après ' + b.k + ' réussites, ' + Math.round(100 * b.ok / b.n) + ' % seulement (' + b.pt + ' % d\'habitude).'); });
     /* 20261117w : alertes d'abandon des cartes SUPPRIMÉES (state.abdX) */
     (state.abdX || []).forEach(function (a, i) { A.push('⚠️ <b>' + esc(a.n || '') + '</b> <span style="color:#c9d3ee;">(carte supprimée)</span> ' + (a.l === 'dom' ? '🏠' : a.l === 'ext' ? '✈️' : '') + ' : série abandonnée le ' + esc(a.d) + ' à ' + ({ cb: '📉 C', fib: '🐚 F', dal: '🪜 D' }[a.mt] || 'P') + a.p + ' : <b style="color:#ff5a5a;">−' + eu(a.perdu) + '</b> perdus <button onclick="g45CkAbXFermer(' + i + ')" title="Fermer" style="border:0;background:none;color:#c9d3ee;font-size:16px;cursor:pointer;">✕</button>'); });
     S.forEach(function (x) { (x.u.abd || []).forEach(function (a, i) { A.push('⚠️ <b>' + esc(x.u.n) + '</b> ' + (a.l === 'dom' ? '🏠' : a.l === 'ext' ? '✈️' : '') + ' : série abandonnée le ' + esc(a.d) + ' à ' + ({ cb: '📉 C', fib: '🐚 F', dal: '🪜 D' }[a.mt] || 'P') + a.p + ' : <b style="color:#ff5a5a;">−' + eu(a.perdu) + '</b> perdus <button onclick="g45CkAbFermer(' + esc(JSON.stringify(x.u.n)).replace(/"/g, '&quot;') + ',' + i + ')" title="Fermer" style="border:0;background:none;color:#c9d3ee;font-size:16px;cursor:pointer;">✕</button>'); }); });   /* 20261104y */
@@ -96018,6 +96018,15 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     return { cr: cr, k: k, n: n, ok: ok, pt: sq.length ? Math.round(100 * tot / sq.length) : 0 };
   };
   window._g45BrunoSq = depuisSq;   /* tests */
+  /* 20261203s (« oui » : alerte ⚠️ du Tableau de bord aussi) : Bruno time d'une carte sans match précis = série du jour du lieu du critère 📌
+     (u.ps.k), sinon 🌍, si elle est plus récente que u.ps ; null sinon (l'appelant garde u.ps.b). */
+  window._g45BrunoU = function (u) {
+    try {
+      var k = (u.ps && u.ps.k) || 'glob', R = u.psL && (u.psL[k === 'tout' ? 'glob' : k] || u.psL.glob);
+      if (!R || !Array.isArray(R.sq) || !R.sq.length || R.err || (+R.at || 0) <= (+(u.ps && u.ps.at) || 0)) return null;
+      return depuisSq(R.sq);
+    } catch (e) { return null; }
+  };
   window._g45AgBruno = function (u, m) {
     try {
       if (u && m && u.psL) {
