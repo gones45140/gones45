@@ -89175,9 +89175,9 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     return '<div style="background:rgba(5,10,25,.82);border-radius:12px;padding:10px 12px;margin:6px 0 10px;"><div style="font-size:22px;font-weight:800;">🏁 Le monde du Cockpit</div><div style="font-size:14px;color:#c9d3ee;">Tout ce qui sert à ta montante, au même endroit</div></div>'
       + '<div style="display:flex;overflow-x:auto;margin-bottom:10px;">'
       /* 20261104r (capture annotée d'Antoine : 1 Tableau de bord, 2 Mes cartes, 3 Mes grilles, 4 Engager, 5 Bilan, 6 Archive, 7 Agenda, 8 Cockpit BET45) */
-      + bt('tdb', '🏠 Tableau de bord', "g45CkOnglet('tdb')") + bt('loi', '📊 Loi des séries', "g45CkOnglet('loi')") + bt('mc', '🃏 Mes cartes', "g45CkOnglet('mc')")   /* 20261105r : onglet après le Tableau de bord */ + bt('gr', '🪜 Mes grilles', "g45CkOnglet('gr')")
+      + bt('tdb', '🏠 Tableau de bord', "g45CkOnglet('tdb')") + bt('ag', '📅 Agenda', "g45CkOnglet('ag')") /* 20261203p : « Agenda entre Tableau de bord et Loi des séries » */ + bt('loi', '📊 Loi des séries', "g45CkOnglet('loi')") + bt('mc', '🃏 Mes cartes', "g45CkOnglet('mc')")   /* 20261105r : onglet après le Tableau de bord */ + bt('gr', '🪜 Mes grilles', "g45CkOnglet('gr')")
       + bt('eng', '🚀 Engager', "g45CkOnglet('eng')") + bt('bil', '📈 Bilan', "g45CkOnglet('bil')") + bt('arc', '🕒 Archive', "g45CkOnglet('arc')")
-      + bt('ag', '📅 Agenda', "g45CkOnglet('ag')") + bt('cb', '📊 Cockpit BET45', "g45CkOnglet('cb')") + '</div>';   /* 20261105t : 🔍 Trouver fondu dans 📊 Loi des séries */
+      + bt('cb', '📊 Cockpit BET45', "g45CkOnglet('cb')") + '</div>';   /* 20261105t : 🔍 Trouver fondu dans 📊 Loi des séries */
   }
   function squelette() {
     var p = $('t-cockpit'); if (!p) return null;
