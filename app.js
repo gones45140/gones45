@@ -25319,8 +25319,8 @@ window._g45AjouterAvenirNonFoot=_g45AjouterAvenirNonFoot;
 function _g45BlocAVenir(nom){
   var L=_g45AVenir[nom]||[];
   if(!L.length) return '';
-  var h='<div style="background:rgba(77,132,255,.08);border:1px solid rgba(77,132,255,.25);border-radius:10px;padding:10px 12px;margin-bottom:12px;">'
-    +'<div style="font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#4d84ff;margin-bottom:8px;">📅 Prochains matchs</div>';
+  var h='<div style="margin-bottom:12px;">'
+    +'<div style="font-size:19px;font-weight:800;color:#fff;margin:4px 0 8px;">📅 Prochains matchs</div>';   /* 20261202l : titre comme la fiche */
   L.forEach(function(m){
     var dom=(m._dom!=null)?m._dom:(m.homeTeam===nom);
     var adv=dom?m.awayTeam:m.homeTeam;
@@ -25348,15 +25348,21 @@ function _g45BlocAVenir(nom){
     } else if(m._espnUrl){
       clic=' onclick="window.open(\''+_g45CyEa(m._espnUrl)+'\',\'_blank\')"'; chev='↗';
     }
-    h+='<div'+clic+' style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);'+(clic?'cursor:pointer;':'')+'">'
-      +'<div style="flex:none;width:64px;"><div style="font-size:10.5px;font-weight:700;color:var(--t1);">'+_g45CyEa(d)+'</div>'
-      +'<div style="font-size:10px;font-weight:700;color:var(--t2);margin-top:1px;">'+_g45CyEa(hr)+'</div></div>'
-      +'<div style="flex:none;font-size:11px;">'+(dom?'🏠':'✈️')+'</div>'
-      +'<div style="flex:1;min-width:0;"><div style="font-size:11px;font-weight:700;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+_g45CyEa(adv)+'</div>'
-      +(c?('<div style="font-size:9.5px;color:#8aa0ff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px;">'+_g45CyEa(c)+'</div>'):'')+'</div>'
-      +'<div style="flex:none;text-align:right;">'+cote+(chev?('<span style="font-size:9px;color:var(--t3);margin-left:5px;">'+chev+'</span>'):'')+'</div></div>'
-      /* Panneau frère UNIQUEMENT pour le foot : `toggleSaisonMatchDetail` en dépend, mais
-         il n'aurait aucun sens pour un match ouvert dans un onglet externe. */
+    /* 20261202l (Antoine, captures fiche Man City : liste du haut et liste « Prochains matchs » des Saisons « font presque doublon, mais la
+       petite flèche change la donne et ouvre » → « la liste des Saisons comme celle du haut, en gardant la flèche agrandie, et on enlève celle
+       du haut ») : même ligne que la fiche 20261130n (date en bloc, logo adverse, nom entier, 🏠 Domicile / ✈️ Extérieur · heure,
+       compétition), 1er match bordé d'or, flèche › 26 px ; le clic et le panneau frère (toggleSaisonMatchDetail) ne changent pas. */
+    var J0=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'], M0=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'], dd=null; try{ dd=new Date(m.date); if(isNaN(dd)) dd=null; }catch(e){}
+    var lgU=''; try{ lgU=(typeof g45LogoUrlDe==='function'&&g45LogoUrlDe(adv))||''; }catch(e){}
+    var rond='<span style="width:38px;height:38px;border-radius:50%;background:#2a3a63;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;flex:none;">'+_g45CyEa(String(adv||'?').replace(/[^A-Za-zÀ-ÿ ]/g,'').split(' ').filter(Boolean).map(function(w){return w[0];}).join('').slice(0,3).toUpperCase())+'</span>';
+    var lg0=/^https?:/.test(lgU)?'<img src="'+_g45CyEa(lgU)+'" alt="" loading="lazy" style="width:38px;height:38px;object-fit:contain;flex:none;" onerror="this.style.visibility=\'hidden\'">':rond;
+    var prem=(h.indexOf('data-g45av="1"')<0);
+    h+='<div'+clic+' data-g45av="1" style="display:flex;align-items:center;gap:10px;background:#151c30;border:1px solid '+(prem?'#f5c542':'#2a3a63')+';border-radius:10px;padding:7px 10px;margin-bottom:6px;color:#fff;'+(clic?'cursor:pointer;':'')+'">'
+      +'<div style="width:62px;flex:none;text-align:center;font-size:13px;color:#c9d3ee;">'+(dd?J0[dd.getDay()]+' <b style="color:#fff;font-size:17px;">'+dd.getDate()+'</b><br>'+M0[dd.getMonth()]:_g45CyEa(d))+'</div>'
+      +lg0+'<div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+_g45CyEa(adv)+'</div>'
+      +'<div style="font-size:13px;color:#c9d3ee;">'+(dom?'🏠 Domicile':'✈️ Extérieur')+' · '+_g45CyEa(hr)+'</div>'
+      +(c?'<div style="font-size:13px;color:#8aa0ff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+_g45CyEa(c)+'</div>':'')+'</div>'
+      +'<div style="flex:none;text-align:right;display:flex;align-items:center;gap:6px;">'+cote.replace('font-size:9px','font-size:14px')+(chev?('<span style="font-size:26px;font-weight:900;color:#fff;line-height:1;">'+chev+'</span>'):'')+'</div></div>'
       +((m.id&&m.competition)?'<div class="smd-panel" data-open="0" style="display:none;"></div>':'');
   });
   return h+'</div>';
@@ -94793,7 +94799,7 @@ window._g45TicketRemplirCombi = function (o) {
       + (note ? '<div style="display:flex;justify-content:center;margin-top:8px;"><div style="' + pill + 'text-align:left;line-height:1.5;">' + note + '</div></div>' : '')
       + '</div>';
     var H3 = 'font-size:19px;font-weight:800;color:#fff;margin:16px 12px 8px;';
-    if (D.F.length) {
+    if (false && D.F.length) {   /* 20261202l : liste retirée (doublon) → « Prochains matchs » de l'onglet 📊 Saisons, même présentation + flèche qui ouvre le match */
       var J = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
       /* 20261130n (Antoine : « on pourrait mettre le logo et le nom entier adverse » → maquette liste « oui ») : une LIGNE par match —
          date (mois, année si autre année), logo adverse (rond avec l'abréviation si pas de logo), nom ENTIER, 🏠 Domicile / ✈️ Extérieur + heure */

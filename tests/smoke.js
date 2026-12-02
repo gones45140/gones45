@@ -824,9 +824,12 @@ serveur.listen(0, async () => {
         const H = T.html({ nom: 'Kansas City Chiefs', u: { n: 'Kansas City Chiefs', sport: '🏈', l: 2 }, sp: 'football', lg: 'nfl', id: '12', c1: '#e31837', rang: "1er de l'AFC Ouest", bilan: '8 V · 3 D', P: Mk.P, F: Mk.F, saison: '2026-27', lgNom: 'NFL',
           roster: [{ id: '3139477', displayName: 'Patrick Mahomes', shortName: 'P. Mahomes', jersey: '15', age: 31, position: { abbreviation: 'QB' }, headshot: { href: 'https://a.espncdn.com/x.png' } }, { id: '15847', displayName: 'Travis Kelce', shortName: 'T. Kelce', jersey: '87', age: 37, position: { abbreviation: 'TE' } }],
           ar: { 3139477: ['Patrick Mahomes', '12', 11, { pTD: 22, rTD: 1 }], 15847: ['Travis Kelce', '12', 12, { reTD: 4, rTD: 1 }], 99: ['Autre', '5', 10, { rTD: 9 }] }, paris: [{ win: true, m: 10, cote: 1.8 }, { win: false, m: 5, cote: 2 }] });
-        t.push(/1er de l'AFC Ouest/.test(H), /8 V · 3 D/.test(H), /📅 Prochains matchs/.test(H), /⭐ Meneurs/.test(H), /TD à la passe/.test(H) && />22</.test(H), /👥 Effectif/.test(H), /QB #15 · 31 ans/.test(H), !/Autre/.test(H), /1\/2 · <b[^>]*>\+3,00 €/.test(H), /🪜 P2/.test(H));
+        t.push(/1er de l'AFC Ouest/.test(H), /8 V · 3 D/.test(H), !/📅 Prochains matchs/.test(H), /⭐ Meneurs/.test(H), /TD à la passe/.test(H) && />22</.test(H), /👥 Effectif/.test(H), /QB #15 · 31 ans/.test(H), !/Autre/.test(H), /1\/2 · <b[^>]*>\+3,00 €/.test(H), /🪜 P2/.test(H));
         /* 20261130n : prochains matchs = nom ENTIER de l'adversaire + 🏠 / ✈️ */
-        t.push(!!Mk.F[0] && H.indexOf(Mk.F[0].advN) > 0 && (Mk.F[0].dom ? /🏠 Domicile/ : /✈️ Extérieur/).test(H));
+        /* 20261202l : liste du haut retirée ; « Prochains matchs » des Saisons au même format, avec la flèche › qui ouvre le match */
+        _g45AVenir['Test FC'] = [{ id: '901', competition: 'eng.1', date: '2026-12-02T20:30:00Z', homeTeam: 'Test FC', awayTeam: 'Leeds United', _dom: true }, { id: '902', competition: 'eng.1', date: '2026-12-05T21:00:00Z', homeTeam: 'Brentford', awayTeam: 'Test FC', _dom: false }];
+        const HB = _g45BlocAVenir('Test FC'); delete _g45AVenir['Test FC'];
+        t.push(/Leeds United/.test(HB) && /🏠 Domicile/.test(HB) && /✈️ Extérieur/.test(HB) && /toggleSaisonMatchDetail/.test(HB) && /font-size:26px[^>]*>›/.test(HB) && /smd-panel/.test(HB) && /#f5c542/.test(HB));
         /* 20261130p : fiche d'une carte « logo au centre » (France ⚽) → grand blason, plus de fond bleu ; sans bannière → fond couleur */
         const Hf = T.html({ nom: 'France', u: { n: 'France', sport: '⚽', l: 1 }, sp: 'soccer', lg: 'fifa.world', id: '478', c1: '#1a3c8f', rang: '', bilan: '', P: [], F: [], saison: '2026-27', lgNom: 'UEFA', roster: [], ar: {}, paris: [] });
         window._g45HfTest = Hf;
