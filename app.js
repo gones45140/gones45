@@ -95762,3 +95762,31 @@ function _g45RpPart(h, bk) { var P = _g45RpParts(h).filter(function (x) { return
   };
   setTimeout(lancer, 9000);
 })();
+
+/* ═══ 20261203i — 🔘 GROS BOUTONS EN HAUT DU BILAN (capture annotée d'Antoine : « petit bouton en haut, gros en bas ; en bas sont à la bonne
+   dimension, et faudrait un encadré bien visible comme ALL Tous » → maquette bil_apres.png « oui », + barre Pari / Bilan / Bank pareille
+   dans tous les onglets « oui »). Barre .psub (6 copies dans index.html, styles en ligne → !important) et onglets .gtab du Bilan :
+   14 px blanc, 44 px de haut, cadre or 2 px sur le bouton choisi (copie du « ALL Tous » du filtre sport), 3 par ligne pour les .gtab.
+   showPariSub écrit le style en ligne (« rgb(37, 99, 235) » une fois relu) → la classe g45on dit qui est choisi. ═══ */
+(function () {
+  try {
+    var st = document.createElement('style'); st.id = 'g45-gros-onglets';
+    st.textContent = '.psub-bar .psub,#t-bilan .gtabs .gtab{font-size:14px!important;font-weight:800!important;min-height:44px!important;padding:6px 4px!important;border-radius:12px!important;color:#fff!important;background:#0f1730!important;border:2px solid rgba(255,255,255,.22)!important;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important}'
+      + '.psub-bar .psub.g45on,#t-bilan .gtabs .gtab.on{background:rgb(42,36,16)!important;border:2px solid #f5c542!important}'
+      + '#t-bilan .gtabs{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px!important;background:none!important;border:none!important;padding:0!important}';
+    (document.head || document.documentElement).appendChild(st);
+    var marquer = function (id) {
+      document.querySelectorAll('.psub-bar .psub').forEach(function (b) {
+        var on = id ? b.dataset.sub === id : /#2563eb|rgb\(37,\s*99,\s*235\)/i.test(b.getAttribute('style') || '');
+        b.classList.toggle('g45on', on);
+      });
+    };
+    var go = function () { marquer(null); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    var sp0 = window.showPariSub;
+    if (typeof sp0 === 'function' && !sp0._g45on) {
+      var sp = function (id) { var r = sp0.apply(this, arguments); try { marquer(id); } catch (e) {} return r; };
+      sp._g45on = true; window.showPariSub = sp; try { showPariSub = sp; } catch (e) {}
+    }
+  } catch (e) {}
+})();
