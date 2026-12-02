@@ -2941,7 +2941,7 @@ serveur.listen(0, async () => {
           state.a = [{ isS: true, n: 'Ck A', win: true, m: 10, cote: 2, date: new Date().toISOString().slice(0, 10) }]; window._g45CkPoser();
           const auto = window._g45CkActif() && document.getElementById('g45-ni-ck').style.display === '';
           state.u = [{ n: 'Ck A', s: '1', l: 8 }, { n: 'Ck B', s: '1', l: 1 }];
-          window.g45CkOuvrir(document.getElementById('g45-ni-ck')); const tx = (document.getElementById('t-cockpit') || {}).innerText || '';
+          try { localStorage.setItem('g45_ser_ouv', '1'); localStorage.setItem('g45_al_ouv', '1'); } catch (e) {}   /* 20261203n : listes ouvertes pour le contrôle */ window.g45CkOuvrir(document.getElementById('g45-ni-ck')); const tx = (document.getElementById('t-cockpit') || {}).innerText || '';
           const par0 = document.getElementById('t-bilan').parentNode;
           state.a = [{ isS: true, n: 'Ck A', win: true, m: 10, cote: 2, date: '2026-10-01', sport: '⚽', type: 'Victoire', b: 'x', id: 1 }, { isS: false, n: 'Simple Z', win: false, m: 5, cote: 2, date: '2026-10-02', sport: '⚽', type: 'Victoire', b: 'x', id: 2 }];
           window.g45CkOnglet('eng'); const eng = document.getElementById('ck-eng').contains(document.getElementById('sub-strat')) && document.getElementById('sub-strat').offsetParent !== null && document.getElementById('btn-cpit').style.display === 'none';

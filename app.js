@@ -88917,7 +88917,9 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     try { (window.updMise || updMise)(); } catch (e) {} try { dessiner(); } catch (e) {} try { if (typeof render === 'function') render(); } catch (e) {}
   };
   window.g45CkAbXFermer = function (i) { if (!state.abdX) return; state.abdX.splice(i, 1); if (!state.abdX.length) delete state.abdX; try { save(); } catch (e) {} try { dessiner(); } catch (e) {} };   /* 20261117w */
-  window.g45CkAbMode = function (on) { window._g45CkAbMode = !!on; try { dessiner(); } catch (e) {} };   /* 20261105b */
+  window.g45CkAbMode = function (on) { window._g45CkAbMode = !!on; if (on) { try { localStorage.setItem('g45_ser_ouv', '1'); } catch (e) {} } try { dessiner(); } catch (e) {} };   /* 20261105b ; 20261203n : abandonner → la liste s'ouvre */
+  window.g45AlOuv = function () { try { localStorage.setItem('g45_al_ouv', localStorage.getItem('g45_al_ouv') === '1' ? '0' : '1'); } catch (e) {} try { dessiner(); } catch (e) {} };   /* 20261203n */
+  window.g45SerOuv = function () { var o = false; try { o = localStorage.getItem('g45_ser_ouv') === '1'; localStorage.setItem('g45_ser_ouv', o ? '0' : '1'); } catch (e) {} if (o) window._g45CkAbMode = false; try { dessiner(); } catch (e) {} };   /* 20261203n */
   /* ═══ 20261121b — ➕ PARIS PERDUS DE LA SÉRIE (capture Prochaines 24 h « Haaland P2 sur 9 » : « il manque une chose quand c'est P2 ou + :
      un petit bouton + qui montre les derniers paris perdus sur la série » → maquette → « oui ») : à partir de P2, ➕ à côté de « Pn sur N · mise »
      (Prochaines 24 h ET 🪜 Mes séries en cours) → liste des paris de montante PERDUS de l'échelle en cours (state.a, isS, même carte, même lieu /
@@ -89042,10 +89044,18 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     var abT = en.length ? (window._g45CkAbMode
       ? '<button onclick="g45CkAbMode(0)" style="float:right;margin-left:8px;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:800;color:#fff;cursor:pointer;border:1px solid #8fa3d6;background:#1c2747;">✖ Fermer</button>'
       : '<button onclick="g45CkAbMode(1)" style="float:right;margin-left:8px;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:800;color:#fff;cursor:pointer;border:1px solid #ff9f43;background:#3a2408;">🏳️ Abandonner une série</button>') : '';
-    h += '<div style="' + CARTE + '"><div style="font-size:16px;font-weight:800;margin-bottom:6px;overflow:hidden;">' + abT + '🪜 Mes séries en cours</div>'
+    /* 20261203n (capture de la longue liste : « on pourrait mettre cela fermable / ouvrable ? » → maquette texte « fermé au départ » → « oui ») :
+       titre cliquable ▸ / ▾ avec le nombre de séries et le résumé par palier ; état gardé (localStorage g45_ser_ouv, fermé par défaut). */
+    var serOuv = false; try { serOuv = localStorage.getItem('g45_ser_ouv') === '1'; } catch (e) {}
+    var serRes = (function () { var c = {}; en.forEach(function (x) { var l = (x.meth ? ({ cb: 'C', fib: 'F', dal: 'D' }[x.meth] || 'P') : 'P') + x.p; c[l] = (c[l] || 0) + 1; });
+      return Object.keys(c).sort(function (a, b) { return (+b.slice(1)) - (+a.slice(1)); }).map(function (l) { return c[l] + ' en ' + l; }).join(' · '); })();
+    h += '<div style="' + CARTE + '"><div style="font-size:16px;font-weight:800;margin-bottom:6px;overflow:hidden;">' + abT
+      + '<span onclick="g45SerOuv()" style="cursor:pointer;">🪜 Mes séries en cours' + (en.length ? ' (' + en.length + ') <span style="color:#f5c542;">' + (serOuv ? '▾' : '▸') + '</span>' : '') + '</span>'
+      + (en.length && !serOuv ? '<div onclick="g45SerOuv()" style="cursor:pointer;font-size:14px;color:#c9d3ee;font-weight:700;margin-top:2px;">' + serRes + ' · touche pour ouvrir</div>' : '') + '</div>'
       + (en.length && window._g45CkAbMode ? '<div style="color:#ffd34d;font-size:14px;margin-bottom:4px;">Touche 🏳️ sur la série à abandonner.</div>' : '');
     if (!en.length) h += '<div style="color:#1ed760;">✅ Aucune série en cours : toutes tes équipes sont à P1.</div>';
-    en.forEach(function (x) {
+    var enAff = (en.length && !serOuv) ? [] : en, p1Aff = (en.length && !serOuv) ? [] : p1;   /* 20261203n : fermé → ni lignes ni P1 (en reste entier pour les Alertes) */
+    enAff.forEach(function (x) {
       /* 20261104v (« le jeu de couleur de la grille doit s'appliquer aux séries ») : pastille + barre = couleur du PALIER (_G45_PAL_COUL, comme la
          grille des mises) ; l'alerte « plus que N paliers » garde son rouge / orange. */
       var r = x.N - x.p, PC = window._G45_PAL_COUL || ['#1ed760'], col = PC[Math.min(x.p - 1, PC.length - 1)], wc = r <= 1 ? '#ff5a5a' : '#ff9f43';
@@ -89066,7 +89076,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
         + '<div style="height:8px;border-radius:6px;background:#1c2747;overflow:hidden;margin:3px 0;"><div style="height:8px;width:' + Math.round(100 * x.p / x.N) + '%;background:' + col + ';"></div></div>'
         + ckPlusListe('tb|' + x.u.n + '|' + (x.k || ''), x.u, x.k || '', x.p);
     });
-    if (p1.length) h += '<div style="margin-top:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:' + ((window._G45_PAL_COUL || ['#1ed760'])[0]) + ';vertical-align:-2px;"></span> ' + p1.slice(0, 12).map(function (x) { return '<b>' + esc(x.u.n) + '</b>'; }).join(', ') + (p1.length > 12 ? ' et ' + (p1.length - 12) + ' autres' : '') + ' · P1</div>';
+    if (p1Aff.length) h += '<div style="margin-top:6px;"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:' + ((window._G45_PAL_COUL || ['#1ed760'])[0]) + ';vertical-align:-2px;"></span> ' + p1.slice(0, 12).map(function (x) { return '<b>' + esc(x.u.n) + '</b>'; }).join(', ') + (p1.length > 12 ? ' et ' + (p1.length - 12) + ' autres' : '') + ' · P1</div>';
     h += '</div>';
     var ag = null; try { ag = window._g45CkAg || JSON.parse(localStorage.getItem('g45ck_ag') || 'null'); } catch (e) {}
     var now = Date.now(), M = ((ag && ag.L) || []).filter(function (m) { return m.t > now - 3 * 3600000 && m.t < now + 24 * 3600000; }).sort(function (a, b) { return a.t - b.t; });
@@ -89145,7 +89155,12 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     S.forEach(function (x) { if (x.u.ga) A.push('⏳ <b>' + esc(x.u.n) + '</b> : nouvelle grille en attente (P' + x.p + ').'); });
     try { var at = (typeof window._g45GrilleAtt === 'function') ? window._g45GrilleAtt() : {}; Object.keys(at).forEach(function (k) { A.push('⏳ Grille ' + '⭐'.repeat(+k || 1) + ' en attente (Outils).'); }); } catch (e) {}
     try { if (typeof window._g45CbTdb === 'function') h += window._g45CbTdb(); } catch (e) {}   /* 20261114o : bloc 📉 Cotes basses */
-    h += '<div style="' + CARTE + '"><div style="font-size:16px;font-weight:800;margin-bottom:6px;">⚠️ Alertes</div>' + (A.length ? A.map(function (a) { return '<div style="margin-top:3px;">' + a + '</div>'; }).join('') : '<div style="color:#1ed760;">✅ Rien à signaler.</div>') + '</div>';
+    /* 20261203n (« pareil pour ça », capture des Alertes) : ⚠️ Alertes fermable / ouvrable comme Mes séries (localStorage g45_al_ouv, fermé par défaut). */
+    var alOuv = false; try { alOuv = localStorage.getItem('g45_al_ouv') === '1'; } catch (e) {}
+    var alRouge = A.filter(function (a) { return /^🔴/.test(a); }).length;
+    h += '<div style="' + CARTE + '"><div' + (A.length ? ' onclick="g45AlOuv()" style="cursor:pointer;' : ' style="') + 'font-size:16px;font-weight:800;margin-bottom:6px;">⚠️ Alertes'
+      + (A.length ? ' (' + A.length + ') <span style="color:#f5c542;">' + (alOuv ? '▾' : '▸') + '</span>' + (!alOuv ? '<div style="font-size:14px;color:#c9d3ee;font-weight:700;margin-top:2px;">' + (alRouge ? alRouge + ' 🔴 bankroll' + (A.length > alRouge ? ' · ' + (A.length - alRouge) + ' autre' + (A.length - alRouge > 1 ? 's' : '') : '') : A.length + ' à voir') + ' · touche pour ouvrir</div>' : '') : '') + '</div>'
+      + (A.length ? (alOuv ? A.map(function (a) { return '<div style="margin-top:3px;">' + a + '</div>'; }).join('') : '') : '<div style="color:#1ed760;">✅ Rien à signaler.</div>') + '</div>';
     return h;
   }
   window._g45CkTableau = tableau;   /* tests */
