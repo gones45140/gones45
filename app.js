@@ -89188,12 +89188,14 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     if (F.q && mcNz(u.n).indexOf(mcNz(F.q)) < 0) return false;
     if (F.f === 'ser' && !mcEnSerie(u)) return false;
     if (F.f === 'al' && String(row.textContent || '').indexOf('⚠') < 0) return false;
+    if (F.t === 'eq' && u.type === 'joueur') return false;   /* 20261203d : Toutes / 👥 Équipes / 👤 Joueurs */
+    if (F.t === 'jo' && u.type !== 'joueur') return false;
     return true;
   }
   var mcSale = false;
   function mcFiltrer() {
     var ul = $('ulist'); if (!ul) return;
-    var actif = ul.parentNode && ul.parentNode.id === 'ck-mc', F = window._g45McF, tout = !actif || (!F.q && F.f === 'tout'), n = 0;
+    var actif = ul.parentNode && ul.parentNode.id === 'ck-mc', F = window._g45McF, tout = !actif || (!F.q && F.f === 'tout' && (!F.t || F.t === 'tout')), n = 0;
     if (tout && !mcSale) { var z0 = $('g45-mc-rien'); if (z0) z0.style.display = 'none'; return; }   /* rien filtré : on ne touche à rien (autres écrans) */
     mcSale = !tout;
     [].forEach.call(ul.querySelectorAll('.urow'), function (r) { var ok = tout || mcGarde(r); r.style.display = ok ? '' : 'none'; if (ok) n++; });
@@ -89205,6 +89207,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
   window._g45McFiltrer = mcFiltrer;
   window.g45McCherche = function (v) { window._g45McF.q = String(v || ''); var x = $('g45-mc-x'); if (x) x.style.display = v ? '' : 'none'; mcFiltrer(); };
   window.g45McPuce = function (f) { window._g45McF.f = f; mcBarre(); mcFiltrer(); };
+  window.g45McType = function (t) { window._g45McF.t = t; mcBarre(); mcFiltrer(); };   /* 20261203d */
   window.g45McVider = function () { var i = $('g45-mc-q'); if (i) i.value = ''; window.g45McCherche(''); };
   function mcBarre() {
     var ul = $('ulist'), cm = $('ck-mc'); if (!ul || !cm) return;
@@ -89221,7 +89224,11 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     }
     if (z.parentNode !== cm || z.nextSibling !== ul) cm.insertBefore(z, ul);
     var pc = z.querySelector('#g45-mc-puces');
-    if (pc) pc.innerHTML = [['tout', 'Toutes'], ['ser', '🪜 En série (P2+)'], ['al', '⚠️ Alerte']].map(function (x) {
+    /* 20261203d (capture 🃏 Mes cartes : « je voudrais un Toutes / Équipes / Joueur ») : 2e rangée de puces, combinée avec la 1re et la recherche */
+    var pt = z.querySelector('#g45-mc-type'); if (!pt && pc) { pt = document.createElement('div'); pt.id = 'g45-mc-type'; pt.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;'; pc.parentNode.insertBefore(pt, pc); }
+    if (pt) pt.innerHTML = [['tout', 'Toutes'], ['eq', '👥 Équipes'], ['jo', '👤 Joueurs']].map(function (x) { var on = (F.t || 'tout') === x[0];
+      return '<button onclick="g45McType(\'' + x[0] + '\')" style="padding:7px 12px;border-radius:14px;font-size:14px;font-weight:800;cursor:pointer;color:#fff;border:1px solid ' + (on ? '#f5c542' : '#2a3a63') + ';background:' + (on ? '#2a2410' : '#0b1226') + ';">' + x[1] + '</button>'; }).join('');
+    if (pc) pc.innerHTML = [['tout', 'Tous paliers'], ['ser', '🪜 En série (P2+)'], ['al', '⚠️ Alerte']].map(function (x) {
       var on = F.f === x[0];
       return '<button onclick="g45McPuce(\'' + x[0] + '\')" style="padding:7px 12px;border-radius:14px;font-size:14px;font-weight:800;cursor:pointer;color:#fff;border:1px solid ' + (on ? '#6d9dff' : '#2a3a63') + ';background:' + (on ? '#2f6bff' : '#0b1226') + ';">' + x[1] + '</button>';
     }).join('');
