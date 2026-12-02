@@ -637,6 +637,11 @@ serveur.listen(0, async () => {
       try {
         const A = window._g45SimRp(1.5, 4, 37.5, 55, 1.55, 2.5), B = window._g45SimRp(1.6, 4, 37.5, 55, 1.55, 2.5);
         o.simRp = (A[0].i === 4 && A[0].m === 112.5 && Math.abs(A[0].g - 6.875) < 1e-6 && B[0].m === 143.19 && Math.abs(B[0].g - (143.19 * 0.55 - 55)) < 1e-6 && A.length === 6 && A[1].m === 337.5 && Math.abs(A[1].tot - 505) < 1e-6) || JSON.stringify([A[0], A[1], B[0]]);
+        const u0 = state.u, h0 = state.h, b = (d, m, w, l) => ({ id: 'rp' + d, n: 'Man Test', isS: true, date: '2026-11-' + d, heure: '20:00', m, win: w, domicile: l, cote: 1.5 });
+        state.u = [{ n: 'Man Test', lc: { 'epl|dom': 4, 'epl|ext': 1 } }];
+        state.h = [b('01', 5, true, 'dom'), b('07', 5, false, 'dom'), b('14', 12.5, false, 'dom'), b('21', 37.5, false, 'dom'), b('22', 5, true, 'ext')];
+        const SC = window._g45SimSeriesCk(); state.u = u0; state.h = h0;
+        if (!(SC.length === 2 && SC[0].l === 'dom' && SC[0].p === 4 && SC[0].perdu === 55 && SC[0].prev === 37.5 && SC[1].l === 'ext' && SC[1].perdu === 0)) o.simRp = 'séries : ' + JSON.stringify(SC);
         let z = document.getElementById('calc-sim'), cree = !z; if (cree) { z = document.createElement('div'); z.id = 'calc-sim'; document.body.appendChild(z); }
         const c0 = window._g45Cr; localStorage.removeItem('g45simRp'); localStorage.setItem('g45simS', JSON.stringify({ p1: 5, c: 1.55 }));
         window.g45SimRp(); const T = z.textContent; window.g45SimRp(); if (cree) z.remove();

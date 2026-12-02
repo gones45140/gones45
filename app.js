@@ -95089,23 +95089,58 @@ window._g45TicketRemplirCombi = function (o) {
     return R;
   }
   window._g45SimRp = suiteRp;   /* tests */
+  /* 20261202h (« on peut peut-être même faire mieux » → maquette « oui » + « faut différencier domicile / extérieur / global ? » → oui) :
+     les SÉRIES EN COURS du Cockpit (u.lc, une par compétition et par lieu 🌍 / 🏠 / ✈️) → palier, mise du dernier pari perdu, déjà perdu
+     (paris 🚀 réglés de la carte au même lieu, du plus récent jusqu'à la dernière réussite) ; + cote propre à la reprise (R.c). */
+  function seriesCk() {
+    var U = (typeof state !== 'undefined' && state && state.u) || [], H = ((typeof state !== 'undefined' && state && state.h) || []).filter(function (h) { return h && h.isS && !h.isPending && !h.isCombi; });
+    H = H.slice().sort(function (a, b) { return String(b.date || '') + (b.heure || '') < String(a.date || '') + (a.heure || '') ? -1 : 1; });
+    var out = [];
+    U.forEach(function (u) {
+      if (!u || !u.n || !u.lc) return;
+      var vus = {};
+      Object.keys(u.lc).forEach(function (k) {
+        var p = parseInt(u.lc[k], 10) || 0; if (p < 1) return; var l = String(k).split('|')[1] || ''; if (vus[l] && vus[l] >= p) return; vus[l] = p;
+        var perdu = 0, prev = 0, nb = 0;
+        for (var i = 0; i < H.length; i++) { var h = H[i]; if (h.n !== u.n) continue; var hl = h.domicile === 'dom' ? 'dom' : h.domicile === 'ext' ? 'ext' : '';
+          if (l ? hl !== l : hl) continue; if (h.win) break; var m = parseFloat(h.m) || 0; perdu += m; if (!nb) prev = m; nb++; if (nb >= p - 1) break; }
+        out.push({ id: u.n + '|' + l, nom: u.n, l: l, p: p, prev: Math.round(prev * 100) / 100, perdu: Math.round(perdu * 100) / 100 });
+      });
+    });
+    var mx = {}; out = out.filter(function (x) { var k = x.id; if (mx[k] && mx[k].p >= x.p) return false; mx[k] = x; return true; }).filter(function (x) { return mx[x.id] === x; });
+    out.sort(function (a, b) { return (b.p > 1) - (a.p > 1) || b.p - a.p || a.nom.localeCompare(b.nom); });
+    return out;
+  }
+  window._g45SimSeriesCk = seriesCk;   /* tests */
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  window.g45SimRpSerie = function (v) {
+    var X = seriesCk().filter(function (x) { return x.id === v; })[0]; S.rp.sel = X ? v : '';
+    if (X) { S.rp.n = Math.min(9, Math.max(2, X.p)); if (X.prev > 0) S.rp.prev = X.prev; S.rp.perdu = X.perdu; }
+    try { localStorage.setItem('g45simRp', JSON.stringify(S.rp)); } catch (e) {} dessiner();
+  };
   function repHtml(inp) {
-    var R = S.rp, f2 = window._g45P2 ? window._g45P2() : 2.5, bk = cap();
+    var R = S.rp, f2 = window._g45P2 ? window._g45P2() : 2.5, bk = cap(), cR = R.c > 1 ? R.c : S.c, SC = seriesCk();
+    var LI = { '': '🌍', dom: '🏠', ext: '✈️' };
     var tab = function (se, tit) {
-      var L = suiteRp(se, R.n, R.prev, R.perdu, S.c, f2);
+      var L = suiteRp(se, R.n, R.prev, R.perdu, cR, f2);
       return '<div style="font-size:16px;font-weight:800;margin:10px 0 4px;">' + tit + '</div><table style="width:100%;border-collapse:separate;border-spacing:0 4px;font-size:14px;text-align:center;"><tr style="color:#c9d3ee;"><td>Palier</td><td>Mise</td><td>Total misé</td><td>Bénéfice si gagné</td><td></td></tr>'
         + L.map(function (x, k) { var ok = !(bk > 0) || x.tot <= bk + 1e-9; return '<tr style="background:' + (k === 0 ? '#1d2a4d' : ok ? '#151c30' : '#3a1620') + ';"><td style="padding:5px;">P' + x.i + (k === 0 ? ' 👉' : '') + '</td><td><b>' + eu(x.m) + '</b></td><td>' + eu(x.tot) + '</td><td style="color:' + (x.g >= 0 ? '#4ade80' : '#ff6b6b') + ';">' + (x.g >= 0 ? '+' : '') + eu(x.g) + '</td><td>' + (bk > 0 ? (ok ? '✅' : '❌') : '') + '</td></tr>'; }).join('') + '</table>';
     };
     return '<div style="margin-top:12px;border-top:1px solid #2a3a63;padding-top:10px;"><div style="font-size:17px;font-weight:800;margin-bottom:6px;">↪️ Reprendre en cours de série</div>'
+      + '<div style="margin-bottom:8px;"><label style="font-weight:800;">Ma série : <select onchange="g45SimRpSerie(this.value)" style="max-width:100%;padding:8px 10px;border:1px solid #f5c542;border-radius:9px;background:#0b1226;color:#fff;font-size:15px;font-weight:800;">'
+        + '<option value="">✍️ Saisie à la main</option>' + SC.map(function (x) { return '<option value="' + esc(x.id) + '"' + (R.sel === x.id ? ' selected' : '') + '>' + esc(x.nom) + ' ' + LI[x.l] + ' · P' + x.p + (x.perdu > 0 ? ' · déjà perdu ' + eu(x.perdu) + ' €' : '') + '</option>'; }).join('') + '</select></label></div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">'
+      + '<label>Cote du prochain match <input id="g45rp-c" inputmode="decimal" ' + inp + ' value="' + cR.toFixed(2).replace('.', ',') + '" onchange="g45SimRpMaj()"></label>'
       + '<label>Palier à jouer <select id="g45rp-n" onchange="g45SimRpMaj()" style="padding:7px 10px;border:1px solid #4d84ff;border-radius:9px;background:#0b1226;color:#fff;font-size:16px;font-weight:800;">' + [2, 3, 4, 5, 6, 7, 8, 9].map(function (k) { return '<option value="' + k + '"' + (k === R.n ? ' selected' : '') + '>P' + k + '</option>'; }).join('') + '</select></label>'
       + '<label>Mise du palier d\'avant <input id="g45rp-prev" inputmode="decimal" ' + inp + ' value="' + String(R.prev).replace('.', ',') + '" onchange="g45SimRpMaj()"> €</label>'
       + '<label>Déjà perdu <input id="g45rp-perdu" inputmode="decimal" ' + inp + ' value="' + String(R.perdu).replace('.', ',') + '" onchange="g45SimRpMaj()"> €</label></div>'
-      + '<div style="font-size:13px;color:#c9d3ee;margin-top:4px;">Cote = celle du haut (' + S.c.toFixed(2).replace('.', ',') + '). 👉 = le palier que tu vas jouer ; en dessous, la suite si tu perds encore.</div>'
+      + (function () { var A = suiteRp(1.5, R.n, R.prev, R.perdu, cR, f2)[0], B = suiteRp(1.6, R.n, R.prev, R.perdu, cR, f2)[0], g = function (x) { return '<b style="color:' + (x.g >= 0 ? '#4ade80' : '#ff6b6b') + ';">' + (x.g >= 0 ? '+' : '') + eu(x.g) + ' €</b>'; };
+          return '<div style="margin-top:10px;background:#1d2a4d;border:1px solid #f5c542;border-radius:10px;padding:10px;font-size:15px;font-weight:800;line-height:1.7;">👉 P' + R.n + ' à ' + cR.toFixed(2).replace('.', ',') + ' :<br>🚀 ' + eu(A.m) + ' € → ' + g(A) + '<br>🆕 ' + eu(B.m) + ' € → ' + g(B) + '</div>'; })()
+      + '<div style="font-size:13px;color:#c9d3ee;margin-top:4px;">👉 = le palier que tu vas jouer ; en dessous, la suite si tu perds encore.</div>'
       + tab(1.5, '🚀 Aujourd\'hui (formule sous 1,50)') + tab(1.6, '🆕 Lissé (formule jusqu\'à 1,60)') + '</div>';
   }
   window.g45SimRp = function () { S.rp = S.rp ? null : (function () { try { var o = JSON.parse(localStorage.getItem('g45simRp') || 'null'); if (o && o.n) return o; } catch (e) {} return { n: 4, prev: 37.5, perdu: 55 }; })(); dessiner(); };
-  window.g45SimRpMaj = function () { var n = parseInt((document.getElementById('g45rp-n') || {}).value, 10), a = lit('g45rp-prev'), b = lit('g45rp-perdu');
+  window.g45SimRpMaj = function () { var n = parseInt((document.getElementById('g45rp-n') || {}).value, 10), a = lit('g45rp-prev'), b = lit('g45rp-perdu'), cc = lit('g45rp-c'); if (cc > 1) S.rp.c = Math.round(cc * 100) / 100;
     if (n >= 2 && n <= 9) S.rp.n = n; if (a > 0) S.rp.prev = Math.round(a * 100) / 100; if (b >= 0) S.rp.perdu = Math.round(b * 100) / 100;
     try { localStorage.setItem('g45simRp', JSON.stringify(S.rp)); } catch (e) {} dessiner(); };
   window._g45SimDessiner = dessiner;
