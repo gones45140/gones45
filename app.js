@@ -95077,8 +95077,37 @@ window._g45TicketRemplirCombi = function (o) {
       + '<label>Cote <input id="g45sim-c" inputmode="decimal" ' + inp + ' value="' + S.c.toFixed(2).replace('.', ',') + '" onchange="g45SimMaj()"></label></div>'
       + '<div style="font-size:14px;margin-bottom:6px;">🏦 Bankroll : <b>' + (bk > 0 ? Math.round(bk).toLocaleString('fr-FR') + ' €' : '—') + '</b> · la même cote à chaque palier, tous perdus jusqu\'au palier gagné</div>'
       + (S.cmp ? bloc(1.5, '🚀 Aujourd\'hui (formule sous 1,50)') + bloc(1.6, '🆕 Lissé (formule jusqu\'à 1,60)') : bloc(se, ''))
-      + '<div style="margin-top:10px;">' + btn(S.cmp ? '⬅️ Un seul tableau' : '⚖️ Comparer les 2 modes', false, 'g45SimCmp()') + '</div></div>';
+      + '<div style="margin-top:10px;">' + btn(S.cmp ? '⬅️ Un seul tableau' : '⚖️ Comparer les 2 modes', false, 'g45SimCmp()') + btn('↪️ Reprendre en cours de série', !!S.rp, 'g45SimRp()') + '</div>'
+      + (S.rp ? repHtml(inp) : '') + '</div>';
   }
+  /* 20261202g (Antoine, série Man City P4 à 1,55 : « si je décide en cours de route de passer en lissé, je le calcule comment à la calculatrice ? »
+     → « Reprendre en cours de série » → « oui ») : palier à jouer + mise du palier d'avant + déjà perdu + cote (celle du simulateur) → la suite
+     dans les DEUX modes (🚀 formule sous 1,50 / 🆕 lissé sous 1,60), même règle que serie() : formule sous le seuil, sinon × P2 (P2) puis × 3. */
+  function suiteRp(se, n0, prev, perdu, c, f2) {
+    var R = [], p = prev, lost = perdu;
+    for (var i = n0; i <= 9; i++) { p = Math.ceil((c < se ? p * (1 / (c - 1) + 2) : p * (i === 2 ? f2 : 3)) * 100 - 1e-6) / 100; R.push({ i: i, m: p, tot: lost + p, g: p * (c - 1) - lost }); lost += p; }
+    return R;
+  }
+  window._g45SimRp = suiteRp;   /* tests */
+  function repHtml(inp) {
+    var R = S.rp, f2 = window._g45P2 ? window._g45P2() : 2.5, bk = cap();
+    var tab = function (se, tit) {
+      var L = suiteRp(se, R.n, R.prev, R.perdu, S.c, f2);
+      return '<div style="font-size:16px;font-weight:800;margin:10px 0 4px;">' + tit + '</div><table style="width:100%;border-collapse:separate;border-spacing:0 4px;font-size:14px;text-align:center;"><tr style="color:#c9d3ee;"><td>Palier</td><td>Mise</td><td>Total misé</td><td>Bénéfice si gagné</td><td></td></tr>'
+        + L.map(function (x, k) { var ok = !(bk > 0) || x.tot <= bk + 1e-9; return '<tr style="background:' + (k === 0 ? '#1d2a4d' : ok ? '#151c30' : '#3a1620') + ';"><td style="padding:5px;">P' + x.i + (k === 0 ? ' 👉' : '') + '</td><td><b>' + eu(x.m) + '</b></td><td>' + eu(x.tot) + '</td><td style="color:' + (x.g >= 0 ? '#4ade80' : '#ff6b6b') + ';">' + (x.g >= 0 ? '+' : '') + eu(x.g) + '</td><td>' + (bk > 0 ? (ok ? '✅' : '❌') : '') + '</td></tr>'; }).join('') + '</table>';
+    };
+    return '<div style="margin-top:12px;border-top:1px solid #2a3a63;padding-top:10px;"><div style="font-size:17px;font-weight:800;margin-bottom:6px;">↪️ Reprendre en cours de série</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">'
+      + '<label>Palier à jouer <select id="g45rp-n" onchange="g45SimRpMaj()" style="padding:7px 10px;border:1px solid #4d84ff;border-radius:9px;background:#0b1226;color:#fff;font-size:16px;font-weight:800;">' + [2, 3, 4, 5, 6, 7, 8, 9].map(function (k) { return '<option value="' + k + '"' + (k === R.n ? ' selected' : '') + '>P' + k + '</option>'; }).join('') + '</select></label>'
+      + '<label>Mise du palier d\'avant <input id="g45rp-prev" inputmode="decimal" ' + inp + ' value="' + String(R.prev).replace('.', ',') + '" onchange="g45SimRpMaj()"> €</label>'
+      + '<label>Déjà perdu <input id="g45rp-perdu" inputmode="decimal" ' + inp + ' value="' + String(R.perdu).replace('.', ',') + '" onchange="g45SimRpMaj()"> €</label></div>'
+      + '<div style="font-size:13px;color:#c9d3ee;margin-top:4px;">Cote = celle du haut (' + S.c.toFixed(2).replace('.', ',') + '). 👉 = le palier que tu vas jouer ; en dessous, la suite si tu perds encore.</div>'
+      + tab(1.5, '🚀 Aujourd\'hui (formule sous 1,50)') + tab(1.6, '🆕 Lissé (formule jusqu\'à 1,60)') + '</div>';
+  }
+  window.g45SimRp = function () { S.rp = S.rp ? null : (function () { try { var o = JSON.parse(localStorage.getItem('g45simRp') || 'null'); if (o && o.n) return o; } catch (e) {} return { n: 4, prev: 37.5, perdu: 55 }; })(); dessiner(); };
+  window.g45SimRpMaj = function () { var n = parseInt((document.getElementById('g45rp-n') || {}).value, 10), a = lit('g45rp-prev'), b = lit('g45rp-perdu');
+    if (n >= 2 && n <= 9) S.rp.n = n; if (a > 0) S.rp.prev = Math.round(a * 100) / 100; if (b >= 0) S.rp.perdu = Math.round(b * 100) / 100;
+    try { localStorage.setItem('g45simRp', JSON.stringify(S.rp)); } catch (e) {} dessiner(); };
   window._g45SimDessiner = dessiner;
   var lit = function (id) { var e = document.getElementById(id); return e ? parseFloat(String(e.value).replace(',', '.')) : NaN; };
   window.g45SimMaj = function () { var a = lit('g45sim-p1'), b = lit('g45sim-c'); if (a > 0) S.p1 = Math.round(a * 100) / 100; if (b > 1) S.c = Math.round(b * 100) / 100;

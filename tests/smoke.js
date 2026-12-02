@@ -633,6 +633,15 @@ serveur.listen(0, async () => {
         try { localStorage.setItem('g45suivtend1', JSON.stringify(_g45TrSuivLire().filter(x => x.id !== 'x1'))); } catch (e) {}
       } catch (e) { o.trHockey = 'erreur : ' + e.message; }
       /* 20261013u — paris En cours en cartes */
+      /* 20261202g — simulateur : ↪️ Reprendre en cours de série (P4 à 1,55, P3 = 37,50, déjà perdu 55) */
+      try {
+        const A = window._g45SimRp(1.5, 4, 37.5, 55, 1.55, 2.5), B = window._g45SimRp(1.6, 4, 37.5, 55, 1.55, 2.5);
+        o.simRp = (A[0].i === 4 && A[0].m === 112.5 && Math.abs(A[0].g - 6.875) < 1e-6 && B[0].m === 143.19 && Math.abs(B[0].g - (143.19 * 0.55 - 55)) < 1e-6 && A.length === 6 && A[1].m === 337.5 && Math.abs(A[1].tot - 505) < 1e-6) || JSON.stringify([A[0], A[1], B[0]]);
+        let z = document.getElementById('calc-sim'), cree = !z; if (cree) { z = document.createElement('div'); z.id = 'calc-sim'; document.body.appendChild(z); }
+        const c0 = window._g45Cr; localStorage.removeItem('g45simRp'); localStorage.setItem('g45simS', JSON.stringify({ p1: 5, c: 1.55 }));
+        window.g45SimRp(); const T = z.textContent; window.g45SimRp(); if (cree) z.remove();
+        if (!(/Reprendre en cours de série/.test(T) && /Lissé/.test(T) && /P4 👉/.test(T))) o.simRp = 'rendu : ' + T.slice(-400);
+      } catch (e) { o.simRp = 'erreur : ' + e.message; }
       /* 20261202b — carte en cours : match TERMINÉ → ✅ gagné / ❌ perdu (équipe, et pari à 2 joueurs « A ou B buteur ») */
       try {
         const f0 = window.fetch, h0 = state.h, d = new Date(Date.now() - 5 * 3600000), ds = d.toISOString().slice(0, 10), hr = String(d.getHours()).padStart(2, '0') + ':00';
@@ -3587,6 +3596,7 @@ serveur.listen(0, async () => {
     ok('Classement US par conférence / division', r.clsDiv === true, r.clsDiv);
     ok('💳 Abonnement : ↩️ Annuler un prélèvement', r.aboAnn === true, r.aboAnn);
     ok('Pari en cours sport individuel : photo + Les autres', r.ecInd === true, r.ecInd);
+    ok('🧮 Simulateur : reprendre en cours de série', r.simRp === true, r.simRp);
     ok('Pari en cours terminé : gagné / perdu (équipe + 2 joueurs)', r.ecFin === true, r.ecFin);
     ok('Joueurs PC : colonnes archives + Mes joueurs', r.ldPc === true, r.ldPc);
     ok('📊 Classement : ligue / conférence / division', r.stdDiv === true, r.stdDiv);
