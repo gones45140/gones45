@@ -3877,7 +3877,7 @@ function renderArchive(){
            et sert aux tuiles de comptes comme au classement par bookmaker :
            l'appeler ici aligne les trois endroits et supprime une variante de
            plus a maintenir. */
-        var bkBadge='<span style="display:inline-flex;flex-shrink:0;">'+bkFavicon(h.b,22)+'</span>'; var sportIco=_g45ParisRond(h,28); /* 20261005h : rond coloré, sport deviné si h.sport absent */
+        var bkBadge='<span style="display:inline-flex;flex-shrink:0;'+(Array.isArray(h.rp)&&h.rp.length>1?'flex-direction:column;gap:3px;':'')+'">'+(Array.isArray(h.rp)&&h.rp.length>1?h.rp.map(function(l){return l&&l.b;}).filter(function(k,i,A){return k&&A.indexOf(k)===i;}).map(function(k){return bkFavicon(k,22);}).join(''):bkFavicon(h.b,22))+'</span>';   /* 20261203c : pari réparti → un logo par book */ var sportIco=_g45ParisRond(h,28); /* 20261005h : rond coloré, sport deviné si h.sport absent */
         /* TITRE CORRIGE (28/08, meme bug que celui deja corrige sur la liste du
            Bilan le 27/08) : `h.target` est l'ADVERSAIRE sur une montante, pas
            l'equipe jouee — "Real Madrid" contre "Malaga" affichait "Malaga"
@@ -12354,7 +12354,7 @@ function renderArchive(){
            et sert aux tuiles de comptes comme au classement par bookmaker :
            l'appeler ici aligne les trois endroits et supprime une variante de
            plus a maintenir. */
-        var bkBadge='<span style="display:inline-flex;flex-shrink:0;">'+bkFavicon(h.b,22)+'</span>'; var sportIco=_g45ParisRond(h,28); /* 20261005h : rond coloré, sport deviné si h.sport absent */
+        var bkBadge='<span style="display:inline-flex;flex-shrink:0;'+(Array.isArray(h.rp)&&h.rp.length>1?'flex-direction:column;gap:3px;':'')+'">'+(Array.isArray(h.rp)&&h.rp.length>1?h.rp.map(function(l){return l&&l.b;}).filter(function(k,i,A){return k&&A.indexOf(k)===i;}).map(function(k){return bkFavicon(k,22);}).join(''):bkFavicon(h.b,22))+'</span>';   /* 20261203c : pari réparti → un logo par book */ var sportIco=_g45ParisRond(h,28); /* 20261005h : rond coloré, sport deviné si h.sport absent */
         /* TITRE CORRIGE (28/08, meme bug que celui deja corrige sur la liste du
            Bilan le 27/08) : `h.target` est l'ADVERSAIRE sur une montante, pas
            l'equipe jouee — "Real Madrid" contre "Malaga" affichait "Malaga"
@@ -76632,6 +76632,9 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var gain = h.isLay ? '' : (h.isFreebet ? m * (c - 1) : m * c);
     var rond = (typeof _g45ParisRond === 'function') ? _g45ParisRond(h, 38) : '';
     var book = (typeof bbadge === 'function') ? bbadge(h.b) : esc(h.b || '');
+    /* 20261203c (capture carte en cours du pari réparti : « sous Winamax rajouter le logo Betclic ? ») : un badge par bookmaker des tickets, l'un sous l'autre */
+    if (Array.isArray(h.rp) && h.rp.length > 1 && typeof bbadge === 'function') { var bks = []; h.rp.forEach(function (l) { if (l && l.b && bks.indexOf(l.b) < 0) bks.push(l.b); });
+      if (bks.length > 1) book = '<div style="display:flex;flex-direction:column;gap:6px;align-items:center;">' + bks.map(function (k) { return bbadge(k); }).join('') + '</div>'; }
     var bt = function (cls, st, onclick, txt, tit) { return '<button ' + (cls ? 'class="' + cls + '" ' : '') + 'data-id="' + id + '" onclick="' + onclick + '" title="' + tit + '" style="flex:1;min-width:0;cursor:pointer;border-radius:8px;padding:8px 6px;font-size:14px;font-weight:800;color:#fff;' + st + '">' + txt + '</button>'; };
     return '<tr data-g45ec="1"><td colspan="5" style="padding:0 0 10px;border:none;">'
       + '<div class="g45ec" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;' + (function () { var e = window._g45EcEtat && window._g45EcEtat[h.id]; return e === 'g' ? 'background:rgba(20,83,45,.92);border:1px solid #1ed760;border-left:4px solid #1ed760;' : e === 'p' ? 'background:rgba(107,20,20,.92);border:1px solid #ff5a5a;border-left:4px solid #ff5a5a;' : 'background:rgba(11,16,29,.9);border:1px solid #2a3350;border-left:4px solid #f5c542;'; })() + 'border-radius:12px;padding:12px 14px;color:#fff;text-align:left;">'
