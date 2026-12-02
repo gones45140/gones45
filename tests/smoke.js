@@ -677,8 +677,13 @@ serveur.listen(0, async () => {
           z0.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
           for (let i = 0; i < 30 && !(window._g45RpL.n && window._g45RpL.n.length === 2); i++) await new Promise(r => setTimeout(r, 50)); }
         const L = window._g45RpL.n;
+        /* 20261202z : 1 ticket déjà lu (Ctrl+V), 2e collage → AJOUTÉ (2 lignes), pas remplacé */
+        window._g45RpL.n = null; k = 1; window._g45TkDernier = { z: 'n', o: { bookmaker: 'zz', mise: 50, gains: 80 }, t: Date.now() };
+        if (z0) { const dt2 = new DataTransfer(); dt2.items.add(new File(['c'], 'c.png', { type: 'image/png' })); z0.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt2 }));
+          for (let i = 0; i < 30 && !(window._g45RpL.n && window._g45RpL.n.length === 2); i++) await new Promise(r => setTimeout(r, 50)); }
+        const L2 = window._g45RpL.n;
         window._g45TicketIa = ia0; window._g45TicketRemplir = fr0; window._g45TicketCockpit = ck0; window._g45RpL.n = R0;
-        o.rpZone = !z0 ? 'pas de pc-note' : ((L && L.length === 2 && L[0].c === 1.6 && L[1].m === 43.19) || JSON.stringify(L));
+        o.rpZone = !z0 ? 'pas de pc-note' : ((L && L.length === 2 && L[0].c === 1.6 && L[1].m === 43.19 && L2 && L2.length === 2 && L2[0].m === 50 && L2[1].m === 43.19) || JSON.stringify({ L, L2 }));
       } catch (e) { o.rpZone = 'erreur : ' + e.message; }
       /* 20261202v — 🆚 Choisis l'adversaire (logos, recherche, choix) */
       try {

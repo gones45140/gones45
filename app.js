@@ -95353,6 +95353,7 @@ window._g45TicketRemplirCombi = function (o) {
   /* enregistrement : un seul pari, puis l'argent remis ticket par ticket */
   var pa0 = window.pari;
   if (typeof pa0 === 'function') window.pari = pari = function (isS) {
+    window._g45TkDernier = null;   /* 20261202z : pari validé → le collage suivant est un nouveau pari */
     var z = isS ? 'c' : 'n', L = (R[z] || []).filter(function (l) { return l && l.b && l.m > 0 && l.c > 1; });
     if (!L || L.length < 2) return pa0.apply(this, arguments);
     var tot = L.reduce(function (a, l) { return a + l.m; }, 0), gain = L.reduce(function (a, l) { return a + l.m * l.c; }, 0), parB = {};
@@ -95439,7 +95440,12 @@ window._g45TicketRemplirCombi = function (o) {
       if (!zone(e.target)) return;
       var fs = images(typ === 'paste' ? e.clipboardData : e.dataTransfer); if (!fs.length) return;
       var z = (typeof _g45TicketCockpit === 'function' && _g45TicketCockpit()) ? 'c' : 'n';
-      if (fs.length < 2 && !window._g45RpOuvert(z)) return;   /* un seul ticket, pas de répartition : lecture d'origine */
+      /* 20261202z (« le problème : il remplace le ticket et ne l'ajoute pas ») : un 2e collage dans les 15 min après un ticket lu (pari pas
+         encore validé) → la répartition s'ouvre avec le 1er ticket (gardé par _g45TkDernier) et le nouveau s'AJOUTE, sans re-remplir le pari. */
+      var D = window._g45TkDernier;
+      if (fs.length === 1 && !window._g45RpOuvert(z) && D && D.z === z && Date.now() - D.t < 15 * 60000) {
+        R[z] = [window._g45RpLigneDe(z, D.o)]; window._g45TkDernier = null;
+      } else if (fs.length < 2 && !window._g45RpOuvert(z)) return;   /* un seul ticket, pas de répartition : lecture d'origine */
       e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
       window._g45RpLireFichiers(z, fs);
       try { var s3 = $('g45rp-' + z); if (s3) s3.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {}
@@ -95558,6 +95564,7 @@ function _g45RpPart(h, bk) { var P = _g45RpParts(h).filter(function (x) { return
   [['_g45TicketRemplir', 'n-notes'], ['_g45TicketRemplirCockpit', 'c-notes']].forEach(function (x) {
     var f0 = window[x[0]]; if (typeof f0 !== 'function') return;
     var f = function (o) { var r = f0.apply(this, arguments);
+      try { if (o && (o.mise || o.cote)) window._g45TkDernier = { z: x[1] === 'c-notes' ? 'c' : 'n', o: o, t: Date.now() }; } catch (er) {}   /* 20261202z : 1er ticket lu, pour un 2e collage */
       try { var e = document.getElementById(x[1]); if (o && o.notes && e && String(e.value || '').indexOf(o.notes) < 0) e.value = (e.value ? e.value + ' · ' : '') + o.notes; } catch (er) {}
       return r; };
     window[x[0]] = f; try { if (x[0] === '_g45TicketRemplir') _g45TicketRemplir = f; else _g45TicketRemplirCockpit = f; } catch (er) {}
