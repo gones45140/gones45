@@ -95093,40 +95093,46 @@ window._g45TicketRemplirCombi = function (o) {
      les SÉRIES EN COURS du Cockpit (u.lc, une par compétition et par lieu 🌍 / 🏠 / ✈️) → palier, mise du dernier pari perdu, déjà perdu
      (paris 🚀 réglés de la carte au même lieu, du plus récent jusqu'à la dernière réussite) ; + cote propre à la reprise (R.c). */
   function seriesCk() {
-    var U = (typeof state !== 'undefined' && state && state.u) || [], H = ((typeof state !== 'undefined' && state && state.h) || []).filter(function (h) { return h && h.isS && !h.isPending && !h.isCombi; });
-    H = H.slice().sort(function (a, b) { return String(b.date || '') + (b.heure || '') < String(a.date || '') + (a.heure || '') ? -1 : 1; });
+    /* 20261202j (« aucune modification » + idée d'Antoine : « ça reprend mes derniers matchs, ici City domicile, jusqu'au dernier palier gagné,
+       avec possibilité de cocher ou non les matchs, ça trouvera directement les pertes ; je les ai dans les archives de chaque club ») : les
+       paris RÉGLÉS sont dans state.a (archive), pas dans state.h → on lit les deux. Pour chaque série (carte + lieu) : ses paris 🚀 du plus
+       récent au dernier GAGNÉ (même lieu ; sinon tous lieux), X.L ; cochés par défaut = les perdus ; déjà perdu = somme des cochés. */
+    var U = (typeof state !== 'undefined' && state && state.u) || [];
+    var H = ((state && state.a) || []).concat(((state && state.h) || []).filter(function (h) { return h && !h.isPending; })).filter(function (h) { return h && h.isS && !h.isCombi; });
+    var cle = function (h) { return String(h.date || '').slice(0, 10) + ' ' + String(h.heure || '') + ' ' + String(h.id || ''); };
+    H = H.slice().sort(function (a, b) { return cle(b) < cle(a) ? -1 : 1; });
+    var nzL = function (d) { return d === 'dom' || d === true ? 'dom' : d === 'ext' || d === false ? 'ext' : ''; }, nzN = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
     var out = [];
     U.forEach(function (u) {
       if (!u || !u.n || !u.lc) return;
       var vus = {};
       Object.keys(u.lc).forEach(function (k) {
         var p = parseInt(u.lc[k], 10) || 0; if (p < 1) return; var l = String(k).split('|')[1] || ''; if (vus[l] && vus[l] >= p) return; vus[l] = p;
-        /* 20261202i (capture : « déjà perdu 0 », « ça devrait aussi pouvoir me le trouver ») : chaque pari 🚀 garde son PALIER (h.l) → on
-           remonte les paris perdus de la carte P(p−1), P(p−2)… P1, du plus récent au plus ancien (même lieu d'abord, sinon tous lieux ;
-           lieu du pari 'dom' / 'ext' / true / false). Mise d'avant = celle du P(p−1). */
-        var nzL = function (d) { return d === 'dom' || d === true ? 'dom' : d === 'ext' || d === false ? 'ext' : ''; }, nzN = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
-        var chaine = function (avecLieu) { var cible = p - 1, perdu = 0, prev = 0;
-          for (var i = 0; i < H.length && cible > 0; i++) { var h = H[i]; if (nzN(h.n) !== nzN(u.n)) continue; if (avecLieu && nzL(h.domicile) !== l) continue;
-            if (h.win) { if (avecLieu) break; else continue; } var hp = parseInt(h.l, 10) || 0; if (hp && hp !== cible) continue;
-            var m = parseFloat(h.m) || 0; if (cible === p - 1) prev = m; perdu += m; cible--; }
-          return { perdu: perdu, prev: prev, ok: cible === 0 }; };
-        var C1 = chaine(true), C = C1.ok || p <= 1 ? C1 : chaine(false), perdu = C.perdu, prev = C.prev;
-        out.push({ id: u.n + '|' + l, nom: u.n, l: l, p: p, prev: Math.round(prev * 100) / 100, perdu: Math.round(perdu * 100) / 100 });
+        var liste = function (avecLieu) { var L = []; for (var i = 0; i < H.length && L.length < 12; i++) { var h = H[i]; if (nzN(h.n) !== nzN(u.n)) continue; if (avecLieu && nzL(h.domicile) !== l) continue;
+            L.push({ id: String(h.id), d: String(h.date || '').slice(0, 10), t: String(h.target || ''), m: parseFloat(h.m) || 0, l: parseInt(h.l, 10) || 0, win: !!h.win, c: h.cote }); if (h.win) break; } return L; };
+        var nP = function (A) { return A.filter(function (x) { return !x.win; }).length; }, L = liste(true); if (nP(L) < p - 1) { var L2 = liste(false); if (nP(L2) > nP(L)) L = L2; }   /* lieu pas toujours noté sur les anciens paris */
+        out.push({ id: u.n + '|' + l, nom: u.n, l: l, p: p, L: L });
       });
     });
-    var mx = {}; out = out.filter(function (x) { var k = x.id; if (mx[k] && mx[k].p >= x.p) return false; mx[k] = x; return true; }).filter(function (x) { return mx[x.id] === x; });
+    var mx = {}; out.forEach(function (x) { if (!mx[x.id] || mx[x.id].p < x.p) mx[x.id] = x; }); out = out.filter(function (x) { return mx[x.id] === x; });
+    out.forEach(function (x) { var dec = (S.rp && S.rp.sel === x.id && S.rp.dec) || {}, ch = x.L.filter(function (y) { return !y.win && !dec[y.id]; });
+      x.perdu = Math.round(ch.reduce(function (a, y) { return a + y.m; }, 0) * 100) / 100; x.prev = ch.length ? ch[0].m : 0; });
     out.sort(function (a, b) { return (b.p > 1) - (a.p > 1) || b.p - a.p || a.nom.localeCompare(b.nom); });
     return out;
   }
+  window.g45SimRpCoche = function (id) { S.rp.dec = S.rp.dec || {}; if (S.rp.dec[id]) delete S.rp.dec[id]; else S.rp.dec[id] = 1;
+    var X = seriesCk().filter(function (x) { return x.id === S.rp.sel; })[0]; if (X) { S.rp.perdu = X.perdu; if (X.prev > 0) S.rp.prev = X.prev; }
+    try { localStorage.setItem('g45simRp', JSON.stringify(S.rp)); } catch (e) {} dessiner(); };
   window._g45SimSeriesCk = seriesCk;   /* tests */
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   window.g45SimRpSerie = function (v) {
-    var X = seriesCk().filter(function (x) { return x.id === v; })[0]; S.rp.sel = X ? v : '';
+    S.rp.dec = {}; S.rp.sel = v; var X = seriesCk().filter(function (x) { return x.id === v; })[0]; S.rp.sel = X ? v : '';
     if (X) { S.rp.n = Math.min(9, Math.max(2, X.p)); if (X.prev > 0) S.rp.prev = X.prev; S.rp.perdu = X.perdu; }
     try { localStorage.setItem('g45simRp', JSON.stringify(S.rp)); } catch (e) {} dessiner();
   };
   function repHtml(inp) {
     var R = S.rp, f2 = window._g45P2 ? window._g45P2() : 2.5, bk = cap(), cR = R.c > 1 ? R.c : S.c, SC = seriesCk();
+    var XS = R.sel ? SC.filter(function (x) { return x.id === R.sel; })[0] : null;
     if (R.sel && !(R.perdu > 0)) { var X0 = SC.filter(function (x) { return x.id === R.sel; })[0]; if (X0 && X0.perdu > 0) { R.n = Math.min(9, Math.max(2, X0.p)); if (X0.prev > 0) R.prev = X0.prev; R.perdu = X0.perdu; } }   /* 20261202i : série déjà choisie avant la correction → reremplie */
     var LI = { '': '🌍', dom: '🏠', ext: '✈️' };
     var tab = function (se, tit) {
@@ -95137,6 +95143,13 @@ window._g45TicketRemplirCombi = function (o) {
     return '<div style="margin-top:12px;border-top:1px solid #2a3a63;padding-top:10px;"><div style="font-size:17px;font-weight:800;margin-bottom:6px;">↪️ Reprendre en cours de série</div>'
       + '<div style="margin-bottom:8px;"><label style="font-weight:800;">Ma série : <select onchange="g45SimRpSerie(this.value)" style="max-width:100%;padding:8px 10px;border:1px solid #f5c542;border-radius:9px;background:#0b1226;color:#fff;font-size:15px;font-weight:800;">'
         + '<option value="">✍️ Saisie à la main</option>' + SC.map(function (x) { return '<option value="' + esc(x.id) + '"' + (R.sel === x.id ? ' selected' : '') + '>' + esc(x.nom) + ' ' + LI[x.l] + ' · P' + x.p + (x.perdu > 0 ? ' · déjà perdu ' + eu(x.perdu) : '') + '</option>'; }).join('') + '</select></label></div>'
+      + (XS && XS.L.length ? '<div style="margin:4px 0 10px;background:#0b1226;border:1px solid #2a3a63;border-radius:10px;padding:6px 8px;"><div style="font-size:14px;font-weight:800;margin-bottom:4px;">Tes derniers matchs de cette série (coche ceux qui comptent) :</div>'
+          + XS.L.map(function (y) { var dd = y.d.split('-').reverse().slice(0, 2).join('/');
+              if (y.win) return '<div style="font-size:14px;padding:5px 2px;color:#4ade80;">✅ ' + dd + ' · ' + esc(y.t) + ' · ' + eu(y.m) + (y.l ? ' · P' + y.l : '') + ' · <b>gagné : la série repart d\'ici</b></div>';
+              var on = !(R.dec && R.dec[y.id]);
+              return '<label style="display:flex;align-items:center;gap:8px;font-size:15px;padding:5px 2px;cursor:pointer;border-top:1px solid rgba(255,255,255,.06);"><input type="checkbox" ' + (on ? 'checked ' : '') + 'onchange="g45SimRpCoche(\'' + esc(y.id) + '\')" style="width:22px;height:22px;accent-color:#ff6b6b;">'
+                + '<span style="flex:1;">❌ ' + dd + ' · ' + esc(y.t) + (y.l ? ' · P' + y.l : '') + '</span><b style="color:#ff8a8a;">−' + eu(y.m) + '</b></label>'; }).join('')
+          + '</div>' : (XS ? '<div style="font-size:13px;color:#c9d3ee;margin-bottom:8px;">Aucun pari 🚀 réglé trouvé pour cette série : remplis « Déjà perdu » à la main.</div>' : ''))
       + '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">'
       + '<label>Cote du prochain match <input id="g45rp-c" inputmode="decimal" ' + inp + ' value="' + cR.toFixed(2).replace('.', ',') + '" onchange="g45SimRpMaj()"></label>'
       + '<label>Palier à jouer <select id="g45rp-n" onchange="g45SimRpMaj()" style="padding:7px 10px;border:1px solid #4d84ff;border-radius:9px;background:#0b1226;color:#fff;font-size:16px;font-weight:800;">' + [2, 3, 4, 5, 6, 7, 8, 9].map(function (k) { return '<option value="' + k + '"' + (k === R.n ? ' selected' : '') + '>P' + k + '</option>'; }).join('') + '</select></label>'
