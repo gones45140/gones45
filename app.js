@@ -76605,7 +76605,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
           return '<div style="font-size:14px;margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">🎯 Cote estimée BET45 : <b>' + esc(e.toFixed(2).replace('.', ',')) + '</b> → book <b>' + esc(c.toFixed(2).replace('.', ',')) + '</b> <b style="color:' + (ok ? '#1ed760' : '#ff6b6b') + ';">' + (ok ? '✅ +' : '⚠️ ') + pc + ' %</b>'
             + '<button data-id="' + id + '" onclick="g45EcCe(this)" style="padding:4px 10px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;color:#fff;background:#2f6bff;border:1px solid #6d9dff;">➕ Détail</button></div><div class="g45ec-ce" style="display:none;margin-top:6px;"></div>';
         })()
-      + '<div class="g45ec-live" data-g45ecl="' + id + '"></div></div>'
+      + '<div class="g45ec-live" data-g45ecl="' + id + '">' + (window._g45EcLab && window._g45EcLab[h.id] || '') + '</div></div>'   /* 20261202d : dernière étiquette tout de suite */
       + vsHtml(h)
       + '<div class="g45ec-dr" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end;">'
       + '<div style="text-align:right;min-width:130px;"><span style="display:inline-block;background:#f5c542;color:#000;font-weight:900;font-size:16px;border-radius:8px;padding:3px 9px;">@' + esc(c.toFixed(2).replace('.', ',')) + '</span>'
@@ -76705,7 +76705,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       if (!h || h.isCombi) continue;
       var t0 = debut(h); if (!t0 || Date.now() < t0 - 5 * 60000 || Date.now() > t0 + 36 * 3600000) continue;   /* 20261201p (capture Oilers – Sabres 02:00 vue à 07:28 : « pourquoi ça me dit pas gagné ou perdu ») : la carte n'interrogeait ESPN que 3 h 30 après le début → match fini mais pari pas encore réglé = plus rien. Fenêtre 36 h : « 🏁 Terminé · ✅ gagné / ❌ perdu » reste affiché jusqu'au réglage. */
       var spH = ''; try { spH = String((typeof _g45ParisSport === 'function' && _g45ParisSport(h)) || h.sport || ''); } catch (e) {}
-      if (/🎾/.test(spH)) { try { var tzH = await tnLive(h); if (tzH) z.innerHTML = tzH; } catch (e) {} continue; }   /* 20261123q */
+      if (/🎾/.test(spH)) { try { var tzH = await tnLive(h); if (tzH) { z.innerHTML = tzH; (window._g45EcLab = window._g45EcLab || {})[h.id] = tzH; } } catch (e) {} continue; }   /* 20261123q */
       var meta = (typeof _g45MatchMeta === 'function') ? _g45MatchMeta(h) : null;
       if (!meta || !meta.eid || !meta.sp || !meta.lg) continue;
       var j = null; try { j = await sb(meta.sp, meta.lg, String(h.date).slice(0, 10).replace(/-/g, '')); } catch (e) {}
@@ -76793,11 +76793,14 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       if (!pj && !enCours && v === true) pj = ' · ✅ gagné'; else if (!pj && !enCours && v === false) pj = ' · ❌ perdu';
       /* 20261202c (capture « Terminé · Oilers 3-2 Sabres · ✅ gagné » : « en cours on laisse le fond noir, mais gagné on le met vert et perdu rouge ») */
       var vG = !enCours && /✅ gagné/.test(pj), vP = !enCours && /❌ perdu/.test(pj);
+      /* 20261202d (« pas fonctionné, j'en ai même perdu le Terminé ») : la liste « en cours » est redessinée souvent (synchro, MutationObserver)
+         → zone vide jusqu'à la réponse ESPN suivante. L'étiquette est gardée par pari (window._g45EcLab) et reposée dès le dessin de la carte. */
       z.innerHTML = '<span style="display:inline-block;margin-top:6px;font-size:13px;font-weight:800;background:' + (vG ? '#14532d' : vP ? '#6b1414' : enCours ? 'rgba(255,69,69,.18)' : 'rgba(255,255,255,.08)') + ';border:1px solid ' + (vG ? '#1ed760' : vP ? '#ff5a5a' : col) + ';color:#fff;border-radius:6px;padding:2px 8px;">'
         /* 20261124a (capture Inter – Atalanta à l'extérieur : « EN DIRECT · 1-2 » lu à l'envers, « le score m'a mis en erreur ») : score écrit
            AVEC les noms (domicile à gauche, comme ESPN) → « Atalanta 1-2 Inter ». */
         + (enCours ? '🔴 EN DIRECT · ' : '🏁 Terminé · ') + (function () { var nm = function (c) { var t = c.team || {}; return esc(t.shortDisplayName || t.abbreviation || t.displayName || ''); }, a1 = nm(ho), b1 = nm(aw); return (a1 ? a1 + ' ' : '') + hs + '-' + as + (b1 ? ' ' + b1 : ''); })() + (clk ? ' · ' + esc(clk) : '')
         + (pj ? pj : (enCours && v === true ? ' · ✅ gagnant si ça reste comme ça' : (enCours && v === false ? ' · ⏳ pas encore gagnant' : ''))) + '</span>';
+      try { (window._g45EcLab = window._g45EcLab || {})[h.id] = z.innerHTML; } catch (e) {}
     }
   }
   function brancher() {
