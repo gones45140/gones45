@@ -74822,7 +74822,13 @@ function _g45AgDkPari(sp, txt) {   /* texte 📌 → [{ty: [ids…], cible, lib}
     var mN = t.match(/(\d+(?:[.,]5)?)/), n = mN ? parseFloat(mN[1].replace(',', '.')) : NaN;
     if (!isNaN(n)) {
       var c = n % 1 ? Math.ceil(n) : n, W = [[/3\s*pts|3 points|trois/, '221', '3 pts'], [/rebond/, '220', 'rebonds'], [/passe/, '219', 'passes'], [/point|pts/, '218', 'pts']];
-      for (var i = 0; i < W.length; i++) if (W[i][0].test(t)) { out.push({ ty: [W[i][1]], cible: c, lib: c + '+ ' + W[i][2] }); break; }
+      /* 20261203q (capture Wembanyama « 📌 reb + passes plus de 15,5 » → « 📊 16+ passes pas de cote » : « je comprends pas ») : « reb » n'était pas
+         reconnu comme rebonds → pari COMBINÉ lu comme « passes » seules. Plusieurs stats dans le texte → libellé combiné (« 16+ reb + passes »),
+         sans type DraftKings simple (pas de cote combinée lue ici → message « regarde ton book », vrai cette fois). */
+      var Wc = [[/3\s*pts|3 points|trois/, '3 pts'], [/\breb(ond)?s?\b|rebond/, 'reb'], [/passe|\bast\b/, 'passes'], [/\bpoints?\b|\bpts\b/, 'pts']], vus = [];
+      Wc.forEach(function (w) { if (w[0].test(t.replace(/3\s*pts|3 points/, w[1] === '3 pts' ? '$&' : ''))) vus.push(w[1]); });
+      if (vus.length >= 2) out.push({ ty: [], cible: c, lib: c + '+ ' + vus.join(' + ') });
+      else for (var i = 0; i < W.length; i++) if (W[i][0].test(t) || (i === 1 && /\breb\b/.test(t))) { out.push({ ty: [W[i][1]], cible: c, lib: c + '+ ' + W[i][2] }); break; }
     }
   }
   return out;
