@@ -95368,3 +95368,89 @@ window._g45TicketRemplirCombi = function (o) {
   window.g45RpMaj = function (z, i, k, v) { if (!R[z] || !R[z][i]) return; R[z][i][k] = k === 'b' ? v : num(v); dessiner(z); };
   var essais = 0; (function go() { var a = $('g45st3-c'), b = $('g45st3-n'); if (a) dessiner('c'); if (b) dessiner('n'); if (!(a && b) && ++essais < 60) setTimeout(go, 600); })();
 })();
+
+/* ═══ 20261202o — 🎯 « CHOISIS TA CARTE » (capture de la liste du téléphone « ⚽ Manchester City (P4) … » : « pas moyen de faire mieux ? »
+   → maquette maquette_choix_carte.png → « oui ») : le menu #c-unit (🚀 Engager) est caché et remplacé par un bouton qui ouvre une fenêtre :
+   🔍 recherche, filtres par sport, 🔥 « En série (P2 et plus) » en haut (lieu 🏠 / ✈️ et palier en couleur), puis les autres cartes par
+   sport, logo / photo, carte choisie en vert ✅. Toucher = c-unit.value + événement change (updMise / renderCrash comme avant). Le select
+   reste la vraie valeur (ticket, Reprendre, tests…) ; le bouton se recale toutes les secondes. ═══ */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var nz = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); };
+  var F = { q: '', sp: '' };
+  var SPS = [['⚽', 'Foot'], ['🏒', 'Hockey'], ['🏀', ''], ['🏈', ''], ['🏉', ''], ['🎾', ''], ['🏎', '']];
+  function emo(u) { var s = String((u && u.sport) || ''); for (var i = 0; i < SPS.length; i++) if (s.indexOf(SPS[i][0]) >= 0) return SPS[i][0]; return (s.match(/\p{Extended_Pictographic}/u) || ['🎯'])[0]; }
+  function pal(u) { var b = { p: parseInt(u.l, 10) || 1, l: '' };
+    Object.keys(u.lc || {}).forEach(function (k) { var p = parseInt(u.lc[k], 10) || 0, l = String(k).split('|')[1] || ''; if (p > b.p || (p === b.p && l && !b.l)) b = { p: p, l: l }; }); return b; }
+  function visu(u) { var v = ''; try { if (u.type === 'joueur' && typeof _g45JoueurVisLire === 'function') { var o = _g45JoueurVisLire(u.n, u.sport); v = o && (o.cut || o.thumb) || ''; } } catch (e) {}
+    if (!v) try { v = (typeof g45LogoUrlDe === 'function' && g45LogoUrlDe(u.n)) || ''; } catch (e) {}
+    return /^https?:|^data:|^images\//.test(v) ? v : ''; }
+  function cartes() { var s = $('c-unit'), U = (typeof state !== 'undefined' && state.u) || [];
+    var vals = s ? [].map.call(s.options, function (o) { return o.value; }) : U.map(function (u) { return u.n; });
+    return vals.map(function (v) { return U.filter(function (u) { return u && u.n === v; })[0]; }).filter(Boolean); }
+  var COL = function (p) { return p >= 4 ? 'background:#ff5a5a;color:#fff;' : p === 3 ? 'background:#ff9f43;color:#2a1400;' : p === 2 ? 'background:#f5c542;color:#2a1e00;' : 'background:#1ed760;color:#06210f;'; };
+  function ligne(u, cur) {
+    var P = pal(u), v = visu(u), ini = esc(String(u.n).replace(/[^A-Za-zÀ-ÿ ]/g, '').split(' ').filter(Boolean).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase());
+    var on = u.n === cur, sous = emo(u) + ' ' + (u.type === 'joueur' ? 'joueur' + (u.club ? ' · ' + esc(u.club) : '') : esc(u.comp || u.lg || ''));
+    return '<div onclick="g45CcChoisir(this.getAttribute(\'data-n\'))" data-n="' + esc(u.n) + '" style="display:flex;align-items:center;gap:10px;background:' + (on ? '#14321f' : '#151c30') + ';border:' + (on ? '2px solid #1ed760' : '1px solid #2a3a63') + ';border-radius:12px;padding:8px 10px;margin-bottom:6px;cursor:pointer;">'
+      + '<span style="width:42px;height:42px;border-radius:50%;flex:none;overflow:hidden;background:#2a3a63;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;">' + (v ? '<img src="' + esc(v) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:' + (u.type === 'joueur' ? 'cover;object-position:top' : 'contain') + ';" onerror="this.outerHTML=\'' + ini + '\'">' : ini) + '</span>'
+      + '<div style="flex:1;min-width:0;"><div style="font-size:16px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(u.n) + '</div><div style="font-size:13px;color:#c9d3ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sous + '</div></div>'
+      + (P.l ? '<span style="font-size:14px;background:rgba(255,255,255,.08);border-radius:7px;padding:2px 6px;">' + (P.l === 'dom' ? '🏠' : '✈️') + '</span>' : '')
+      + '<span style="font-size:15px;font-weight:900;border-radius:9px;padding:4px 9px;' + COL(P.p) + '">P' + P.p + '</span>' + (on ? '<span style="font-size:20px;">✅</span>' : '') + '</div>';
+  }
+  function liste() {
+    var s = $('c-unit'), cur = s ? s.value : '', q = nz(F.q), L = cartes().filter(function (u) { return (!q || nz(u.n).indexOf(q) >= 0 || nz(u.club).indexOf(q) >= 0) && (!F.sp || emo(u) === F.sp); });
+    var serie = L.filter(function (u) { return pal(u).p >= 2; }).sort(function (a, b) { return pal(b).p - pal(a).p || a.n.localeCompare(b.n); }), reste = L.filter(function (u) { return pal(u).p < 2; });
+    var h = ''; if (serie.length) h += '<div style="font-size:15px;font-weight:900;color:#f5c542;margin:10px 2px 6px;">🔥 En série (P2 et plus)</div>' + serie.map(function (u) { return ligne(u, cur); }).join('');
+    var G = {}, ord = []; reste.forEach(function (u) { var e = emo(u); if (!G[e]) { G[e] = []; ord.push(e); } G[e].push(u); });
+    ord.forEach(function (e) { var nm = (SPS.filter(function (x) { return x[0] === e; })[0] || [e, ''])[1]; h += '<div style="font-size:15px;font-weight:900;color:#c9d3ee;margin:10px 2px 6px;">' + e + (nm ? ' ' + nm : '') + '</div>' + G[e].sort(function (a, b) { return a.n.localeCompare(b.n); }).map(function (u) { return ligne(u, cur); }).join(''); });
+    return h || '<div style="font-size:15px;color:#c9d3ee;padding:10px;">Aucune carte trouvée.</div>';
+  }
+  function dessiner() {
+    var o = $('g45cc-ov'); if (!o) return;
+    var sps = {}; cartes().forEach(function (u) { sps[emo(u)] = 1; });
+    var chip = function (k, t) { var on = F.sp === k; return '<button onclick="g45CcSport(\'' + k + '\')" style="padding:7px 12px;border-radius:16px;font-size:15px;font-weight:800;cursor:pointer;color:#fff;border:1px solid ' + (on ? '#3b82f6' : '#2a3a63') + ';background:' + (on ? '#2563eb' : '#0b1226') + ';">' + t + '</button>'; };
+    o.querySelector('.g45cc-chips').innerHTML = chip('', 'Toutes') + SPS.filter(function (x) { return sps[x[0]]; }).map(function (x) { return chip(x[0], x[0] + (x[1] ? ' ' + x[1] : '')); }).join('');
+    o.querySelector('.g45cc-l').innerHTML = liste();
+  }
+  window.g45CcOuvrir = function () {
+    var o = $('g45cc-ov'); if (o) o.remove(); F.q = ''; F.sp = '';
+    o = document.createElement('div'); o.id = 'g45cc-ov';
+    o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,8,16,.88);overflow-y:auto;padding:14px 12px;';
+    o.innerHTML = '<div style="max-width:560px;margin:0 auto;background:#111a30;border:1px solid #2a3a63;border-radius:16px;padding:12px;color:#fff;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><b style="font-size:20px;">🎯 Choisis ta carte</b><button onclick="g45CcFermer()" style="width:40px;height:40px;border-radius:50%;border:1px solid #2a3a63;background:transparent;color:#fff;font-size:20px;cursor:pointer;">✕</button></div>'
+      + '<input id="g45cc-q" placeholder="🔍 Chercher une carte…" oninput="g45CcCherche(this.value)" style="width:100%;box-sizing:border-box;background:#0b1226;border:2px solid #4d84ff;border-radius:12px;padding:10px 12px;font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;">'
+      + '<div class="g45cc-chips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;"></div><div class="g45cc-l"></div></div>';
+    o.addEventListener('click', function (e) { if (e.target === o) window.g45CcFermer(); });
+    document.body.appendChild(o); dessiner();
+  };
+  window.g45CcFermer = function () { var o = $('g45cc-ov'); if (o) o.remove(); };
+  window.g45CcCherche = function (v) { F.q = v; var o = $('g45cc-ov'); if (o) o.querySelector('.g45cc-l').innerHTML = liste(); };
+  window.g45CcSport = function (k) { F.sp = k; dessiner(); };
+  window.g45CcChoisir = function (n) {
+    var s = $('c-unit'); if (!s) return; s.value = n;
+    var oc = s.onchange; s.onchange = null;   /* l'onchange du HTML (updMise ; renderCrash) appelé à part, dans un try */
+    try { s.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} s.onchange = oc;
+    try { if (typeof oc === 'function') oc.call(s); } catch (e) {}
+    window.g45CcFermer(); maj();
+  };
+  window._g45CcListe = liste;   /* tests */
+  function maj() {
+    var s = $('c-unit'); if (!s) return;
+    var b = $('g45cc-bt');
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'g45cc-bt'; b.setAttribute('onclick', 'g45CcOuvrir()');
+      b.style.cssText = 'width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#0b1226;border:2px solid #4d84ff;border-radius:12px;padding:8px 10px;color:#fff;cursor:pointer;';
+      s.parentNode.insertBefore(b, s.nextSibling); s.style.display = 'none'; }
+    var U = (typeof state !== 'undefined' && state.u) || [], u = U.filter(function (x) { return x && x.n === s.value; })[0];
+    var k = u ? u.n + '|' + JSON.stringify(u.lc || {}) + '|' + (u.l || '') : '';
+    if (b._k === k) return; b._k = k;
+    if (!u) { b.innerHTML = '<span style="font-size:16px;font-weight:800;">🎯 Choisis ta carte…</span>'; return; }
+    var P = pal(u);
+    b.innerHTML = '<span style="font-size:22px;">' + emo(u) + '</span><span style="flex:1;min-width:0;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(u.n) + '</span>'
+      + (P.l ? '<span style="font-size:14px;">' + (P.l === 'dom' ? '🏠' : '✈️') + '</span>' : '') + '<span style="font-size:15px;font-weight:900;border-radius:9px;padding:3px 9px;' + COL(P.p) + '">P' + P.p + '</span><span style="font-size:18px;">▾</span>';
+  }
+  window._g45CcMaj = maj;
+  setInterval(function () { try { maj(); } catch (e) {} }, 1000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', maj); else setTimeout(maj, 0);
+})();

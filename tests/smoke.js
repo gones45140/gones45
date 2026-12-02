@@ -32,7 +32,7 @@ serveur.listen(0, async () => {
   const navig = await pw.chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
   const page = await navig.newPage({ viewport: { width: 412, height: 900 } });
   const erreurs = [];
-  page.on('pageerror', e => erreurs.push(e.message));
+  page.on('pageerror', e => erreurs.push(e.message + (process.env.G45STACK ? ' @ ' + String(e.stack).slice(0, 400) : '')));
   /* Tout l'extérieur est simulé : réponses vides et valides. */
   await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, r => {
     const u = r.request().url();
@@ -666,6 +666,18 @@ serveur.listen(0, async () => {
         window.g45SimRp(); const T = z.textContent; window.g45SimRp(); if (cree) z.remove();
         if (!(/Reprendre en cours de série/.test(T) && /Lissé/.test(T) && /P4 👉/.test(T))) o.simRp = 'rendu : ' + T.slice(-400);
       } catch (e) { o.simRp = 'erreur : ' + e.message; }
+      /* 20261202o — 🎯 Choisis ta carte (remplace le menu #c-unit) */
+      try {
+        const u0 = state.u, s = document.getElementById('c-unit'), v0 = s.value, o0 = s.innerHTML;
+        state.u = [{ n: 'Man Test', sport: '⚽', lc: { 'epl|dom': 4 } }, { n: 'Joueur Test', sport: '🏒', type: 'joueur', l: 1 }, { n: 'Lille Test', sport: '⚽', l: 1 }];
+        s.innerHTML = state.u.map(u => '<option value="' + u.n + '">' + u.n + '</option>').join(''); s.value = 'Lille Test';
+        window._g45CcMaj(); const bt = document.getElementById('g45cc-bt'), cache = getComputedStyle(s).display === 'none';
+        window.g45CcOuvrir(); const ov = document.getElementById('g45cc-ov'), T = ov ? ov.textContent : '';
+        window.g45CcCherche('man'); const T2 = ov.querySelector('.g45cc-l').textContent;
+        window.g45CcChoisir('Man Test'); const v1 = s.value, ferme = !document.getElementById('g45cc-ov'); window._g45CcMaj(); const B = bt.textContent;
+        state.u = u0; s.innerHTML = o0; s.value = v0; window._g45CcMaj();
+        o.ccCarte = (!!bt && cache && /En série/.test(T) && /P4/.test(T) && /🏒/.test(T) && /Man Test/.test(T2) && !/Lille/.test(T2) && v1 === 'Man Test' && ferme && /Man Test/.test(B) && /P4/.test(B)) || JSON.stringify({ bt: !!bt, cache, T: T.slice(0, 120), T2, v1, ferme, B });
+      } catch (e) { o.ccCarte = 'erreur : ' + e.message; }
       /* 20261202n — ➕ Répartir sur plusieurs tickets : débit et gain PAR bookmaker */
       try {
         const sb = JSON.stringify(state.b), h0 = state.h, a0 = state.a, pr0 = window.prompt, p0 = window._g45PushBetsGithub; window._g45PushBetsGithub = () => {}; window.prompt = () => '';
@@ -3639,6 +3651,7 @@ serveur.listen(0, async () => {
     ok('Pari en cours sport individuel : photo + Les autres', r.ecInd === true, r.ecInd);
     ok('➕ Répartir sur plusieurs tickets : argent par bookmaker', r.rpTk === true, r.rpTk);
     ok('➕ Répartir : pari simple sur 2 books', r.rpRan === true, r.rpRan);
+    ok('🎯 Choisis ta carte : fenêtre, recherche, choix', r.ccCarte === true, r.ccCarte);
     ok('🧮 Simulateur : reprendre en cours de série', r.simRp === true, r.simRp);
     ok('Pari en cours terminé : gagné / perdu (équipe + 2 joueurs)', r.ecFin === true, r.ecFin);
     ok('Joueurs PC : colonnes archives + Mes joueurs', r.ldPc === true, r.ldPc);
