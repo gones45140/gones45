@@ -666,6 +666,20 @@ serveur.listen(0, async () => {
         window.g45SimRp(); const T = z.textContent; window.g45SimRp(); if (cree) z.remove();
         if (!(/Reprendre en cours de série/.test(T) && /Lissé/.test(T) && /P4 👉/.test(T))) o.simRp = 'rendu : ' + T.slice(-400);
       } catch (e) { o.simRp = 'erreur : ' + e.message; }
+      /* 20261202y — zone « Colle ici » : 2 captures déposées d'un coup → 2 lignes dans la répartition */
+      try {
+        const ia0 = window._g45TicketIa, z0 = document.getElementById('pc-note'), R0 = window._g45RpL.n;
+        let k = 0; window._g45TicketIa = async () => (++k === 1 ? { bookmaker: 'zz', mise: 50, gains: 80, cote: 1.54 } : { bookmaker: 'zz', mise: 43.19, cote: 1.55 });
+        const fr0 = window._g45TicketRemplir; window._g45TicketRemplir = () => [];
+        const ck0 = window._g45TicketCockpit; window._g45TicketCockpit = () => false;
+        window._g45RpL.n = null;
+        if (z0) { const dt = new DataTransfer(); dt.items.add(new File(['a'], 'a.png', { type: 'image/png' })); dt.items.add(new File(['b'], 'b.png', { type: 'image/png' }));
+          z0.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+          for (let i = 0; i < 30 && !(window._g45RpL.n && window._g45RpL.n.length === 2); i++) await new Promise(r => setTimeout(r, 50)); }
+        const L = window._g45RpL.n;
+        window._g45TicketIa = ia0; window._g45TicketRemplir = fr0; window._g45TicketCockpit = ck0; window._g45RpL.n = R0;
+        o.rpZone = !z0 ? 'pas de pc-note' : ((L && L.length === 2 && L[0].c === 1.6 && L[1].m === 43.19) || JSON.stringify(L));
+      } catch (e) { o.rpZone = 'erreur : ' + e.message; }
       /* 20261202v — 🆚 Choisis l'adversaire (logos, recherche, choix) */
       try {
         let dl = document.getElementById('dl-eq-combi'), cree = !dl; if (cree) { dl = document.createElement('datalist'); dl.id = 'dl-eq-combi'; document.body.appendChild(dl); }
@@ -3668,6 +3682,7 @@ serveur.listen(0, async () => {
     ok('➕ Répartir : pari simple sur 2 books', r.rpRan === true, r.rpRan);
     ok('🎯 Choisis ta carte : fenêtre, recherche, choix', r.ccCarte === true, r.ccCarte);
     ok('🆚 Choisis l\'adversaire : logos, recherche, choix', r.advCh === true, r.advCh);
+    ok('📷 Zone « Colle ici » : plusieurs tickets d\'un coup', r.rpZone === true, r.rpZone);
     ok('🧮 Simulateur : reprendre en cours de série', r.simRp === true, r.simRp);
     ok('Pari en cours terminé : gagné / perdu (équipe + 2 joueurs)', r.ecFin === true, r.ecFin);
     ok('Joueurs PC : colonnes archives + Mes joueurs', r.ldPc === true, r.ldPc);

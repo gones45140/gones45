@@ -76513,7 +76513,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var b = document.createElement('div');
       b.className = 'g45-tk-ban';
       b.style.cssText = 'background:rgba(8,11,20,.85);border:1px dashed #6d9dff;border-radius:8px;padding:10px;margin-bottom:8px;text-align:center;font-size:14px;line-height:1.5;color:#fff;cursor:pointer;';
-      b.innerHTML = '📷 <b style="color:#6d9dff;">Colle ici la capture de ton ticket</b><br>(Ctrl+V ou glisser-déposer)<br>→ le pari se remplit tout seul'
+      b.innerHTML = '📷 <b style="color:#6d9dff;">Colle ici la capture de ton ticket</b><br>(Ctrl+V ou glisser-déposer)<br>→ le pari se remplit tout seul<div style="font-size:13px;color:#f5c542;margin-top:4px;">Plusieurs tickets d\'un coup → une ligne par ticket</div>'
         + '<div style="font-size:12px;color:#c9d3ee;margin-top:4px;">Winamax, Betclic, Unibet, PMU, bet365, Betsson, Pinnacle…</div>';
       b.onclick = function () { try { z.focus(); } catch (e) {} };
       b.addEventListener('dragover', function (e) { e.preventDefault(); });
@@ -95412,8 +95412,11 @@ window._g45TicketRemplirCombi = function (o) {
   window._g45RpLigneDe = function (z, o) { var m = num(o && o.mise), g = num(o && o.gains), c = num(o && o.cote); if (m > 0 && g > m) c = Math.round(g / m * 1000) / 1000; return { b: bookDe(z, o && o.bookmaker), m: m, c: c }; };   /* tests */
   window.g45RpLire = function (z) {
     var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
-    inp.onchange = async function () {
-      var fs = [].slice.call(inp.files || []); if (!fs.length) return;
+    inp.onchange = function () { window._g45RpLireFichiers(z, [].slice.call(inp.files || [])); };
+    inp.click();
+  };
+  window._g45RpLireFichiers = async function (z, fs) {
+      if (!fs || !fs.length) return;
       var neuf = !R[z], lu = []; if (R[z] && R[z]._auto) R[z] = [];   /* lignes posées d'office, pas touchées → remplacées par les tickets */
       for (var i = 0; i < fs.length; i++) {
         R._lit = (i + 1) + ' / ' + fs.length; if (R[z]) dessiner(z); else { R[z] = []; dessiner(z); }
@@ -95423,9 +95426,25 @@ window._g45TicketRemplirCombi = function (o) {
       R._lit = 0; R[z] = (R[z] || []).filter(function (l) { return l && l.m > 0; }).concat(lu);
       if (!R[z].length) { R[z] = null; try { alert('Aucun ticket lu.'); } catch (e) {} }
       dessiner(z);
-    };
-    inp.click();
   };
+  window._g45RpOuvert = function (z) { return !!(R[z] && R[z].length && !R[z]._auto); };
+  /* 20261202y (capture PC, flèche vers « Colle ici la capture de ton ticket » : « ne lit que 1 ticket ici ») : la zone du pense-bête (collage
+     / glisser-déposer) passe aussi par la répartition : PLUSIEURS images d'un coup → une ligne par ticket ; UNE image alors que la répartition
+     est ouverte → une ligne de plus (sans re-remplir le pari) ; sinon lecture habituelle (window, phase de capture = avant l'écouteur d'origine). */
+  function images(dt) { var l = (dt && (dt.files && dt.files.length ? dt.files : dt.items)) || [], out = [];
+    for (var i = 0; i < l.length; i++) { var it = l[i]; if (it && /^image\//.test(it.type || '')) { var f = it.getAsFile ? it.getAsFile() : it; if (f) out.push(f); } } return out; }
+  function zone(t) { return !!(t && t.closest && (t.closest('#pc-note') || t.closest('.g45-tk-ban'))); }
+  ['paste', 'drop'].forEach(function (typ) {
+    window.addEventListener(typ, function (e) {
+      if (!zone(e.target)) return;
+      var fs = images(typ === 'paste' ? e.clipboardData : e.dataTransfer); if (!fs.length) return;
+      var z = (typeof _g45TicketCockpit === 'function' && _g45TicketCockpit()) ? 'c' : 'n';
+      if (fs.length < 2 && !window._g45RpOuvert(z)) return;   /* un seul ticket, pas de répartition : lecture d'origine */
+      e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
+      window._g45RpLireFichiers(z, fs);
+      try { var s3 = $('g45rp-' + z); if (s3) s3.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {}
+    }, true);
+  });
   window.g45RpAjout = function (z) { if (!R[z]) return; var d = R[z][R[z].length - 1] || {}; R[z].push({ b: d.b || '', m: 0, c: 0 }); dessiner(z); };
   window.g45RpSuppr = function (z, i) { if (!R[z]) return; R[z].splice(i, 1); dessiner(z); };
   window.g45RpMaj = function (z, i, k, v) { if (!R[z] || !R[z][i]) return; R[z][i][k] = k === 'b' ? v : num(v); R[z]._auto = 0; dessiner(z); };
