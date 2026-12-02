@@ -649,9 +649,9 @@ serveur.listen(0, async () => {
         /* 20261202j : paris réglés dans l'ARCHIVE (state.a) + case décochée */
         const a0 = state.a; state.a = state.h; state.h = [];
         const SC3 = window._g45SimSeriesCk();
-        window.g45SimRp(); window.g45SimRpSerie('Manchester City|dom'); window.g45SimRpCoche('q1'); const SC4 = window._g45SimSeriesCk(); window.g45SimRpCoche('q1'); window.g45SimRp();
+        window.g45SimRp(); window.g45SimRpSerie('Manchester City|dom'); window.g45SimRpCoche('q1'); const SC4 = window._g45SimSeriesCk(), nRp = (window._g45SimRpEtat || (() => ({})))().n; window.g45SimRpCoche('q1'); window.g45SimRp();
         state.a = a0; state.u = u0; state.h = h0;
-        if (!(SC3[0] && SC3[0].perdu === 55 && SC3[0].L.length === 4 && SC3[0].L[3].win && SC4[0].perdu === 50)) o.simRp = 'archive : ' + JSON.stringify([SC3[0] && SC3[0].perdu, SC4[0] && SC4[0].perdu]);
+        if (!(SC3[0] && SC3[0].perdu === 55 && SC3[0].L.length === 4 && SC3[0].L[3].win && SC4[0].perdu === 50 && nRp === 3)) o.simRp = 'archive : ' + JSON.stringify([SC3[0] && SC3[0].perdu, SC4[0] && SC4[0].perdu]);
         if (!(SC2.length === 1 && SC2[0].perdu === 55 && SC2[0].prev === 37.5)) o.simRp = 'séries 2 : ' + JSON.stringify(SC2);
         if (!(SC.length === 2 && SC[0].l === 'dom' && SC[0].p === 4 && SC[0].perdu === 55 && SC[0].prev === 37.5 && SC[1].l === 'ext' && SC[1].perdu === 0)) o.simRp = 'séries : ' + JSON.stringify(SC);
         let z = document.getElementById('calc-sim'), cree = !z; if (cree) { z = document.createElement('div'); z.id = 'calc-sim'; document.body.appendChild(z); }

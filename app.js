@@ -95121,9 +95121,12 @@ window._g45TicketRemplirCombi = function (o) {
     return out;
   }
   window.g45SimRpCoche = function (id) { S.rp.dec = S.rp.dec || {}; if (S.rp.dec[id]) delete S.rp.dec[id]; else S.rp.dec[id] = 1;
-    var X = seriesCk().filter(function (x) { return x.id === S.rp.sel; })[0]; if (X) { S.rp.perdu = X.perdu; if (X.prev > 0) S.rp.prev = X.prev; }
+    var X = seriesCk().filter(function (x) { return x.id === S.rp.sel; })[0]; if (X) { S.rp.perdu = X.perdu; if (X.prev > 0) S.rp.prev = X.prev;
+      /* 20261202k (capture : Ipswich P1 décoché, « ça se recalcule pas ») : palier à jouer = matchs perdus cochés + 1 (2 cochés → P3) */
+      var nc = X.L.filter(function (y) { return !y.win && !(S.rp.dec && S.rp.dec[y.id]); }).length; S.rp.n = Math.min(9, Math.max(2, nc + 1)); }
     try { localStorage.setItem('g45simRp', JSON.stringify(S.rp)); } catch (e) {} dessiner(); };
   window._g45SimSeriesCk = seriesCk;   /* tests */
+  window._g45SimRpEtat = function () { return S.rp; };   /* tests */
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   window.g45SimRpSerie = function (v) {
     S.rp.dec = {}; S.rp.sel = v; var X = seriesCk().filter(function (x) { return x.id === v; })[0]; S.rp.sel = X ? v : '';
