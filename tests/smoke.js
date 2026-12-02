@@ -640,7 +640,13 @@ serveur.listen(0, async () => {
         const u0 = state.u, h0 = state.h, b = (d, m, w, l) => ({ id: 'rp' + d, n: 'Man Test', isS: true, date: '2026-11-' + d, heure: '20:00', m, win: w, domicile: l, cote: 1.5 });
         state.u = [{ n: 'Man Test', lc: { 'epl|dom': 4, 'epl|ext': 1 } }];
         state.h = [b('01', 5, true, 'dom'), b('07', 5, false, 'dom'), b('14', 12.5, false, 'dom'), b('21', 37.5, false, 'dom'), b('22', 5, true, 'ext')];
-        const SC = window._g45SimSeriesCk(); state.u = u0; state.h = h0;
+        const SC = window._g45SimSeriesCk();
+        /* 20261202i : paris sans lieu enregistré mais avec leur palier (h.l) → retrouvés quand même */
+        state.u = [{ n: 'Manchester City', lc: { 'epl|dom': 4 } }];
+        state.h = [{ id: 'q1', n: 'Manchester City', isS: true, date: '2026-10-24', m: 5, win: false, l: 1 }, { id: 'q2', n: 'Manchester City', isS: true, date: '2026-10-31', m: 12.5, win: false, l: 2 },
+                   { id: 'q3', n: 'Manchester City', isS: true, date: '2026-11-21', m: 37.5, win: false, l: 3, domicile: true }, { id: 'q0', n: 'Manchester City', isS: true, date: '2026-10-10', m: 5, win: true, l: 1 }];
+        const SC2 = window._g45SimSeriesCk(); state.u = u0; state.h = h0;
+        if (!(SC2.length === 1 && SC2[0].perdu === 55 && SC2[0].prev === 37.5)) o.simRp = 'séries 2 : ' + JSON.stringify(SC2);
         if (!(SC.length === 2 && SC[0].l === 'dom' && SC[0].p === 4 && SC[0].perdu === 55 && SC[0].prev === 37.5 && SC[1].l === 'ext' && SC[1].perdu === 0)) o.simRp = 'séries : ' + JSON.stringify(SC);
         let z = document.getElementById('calc-sim'), cree = !z; if (cree) { z = document.createElement('div'); z.id = 'calc-sim'; document.body.appendChild(z); }
         const c0 = window._g45Cr; localStorage.removeItem('g45simRp'); localStorage.setItem('g45simS', JSON.stringify({ p1: 5, c: 1.55 }));

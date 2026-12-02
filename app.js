@@ -95101,9 +95101,16 @@ window._g45TicketRemplirCombi = function (o) {
       var vus = {};
       Object.keys(u.lc).forEach(function (k) {
         var p = parseInt(u.lc[k], 10) || 0; if (p < 1) return; var l = String(k).split('|')[1] || ''; if (vus[l] && vus[l] >= p) return; vus[l] = p;
-        var perdu = 0, prev = 0, nb = 0;
-        for (var i = 0; i < H.length; i++) { var h = H[i]; if (h.n !== u.n) continue; var hl = h.domicile === 'dom' ? 'dom' : h.domicile === 'ext' ? 'ext' : '';
-          if (l ? hl !== l : hl) continue; if (h.win) break; var m = parseFloat(h.m) || 0; perdu += m; if (!nb) prev = m; nb++; if (nb >= p - 1) break; }
+        /* 20261202i (capture : « déjà perdu 0 », « ça devrait aussi pouvoir me le trouver ») : chaque pari 🚀 garde son PALIER (h.l) → on
+           remonte les paris perdus de la carte P(p−1), P(p−2)… P1, du plus récent au plus ancien (même lieu d'abord, sinon tous lieux ;
+           lieu du pari 'dom' / 'ext' / true / false). Mise d'avant = celle du P(p−1). */
+        var nzL = function (d) { return d === 'dom' || d === true ? 'dom' : d === 'ext' || d === false ? 'ext' : ''; }, nzN = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+        var chaine = function (avecLieu) { var cible = p - 1, perdu = 0, prev = 0;
+          for (var i = 0; i < H.length && cible > 0; i++) { var h = H[i]; if (nzN(h.n) !== nzN(u.n)) continue; if (avecLieu && nzL(h.domicile) !== l) continue;
+            if (h.win) { if (avecLieu) break; else continue; } var hp = parseInt(h.l, 10) || 0; if (hp && hp !== cible) continue;
+            var m = parseFloat(h.m) || 0; if (cible === p - 1) prev = m; perdu += m; cible--; }
+          return { perdu: perdu, prev: prev, ok: cible === 0 }; };
+        var C1 = chaine(true), C = C1.ok || p <= 1 ? C1 : chaine(false), perdu = C.perdu, prev = C.prev;
         out.push({ id: u.n + '|' + l, nom: u.n, l: l, p: p, prev: Math.round(prev * 100) / 100, perdu: Math.round(perdu * 100) / 100 });
       });
     });
@@ -95120,6 +95127,7 @@ window._g45TicketRemplirCombi = function (o) {
   };
   function repHtml(inp) {
     var R = S.rp, f2 = window._g45P2 ? window._g45P2() : 2.5, bk = cap(), cR = R.c > 1 ? R.c : S.c, SC = seriesCk();
+    if (R.sel && !(R.perdu > 0)) { var X0 = SC.filter(function (x) { return x.id === R.sel; })[0]; if (X0 && X0.perdu > 0) { R.n = Math.min(9, Math.max(2, X0.p)); if (X0.prev > 0) R.prev = X0.prev; R.perdu = X0.perdu; } }   /* 20261202i : série déjà choisie avant la correction → reremplie */
     var LI = { '': '🌍', dom: '🏠', ext: '✈️' };
     var tab = function (se, tit) {
       var L = suiteRp(se, R.n, R.prev, R.perdu, cR, f2);
@@ -95128,14 +95136,14 @@ window._g45TicketRemplirCombi = function (o) {
     };
     return '<div style="margin-top:12px;border-top:1px solid #2a3a63;padding-top:10px;"><div style="font-size:17px;font-weight:800;margin-bottom:6px;">↪️ Reprendre en cours de série</div>'
       + '<div style="margin-bottom:8px;"><label style="font-weight:800;">Ma série : <select onchange="g45SimRpSerie(this.value)" style="max-width:100%;padding:8px 10px;border:1px solid #f5c542;border-radius:9px;background:#0b1226;color:#fff;font-size:15px;font-weight:800;">'
-        + '<option value="">✍️ Saisie à la main</option>' + SC.map(function (x) { return '<option value="' + esc(x.id) + '"' + (R.sel === x.id ? ' selected' : '') + '>' + esc(x.nom) + ' ' + LI[x.l] + ' · P' + x.p + (x.perdu > 0 ? ' · déjà perdu ' + eu(x.perdu) + ' €' : '') + '</option>'; }).join('') + '</select></label></div>'
+        + '<option value="">✍️ Saisie à la main</option>' + SC.map(function (x) { return '<option value="' + esc(x.id) + '"' + (R.sel === x.id ? ' selected' : '') + '>' + esc(x.nom) + ' ' + LI[x.l] + ' · P' + x.p + (x.perdu > 0 ? ' · déjà perdu ' + eu(x.perdu) : '') + '</option>'; }).join('') + '</select></label></div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">'
       + '<label>Cote du prochain match <input id="g45rp-c" inputmode="decimal" ' + inp + ' value="' + cR.toFixed(2).replace('.', ',') + '" onchange="g45SimRpMaj()"></label>'
       + '<label>Palier à jouer <select id="g45rp-n" onchange="g45SimRpMaj()" style="padding:7px 10px;border:1px solid #4d84ff;border-radius:9px;background:#0b1226;color:#fff;font-size:16px;font-weight:800;">' + [2, 3, 4, 5, 6, 7, 8, 9].map(function (k) { return '<option value="' + k + '"' + (k === R.n ? ' selected' : '') + '>P' + k + '</option>'; }).join('') + '</select></label>'
       + '<label>Mise du palier d\'avant <input id="g45rp-prev" inputmode="decimal" ' + inp + ' value="' + String(R.prev).replace('.', ',') + '" onchange="g45SimRpMaj()"> €</label>'
       + '<label>Déjà perdu <input id="g45rp-perdu" inputmode="decimal" ' + inp + ' value="' + String(R.perdu).replace('.', ',') + '" onchange="g45SimRpMaj()"> €</label></div>'
-      + (function () { var A = suiteRp(1.5, R.n, R.prev, R.perdu, cR, f2)[0], B = suiteRp(1.6, R.n, R.prev, R.perdu, cR, f2)[0], g = function (x) { return '<b style="color:' + (x.g >= 0 ? '#4ade80' : '#ff6b6b') + ';">' + (x.g >= 0 ? '+' : '') + eu(x.g) + ' €</b>'; };
-          return '<div style="margin-top:10px;background:#1d2a4d;border:1px solid #f5c542;border-radius:10px;padding:10px;font-size:15px;font-weight:800;line-height:1.7;">👉 P' + R.n + ' à ' + cR.toFixed(2).replace('.', ',') + ' :<br>🚀 ' + eu(A.m) + ' € → ' + g(A) + '<br>🆕 ' + eu(B.m) + ' € → ' + g(B) + '</div>'; })()
+      + (function () { var A = suiteRp(1.5, R.n, R.prev, R.perdu, cR, f2)[0], B = suiteRp(1.6, R.n, R.prev, R.perdu, cR, f2)[0], g = function (x) { return '<b style="color:' + (x.g >= 0 ? '#4ade80' : '#ff6b6b') + ';">' + (x.g >= 0 ? '+' : '') + eu(x.g) + '</b>'; };
+          return '<div style="margin-top:10px;background:#1d2a4d;border:1px solid #f5c542;border-radius:10px;padding:10px;font-size:15px;font-weight:800;line-height:1.7;">👉 P' + R.n + ' à ' + cR.toFixed(2).replace('.', ',') + ' :<br>🚀 ' + eu(A.m) + ' → ' + g(A) + '<br>🆕 ' + eu(B.m) + ' → ' + g(B) + '</div>'; })()
       + '<div style="font-size:13px;color:#c9d3ee;margin-top:4px;">👉 = le palier que tu vas jouer ; en dessous, la suite si tu perds encore.</div>'
       + tab(1.5, '🚀 Aujourd\'hui (formule sous 1,50)') + tab(1.6, '🆕 Lissé (formule jusqu\'à 1,60)') + '</div>';
   }
