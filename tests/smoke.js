@@ -682,8 +682,13 @@ serveur.listen(0, async () => {
         if (z0) { const dt2 = new DataTransfer(); dt2.items.add(new File(['c'], 'c.png', { type: 'image/png' })); z0.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt2 }));
           for (let i = 0; i < 30 && !(window._g45RpL.n && window._g45RpL.n.length === 2); i++) await new Promise(r => setTimeout(r, 50)); }
         const L2 = window._g45RpL.n;
+        /* 20261202za : mode 🎫🎫 → 1 seul dépôt, répartition fermée, pas de ticket récent → quand même une ligne */
+        window._g45RpL.n = null; window._g45TkDernier = null; k = 1; window.g45TkMode(1);
+        if (z0) { const dt3 = new DataTransfer(); dt3.items.add(new File(['d'], 'd.png', { type: 'image/png' })); z0.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt3 }));
+          for (let i = 0; i < 30 && !(window._g45RpL.n && window._g45RpL.n.length === 1); i++) await new Promise(r => setTimeout(r, 50)); }
+        const L3 = window._g45RpL.n, md = !!document.querySelector('.g45-tk-ban .g45-tk-mode') || !document.querySelector('.g45-tk-ban'); window.g45TkMode(0);
         window._g45TicketIa = ia0; window._g45TicketRemplir = fr0; window._g45TicketCockpit = ck0; window._g45RpL.n = R0;
-        o.rpZone = !z0 ? 'pas de pc-note' : ((L && L.length === 2 && L[0].c === 1.6 && L[1].m === 43.19 && L2 && L2.length === 2 && L2[0].m === 50 && L2[1].m === 43.19) || JSON.stringify({ L, L2 }));
+        o.rpZone = !z0 ? 'pas de pc-note' : ((L && L.length === 2 && L[0].c === 1.6 && L[1].m === 43.19 && L2 && L2.length === 2 && L2[0].m === 50 && L2[1].m === 43.19 && L3 && L3.length === 1 && L3[0].m === 43.19 && md) || JSON.stringify({ L, L2, L3, md }));
       } catch (e) { o.rpZone = 'erreur : ' + e.message; }
       /* 20261202v — 🆚 Choisis l'adversaire (logos, recherche, choix) */
       try {

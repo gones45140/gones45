@@ -95354,6 +95354,7 @@ window._g45TicketRemplirCombi = function (o) {
   var pa0 = window.pari;
   if (typeof pa0 === 'function') window.pari = pari = function (isS) {
     window._g45TkDernier = null;   /* 20261202z : pari validé → le collage suivant est un nouveau pari */
+    if (window._g45TkMulti) setTimeout(function () { window.g45TkMode(0); }, 0);   /* 20261202za : après ✅ Valider → 🎫 1 ticket */
     var z = isS ? 'c' : 'n', L = (R[z] || []).filter(function (l) { return l && l.b && l.m > 0 && l.c > 1; });
     if (!L || L.length < 2) return pa0.apply(this, arguments);
     var tot = L.reduce(function (a, l) { return a + l.m; }, 0), gain = L.reduce(function (a, l) { return a + l.m * l.c; }, 0), parB = {};
@@ -95443,7 +95444,8 @@ window._g45TicketRemplirCombi = function (o) {
       /* 20261202z (« le problème : il remplace le ticket et ne l'ajoute pas ») : un 2e collage dans les 15 min après un ticket lu (pari pas
          encore validé) → la répartition s'ouvre avec le 1er ticket (gardé par _g45TkDernier) et le nouveau s'AJOUTE, sans re-remplir le pari. */
       var D = window._g45TkDernier;
-      if (fs.length === 1 && !window._g45RpOuvert(z) && D && D.z === z && Date.now() - D.t < 15 * 60000) {
+      if (window._g45TkMulti) { /* 20261202za : mode 🎫🎫 Plusieurs tickets → chaque collage = une ligne (le 1er remplit aussi le pari) */ }
+      else if (fs.length === 1 && !window._g45RpOuvert(z) && D && D.z === z && Date.now() - D.t < 15 * 60000) {
         R[z] = [window._g45RpLigneDe(z, D.o)]; window._g45TkDernier = null;
       } else if (fs.length < 2 && !window._g45RpOuvert(z)) return;   /* un seul ticket, pas de répartition : lecture d'origine */
       e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
@@ -95638,4 +95640,23 @@ function _g45RpPart(h, bk) { var P = _g45RpParts(h).filter(function (x) { return
     ev.preventDefault(); try { t.blur(); } catch (x) {} window.g45AdvOuvrir(t.id);
   }, true);
   document.addEventListener('focusin', function (ev) { var t = ev.target; if (t && t.id && CH[t.id] && $('g45adv-ov') && Date.now() - S.manuel > 60000) { try { t.blur(); } catch (x) {} } }, true);   /* pas de clavier sous la fenêtre */
+})();
+
+/* ═══ 20261202za — 🎫 / 🎫🎫 MODE DE LA ZONE « COLLE ICI » (« mets un mode simple ou double ticket à cet endroit-là » → maquette « oui ») :
+   deux boutons dans l'encadré .g45-tk-ban. 🎫 1 ticket = lecture d'origine (le collage remplace) ; 🎫🎫 Plusieurs tickets = chaque collage
+   ajoute une ligne à « 🧾 Tickets de ce pari » (le 1er remplit aussi le match), sans limite de temps. Retenu (localStorage g45_tk_multi)
+   jusqu'à ✅ Valider, qui le remet sur 🎫 1 ticket. ═══ */
+(function () {
+  try { window._g45TkMulti = localStorage.getItem('g45_tk_multi') === '1'; } catch (e) { window._g45TkMulti = false; }
+  function bt(on, t, v) { return '<button type="button" onclick="event.stopPropagation();g45TkMode(' + v + ')" style="flex:1;padding:8px 6px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;color:#fff;border:1px solid ' + (on ? '#f5c542' : '#2a3a63') + ';background:' + (on ? '#2a2410' : '#0b1226') + ';">' + t + '</button>'; }
+  function poser() {
+    document.querySelectorAll('.g45-tk-ban').forEach(function (b) {
+      var r = b.querySelector('.g45-tk-mode'); if (!r) { r = document.createElement('div'); r.className = 'g45-tk-mode'; r.style.cssText = 'display:flex;gap:6px;margin-top:8px;'; b.appendChild(r); }
+      var h = bt(!window._g45TkMulti, '🎫 1 ticket', 0) + bt(!!window._g45TkMulti, '🎫🎫 Plusieurs tickets', 1);
+      if (r._h !== h) { r.innerHTML = h; r._h = h; }
+    });
+  }
+  window.g45TkMode = function (v) { window._g45TkMulti = !!v; try { localStorage.setItem('g45_tk_multi', v ? '1' : '0'); } catch (e) {} poser();
+    try { if (typeof toast === 'function') toast(v ? '🎫🎫 Plusieurs tickets : chaque collage ajoute une ligne' : '🎫 1 ticket'); } catch (e) {} };
+  setInterval(poser, 1500); setTimeout(poser, 2100);
 })();
