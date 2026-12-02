@@ -76624,6 +76624,16 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var u = v && (v.cut || v.thumb); if (!u) return '';
     return '<img src="' + esc(u) + '" alt="" loading="lazy" onerror="this.remove()" style="width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #f5c542;background:#25335c;">';
   }
+  /* 20261203e (capture en cours « Erling Haaland buteur » sans photo : « il me semblait avoir les photos du ou des joueurs ») : pari lu sur un
+     ticket = joueur écrit dans le TYPE, pas dans h.joueur(s) → photos des cartes joueur du Mur dont le nom (ou le nom de famille, 5 lettres
+     et plus) apparaît dans le type. */
+  function photosType(h) {
+    var t = String(h.type || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), out = '';
+    ((typeof state !== 'undefined' && state.u) || []).forEach(function (u) { if (!u || u.type !== 'joueur' || !u.n) return;
+      var n = String(u.n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), fam = n.split(/\s+/).pop();
+      if (t.indexOf(n) >= 0 || (fam.length >= 5 && new RegExp('\\b' + fam.replace(/[^a-z]/g, '') + '\\b').test(t))) out += photoJ(u.n, h); });
+    return out;
+  }
   function carte(h) {
     if (h && h.sb && typeof window._g45SbCarte === 'function') { var _sb = window._g45SbCarte(h); if (_sb != null) return _sb; }   /* 20261110a : ⚖️ surebet = une carte pour les 2 jambes */
     var id = esc(h.id), typ = (typeof g45TypeSansCote === 'function' ? g45TypeSansCote(h.type) : h.type) || '—';
@@ -76643,7 +76653,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       + '<div class="g45ec-mid" style="flex:1 1 230px;min-width:0;">'
       + '<div style="font-size:13px;color:#c9d3ee;">' + (typeof window._g45MethPill === 'function' ? window._g45MethPill(h) : (h.isS ? '🚀 Montante · ' : '')) + (h.isCombi ? '🧩 Combiné · ' : '') + (h.comp ? '🏆 ' + esc(h.comp) + ' · ' : '') + esc(jour(h)) + (h.heure ? ' · ' + esc(h.heure) : '') + lieu + '</div>'
       + '<div style="font-size:17px;font-weight:800;margin:3px 0;word-break:break-word;">' + esc(titre(h)) + '</div>'
-      + '<div style="font-size:14px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;">' + photoJ(j, h) + (j ? '🎯 ' + esc(typ) + ' : <b style="background:rgba(0,0,0,.5);padding:2px 6px;border-radius:6px;">' + esc(j) + '</b>' : '<b style="background:rgba(0,0,0,.5);padding:2px 6px;border-radius:6px;">' + esc(typ) + '</b>')
+      + '<div style="font-size:14px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;">' + (j ? photoJ(j, h) : photosType(h)) + (j ? '🎯 ' + esc(typ) + ' : <b style="background:rgba(0,0,0,.5);padding:2px 6px;border-radius:6px;">' + esc(j) + '</b>' : '<b style="background:rgba(0,0,0,.5);padding:2px 6px;border-radius:6px;">' + esc(typ) + '</b>')
       + (h.isFreebet ? ' <span style="font-size:13px;">🎟 Freebet</span>' : '') + (h.isLay ? ' <span style="font-size:13px;">↩️ Lay</span>' : '') + '</div>'
       + (function () {   /* 20261129h (Antoine : cote estimée + détail sur la carte en cours → maquette « oui ») */
           var e = parseFloat(String(h.ce || '').replace(',', '.')); if (!(e > 1) || !(c > 1)) return '';
