@@ -95495,8 +95495,12 @@ window._g45TicketRemplirCombi = function (o) {
     if (b._k === k) return; b._k = k;
     if (!u) { b.innerHTML = '<span style="font-size:16px;font-weight:800;">🎯 Choisis ta carte…</span>'; return; }
     var P = pal(u);
-    b.innerHTML = '<span style="font-size:22px;">' + emo(u) + '</span><span style="flex:1;min-width:0;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(u.n) + '</span>'
-      + (P.l ? '<span style="font-size:14px;">' + (P.l === 'dom' ? '🏠' : '✈️') + '</span>' : '') + '<span style="font-size:15px;font-weight:900;border-radius:9px;padding:3px 9px;' + COL(P.p) + '">P' + P.p + '</span><span style="font-size:18px;">▾</span>';
+    /* 20261202w (capture « Le match » sur PC : bouton étroit, nom coupé en « M… ») : nom ENTIER sur sa ligne (retour à la ligne permis),
+       sport · lieu · palier · ▾ sur la ligne du dessous */
+    b.style.flexDirection = 'column'; b.style.alignItems = 'stretch'; b.style.gap = '4px';
+    b.innerHTML = '<span style="font-size:17px;font-weight:800;white-space:normal;word-break:break-word;line-height:1.2;">' + esc(u.n) + '</span>'
+      + '<span style="display:flex;align-items:center;gap:8px;"><span style="font-size:18px;">' + emo(u) + '</span>' + (P.l ? '<span style="font-size:14px;">' + (P.l === 'dom' ? '🏠' : '✈️') + '</span>' : '')
+      + '<span style="font-size:15px;font-weight:900;border-radius:9px;padding:3px 9px;' + COL(P.p) + '">P' + P.p + '</span><span style="font-size:18px;margin-left:auto;">▾</span></span>';
   }
   window._g45CcMaj = maj;
   setInterval(function () { try { maj(); } catch (e) {} }, 1000);
