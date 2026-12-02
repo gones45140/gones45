@@ -2482,7 +2482,7 @@ function filteredA(){
   else if(bilanMode==='flash')base=base.filter(function(h){return h.isFlash;});
   var filtered = bilanSport==='ALL'?base:base.filter(function(h){return h.sport===bilanSport;});
   if(bilanMonth!=='ALL') filtered=filtered.filter(function(h){ var k=_hMonthKey(h); return bilanMonth.length===4 ? k.slice(0,4)===bilanMonth : k===bilanMonth; });
-  if(window._bilanBkFilter) filtered=filtered.filter(function(h){return h.b===window._bilanBkFilter;});
+  if(window._bilanBkFilter) filtered=filtered.map(function(h){return (typeof _g45RpPart==='function')?_g45RpPart(h,window._bilanBkFilter):(h.b===window._bilanBkFilter?h:null);}).filter(Boolean);   /* 20261202r : pari réparti → la part de CE book */
    if(window._bilanType&&window._bilanType!=='all') filtered=filtered.filter(function(h){return _normType(h.type)===window._bilanType;});
    if(window._bilanComp&&window._bilanComp!=='all') filtered=filtered.filter(function(h){return ((h.comp||'').trim()||'(sans)')===window._bilanComp;});
   /* PERIODE RAPIDE (01/09, inspire de FlashBooost, retour d'Antoine) : filtre
@@ -3082,12 +3082,12 @@ if(!dOnly || dOnly===_lastDateShown) return ''; _lastDateShown=dOnly; return dOn
   renderAdvancedCharts(paris, state.b);
 
   var bks={};Object.keys(state.b).forEach(function(k){bks[k]={profit:0,n:0,wins:0};});
-  paris.forEach(function(h){
+  paris.forEach(function(h0){ ((typeof _g45RpParts==='function')?_g45RpParts(h0):[h0]).forEach(function(h){   /* 20261202r : pari réparti → chaque book sa part */
     if(!bks[h.b]) bks[h.b]={profit:0,n:0,wins:0};
     bks[h.b].profit+=(h.win?(h.m*h.cote)-h.m:-h.m);
     bks[h.b].n++;
     if(h.win) bks[h.b].wins++;
-  });
+  }); });
   /* ═══ PAR BOOKMAKER — REVU LE 02/09 ═══
      Retour d'Antoine : « le tableau du haut est très utile, ça permet de voir où
      je joue principalement, mais Boursorama les 2 n'ont pas à y être ».
@@ -11319,7 +11319,7 @@ function filteredA(){
   else if(bilanMode==='flash')base=base.filter(function(h){return h.isFlash;});
   var filtered = bilanSport==='ALL'?base:base.filter(function(h){return h.sport===bilanSport;});
   if(bilanMonth!=='ALL') filtered=filtered.filter(function(h){ var k=_hMonthKey(h); return bilanMonth.length===4 ? k.slice(0,4)===bilanMonth : k===bilanMonth; });
-  if(window._bilanBkFilter) filtered=filtered.filter(function(h){return h.b===window._bilanBkFilter;});
+  if(window._bilanBkFilter) filtered=filtered.map(function(h){return (typeof _g45RpPart==='function')?_g45RpPart(h,window._bilanBkFilter):(h.b===window._bilanBkFilter?h:null);}).filter(Boolean);   /* 20261202r : pari réparti → la part de CE book */
    if(window._bilanType&&window._bilanType!=='all') filtered=filtered.filter(function(h){return _normType(h.type)===window._bilanType;});
    if(window._bilanComp&&window._bilanComp!=='all') filtered=filtered.filter(function(h){return ((h.comp||'').trim()||'(sans)')===window._bilanComp;});
   /* PERIODE RAPIDE (01/09, inspire de FlashBooost, retour d'Antoine) : filtre
@@ -11570,12 +11570,12 @@ if(!dOnly || dOnly===_lastDateShown) return ''; _lastDateShown=dOnly; return dOn
   renderAdvancedCharts(paris, state.b);
 
   var bks={};Object.keys(state.b).forEach(function(k){bks[k]={profit:0,n:0,wins:0};});
-  paris.forEach(function(h){
+  paris.forEach(function(h0){ ((typeof _g45RpParts==='function')?_g45RpParts(h0):[h0]).forEach(function(h){   /* 20261202r : pari réparti → chaque book sa part */
     if(!bks[h.b]) bks[h.b]={profit:0,n:0,wins:0};
     bks[h.b].profit+=(h.win?(h.m*h.cote)-h.m:-h.m);
     bks[h.b].n++;
     if(h.win) bks[h.b].wins++;
-  });
+  }); });
   /* ═══ PAR BOOKMAKER — REVU LE 02/09 ═══
      Retour d'Antoine : « le tableau du haut est très utile, ça permet de voir où
      je joue principalement, mais Boursorama les 2 n'ont pas à y être ».
@@ -38964,7 +38964,7 @@ function _bilanBooks(){
   var base=(state.a||[]);
   if(typeof bilanSport!=='undefined' && bilanSport!=='ALL'){ base=base.filter(function(h){return h.sport===bilanSport;}); }
   var set={};
-  base.forEach(function(h){ if(h.b) set[h.b]=1; });
+  base.forEach(function(h){ if(h.b) set[h.b]=1; if(Array.isArray(h.rp)) h.rp.forEach(function(l){ if(l&&l.b) set[l.b]=1; }); });   /* 20261202r : books des tickets répartis */
   return Object.keys(set).sort(function(a,b){ return (bki(a).n||a).localeCompare(bki(b).n||b,'fr'); });
 }
 function renderBilanBookFilter(){
@@ -95461,3 +95461,15 @@ window._g45TicketRemplirCombi = function (o) {
   setInterval(function () { try { maj(); } catch (e) {} }, 1000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', maj); else setTimeout(maj, 0);
 })();
+
+/* ═══ 20261202r — 📊 PARI RÉPARTI DANS LES STATS PAR BOOKMAKER (« oui fais-le » : Betclic +60 €, Winamax +23,75 € au lieu de tout chez
+   Betclic) : _g45RpParts(h) = une part par book (mise, cote moyenne de ses tickets, ½ / remboursé appliqués) ; _g45RpPart(h, bk) = la part
+   d'UN book (filtre « par bookmaker » du Bilan) ; pari ordinaire = lui-même. Utilisés par le tableau « Par bookmaker » (2 copies) et le filtre. ═══ */
+function _g45RpParts(h) {
+  if (!h || !Array.isArray(h.rp) || !h.rp.length) return [h];
+  var G = {}, ord = [];
+  h.rp.forEach(function (l) { if (!l || !l.b) return; var m = +l.m || 0, c = +l.c || 0; if (h.ar === 'hw') c = (c + 1) / 2; else if (h.ar === 'v') c = 1; else if (h.ar === 'hl') m = m / 2;
+    if (!G[l.b]) { G[l.b] = { m: 0, g: 0 }; ord.push(l.b); } G[l.b].m += m; G[l.b].g += m * c; });
+  return ord.map(function (b) { var x = G[b]; return Object.assign({}, h, { b: b, m: Math.round(x.m * 100) / 100, cote: x.m ? x.g / x.m : 0, ar: undefined, rpPart: 1 }); });
+}
+function _g45RpPart(h, bk) { var P = _g45RpParts(h).filter(function (x) { return x && x.b === bk; }); return P[0] || null; }
