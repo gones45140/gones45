@@ -76890,7 +76890,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         /* 20261124a (capture Inter – Atalanta à l'extérieur : « EN DIRECT · 1-2 » lu à l'envers, « le score m'a mis en erreur ») : score écrit
            AVEC les noms (domicile à gauche, comme ESPN) → « Atalanta 1-2 Inter ». */
         + (enCours ? '🔴 EN DIRECT · ' : '🏁 Terminé · ') + (function () { var nm = function (c) { var t = c.team || {}; return esc(t.shortDisplayName || t.abbreviation || t.displayName || ''); }, a1 = nm(ho), b1 = nm(aw); return (a1 ? a1 + ' ' : '') + hs + '-' + as + (b1 ? ' ' + b1 : ''); })() + (clk ? ' · ' + esc(clk) : '')
-        + (pj ? pj : (enCours && v === true ? ' · ✅ gagnant si ça reste comme ça' : (enCours && v === false ? ' · ⏳ pas encore gagnant' : ''))) + '</span>';
+        + (pj ? pj : (enCours && v === true ? ' · ✅ gagnant si ça reste comme ça' : (enCours && v === false ? ' · ❌ perdu si ça reste comme ça' : '')   /* 20261203t (capture Brentford 1-1 Arsenal 90+3 : « perdu si ça reste comme cela ») */)) + '</span>';
       try { (window._g45EcLab = window._g45EcLab || {})[h.id] = z.innerHTML; } catch (e) {}
       /* 20261202e (capture annotée : « fond vert je pensais plus à cela » = TOUTE la carte) : carte entière verte si gagné, rouge si perdu */
       try { (window._g45EcEtat = window._g45EcEtat || {})[h.id] = vG ? 'g' : vP ? 'p' : ''; window._g45EcTeinte(z.closest('.g45ec'), window._g45EcEtat[h.id]); } catch (e) {}
