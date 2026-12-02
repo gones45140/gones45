@@ -95346,7 +95346,11 @@ window._g45TicketRemplirCombi = function (o) {
   function coteForm(z) { try { return z === 'c' ? (typeof getMmCote === 'function' ? getMmCote() : 0) : num(($(z + '-cote') || {}).value); } catch (e) { return 0; } }
   function dessiner(z) {
     var s3 = $('g45st3-' + z); if (!s3) return;
-    var box = $('g45rp-' + z); if (!box) { box = document.createElement('div'); box.id = 'g45rp-' + z; box.style.marginTop = '10px'; var bt = s3.querySelector('button[onclick^="pari("]'); s3.insertBefore(box, bt || null); }
+    var box = $('g45rp-' + z); if (!box) { box = document.createElement('div'); box.id = 'g45rp-' + z; box.style.marginTop = '10px'; }
+    /* 20261202p (capture « Ta mise » : « comment je rajoute Winamax ? ») : le bouton était tout en bas, au-dessus de ✅ Valider → juste SOUS
+       la ligne Mise / Bookmaker (et l'avertissement de palier), là où on le cherche. */
+    var row = s3.querySelector('.lm-row'), apres = row; if (row) { var nx = row.nextElementSibling; if (nx && /^g45pct-/.test(nx.id || '')) apres = nx; }
+    if (apres && box.previousElementSibling !== apres) apres.insertAdjacentElement('afterend', box); else if (!apres && !box.parentNode) { var bt = s3.querySelector('button[onclick^="pari("]'); s3.insertBefore(box, bt || null); }
     var L = R[z], inp = 'padding:8px;border:1px solid #4d84ff;border-radius:9px;background:#0b1226;color:#fff;font-size:15px;font-weight:800;';
     if (!L) { box.innerHTML = '<button type="button" onclick="g45RpOuvrir(\'' + z + '\')" style="width:100%;padding:11px;border-radius:12px;border:1px dashed #4d84ff;background:transparent;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">➕ Répartir sur plusieurs tickets (plusieurs bookmakers ou cotes)</button>'; return; }
     var tot = 0, g = 0; L.forEach(function (l) { tot += +l.m || 0; g += (+l.m || 0) * (+l.c || 0); });
