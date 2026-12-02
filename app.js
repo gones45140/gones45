@@ -61125,6 +61125,10 @@ function _g45BandTuile(ev, monNom, estMoi) {
     var moi = _g45BandMeme(n, monNom) ||
               _g45BandMeme((c.team && c.team.displayName) || '', monNom);
     var lg = (c.team && (c.team.logo || (c.team.logos && c.team.logos[0] && c.team.logos[0].href))) || '';   /* 20261203j : logo du club */
+    /* 20261203m (capture Top 14 : Perpignan = drapeau USA, Vannes = drapeau du Vanuatu) : logos LNR déjà utilisés au classement
+       (_g45T14Logos, chargés par _g45BandJournee rugby) ; un drapeau de pays (…/countries/…) n'est jamais un logo de club → rien. */
+    try { var sl = window._g45T14LG && typeof _g45T14Slug === 'function' ? _g45T14Slug(n) || _g45T14Slug((c.team && c.team.displayName) || '') : '';
+      if (sl && window._g45T14LG[sl]) lg = window._g45T14LG[sl]; else if (/\/countries\//.test(lg) && window._g45T14LG) lg = ''; } catch (e) {}
     return '<span class="g45-mt-li' + (perd ? ' perd' : '') + (moi ? ' moi' : '') + '">'
       + (lg ? '<img class="g45-mt-lg" src="' + lg + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<i class="g45-mt-lg"></i>')
       + '<span>' + n + '</span>' + (sc !== '' ? '<b>' + sc + '</b>' : '') + '</span>';
@@ -95912,6 +95916,7 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     var QUOTIDIEN = /^(basketball\/nba|hockey\/nhl|baseball\/mlb)$/;
     var j0 = _g45BandJournee;
     _g45BandJournee = window._g45BandJournee = async function (chemin) {
+      if (chemin === 'rugby/270559' && !window._g45T14LG && typeof _g45T14Logos === 'function') { try { window._g45T14LG = (await _g45T14Logos()) || {}; } catch (e) {} }   /* 20261203m */
       if (!QUOTIDIEN.test(chemin || '')) return j0.apply(this, arguments);
       var a = _g45BandJour(new Date(Date.now() - 86400000)), b = _g45BandJour(new Date(Date.now() + 86400000));
       var evs = await _g45BandScores(chemin, a + '-' + b), vus = {}, now = Date.now(), out = [];
@@ -95950,4 +95955,17 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
       return r;
     };
   } catch (e) {}
+})();
+
+/* ═══ 20261203m — 🏉 LOGOS TOP 14 DU BANDEAU AUSSI EN « Mes équipes » : cache LNR g45t14lg1 (7 jours, rempli par _g45T14Logos) lu tout de
+   suite ; sinon, si le Mur a une carte 🏉, chargé une fois puis le bandeau est redessiné. ═══ */
+(function () {
+  try { var c = JSON.parse(localStorage.getItem('g45t14lg1') || 'null'); if (c && c.d) window._g45T14LG = c.d; } catch (e) {}
+  setTimeout(function () {
+    try {
+      if (window._g45T14LG || typeof _g45T14Logos !== 'function') return;
+      if (!(state.u || []).some(function (u) { return u && /🏉/.test(u.sport || ''); })) return;
+      _g45T14Logos().then(function (d) { window._g45T14LG = d || {}; try { g45BandeauMaj(); } catch (e) {} }).catch(function () {});
+    } catch (e) {}
+  }, 6000);
 })();
