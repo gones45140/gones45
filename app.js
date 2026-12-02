@@ -76730,7 +76730,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var pj = '';
       try {
         var jn = joueurs(h), ty = String(h.type || '').toLowerCase();
-        if (jn && jn.indexOf(',') < 0 && (meta.sp === 'hockey' || meta.sp === 'basketball')) {
+        if (jn && jn.indexOf(',') < 0 && !/\s(ou|et)\s/.test(jn) && (meta.sp === 'hockey' || meta.sp === 'basketball')) {   /* 20261202b : « A ou B » → bloc 2 joueurs plus bas */
           var su = await sumJ(meta.sp, meta.lg, meta.eid), nn = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); };
           var cib = nn(jn), St = null;
           (((su && su.boxscore) || {}).players || []).forEach(function (eq) { (eq.statistics || []).forEach(function (cat) { (cat.athletes || []).forEach(function (a) {
@@ -76766,6 +76766,30 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
           }
         }
       } catch (e) {}
+      /* 20261202b (capture Dallas – Seattle, pari « Buteur : Wyatt Johnston ou Mikko Rantanen » sans rien après le match) : pari à 2 joueurs
+         (« A ou B » = au moins un, « A et B » = tous) NHL buteur / passeur / pointeur, NBA points… → même fiche ESPN, joueur par joueur. */
+      try {
+        var jm = joueurs(h), tyM = String(h.type || '').toLowerCase();
+        if (!pj && jm && /\s(ou|et)\s/.test(jm) && meta.sp === 'hockey') {
+          var LJ = jm.split(/\s+(?:ou|et)\s+/).map(function (x) { return x.trim(); }).filter(Boolean), tous = /\set\s/.test(jm);
+          var suM = await sumJ(meta.sp, meta.lg, meta.eid), nM = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); };
+          var stDe = function (nom) { var r = null, cib = nM(nom), t = String(nom).trim().split(/\s+/), fam = nM(t.slice(1).join(' ')), ini = nM(t[0]).charAt(0);
+            (((suM && suM.boxscore) || {}).players || []).forEach(function (eq) { (eq.statistics || []).forEach(function (cat) { (cat.athletes || []).forEach(function (a) {
+              if (r) return; var dn = (a.athlete || {}).displayName || '', u = String(dn).trim().split(/\s+/);
+              if (nM(dn) === cib || (fam && nM(u.slice(1).join(' ')) === fam && nM(u[0]).charAt(0) === ini)) { r = {}; (cat.labels || []).forEach(function (l, i) { r[l] = parseFloat((a.stats || [])[i]) || 0; }); } }); }); }); return r; };
+          var kM = /pointeur|point/.test(tyM) ? 'P' : /passe/.test(tyM) ? 'A' : /buteur|but/.test(tyM) ? 'G' : '';
+          if (kM) {
+            var vals = LJ.map(function (n) { var r = stDe(n); return r ? (kM === 'P' ? (r.G || 0) + (r.A || 0) : (r[kM] || 0)) : null; });
+            if (vals.some(function (x) { return x != null; })) {
+              var okM = tous ? vals.every(function (x) { return x >= 1; }) : vals.some(function (x) { return x >= 1; });
+              pj = ' · 🎯 ' + LJ.map(function (n, i) { return esc(String(n).split(' ').slice(-1)[0]) + ' ' + (vals[i] == null ? '—' : vals[i]); }).join(' / ')
+                + (okM ? ' ✅' + (st.state === 'post' ? ' gagné' : '') : (st.state === 'post' ? ' ❌ perdu' : ' ⏳'));
+            }
+          }
+        }
+      } catch (e) {}
+      /* 20261202b : match TERMINÉ → le verdict du pari d'équipe (avant : seulement « gagnant si ça reste comme ça » pendant le match) */
+      if (!pj && !enCours && v === true) pj = ' · ✅ gagné'; else if (!pj && !enCours && v === false) pj = ' · ❌ perdu';
       z.innerHTML = '<span style="display:inline-block;margin-top:6px;font-size:13px;font-weight:800;background:' + (enCours ? 'rgba(255,69,69,.18)' : 'rgba(255,255,255,.08)') + ';border:1px solid ' + col + ';border-radius:6px;padding:2px 8px;">'
         /* 20261124a (capture Inter – Atalanta à l'extérieur : « EN DIRECT · 1-2 » lu à l'envers, « le score m'a mis en erreur ») : score écrit
            AVEC les noms (domicile à gauche, comme ESPN) → « Atalanta 1-2 Inter ». */

@@ -633,6 +633,25 @@ serveur.listen(0, async () => {
         try { localStorage.setItem('g45suivtend1', JSON.stringify(_g45TrSuivLire().filter(x => x.id !== 'x1'))); } catch (e) {}
       } catch (e) { o.trHockey = 'erreur : ' + e.message; }
       /* 20261013u — paris En cours en cartes */
+      /* 20261202b — carte en cours : match TERMINÉ → ✅ gagné / ❌ perdu (équipe, et pari à 2 joueurs « A ou B buteur ») */
+      try {
+        const f0 = window.fetch, h0 = state.h, d = new Date(Date.now() - 5 * 3600000), ds = d.toISOString().slice(0, 10), hr = String(d.getHours()).padStart(2, '0') + ':00';
+        const J = (o) => Promise.resolve(new Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+        localStorage.setItem(_G45_META_CLE + 'fin1', JSON.stringify({ hn: 'Edmonton Oilers', eid: '777', sp: 'hockey', lg: 'nhl', moiDom: true }));
+        localStorage.setItem(_G45_META_CLE + 'fin2', JSON.stringify({ hn: 'Seattle Kraken', eid: '778', sp: 'hockey', lg: 'nhl', moiDom: false }));
+        const ev = (id, hn, an, hs, as) => ({ id, competitions: [{ status: { type: { state: 'post' } }, competitors: [{ homeAway: 'home', score: String(hs), team: { shortDisplayName: hn } }, { homeAway: 'away', score: String(as), team: { shortDisplayName: an } }] }] });
+        window.fetch = function (u) { u = String(u);
+          if (/hockey\/nhl\/scoreboard/.test(u)) return J({ events: [ev('777', 'Oilers', 'Sabres', 4, 2), ev('778', 'Kraken', 'Stars', 3, 1)] });
+          if (/hockey\/nhl\/summary\?event=778/.test(u)) return J({ boxscore: { players: [{ statistics: [{ labels: ['G', 'A'], athletes: [{ athlete: { displayName: 'Wyatt Johnston' }, stats: ['0', '1'] }, { athlete: { displayName: 'Mikko Rantanen' }, stats: ['0', '0'] }] }] }] } });
+          return f0.apply(this, arguments); };
+        state.h = [{ id: 'fin1', n: 'Edmonton Oilers', target: 'Edmonton Oilers vs Sabres', type: 'Vainqueur', sport: '🏒', date: ds, heure: hr, domicile: 'dom' },
+                   { id: 'fin2', n: 'Wyatt Johnston', target: 'Dallas Stars vs Seattle Kraken', type: 'Buteur', joueurs: [{ nom: 'Wyatt Johnston' }, { nom: 'Mikko Rantanen' }], jmode: 'ou', sport: '🏒', date: ds, heure: hr, domicile: 'ext' }];
+        const box = document.createElement('div'); box.innerHTML = '<div data-g45ecl="fin1"></div><div data-g45ecl="fin2"></div>'; document.body.appendChild(box);
+        await window._g45EcDirect();
+        const A = box.children[0].textContent, B = box.children[1].textContent;
+        box.remove(); window.fetch = f0; state.h = h0; localStorage.removeItem(_G45_META_CLE + 'fin1'); localStorage.removeItem(_G45_META_CLE + 'fin2');
+        o.ecFin = (/Terminé/.test(A) && /✅ gagné/.test(A) && /Johnston 0 \/ Rantanen 0/.test(B) && /❌ perdu/.test(B)) || (A + ' | ' + B);
+      } catch (e) { o.ecFin = 'erreur : ' + e.message; }
       /* 20261201o — pari en cours sport individuel : photo Wikipédia (cache) + « Les autres » */
       try {
         const K = 'g45wkp1_' + _g45SgNorm('Leon Marchand'); localStorage.setItem(K, JSON.stringify({ u: 'https://upload.wikimedia.org/x/lm.jpg', t: Date.now() }));
@@ -3559,6 +3578,7 @@ serveur.listen(0, async () => {
     ok('🏆 Meilleure série + 📍 en ce moment sur la carte', r.serSq === true, r.serSq);
     ok('Classement US par conférence / division', r.clsDiv === true, r.clsDiv);
     ok('Pari en cours sport individuel : photo + Les autres', r.ecInd === true, r.ecInd);
+    ok('Pari en cours terminé : gagné / perdu (équipe + 2 joueurs)', r.ecFin === true, r.ecFin);
     ok('Joueurs PC : colonnes archives + Mes joueurs', r.ldPc === true, r.ldPc);
     ok('📊 Classement : ligue / conférence / division', r.stdDiv === true, r.stdDiv);
     ok('Fiche : filtre Lieu + Types en entier colorés', r.lieuF === true, r.lieuF);
