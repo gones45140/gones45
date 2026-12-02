@@ -3846,6 +3846,10 @@ function renderArchive(){
     
     var daysHtml=Object.keys(md.days).sort().reverse().map(function(dk){
       var dayParis=md.days[dk];
+      /* 20261203g (Antoine, capture Mercredi 2 : « le en cours devrait être en haut ? » → « oui, selon l'heure des matchs ») : dans un jour,
+         les ⏳ en cours d'abord, puis les terminés ; dans chaque groupe, par heure du match (sans heure → à la fin). Tri stable. */
+      try{ var _hm=function(x){ var m=/^(\d{1,2})[:h](\d{2})/.exec(String(x.heure||'')); return m?(+m[1])*60+(+m[2]):9999; };
+        dayParis=dayParis.map(function(x,i){return {x:x,i:i};}).sort(function(A,B){ var pa=A.x.isPending?0:1, pb=B.x.isPending?0:1; if(pa!==pb) return pa-pb; var d=_hm(A.x)-_hm(B.x); return d||(A.i-B.i); }).map(function(o){return o.x;}); }catch(e){}
       // Appliquer le filtre résultat
       var filteredDayParis = _archFilter==='w' ? dayParis.filter(function(h){return !h.isPending&&h.win;})
         : _archFilter==='l' ? dayParis.filter(function(h){return !h.isPending&&!h.win;})
@@ -12323,6 +12327,10 @@ function renderArchive(){
     
     var daysHtml=Object.keys(md.days).sort().reverse().map(function(dk){
       var dayParis=md.days[dk];
+      /* 20261203g (Antoine, capture Mercredi 2 : « le en cours devrait être en haut ? » → « oui, selon l'heure des matchs ») : dans un jour,
+         les ⏳ en cours d'abord, puis les terminés ; dans chaque groupe, par heure du match (sans heure → à la fin). Tri stable. */
+      try{ var _hm=function(x){ var m=/^(\d{1,2})[:h](\d{2})/.exec(String(x.heure||'')); return m?(+m[1])*60+(+m[2]):9999; };
+        dayParis=dayParis.map(function(x,i){return {x:x,i:i};}).sort(function(A,B){ var pa=A.x.isPending?0:1, pb=B.x.isPending?0:1; if(pa!==pb) return pa-pb; var d=_hm(A.x)-_hm(B.x); return d||(A.i-B.i); }).map(function(o){return o.x;}); }catch(e){}
       // Appliquer le filtre résultat
       var filteredDayParis = _archFilter==='w' ? dayParis.filter(function(h){return !h.isPending&&h.win;})
         : _archFilter==='l' ? dayParis.filter(function(h){return !h.isPending&&!h.win;})
