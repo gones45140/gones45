@@ -61103,7 +61103,7 @@ function _g45BandTuile(ev, monNom, estMoi) {
 
   var etat = live
     ? '<span class="g45-mt-st live"><span class="g45-mt-pt"></span>' + (_g45BandEtatFr(ev, st.shortDetail) || 'En direct') + '</span>'
-    : (fin ? '<span class="g45-mt-st">Terminé</span>'
+    : (fin ? '<span class="g45-mt-st fin">Terminé</span>'
            : '<span class="g45-mt-st soon">' + _g45BandQuand(ev.date) + '</span>');
 
   /* DOMICILE EN PREMIER (corrige le 04/09). J'avais repris la convention des
@@ -61124,8 +61124,10 @@ function _g45BandTuile(ev, monNom, estMoi) {
                parseFloat(sc) < parseFloat(autre.score);
     var moi = _g45BandMeme(n, monNom) ||
               _g45BandMeme((c.team && c.team.displayName) || '', monNom);
+    var lg = (c.team && (c.team.logo || (c.team.logos && c.team.logos[0] && c.team.logos[0].href))) || '';   /* 20261203j : logo du club */
     return '<span class="g45-mt-li' + (perd ? ' perd' : '') + (moi ? ' moi' : '') + '">'
-      + '<span>' + n + '</span><b>' + sc + '</b></span>';
+      + (lg ? '<img class="g45-mt-lg" src="' + lg + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<i class="g45-mt-lg"></i>')
+      + '<span>' + n + '</span>' + (sc !== '' ? '<b>' + sc + '</b>' : '') + '</span>';
   };
 
   /* Sans equipe suivie dans le match, la tuile n'ouvre aucune fiche : elle est la
@@ -61216,7 +61218,9 @@ function _g45BandNomChampionnat(ch) {
 
 function _g45BandSelecteur() {
   var src = _g45BandSource();
-  var opts = '<option value="moi"' + (src === 'moi' ? ' selected' : '') + '>Mes équipes</option>'
+  var opts = '<option value="moi"' + (src === 'moi' ? ' selected' : '') + '>⭐ Mes équipes</option>'
+    + '<option value="serie"' + (src === 'serie' ? ' selected' : '') + '>🃏 Mes cartes en série</option>'   /* 20261203j */
+    + '<option value="paris"' + (src === 'paris' ? ' selected' : '') + '>🎫 Mes paris en cours</option>'
     + _g45BandChampionnats().map(function (c) {
         return '<option value="' + c.ch + '"' + (src === c.ch ? ' selected' : '') + '>' + c.nom + '</option>';
       }).join('');
@@ -61235,6 +61239,8 @@ async function g45BandeauMaj() {
 
   if (src === 'moi') {
     trouves = await _g45BandMesEquipes();
+  } else if (src === 'serie' || src === 'paris') {   /* 20261203j */
+    trouves = await _g45BandMesEquipes(src === 'serie' ? _g45BandListeSerie() : _g45BandListeParis());
   } else {
     trouves = await _g45BandJournee(src);
   }
@@ -61337,9 +61343,9 @@ function _g45BandTrier(l) {
 /* ─── MODE « MES EQUIPES » ────────────────────────────────────────────────
    Uniquement les equipes suivies, tous championnats confondus, sans doublon.
    Fenetre : hier, aujourd'hui, demain. */
-async function _g45BandMesEquipes() {
+async function _g45BandMesEquipes(liste) {   /* 20261203j : liste = cartes « en série » ou équipes des paris en cours (sinon tout le Mur) */
   var us = [];
-  try { us = (state.u || []).filter(function (u) { return u && u.n; }); } catch (e) { return []; }
+  try { us = (liste || state.u || []).filter(function (u) { return u && u.n; }); } catch (e) { return []; }
   if (!us.length) return [];
 
   var parChemin = {};
@@ -95788,5 +95794,60 @@ function _g45RpPart(h, bk) { var P = _g45RpParts(h).filter(function (x) { return
       var sp = function (id) { var r = sp0.apply(this, arguments); try { marquer(id); } catch (e) {} return r; };
       sp._g45on = true; window.showPariSub = sp; try { showPariSub = sp; } catch (e) {}
     }
+  } catch (e) {}
+})();
+
+/* ═══ 20261203j — 📰 BANDEAU DES SCORES PLUS LISIBLE + 2 FILTRES (capture d'Antoine : « les bandeaux on pourrait faire mieux ? » → maquette
+   band.png « oui » ; « et rajouter un filtre mes cartes ? » → « les deux ») :
+   - chaque match dans sa carte (cadre arrondi, or si c'est ton équipe), état en étiquette (Terminé gris, 🔴 direct rouge, heure bleue),
+     logo ESPN du club (c.team.logo), noms 15 px blancs, score dans une case foncée, perdant grisé, sélecteur en gros bouton ;
+   - 🃏 Mes cartes en série = cartes du Mur avec une montante en cours (pari isS en cours, ou un palier ≥ 2 dans u.lc / u.l) ;
+   - 🎫 Mes paris en cours = équipes des paris de state.h (carte + adversaire), cherchées dans le sport / championnat de la carte. ═══ */
+function _g45BandListeSerie() {
+  try {
+    var enCours = {}; (state.h || []).forEach(function (h) { if (h && h.isS && h.n) enCours[h.n] = 1; });
+    return (state.u || []).filter(function (u) {
+      if (!u || !u.n) return false;
+      if (enCours[u.n]) return true;
+      if ((parseInt(u.l, 10) || 1) > 1) return true;
+      return Object.keys(u.lc || {}).some(function (k) { return (parseInt(u.lc[k], 10) || 1) > 1; });
+    });
+  } catch (e) { return []; }
+}
+function _g45BandListeParis() {
+  var out = [], vus = {};
+  try {
+    (state.h || []).forEach(function (h) {
+      if (!h) return;
+      var u = (state.u || []).filter(function (x) { return x && x.n === h.n; })[0] || { n: h.n, sport: h.sport };
+      [h.n, h.equipe, h.target, h.adversaire].forEach(function (nm) {
+        nm = String(nm || '').trim(); if (!nm || nm === '-' || vus[nm]) return; vus[nm] = 1;
+        out.push(Object.assign({}, u, { n: nm, sport: u.sport || h.sport }));
+      });
+    });
+  } catch (e) {}
+  return out;
+}
+window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45BandListeParis;
+(function () {
+  try {
+    var st = document.createElement('style'); st.id = 'g45-band-v2';
+    st.textContent = '.g45-band{padding:6px 0!important;background:rgba(6,10,20,.95)!important;border-bottom:2px solid #24304d!important}'
+      + '.g45-band-src-wrap{padding:0 8px!important;border-right:2px solid #24304d!important}'
+      + '.g45-band-src{font-size:15px!important;font-weight:800!important;color:#fff!important;background:#16213f!important;border:2px solid #4d84ff!important;border-radius:10px!important;padding:8px 6px!important;min-width:0!important;max-width:190px!important}'
+      + '.g45-band-track{gap:8px;padding:0 8px}'
+      + '.g45-mt{flex-direction:column!important;align-items:stretch!important;gap:4px!important;padding:6px 10px!important;min-width:168px;background:#111a30!important;border:2px solid #2a3656!important;border-radius:12px!important}'
+      + '.g45-mt-moi{border-color:#f5c542!important;background:rgba(42,36,16,.95)!important}'
+      + '.g45-mt-st{align-self:flex-start;font-size:13px!important;font-weight:800!important;color:#fff!important;border-radius:7px;padding:2px 8px;background:#1d4ed8}'
+      + '.g45-mt-st.fin{background:#3a4560}.g45-mt-st.live{background:#b91c1c}'
+      + '.g45-mt-pt{background:#fff!important}'
+      + '.g45-mt-eq{font-size:15px!important;gap:4px!important}'
+      + '.g45-mt-li{gap:7px!important;font-weight:800}'
+      + '.g45-mt-li>span{flex:1;width:auto!important;max-width:120px;color:#fff!important}'
+      + '.g45-mt-li.moi>span{color:#f5c542!important}'
+      + '.g45-mt-li>b{min-width:24px;text-align:center;background:#060a14;border-radius:6px;padding:1px 5px;font-size:16px;color:#fff}'
+      + '.g45-mt-li.perd>span,.g45-mt-li.perd>b{color:#8f9bb5!important}'
+      + '.g45-mt-lg{width:22px;height:22px;object-fit:contain;flex:none;display:inline-block}';
+    (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
