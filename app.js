@@ -86775,6 +86775,16 @@ window._g45TrTestVoit = function () { try { return (typeof _g45SanteActive === '
     window._g45AboTraiter(); maj();
   };
   window.g45AboPause = function (id) { init(); var a = state.abo.filter(function (x) { return x.id === id; })[0]; if (!a) return; a.on = !a.on; if (a.on) a.cree = ymd(new Date()) > a.cree ? ymd(new Date()) : a.cree; maj(); };
+  /* 20261202f (capture historique « 💳 Claude −21,60 € » du 02/12 : « ah mince, j'ai pas mis la pause à Claude » → maquette « ↩️ Annuler » → « oui ») :
+     annuler UN prélèvement déjà passé = l'argent revient sur le compte, la ligne reste barrée « annulé » (h.x = date), et ce mois n'est jamais
+     reprélevé (la ligne garde son id abo|AAAA-MM, que debiter() voit). Synchro : l'autre appareil rend aussi l'argent (fusion plus bas). */
+  window.g45AboAnnul = function (id) {
+    init(); var h = state.aboH.filter(function (x) { return x.id === id; })[0]; if (!h || h.x) return;
+    if (!confirm('Annuler le prélèvement ' + h.n + ' du ' + String(h.d).split('-').reverse().join('/') + ' ? ' + fr(h.m) + ' € reviennent sur ' + nomBk(h.b) + '.')) return;
+    state.b[h.b] = ((parseFloat(state.b[h.b]) || 0) + (+h.m || 0)).toFixed(2); h.x = Date.now();
+    try { save(); } catch (e) {} try { if (typeof _g45PushBetsGithub === 'function') _g45PushBetsGithub(true); } catch (e) {}
+    try { maj(); } catch (e) {} try { if (typeof render === 'function') render(); } catch (e) {} try { window._g45MvtRender && window._g45MvtRender(); } catch (e) {}
+  };
   window.g45AboSuppr = function (id) {
     init(); var a = state.abo.filter(function (x) { return x.id === id; })[0]; if (!a || !confirm('Supprimer l\'abonnement ' + a.n + ' ? (l\'historique des prélèvements reste)')) return;
     state.abo = state.abo.filter(function (x) { return x.id !== id; }); state.aboOff = state.aboOff || {}; state.aboOff[id] = Date.now(); maj();
@@ -86790,8 +86800,10 @@ window._g45TrTestVoit = function () { try { return (typeof _g45SanteActive === '
         state.abo = state.abo.filter(function (a) { return !off[a.id]; });
         (rem.abo || []).forEach(function (a) { if (a && a.id && !off[a.id] && !state.abo.some(function (x) { return x.id === a.id; })) state.abo.push(JSON.parse(JSON.stringify(a))); });
         (rem.aboH || []).forEach(function (h) {
-          if (!h || !h.id || state.aboH.some(function (x) { return x.id === h.id; })) return;
-          state.b[h.b] = ((parseFloat(state.b[h.b]) || 0) - (+h.m || 0)).toFixed(2);
+          if (!h || !h.id) return;
+          var loc = state.aboH.filter(function (x) { return x.id === h.id; })[0];
+          if (loc) { if (h.x && !loc.x) { loc.x = h.x; state.b[loc.b] = ((parseFloat(state.b[loc.b]) || 0) + (+loc.m || 0)).toFixed(2); n++; } return; }   /* 20261202f : annulé sur l'autre appareil → rendu ici */
+          if (!h.x) state.b[h.b] = ((parseFloat(state.b[h.b]) || 0) - (+h.m || 0)).toFixed(2);   /* 20261202f : déjà annulé là-bas → ni débit ni remboursement */
           state.aboH.push(JSON.parse(JSON.stringify(h))); n++;
         });
         state.aboH.sort(function (x, y) { return x.d < y.d ? 1 : (x.d > y.d ? -1 : 0); });
@@ -86875,7 +86887,7 @@ window._g45TrTestVoit = function () { try { return (typeof _g45SanteActive === '
       /* 20261127c : virement entre deux comptes = 2 lignes (vr commun) → UNE ligne « 🔁 Virement A → B », la ligne de départ (v < 0) seule */
       if (m.vr) { if (m.v < 0) L.push({ id: m.vr, vr: 1, t: 'vir', d: m.d, k: m.k, v: m.v, txt: '🔁 Virement', sous: ico(m.k) + ' ' + nomBk(m.k) + ' → ' + ico(m.k2) + ' ' + nomBk(m.k2) + ' · ' + fr(-m.v) + ' €' }); return; }
       L.push({ id: m.id, t: m.v > 0 ? 'dep' : 'ret', d: m.d, k: m.k, v: m.v, txt: (m.v > 0 ? '⬆️ Dépôt' : '⬇️ Retrait'), sous: ico(m.k) + ' ' + nomBk(m.k) + ' · solde ' + fr(m.av) + ' → ' + fr(m.ap) + ' €' }); });
-    ((window.state && state.aboH) || []).forEach(function (h) { L.push({ t: 'abo', d: h.d, k: h.b, v: -h.m, txt: '💳 ' + h.n, sous: ico(h.b) + ' ' + nomBk(h.b) }); });
+    ((window.state && state.aboH) || []).forEach(function (h) { L.push({ t: 'abo', aid: h.id, ann: !!h.x, m0: +h.m || 0, d: h.d, k: h.b, v: h.x ? 0 : -h.m, txt: '💳 ' + h.n + (h.x ? ' · ↩️ annulé' : ''), sous: ico(h.b) + ' ' + nomBk(h.b) }); });   /* 20261202f : annulé = 0 dans les totaux */
     L.sort(function (a, b) { return a.d < b.d ? 1 : (a.d > b.d ? -1 : 0); });
     return L;
   };
@@ -86910,7 +86922,8 @@ window._g45TrTestVoit = function () { try { return (typeof _g45SanteActive === '
           return '<div style="display:flex;align-items:center;gap:10px;font-size:14px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.08);">'
             + '<span style="color:#c9d3ee;min-width:86px;">' + x.d.split('-').reverse().join('/') + '</span>'
             + '<span style="flex:1;min-width:0;">' + esc(x.txt) + '<span style="display:block;font-size:13px;color:#c9d3ee;">' + esc(x.sous) + '</span></span>'
-            + '<b style="font-size:15px;color:' + (x.v > 0 ? '#1ed760' : '#ff8a8a') + ';">' + (x.v > 0 ? '+' : '−') + fr(x.v) + ' €</b>'
+            + (x.ann ? '<b style="font-size:15px;color:#c9d3ee;text-decoration:line-through;">−' + fr(x.m0) + ' €</b>' : '<b style="font-size:15px;color:' + (x.v > 0 ? '#1ed760' : '#ff8a8a') + ';">' + (x.v > 0 ? '+' : '−') + fr(x.v) + ' €</b>')
+            + (x.t === 'abo' && !x.ann && x.aid ? '<button onclick="g45AboAnnul(\'' + esc(x.aid) + '\')" title="Annuler ce prélèvement (l\'argent revient sur le compte)" style="background:transparent;border:1px solid #f5c542;color:#fff;border-radius:8px;padding:5px 9px;font-size:14px;font-weight:800;cursor:pointer;">↩️ Annuler</button>' : '')   /* 20261202f */
             + (x.id && x.t !== 'abo' ? '<button onclick="g45MvtSuppr(\'' + esc(x.id) + '\',' + (x.vr ? 1 : 0) + ')" title="Effacer la ligne" style="background:transparent;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:4px 8px;font-size:15px;cursor:pointer;">🗑</button>' : '') + '</div>';
         }).join('') : '');
           }).join('');

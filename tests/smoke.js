@@ -1571,6 +1571,13 @@ serveur.listen(0, async () => {
         const rem = { h: [], a: [], abo: state.abo, aboH: [{ id: 'abT|2027-01', a: 'abT', n: 'Windscribe', m: 3, b: 'test banque', d: '2027-01-27' }] };
         _g45BetsFusion(rem); const b3 = state.b['test banque'], nh = state.aboH.length;
         _g45BetsFusion(rem); const b4 = state.b['test banque'];
+        /* 20261202f : ↩️ Annuler un prélèvement → argent rendu, ligne « annulé », mois jamais reprélevé ; annulation reçue d'un autre appareil */
+        const cf0 = window.confirm; window.confirm = () => true;
+        g45AboAnnul('abT|2026-11'); g45AboAnnul('abT|2026-11'); const b5 = state.b['test banque'], n5 = _g45AboTraiter('2026-12-28'), b6 = state.b['test banque'];
+        const L5 = window._g45MvtLignes().filter(x => x.aid === 'abT|2026-11')[0];
+        _g45BetsFusion({ h: [], a: [], abo: state.abo, aboH: [{ id: 'abT|2026-12', a: 'abT', n: 'Windscribe', m: 3, b: 'test banque', d: '2026-12-27', x: 1 }] }); const b7 = state.b['test banque'];
+        window.confirm = cf0;
+        o.aboAnn = (b5 === '91.00' && n5 === 0 && b6 === '91.00' && L5 && L5.ann && L5.v === 0 && /annulé/.test(L5.txt) && b7 === '94.00') || JSON.stringify({ b5, n5, b6, L5, b7 });
         state.b = JSON.parse(sb); state.abo = sa; state.aboH = sh; window._g45PushBetsGithub = p0;
         o.abo = (n1 === 1 && n2 === 0 && b1 === '97.00' && n3 === 2 && b2 === '91.00' && b3 === '88.00' && b4 === '88.00' && nh === 4) || JSON.stringify({ n1, n2, b1, n3, b2, b3, b4, nh });
       } catch (e) { o.abo = 'erreur : ' + e.message; }
@@ -3578,6 +3585,7 @@ serveur.listen(0, async () => {
     ok('✏️ Modifier : P2 de la carte + cases remplies en vert', r.ufP2 === true, r.ufP2);
     ok('🏆 Meilleure série + 📍 en ce moment sur la carte', r.serSq === true, r.serSq);
     ok('Classement US par conférence / division', r.clsDiv === true, r.clsDiv);
+    ok('💳 Abonnement : ↩️ Annuler un prélèvement', r.aboAnn === true, r.aboAnn);
     ok('Pari en cours sport individuel : photo + Les autres', r.ecInd === true, r.ecInd);
     ok('Pari en cours terminé : gagné / perdu (équipe + 2 joueurs)', r.ecFin === true, r.ecFin);
     ok('Joueurs PC : colonnes archives + Mes joueurs', r.ldPc === true, r.ldPc);
