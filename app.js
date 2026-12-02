@@ -76591,7 +76591,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var book = (typeof bbadge === 'function') ? bbadge(h.b) : esc(h.b || '');
     var bt = function (cls, st, onclick, txt, tit) { return '<button ' + (cls ? 'class="' + cls + '" ' : '') + 'data-id="' + id + '" onclick="' + onclick + '" title="' + tit + '" style="flex:1;min-width:0;cursor:pointer;border-radius:8px;padding:8px 6px;font-size:14px;font-weight:800;color:#fff;' + st + '">' + txt + '</button>'; };
     return '<tr data-g45ec="1"><td colspan="5" style="padding:0 0 10px;border:none;">'
-      + '<div class="g45ec" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:rgba(11,16,29,.9);border:1px solid #2a3350;border-left:4px solid #f5c542;border-radius:12px;padding:12px 14px;color:#fff;text-align:left;">'
+      + '<div class="g45ec" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;' + (function () { var e = window._g45EcEtat && window._g45EcEtat[h.id]; return e === 'g' ? 'background:rgba(20,83,45,.92);border:1px solid #1ed760;border-left:4px solid #1ed760;' : e === 'p' ? 'background:rgba(107,20,20,.92);border:1px solid #ff5a5a;border-left:4px solid #ff5a5a;' : 'background:rgba(11,16,29,.9);border:1px solid #2a3350;border-left:4px solid #f5c542;'; })() + 'border-radius:12px;padding:12px 14px;color:#fff;text-align:left;">'
       /* 20261106y (« logo / photo ou pas » → maquette ec.png « OUI ») : bookmaker en grand à gauche (le rond du sport part), logos VS heure au milieu, photo du joueur */
       + '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:96px;flex:none;"><div style="transform:scale(1.45);transform-origin:center;">' + book + '</div></div>'
       + '<div class="g45ec-mid" style="flex:1 1 230px;min-width:0;">'
@@ -76705,7 +76705,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       if (!h || h.isCombi) continue;
       var t0 = debut(h); if (!t0 || Date.now() < t0 - 5 * 60000 || Date.now() > t0 + 36 * 3600000) continue;   /* 20261201p (capture Oilers – Sabres 02:00 vue à 07:28 : « pourquoi ça me dit pas gagné ou perdu ») : la carte n'interrogeait ESPN que 3 h 30 après le début → match fini mais pari pas encore réglé = plus rien. Fenêtre 36 h : « 🏁 Terminé · ✅ gagné / ❌ perdu » reste affiché jusqu'au réglage. */
       var spH = ''; try { spH = String((typeof _g45ParisSport === 'function' && _g45ParisSport(h)) || h.sport || ''); } catch (e) {}
-      if (/🎾/.test(spH)) { try { var tzH = await tnLive(h); if (tzH) { z.innerHTML = tzH; (window._g45EcLab = window._g45EcLab || {})[h.id] = tzH; } } catch (e) {} continue; }   /* 20261123q */
+      if (/🎾/.test(spH)) { try { var tzH = await tnLive(h); if (tzH) { z.innerHTML = tzH; (window._g45EcLab = window._g45EcLab || {})[h.id] = tzH; var eT = /#14532d/.test(tzH) ? 'g' : /#6b1414/.test(tzH) ? 'p' : ''; (window._g45EcEtat = window._g45EcEtat || {})[h.id] = eT; window._g45EcTeinte(z.closest('.g45ec'), eT); } } catch (e) {} continue; }   /* 20261123q */
       var meta = (typeof _g45MatchMeta === 'function') ? _g45MatchMeta(h) : null;
       if (!meta || !meta.eid || !meta.sp || !meta.lg) continue;
       var j = null; try { j = await sb(meta.sp, meta.lg, String(h.date).slice(0, 10).replace(/-/g, '')); } catch (e) {}
@@ -76801,6 +76801,8 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         + (enCours ? '🔴 EN DIRECT · ' : '🏁 Terminé · ') + (function () { var nm = function (c) { var t = c.team || {}; return esc(t.shortDisplayName || t.abbreviation || t.displayName || ''); }, a1 = nm(ho), b1 = nm(aw); return (a1 ? a1 + ' ' : '') + hs + '-' + as + (b1 ? ' ' + b1 : ''); })() + (clk ? ' · ' + esc(clk) : '')
         + (pj ? pj : (enCours && v === true ? ' · ✅ gagnant si ça reste comme ça' : (enCours && v === false ? ' · ⏳ pas encore gagnant' : ''))) + '</span>';
       try { (window._g45EcLab = window._g45EcLab || {})[h.id] = z.innerHTML; } catch (e) {}
+      /* 20261202e (capture annotée : « fond vert je pensais plus à cela » = TOUTE la carte) : carte entière verte si gagné, rouge si perdu */
+      try { (window._g45EcEtat = window._g45EcEtat || {})[h.id] = vG ? 'g' : vP ? 'p' : ''; window._g45EcTeinte(z.closest('.g45ec'), window._g45EcEtat[h.id]); } catch (e) {}
     }
   }
   function brancher() {
@@ -76812,6 +76814,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brancher); else setTimeout(brancher, 0);
   setInterval(function () { if (!document.hidden) { brancher(); direct(); } }, 60000);
+  window._g45EcTeinte = function (c, e) { if (!c) return; if (e === 'g') { c.style.background = 'rgba(20,83,45,.92)'; c.style.border = '1px solid #1ed760'; c.style.borderLeft = '4px solid #1ed760'; } else if (e === 'p') { c.style.background = 'rgba(107,20,20,.92)'; c.style.border = '1px solid #ff5a5a'; c.style.borderLeft = '4px solid #ff5a5a'; } };   /* 20261202e */
   window._g45EcCarte = carte; window._g45EcDirect = direct;
 })();
 
