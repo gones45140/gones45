@@ -94161,6 +94161,9 @@ window._g45FaF = (function () {
     var pm = $(C.pm); if (pm && pm.nextElementSibling !== bt) s3.insertBefore(pm, bt);   /* panneau « Cote estimée » (téléphone) juste avant le bouton */
     var row = s3.querySelector('.lm-row'), pct = $('g45pct-' + C.mise); if (row && pct && pct.previousElementSibling !== row) row.insertAdjacentElement('afterend', pct);
     var mi = parseFloat(String(($(C.mise) || {}).value || '').replace(',', '.')) || 0, co = C.cote() || 0;
+    /* 20261202q (capture : tickets 143,19 € mais bouton « 100,00 € → gain 160,00 € ») : répartition active → total et gain des tickets */
+    try { var RP = window._g45RpL && window._g45RpL[z], LR = (RP || []).filter(function (l) { return l && l.b && l.m > 0 && l.c > 1; });
+      if (LR.length >= 2) { var tR = 0, gR = 0; LR.forEach(function (l) { tR += l.m; gR += l.m * l.c; }); mi = tR; co = gR / tR; } } catch (e) {}
     var e = function (x) { return x.toFixed(2).replace('.', ',') + ' €'; };
     var t = '✅ Valider le pari' + (mi > 0 ? ' · ' + e(mi) + (co > 1 ? ' → gain ' + e(mi * co) : '') : '');
     if (bt.textContent !== t) bt.textContent = t;
