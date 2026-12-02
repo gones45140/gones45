@@ -95899,3 +95899,55 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
   /* le bandeau déjà affiché reprend le bouton tout de suite */
   try { var box = document.getElementById('g45-bandeau'); if (box && box.querySelector('.g45-band-src-wrap')) _g45BandPoseSelecteur(box); } catch (e) {}
 })();
+
+/* ═══ 20261203l — 📰 BANDEAU : NBA, NHL, MLB, NFL ET TOP 14 DANS LA LISTE (Antoine : « NBA nhl mlb nfl / Top 14 ??? »). Chemins ESPN déjà
+   utilisés ailleurs dans l'appli (basketball/nba…, rugby/270559 = Top 14, lu par le proxy comme le reste du rugby, ligne « ligues = ['270559' »).
+   NBA / NHL / MLB jouent TOUS LES JOURS : la « journée » du foot (coupure à 3 jours d'écart) prendrait 2 semaines → on montre les
+   matchs d'hier soir à demain (fini depuis moins de 20 h, en direct, ou dans les 24 h). NFL et Top 14 gardent la journée. Logos :
+   teamlogos/leagues/500/<nba|nhl|mlb|nfl>.png ; Top 14 → 🏉. ═══ */
+(function () {
+  try {
+    [{ ch: 'basketball/nba', nom: 'NBA' }, { ch: 'hockey/nhl', nom: 'NHL' }, { ch: 'baseball/mlb', nom: 'MLB' }, { ch: 'football/nfl', nom: 'NFL' }, { ch: 'rugby/270559', nom: 'Top 14' }]
+      .forEach(function (l) { if (!_G45_BAND_LIGUES.some(function (x) { return x.ch === l.ch; })) _G45_BAND_LIGUES.push(l); });
+    var QUOTIDIEN = /^(basketball\/nba|hockey\/nhl|baseball\/mlb)$/;
+    var j0 = _g45BandJournee;
+    _g45BandJournee = window._g45BandJournee = async function (chemin) {
+      if (!QUOTIDIEN.test(chemin || '')) return j0.apply(this, arguments);
+      var a = _g45BandJour(new Date(Date.now() - 86400000)), b = _g45BandJour(new Date(Date.now() + 86400000));
+      var evs = await _g45BandScores(chemin, a + '-' + b), vus = {}, now = Date.now(), out = [];
+      (evs || []).forEach(function (ev) {
+        var id = ev.id || ev.uid || ''; if (!id || vus[id]) return; vus[id] = 1;
+        var t = new Date(ev.date).getTime() || 0, st = (ev.status && ev.status.type && ev.status.type.state) || '';
+        if (st === 'in' || (st === 'post' && now - t < 20 * 3600000) || (st === 'pre' && t - now < 24 * 3600000)) {
+          var mien = _g45BandMonEquipe(ev); out.push({ ev: ev, n: mien, moi: !!mien });
+        }
+      });
+      _g45BandTrier(out);
+      return out.slice(0, 30);
+    };
+    var s0 = _g45BandScores;
+    _g45BandScores = window._g45BandScores = async function (chemin, jour) {
+      if (!/^rugby\//.test(chemin || '') || !/^\d{8}-\d{8}$/.test(jour || '')) return s0.apply(this, arguments);
+      /* 20261203l : rugby → scoreboard par MOIS (?dates=AAAAMM, format des sondes du 13/11), les mois de la plage, puis filtre par date */
+      var d1 = jour.slice(0, 8), d2 = jour.slice(9), mois = [d1.slice(0, 6)]; if (d2.slice(0, 6) !== mois[0]) mois.push(d2.slice(0, 6));
+      var lots = await Promise.all(mois.map(function (m) { return s0(chemin, m); })), out = [];
+      var dd = function (x) { return new Date(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6, 8)).getTime(); }, t1 = dd(d1), t2 = dd(d2) + 86400000;
+      lots.forEach(function (evs) { (evs || []).forEach(function (ev) { var t = new Date(ev.date).getTime() || 0; if (t >= t1 && t < t2) out.push(ev); }); });
+      return out;
+    };
+    /* logos de la fenêtre de choix (bloc 20261203k) : on remplace le rond des nouvelles ligues */
+    var ch0 = window.g45BandChoix;
+    if (typeof ch0 === 'function') window.g45BandChoix = function () {
+      var r = ch0.apply(this, arguments);
+      try {
+        var LG = { 'basketball/nba': 'nba', 'hockey/nhl': 'nhl', 'baseball/mlb': 'mlb', 'football/nfl': 'nfl' };
+        document.querySelectorAll('#g45bs-ov button[data-v]').forEach(function (b) {
+          var v = b.getAttribute('data-v'), rd = b.firstElementChild; if (!rd) return;
+          if (LG[v]) rd.innerHTML = '<img src="https://a.espncdn.com/i/teamlogos/leagues/500/' + LG[v] + '.png" alt="" style="width:28px;height:28px;object-fit:contain;" onerror="this.parentNode.style.background=\'#16213f\';this.outerHTML=\'🏆\'">';
+          else if (v === 'rugby/270559') { rd.style.background = '#16213f'; rd.innerHTML = '🏉'; }
+        });
+      } catch (e) {}
+      return r;
+    };
+  } catch (e) {}
+})();
