@@ -25316,9 +25316,31 @@ async function _g45AjouterAvenirNonFoot(el, nom, sportPath, teamInfo){
 }
 window._g45AjouterAvenirNonFoot=_g45AjouterAvenirNonFoot;
 
-function _g45BlocAVenir(nom){
+/* 20261202m (Antoine : l'ancienne liste du haut « ne mettait que le championnat » → choix 2 « suivre le filtre ») : famille d'un match à venir
+   d'après son championnat ESPN (même familles que « Filtrer par compétition » : Championnat, Ligue des Champions, Ligue Europa, Conference
+   League, Coupe Nationale, Autre) ; sélections nationales : cases par compétition (sf-n:<nom>) → comparées au libellé. */
+function _g45AvFamille(slug){
+  var s=String(slug||'').toLowerCase();
+  if(s==='uefa.champions') return 'Ligue des Champions';
+  if(s==='uefa.europa') return 'Ligue Europa';
+  if(s==='uefa.europa.conf') return 'Conference League';
+  if(/cup|fa$|\.fa\b|pokal|coppa|copa|coupe|taca|beker|super_cup|supercopa|trophee|shield|knvb|league_cup|cdr/.test(s)) return 'Coupe Nationale';
+  if(/^[a-z]{3}\.[1-4]$/.test(s)||/^usa\.1$|^mex\.1$|^bra\.1$|^arg\.1$/.test(s)) return 'Championnat';
+  return 'Autre';
+}
+window._g45AvFamille=_g45AvFamille;
+function _g45BlocAVenir(nom, F){
   var L=_g45AVenir[nom]||[];
   if(!L.length) return '';
+  if(F && !F.all){
+    var nzF=function(x){ return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,''); };
+    var parNom=Object.keys(F).some(function(k){ return /^sf-n:/.test(k) && F[k]; });
+    var L2=L.filter(function(m){ var sl=m.competition||m.competitionName||'';
+      if(parNom){ var lb=nzF((typeof _g45TrCompLbl==='function')?_g45TrCompLbl(sl):sl), nm=nzF(m.competitionName||''); return Object.keys(F).some(function(k){ if(!F[k]||!/^sf-n:/.test(k)) return false; var c=k.slice(5); return c&&(c===lb||c===nm||lb.indexOf(c)>=0||c.indexOf(lb)>=0); }); }
+      return !!F['sf-'+_g45AvFamille(sl).replace(/ /g,'_')]; });
+    if(!L2.length) return '<div style="margin-bottom:12px;"><div style="font-size:19px;font-weight:800;color:#fff;margin:4px 0 8px;">📅 Prochains matchs</div><div style="font-size:14px;color:#c9d3ee;">Aucun match à venir dans les compétitions cochées plus bas.</div></div>';
+    L=L2;
+  }
   var h='<div style="margin-bottom:12px;">'
     +'<div style="font-size:19px;font-weight:800;color:#fff;margin:4px 0 8px;">📅 Prochains matchs</div>';   /* 20261202l : titre comme la fiche */
   L.forEach(function(m){
@@ -25444,7 +25466,7 @@ function renderSaisonsChart(el, results, nom) {
   var _saisonFilters = JSON.parse(localStorage.getItem('g45_saison_filters')||'null') || {all:true};
 
   var html = '<div style="padding:4px 0;">';
-  html += _g45BlocAVenir(nom);
+  html += '\u0001AVENIR\u0001';   /* 20261202m : posé après le calcul du filtre de compétitions (plus bas) */
   /* 20261006e/f : séries individuelles des joueurs DU CLUB — posées sous « Analyser buteurs / passeurs » de la 1re saison affichée
      (capture d'Antoine 20261006f : « soit en dessous soit au dessus d'Analyser buteurs »). */
   var _g45RegPose = false;
@@ -25489,6 +25511,7 @@ function renderSaisonsChart(el, results, nom) {
       if (!_utile) _saisonFilters = { all: true };
     }
   } catch (e) {}
+  html = html.replace('\u0001AVENIR\u0001', _g45BlocAVenir(nom, _saisonFilters));   /* 20261202m : les Prochains matchs suivent « Filtrer par compétition » */
   // Barre de filtres
   html += '<div class="cwrap" style="margin-bottom:10px;">';
   html += '<div style="font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#4f5d88;margin-bottom:10px;">Filtrer par compétition</div>';

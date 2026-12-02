@@ -828,7 +828,10 @@ serveur.listen(0, async () => {
         /* 20261130n : prochains matchs = nom ENTIER de l'adversaire + 🏠 / ✈️ */
         /* 20261202l : liste du haut retirée ; « Prochains matchs » des Saisons au même format, avec la flèche › qui ouvre le match */
         _g45AVenir['Test FC'] = [{ id: '901', competition: 'eng.1', date: '2026-12-02T20:30:00Z', homeTeam: 'Test FC', awayTeam: 'Leeds United', _dom: true }, { id: '902', competition: 'eng.1', date: '2026-12-05T21:00:00Z', homeTeam: 'Brentford', awayTeam: 'Test FC', _dom: false }];
-        const HB = _g45BlocAVenir('Test FC'); delete _g45AVenir['Test FC'];
+        _g45AVenir['Test FC'].push({ id: '903', competition: 'uefa.champions', date: '2026-12-08T21:00:00Z', homeTeam: 'Barcelona', awayTeam: 'Test FC', _dom: false });
+        const HB = _g45BlocAVenir('Test FC'), HC = _g45BlocAVenir('Test FC', { 'sf-Championnat': true }), HL = _g45BlocAVenir('Test FC', { 'sf-Ligue_des_Champions': true }); delete _g45AVenir['Test FC'];
+        /* 20261202m : les Prochains matchs suivent « Filtrer par compétition » */
+        t.push(/Barcelona/.test(HB) && !/Barcelona/.test(HC) && /Leeds/.test(HC) && /Barcelona/.test(HL) && !/Leeds/.test(HL) && _g45AvFamille('eng.league_cup') === 'Coupe Nationale' && _g45AvFamille('eng.fa') === 'Coupe Nationale' && _g45AvFamille('fra.1') === 'Championnat');
         t.push(/Leeds United/.test(HB) && /🏠 Domicile/.test(HB) && /✈️ Extérieur/.test(HB) && /toggleSaisonMatchDetail/.test(HB) && /font-size:26px[^>]*>›/.test(HB) && /smd-panel/.test(HB) && /#f5c542/.test(HB));
         /* 20261130p : fiche d'une carte « logo au centre » (France ⚽) → grand blason, plus de fond bleu ; sans bannière → fond couleur */
         const Hf = T.html({ nom: 'France', u: { n: 'France', sport: '⚽', l: 1 }, sp: 'soccer', lg: 'fifa.world', id: '478', c1: '#1a3c8f', rang: '', bilan: '', P: [], F: [], saison: '2026-27', lgNom: 'UEFA', roster: [], ar: {}, paris: [] });
