@@ -94173,7 +94173,22 @@ window._g45FaF = (function () {
     var C = Z[z], s3 = $('g45st3-' + z); if (!s3) return;
     var bt = s3.querySelector('button[onclick^="pari("]'); if (!bt) return;
     var pm = $(C.pm); if (pm && pm.nextElementSibling !== bt) s3.insertBefore(pm, bt);   /* panneau « Cote estimée » (téléphone) juste avant le bouton */
-    var row = s3.querySelector('.lm-row'), pct = $('g45pct-' + C.mise); if (row && pct && pct.previousElementSibling !== row) row.insertAdjacentElement('afterend', pct);
+    var row = s3.querySelector('.lm-row'), pct = $('g45pct-' + C.mise);
+    /* 20261202x (capture du cadre « % de ta bankroll · grille perso · pire série · P1 auto · retour aux étoiles » : « mettre cela en filtre et
+       fermer de base ») : le cadre va dans un repli « 📊 Bankroll, grille et paliers » FERMÉ par défaut (ouvert / fermé gardé :
+       localStorage g45_pct_ouv), sous la ligne Mise / Bookmaker ; un avertissement rouge (bankroll dépassée) reste lisible dans le titre. */
+    if (row && pct) {
+      var dp = $('g45pctd-' + z);
+      if (!dp) { dp = document.createElement('details'); dp.id = 'g45pctd-' + z; dp.className = 'g45st-det';
+        try { dp.open = localStorage.getItem('g45_pct_ouv') === '1'; } catch (e) {}
+        dp.innerHTML = '<summary style="font-size:15px;font-weight:800;color:#fff;padding:8px 0;cursor:pointer;"></summary>';
+        dp.addEventListener('toggle', function () { try { localStorage.setItem('g45_pct_ouv', dp.open ? '1' : '0'); } catch (e) {} try { maj(z); } catch (e) {} }); }
+      if (dp.previousElementSibling !== row) row.insertAdjacentElement('afterend', dp);
+      if (pct.parentNode !== dp) dp.appendChild(pct);
+      var tx = String(pct.textContent || ''), mp = /([\d,.]+)\s*%\s*de ta bankroll/.exec(tx), rouge = /plus que ta bankroll/.test(tx);
+      var sm = (dp.open ? '▾' : '▸') + ' 📊 Bankroll, grille et paliers' + (mp ? ' · ' + mp[1] + ' %' : '') + (rouge ? ' · 🔴 série au-delà de ta bankroll' : '');
+      var su = dp.querySelector('summary'); if (su && su.textContent !== sm) su.textContent = sm;
+    }
     var mi = parseFloat(String(($(C.mise) || {}).value || '').replace(',', '.')) || 0, co = C.cote() || 0;
     /* 20261202q (capture : tickets 143,19 € mais bouton « 100,00 € → gain 160,00 € ») : répartition active → total et gain des tickets */
     try { var RP = window._g45RpL && window._g45RpL[z], LR = (RP || []).filter(function (l) { return l && l.b && l.m > 0 && l.c > 1; });
@@ -95366,7 +95381,7 @@ window._g45TicketRemplirCombi = function (o) {
     var box = $('g45rp-' + z); if (!box) { box = document.createElement('div'); box.id = 'g45rp-' + z; box.style.marginTop = '10px'; }
     /* 20261202p (capture « Ta mise » : « comment je rajoute Winamax ? ») : le bouton était tout en bas, au-dessus de ✅ Valider → juste SOUS
        la ligne Mise / Bookmaker (et l'avertissement de palier), là où on le cherche. */
-    var row = s3.querySelector('.lm-row'), apres = row; if (row) { var nx = row.nextElementSibling; if (nx && /^g45pct-/.test(nx.id || '')) apres = nx; }
+    var row = s3.querySelector('.lm-row'), apres = row; if (row) { var nx = row.nextElementSibling; if (nx && /^g45pct/.test(nx.id || '')) apres = nx; }
     if (apres && box.previousElementSibling !== apres) apres.insertAdjacentElement('afterend', box); else if (!apres && !box.parentNode) { var bt = s3.querySelector('button[onclick^="pari("]'); s3.insertBefore(box, bt || null); }
     var L = R[z], inp = 'padding:8px;border:1px solid #4d84ff;border-radius:9px;background:#0b1226;color:#fff;font-size:15px;font-weight:800;';
     if (!L) { box.innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" onclick="g45RpOuvrir(\'' + z + '\')" style="flex:1 1 220px;padding:11px;border-radius:12px;border:1px dashed #4d84ff;background:transparent;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">➕ Répartir sur plusieurs tickets (plusieurs bookmakers ou cotes)</button>'
