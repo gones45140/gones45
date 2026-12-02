@@ -76702,7 +76702,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     for (var i = 0; i < zones.length; i++) {
       var z = zones[i], h = H.filter(function (x) { return x && String(x.id) === z.getAttribute('data-g45ecl'); })[0];
       if (!h || h.isCombi) continue;
-      var t0 = debut(h); if (!t0 || Date.now() < t0 - 5 * 60000 || Date.now() > t0 + 3.5 * 3600000) continue;
+      var t0 = debut(h); if (!t0 || Date.now() < t0 - 5 * 60000 || Date.now() > t0 + 36 * 3600000) continue;   /* 20261201p (capture Oilers – Sabres 02:00 vue à 07:28 : « pourquoi ça me dit pas gagné ou perdu ») : la carte n'interrogeait ESPN que 3 h 30 après le début → match fini mais pari pas encore réglé = plus rien. Fenêtre 36 h : « 🏁 Terminé · ✅ gagné / ❌ perdu » reste affiché jusqu'au réglage. */
       var spH = ''; try { spH = String((typeof _g45ParisSport === 'function' && _g45ParisSport(h)) || h.sport || ''); } catch (e) {}
       if (/🎾/.test(spH)) { try { var tzH = await tnLive(h); if (tzH) z.innerHTML = tzH; } catch (e) {} continue; }   /* 20261123q */
       var meta = (typeof _g45MatchMeta === 'function') ? _g45MatchMeta(h) : null;
