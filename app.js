@@ -60079,7 +60079,12 @@ async function g45EquipesDeCompet(champComp, dlEquipe) {
   try {
     var f = function (d) { return d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0'); };
     var sp2 = info.sport || 'soccer';
-    var lg2 = (sp2 === 'soccer') ? 'all' : info.slug;
+    /* 20261202u (capture Engager Premier League : la liste « Adversaire » proposait Paris FC, Marseille, LAFC… : « il faudrait des équipes
+       que du championnat concerné ») : le calendrier « all » ajoutait TOUTES les équipes du foot mondial. Classement connu → on n'ajoute
+       que l'ADVERSAIRE d'une équipe du championnat (Arsenal – Coventry en coupe reste proposé) ; pas de classement (coupe) → calendrier de
+       la compétition elle-même. */
+    var _base = eq.length > 0;
+    var lg2 = (sp2 === 'soccer' && _base) ? 'all' : info.slug;
     var r2 = await fetch('https://site.api.espn.com/apis/site/v2/sports/' + sp2 + '/' + lg2
       + '/scoreboard?dates=' + f(new Date(Date.now() - 2*864e5)) + '-' + f(new Date(Date.now() + 12*864e5))
       /* RAMENE DE 900 A 400 LE 12/09/2026 (releve par Antoine, capture de
@@ -60094,8 +60099,10 @@ async function g45EquipesDeCompet(champComp, dlEquipe) {
       var j2 = await r2.json();
       var vus = {};
       eq.forEach(function (t) { vus[String(t.nom || '').toLowerCase()] = 1; });
+      var _connus = {}; Object.keys(vus).forEach(function (k) { _connus[k] = 1; });
       ((j2 && j2.events) || []).forEach(function (e) {
         var cp = (e.competitions && e.competitions[0]) || {};
+        if (_base && !(cp.competitors || []).some(function (x) { var nn = (x.team && (x.team.displayName || x.team.name)) || ''; return _connus[nn.toLowerCase()]; })) return;   /* 20261202u : match sans équipe du championnat */
         (cp.competitors || []).forEach(function (x) {
           var n2 = (x.team && (x.team.displayName || x.team.name)) || '';
           if (!n2 || vus[n2.toLowerCase()]) return;
