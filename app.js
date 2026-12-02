@@ -95851,3 +95851,51 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
+
+/* ═══ 20261203k — 📰 FENÊTRE « QUE MONTRER DANS LE BANDEAU ? » (capture du menu du téléphone : « mettre les logos devant les championnats »
+   → la liste du téléphone n'affiche pas d'images → « 2 avec maquette » → bsel.png « oui ») : le <select> du bandeau devient un bouton
+   qui ouvre une fenêtre (lignes 17 px, blanc, logo du championnat dans un rond blanc, choix en cours cadre or + ✔). Logos ESPN
+   leaguelogos/soccer/500/<id>.png (L1 9, Liga 15, Serie A 12, PL 23, Bundesliga 10, LdC 2, Europa 2310) ; image absente → drapeau. ═══ */
+(function () {
+  var ID = { 'soccer/fra.1': [9, '🇫🇷'], 'soccer/esp.1': [15, '🇪🇸'], 'soccer/ita.1': [12, '🇮🇹'], 'soccer/eng.1': [23, '🏴󠁧󠁢󠁥󠁮󠁧󠁿'], 'soccer/ger.1': [10, '🇩🇪'],
+    'soccer/uefa.champions': [2, '🏆'], 'soccer/uefa.europa': [2310, '🟠'] };
+  var MIENS = [['moi', '⭐', 'Mes équipes', 'toutes les cartes du Mur'], ['serie', '🃏', 'Mes cartes en série', 'montantes en cours'], ['paris', '🎫', 'Mes paris en cours', '']];
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var nomDe = function (src) { var m = MIENS.filter(function (x) { return x[0] === src; })[0]; if (m) return m[1] + ' ' + m[2];
+    var c = (_g45BandChampionnats() || []).filter(function (x) { return x.ch === src; })[0]; return c ? ((ID[src] || [0, '🏆'])[1] + ' ' + c.nom) : '⭐ Mes équipes'; };
+  _g45BandSelecteur = window._g45BandSelecteur = function () {
+    return '<button type="button" class="g45-band-src" onclick="g45BandChoix()" aria-label="Que montrer dans le bandeau">' + esc(nomDe(_g45BandSource())) + ' ▾</button>';
+  };
+  window.g45BandChoix = function () {
+    var o = document.getElementById('g45bs-ov'); if (o) o.remove();
+    var src = _g45BandSource();
+    var ligne = function (v, rond, nom, sous) {
+      var on = v === src;
+      return '<button type="button" data-v="' + esc(v) + '" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:' + (on ? 'rgba(42,36,16,.95)' : '#111a30') + ';border:2px solid ' + (on ? '#f5c542' : '#2a3656') + ';border-radius:12px;padding:9px 12px;margin-bottom:7px;color:#fff;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;">'
+        + rond + '<span>' + esc(nom) + (sous ? '<small style="display:block;font-size:13px;color:#cfd8ea;font-weight:700;">' + esc(sous) + '</small>' : '') + '</span>'
+        + (on ? '<span style="margin-left:auto;color:#f5c542;font-size:20px;">✔</span>' : '') + '</button>';
+    };
+    var rondE = function (e) { return '<span style="width:36px;height:36px;border-radius:50%;background:#16213f;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;">' + e + '</span>'; };
+    var rondL = function (ch) { var d = ID[ch] || [0, '🏆'];
+      return '<span style="width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;overflow:hidden;">'
+        + (d[0] ? '<img src="https://a.espncdn.com/i/leaguelogos/soccer/500/' + d[0] + '.png" alt="" style="width:28px;height:28px;object-fit:contain;" onerror="this.parentNode.style.background=\'#16213f\';this.outerHTML=\'' + d[1] + '\'">' : d[1]) + '</span>'; };
+    var h = '<div style="max-width:440px;margin:18px auto;background:#0b1226;border:2px solid #4d84ff;border-radius:16px;padding:14px;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:900;margin-bottom:10px;color:#fff;"><span>📰 Que montrer dans le bandeau ?</span>'
+      + '<button type="button" data-x="1" style="background:transparent;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:4px 12px;font-size:18px;color:#fff;cursor:pointer;">✕</button></div>'
+      + '<div style="font-size:14px;color:#cfd8ea;font-weight:800;margin:6px 2px;">Les miens</div>'
+      + MIENS.map(function (m) { return ligne(m[0], rondE(m[1]), m[2], m[3]); }).join('')
+      + '<div style="font-size:14px;color:#cfd8ea;font-weight:800;margin:10px 2px 6px;">Un championnat (la journée entière)</div>'
+      + (_g45BandChampionnats() || []).map(function (c) { return ligne(c.ch, rondL(c.ch), c.nom, ''); }).join('') + '</div>';
+    o = document.createElement('div'); o.id = 'g45bs-ov';
+    o.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.75);overflow-y:auto;padding:0 12px;';
+    o.innerHTML = h;
+    o.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button');
+      if (e.target === o || (b && b.getAttribute('data-x'))) { o.remove(); return; }
+      if (b && b.getAttribute('data-v') != null) { var v = b.getAttribute('data-v'); o.remove(); try { g45BandSource(v); } catch (x) {} }
+    });
+    document.body.appendChild(o);
+  };
+  /* le bandeau déjà affiché reprend le bouton tout de suite */
+  try { var box = document.getElementById('g45-bandeau'); if (box && box.querySelector('.g45-band-src-wrap')) _g45BandPoseSelecteur(box); } catch (e) {}
+})();
