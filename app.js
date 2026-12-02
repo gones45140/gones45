@@ -96002,3 +96002,34 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     } catch (e) {}
   }, 6000);
 })();
+
+/* ═══ 20261203r — 🛑 BRUNO TIME À JOUR CHAQUE JOUR (capture Agenda Wembanyama « 3 réussites de suite (au 14/11) » : « il est vraiment à 3 ? » →
+   « tout seul chaque matin » → « mes cartes se recalculent pourtant ? ») : u.ps.b (critère 📌) n'était recalculé qu'à l'ouverture des critères.
+   Or « Calculer mes séries » (ckLancer, chaque jour pour les cartes qui jouent) garde u.psL[dom|ext|glob].sq = suite réussi / raté du pari de la
+   note, dans l'ordre (même règle que brunoEtat : réussite = v.ok × 2 ≥ v.n). Si cette série est plus récente que u.ps, le Bruno time est
+   recalculé dessus : cr = réussites de suite à la fin, k = max(2, cr), après k (même boucle que apres2), pt = % total, date = jour du calcul. ═══ */
+(function () {
+  var b0 = window._g45AgBruno;
+  if (typeof b0 !== 'function') return;
+  var depuisSq = function (sq) {
+    var cr = 0, i; for (i = sq.length - 1; i >= 0; i--) { if (sq[i]) cr++; else break; }
+    var k = Math.max(2, cr), rb = 0, n = 0, ok = 0, tot = 0;
+    sq.forEach(function (r) { if (rb >= k) { n++; if (r) ok++; } rb = r ? rb + 1 : 0; if (r) tot++; });
+    return { cr: cr, k: k, n: n, ok: ok, pt: sq.length ? Math.round(100 * tot / sq.length) : 0 };
+  };
+  window._g45BrunoSq = depuisSq;   /* tests */
+  window._g45AgBruno = function (u, m) {
+    try {
+      if (u && m && u.psL) {
+        var kL = m.isDom ? 'dom' : 'ext', R = u.psL[kL] || u.psL.glob;
+        if (R && Array.isArray(R.sq) && R.sq.length && !R.err && (+R.at || 0) > (+(u.ps && u.ps.at) || 0)) {
+          var B = depuisSq(R.sq), d = new Date(+R.at || Date.now()), z = function (x) { return (x < 10 ? '0' : '') + x; };
+          B.d = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+          var k0 = u.psL[kL] ? kL : '';
+          return b0.call(this, Object.assign({}, u, { ps: Object.assign({}, u.ps || {}, { b: B, k: k0 }) }), m);
+        }
+      }
+    } catch (e) {}
+    return b0.apply(this, arguments);
+  };
+})();
