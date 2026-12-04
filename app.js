@@ -80036,7 +80036,10 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (/\bpasses?\b|\bast\b|\bpas\b/.test(x)) k.push('AST');
     if (!k.length) return null;
     var m = x.match(/(plus|moins) de (\d+(?:\.\d+)?)/), L = null, sens = 'ov';
+    /* 20261205a : « 30 points max » / « 30 ou moins » = moins de 30,5 (avant : lu à l'envers, comme « 30 ou plus ») */
+    var mxm = !m && (x.match(/(\d+(?:\.\d+)?)(?: [a-z+]+){0,3} (?:max|maximum|ou moins|et moins)\b/) || x.match(/\b(?:max|maximum) (\d+(?:\.\d+)?)/));
     if (m) { L = +m[2]; sens = m[1] === 'moins' ? 'un' : 'ov'; }
+    else if (mxm) { L = +mxm[1] + (Math.round(+mxm[1]) === +mxm[1] ? 0.5 : 0); sens = 'un'; }
     else { var m2 = x.match(/(\d+(?:\.\d+)?)\s*(?:\+|ou plus)/) || x.match(/(\d+(?:\.\d+)?)/); if (m2) L = +m2[1] - (Math.round(+m2[1]) === +m2[1] ? 0.5 : 0); }
     if (L == null || isNaN(L)) return null;
     return { k: k, L: L, s: sens, lib: k.map(function (z) { return { PTS: 'Points', REB: 'Rebonds', AST: 'Passes', '3PT': '3 points' }[z]; }).join(' + ') + (sens === 'un' ? ' moins de ' : ' plus de ') + String(L).replace('.', ',') };
@@ -92218,9 +92221,16 @@ function _g45ScoreRedessiner() {
       if (/passe|passeur/.test(t)) return { f: S(['A']), n: n, sup: sup, l: lib('Passeur') };
       if (/buteur|but|marqu/.test(t)) return { f: S(['G']), n: n, sup: sup, l: lib('Buteur') };
     } else if (sp === 'basketball') {
-      if (!mo && !mn) return null;
-      var K = []; if (/point/.test(t)) K.push('PTS'); if (/rebond/.test(t)) K.push('REB'); if (/passe|assist/.test(t)) K.push('AST');
-      if (K.length) return { f: S(K), n: n, sup: sup, l: lib(K.map(function (k) { return { PTS: 'Points', REB: 'Rebonds', AST: 'Passes' }[k]; }).join(' + ')) };
+      /* 20261205a : « 31 points ou plus » (mot entre le nombre et « ou plus »), « moins de 30,5 », « 30 points max » (= moins de 30,5) : avant → « pari joueur pas lisible » */
+      var mu = t.match(/(moins de|under)\s*(\d+(?:[.,]\d+)?)/), mx = !mu && (t.match(/(\d+(?:[.,]\d+)?)\s*(?:[a-zéèêàâ+]+\s+){0,3}?(?:max|maximum|ou moins|et moins)(?![a-zé])/) || t.match(/(?:^|\s)(?:max|maximum)\s*(\d+(?:[.,]\d+)?)/)), mw = !mn && t.match(/(\d+)\s*(?:[a-zéèêàâ+]+\s+){0,3}?(?:ou plus|et plus)(?![a-zé])/), un = false;
+      if (!mo && !mn && !mu && !mx && !mw) return null;
+      if (mu) { n = parseFloat(mu[2].replace(',', '.')); un = true; }
+      else if (mx) { var nx = parseFloat(mx[1].replace(',', '.')); n = Math.round(nx) === nx ? nx + 0.5 : nx; un = true; }
+      else if (mw) n = parseInt(mw[1], 10);
+      if (/paniers? [àa] 3|3 ?(pts|points?)|trois points|\b3pt/.test(t)) return null;   /* 3 points : pas calculé ici (et pas lu comme des points) */
+      var K = []; if (/point|\bpts\b/.test(t)) K.push('PTS'); if (/rebond|\breb\b/.test(t)) K.push('REB'); if (/passe|assist|\bast\b/.test(t)) K.push('AST');
+      if (K.length) { var lb = K.map(function (k) { return { PTS: 'Points', REB: 'Rebonds', AST: 'Passes' }[k]; }).join(' + ');
+        return { f: S(K), n: n, sup: un ? false : sup, un: un, l: un ? lb + ' moins de ' + String(n).replace('.', ',') : lib(lb) }; }
     } else if (sp === 'football') {
       if (/td|touchdown/.test(t) && /passe|lancer|qb/.test(t)) return { f: S(['pTD']), n: n, sup: sup, l: lib('TD à la passe') };
       if (/td|touchdown|marqu/.test(t)) return { f: S(['rTD', 'reTD']), n: n, sup: sup, l: lib('Marque un TD') };
@@ -92274,12 +92284,12 @@ function _g45ScoreRedessiner() {
       var clubs = {}; jj.m.forEach(function (r) { clubs[r[3]] = 1; });
       var EQ = {}; await Promise.all(Object.keys(clubs).map(function (c) { return jget(NHA + SA[i] + '/equipes/' + c + '.json').then(function (e) { EQ[c] = {}; ((e && e.m) || []).forEach(function (r) { EQ[c][r[2]] = r; }); }); }));
       var L = [], AUT = [];
-      if (IDS2.length) AUT = await Promise.all(IDS2.map(function (i2) { return jget(NHA + SA[i] + '/joueurs/' + i2 + '.json').then(function (q) { var M = {}; ((q && q.m) || []).forEach(function (r2) { var s2 = r2[4] || {}; if (sp === 'soccer' ? (s2.TIT || s2.REM) : s2.J) M[r2[2]] = P.sup ? P.f(s2) > P.n : P.f(s2) >= P.n; }); return M; }); }));   /* 20261123j */
+      if (IDS2.length) AUT = await Promise.all(IDS2.map(function (i2) { return jget(NHA + SA[i] + '/joueurs/' + i2 + '.json').then(function (q) { var M = {}; ((q && q.m) || []).forEach(function (r2) { var s2 = r2[4] || {}; if (sp === 'soccer' ? (s2.TIT || s2.REM) : s2.J) M[r2[2]] = P.un ? P.f(s2) < P.n : P.sup ? P.f(s2) > P.n : P.f(s2) >= P.n; }); return M; }); }));   /* 20261123j */
       jj.m.forEach(function (r) { var st = r[4] || {}, e = EQ[r[3]] && EQ[r[3]][r[2]]; if (!(sp === 'soccer' ? (st.TIT || st.REM) : st.J) || !e || (sp !== 'soccer' && !(e[5] >= 2))) return;   /* foot : titulaire ou entré ; autres : joué, prépa retirée */
         if (AUT.length && !AUT.every(function (M) { return M[r[2]] !== undefined; })) return;   /* 20261123j : un des joueurs n'a pas joué → non compté */
         var dom = (r[6] || e[3]) === 'h'; if ((lieu === 'dom' && !dom) || (lieu === 'ext' && dom)) return;
         var v = P.f(st), ix = IX[i] || {}, o = String(e[7] || '');
-        var ok0 = P.sup ? v > P.n : v >= P.n;
+        var ok0 = P.un ? v < P.n : P.sup ? v > P.n : v >= P.n;
         if (AUT.length) ok0 = MO === 'et' ? (ok0 && AUT.every(function (M) { return M[r[2]]; })) : (ok0 || AUT.some(function (M) { return M[r[2]]; }));   /* 20261123j */
         L.push({ t: +r[0] || 0, d: new Date(+r[0]).toISOString().slice(0, 10), dom: dom, aid: o, adv: (ix[o] && ix[o][0]) || '', sc: e[4] ? (dom ? e[4][0] + '-' + e[4][1] : e[4][1] + '-' + e[4][0]) : '',   /* du point de vue du club du joueur */ ok: ok0, an: SA[i] });
       });
