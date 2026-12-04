@@ -95579,18 +95579,42 @@ window._g45TicketRemplirCombi = function (o) {
     } catch (e) {}
     var b = { p: parseInt(u.l, 10) || 1, l: '' };
     Object.keys(u.lc || {}).forEach(function (k) { var p = parseInt(u.lc[k], 10) || 0, l = String(k).split('|')[1] || ''; if (p > b.p || (p === b.p && l && !b.l)) b = { p: p, l: l }; }); return b; }
-  function visu(u) { var v = ''; try { if (u.type === 'joueur' && typeof _g45JoueurVisLire === 'function') { var o = _g45JoueurVisLire(u.n, u.sport); v = o && (o.cut || o.thumb) || ''; } } catch (e) {}
-    if (!v) try { v = (typeof g45LogoUrlDe === 'function' && g45LogoUrlDe(u.n)) || ''; } catch (e) {}
-    return /^https?:|^data:|^images\//.test(v) ? v : ''; }
+  /* 20261205b (« j'ai pas les logos ? » : San Antonio Spurs et Victor Wembanyama en initiales SA / VW) : mêmes recherches que les cartes du Mur
+     (_g45CkFond) — avant : la photo du joueur était cherchée avec l'EMOJI du sport comme clé (🏀) au lieu de la clé du sport (basketball), donc jamais
+     trouvée ; et pour une équipe, seul g45LogoUrlDe() était essayé (sans u.logoUrl ni l'index des logos). Joueur sans photo en mémoire → demandée une
+     fois (puis la liste se redessine) ; en dernier, logo de son club. Retourne { u : adresse, ph : 1 si photo de joueur }. */
+  var DEM = {};
+  function okU(x) { return /^https?:|^data:|^images\//.test(x || '') ? x : ''; }
+  function visu(u) {
+    var n = u.n, sp = '', v = '', ph = 0;
+    try { sp = (typeof g45SportDe === 'function' ? g45SportDe(u) : '') || ''; } catch (e) {}
+    if (u.type === 'joueur') {
+      try {
+        if (typeof _g45JoueurVisLire === 'function') {
+          var o = (sp && sp !== 'soccer' ? _g45JoueurVisLire(n, sp) : null) || _g45JoueurVisLire(n, u.sport) || _g45JoueurVisLire(n);
+          v = okU(o && (o.cut || o.thumb || o.fan)); if (v) ph = 1;
+          if (!v && o === undefined && typeof _g45JoueurVisChercher === 'function' && !DEM[n]) {
+            DEM[n] = 1;
+            Promise.resolve(_g45JoueurVisChercher(n, sp)).then(function () { var ov = $('g45cc-ov'), l = ov && ov.querySelector('.g45cc-l'); if (l) l.innerHTML = liste(); }).catch(function () {});
+          }
+        }
+      } catch (e) {}
+      if (!v) try { v = okU(typeof _g45JoueurClubLogo === 'function' ? _g45JoueurClubLogo(u) : ''); } catch (e) {}
+    }
+    if (!v) try { v = okU(typeof g45LogoUrlDe === 'function' ? g45LogoUrlDe(n) : ''); } catch (e) {}
+    if (!v) v = okU(u.logoUrl);
+    if (!v) try { v = okU(typeof window._g45LogoIndex === 'function' ? window._g45LogoIndex(n) : ''); } catch (e) {}
+    return { u: v, ph: ph };
+  }
   function cartes() { var s = $('c-unit'), U = (typeof state !== 'undefined' && state.u) || [];
     var vals = s ? [].map.call(s.options, function (o) { return o.value; }) : U.map(function (u) { return u.n; });
     return vals.map(function (v) { return U.filter(function (u) { return u && u.n === v; })[0]; }).filter(Boolean); }
   var COL = function (p) { return p >= 4 ? 'background:#ff5a5a;color:#fff;' : p === 3 ? 'background:#ff9f43;color:#2a1400;' : p === 2 ? 'background:#f5c542;color:#2a1e00;' : 'background:#1ed760;color:#06210f;'; };
   function ligne(u, cur) {
-    var P = pal(u), v = visu(u), ini = esc(String(u.n).replace(/[^A-Za-zÀ-ÿ ]/g, '').split(' ').filter(Boolean).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase());
+    var P = pal(u), vv = visu(u), v = vv.u, ini = esc(String(u.n).replace(/[^A-Za-zÀ-ÿ ]/g, '').split(' ').filter(Boolean).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase());
     var on = u.n === cur, sous = emo(u) + ' ' + (u.type === 'joueur' ? 'joueur' + (u.club ? ' · ' + esc(u.club) : '') : esc(u.comp || u.lg || ''));
     return '<div onclick="g45CcChoisir(this.getAttribute(\'data-n\'))" data-n="' + esc(u.n) + '" style="display:flex;align-items:center;gap:10px;background:' + (on ? '#14321f' : '#151c30') + ';border:' + (on ? '2px solid #1ed760' : '1px solid #2a3a63') + ';border-radius:12px;padding:8px 10px;margin-bottom:6px;cursor:pointer;">'
-      + '<span style="width:42px;height:42px;border-radius:50%;flex:none;overflow:hidden;background:#2a3a63;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;">' + (v ? '<img src="' + esc(v) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:' + (u.type === 'joueur' ? 'cover;object-position:top' : 'contain') + ';" onerror="this.outerHTML=\'' + ini + '\'">' : ini) + '</span>'
+      + '<span style="width:42px;height:42px;border-radius:50%;flex:none;overflow:hidden;background:#2a3a63;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;">' + (v ? '<img src="' + esc(v) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:' + (vv.ph ? 'cover;object-position:top' : 'contain') + ';" onerror="this.outerHTML=\'' + ini + '\'">' : ini) + '</span>'
       + '<div style="flex:1;min-width:0;"><div style="font-size:16px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(u.n) + '</div><div style="font-size:13px;color:#c9d3ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sous + '</div></div>'
       + (P.l ? '<span style="font-size:14px;background:rgba(255,255,255,.08);border-radius:7px;padding:2px 6px;">' + (P.l === 'dom' ? '🏠' : '✈️') + '</span>' : '')
       + '<span style="font-size:15px;font-weight:900;border-radius:9px;padding:4px 9px;' + COL(P.p) + '">P' + P.p + '</span>' + (on ? '<span style="font-size:20px;">✅</span>' : '') + '</div>';
