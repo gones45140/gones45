@@ -95559,7 +95559,15 @@ window._g45TicketRemplirCombi = function (o) {
   var F = { q: '', sp: '' };
   var SPS = [['⚽', 'Foot'], ['🏒', 'Hockey'], ['🏀', ''], ['🏈', ''], ['🏉', ''], ['🎾', ''], ['🏎', '']];
   function emo(u) { var s = String((u && u.sport) || ''); for (var i = 0; i < SPS.length; i++) if (s.indexOf(SPS[i][0]) >= 0) return SPS[i][0]; return (s.match(/\p{Extended_Pictographic}/u) || ['🎯'])[0]; }
-  function pal(u) { var b = { p: parseInt(u.l, 10) || 1, l: '' };
+  function pal(u) {
+    /* 20261204a : le palier ET le lieu affichés suivent le lieu choisi dans le match (#c-lieu) — avant, on prenait la 1re clé trouvée
+       dans u.lc (🏠 toujours devant) → PSG en extérieur apparaissait en 🏠 P1 au lieu de ✈️ avec son vrai palier ext. */
+    try {
+      var lieu = typeof window.g45LieuCourant === 'function' ? window.g45LieuCourant() : '';
+      var aLieux = Object.keys(u.lc || {}).some(function (k) { return /\|(dom|ext)$/.test(k); });
+      if (lieu && aLieux && typeof window._g45PalLieu === 'function') return { p: window._g45PalLieu(u, lieu), l: lieu };
+    } catch (e) {}
+    var b = { p: parseInt(u.l, 10) || 1, l: '' };
     Object.keys(u.lc || {}).forEach(function (k) { var p = parseInt(u.lc[k], 10) || 0, l = String(k).split('|')[1] || ''; if (p > b.p || (p === b.p && l && !b.l)) b = { p: p, l: l }; }); return b; }
   function visu(u) { var v = ''; try { if (u.type === 'joueur' && typeof _g45JoueurVisLire === 'function') { var o = _g45JoueurVisLire(u.n, u.sport); v = o && (o.cut || o.thumb) || ''; } } catch (e) {}
     if (!v) try { v = (typeof g45LogoUrlDe === 'function' && g45LogoUrlDe(u.n)) || ''; } catch (e) {}
@@ -95621,7 +95629,7 @@ window._g45TicketRemplirCombi = function (o) {
       b.style.cssText = 'width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#0b1226;border:2px solid #4d84ff;border-radius:12px;padding:8px 10px;color:#fff;cursor:pointer;';
       s.parentNode.insertBefore(b, s.nextSibling); s.style.display = 'none'; }
     var U = (typeof state !== 'undefined' && state.u) || [], u = U.filter(function (x) { return x && x.n === s.value; })[0];
-    var k = u ? u.n + '|' + JSON.stringify(u.lc || {}) + '|' + (u.l || '') : '';
+    var k = u ? u.n + '|' + JSON.stringify(u.lc || {}) + '|' + (u.l || '') + '|' + (typeof window.g45LieuCourant === 'function' ? window.g45LieuCourant() : '') : '';   /* 20261204a : se recale aussi quand le lieu change */
     if (b._k === k) return; b._k = k;
     if (!u) { b.innerHTML = '<span style="font-size:16px;font-weight:800;">🎯 Choisis ta carte…</span>'; return; }
     var P = pal(u);
