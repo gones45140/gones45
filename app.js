@@ -1992,11 +1992,17 @@ function txt(id,v){var e=$i(id);if(e)e.innerText=v;}
 function today(){return new Date().toISOString().split('T')[0];}
 function setDates(){['c-date','n-date'].forEach(function(id){var e=$i(id);if(e&&!e.value)e.value=today();});}
 function fmt(v){return(v>=0?'+':'')+v.toFixed(2)+'€';}
-function streak(paris){if(!paris.length)return{n:0,t:null};var t=paris[0].win,c=0;for(var i=0;i<paris.length;i++){if(paris[i].win===t)c++;else break;}return{n:c,t:t};}
+/* 20261205f — SÉRIE / FORME dans l'ordre des DATES (« la série » : L W W W L alors que le dernier pari listé est gagné). state.a n'a pas d'ordre
+   garanti : state.a.unshift() à l'archivage (récent en tête) mais push() + tri croissant à l'import (ancien en tête), donc un tableau mélangé ;
+   or la série et la forme prenaient « les 5 premiers » tels quels. Désormais tri du plus récent au plus ancien (date + heure du match),
+   à égalité l'ordre d'origine est gardé ; un pari sans date lisible compte comme le plus ancien. */
+function _g45TsPari(p){var d=String((p&&p.date)||'').match(/(\d{4})-(\d{1,2})-(\d{1,2})/),h=String((p&&p.heure)||'').match(/(\d{1,2}):(\d{2})/);if(!d)return 0;return Date.UTC(+d[1],+d[2]-1,+d[3],h?+h[1]:0,h?+h[2]:0);}
+function _g45RecentsD(paris){return (paris||[]).map(function(p,i){return [p,i];}).sort(function(a,b){return (_g45TsPari(b[0])-_g45TsPari(a[0]))||(a[1]-b[1]);}).map(function(x){return x[0];});}
+function streak(paris){paris=_g45RecentsD(paris);if(!paris.length)return{n:0,t:null};var t=paris[0].win,c=0;for(var i=0;i<paris.length;i++){if(paris[i].win===t)c++;else break;}return{n:c,t:t};}
 
 /* ── FORME ── */
 function formeHtml(paris,n){
-  var last=paris.slice(0,n||5);
+  var last=_g45RecentsD(paris).slice(0,n||5);
   if(!last.length)return '';
   var d=last.map(function(p){return '<div class="fp '+(p.win?'fw':'fl')+'">'+(p.win?'W':'L')+'</div>';}).join('');
   return '<div class="forme-row">'+d+'</div>';
@@ -10850,11 +10856,17 @@ function txt(id,v){var e=$i(id);if(e)e.innerText=v;}
 function today(){return new Date().toISOString().split('T')[0];}
 function setDates(){['c-date','n-date'].forEach(function(id){var e=$i(id);if(e&&!e.value)e.value=today();});}
 function fmt(v){return(v>=0?'+':'')+v.toFixed(2)+'€';}
-function streak(paris){if(!paris.length)return{n:0,t:null};var t=paris[0].win,c=0;for(var i=0;i<paris.length;i++){if(paris[i].win===t)c++;else break;}return{n:c,t:t};}
+/* 20261205f — SÉRIE / FORME dans l'ordre des DATES (« la série » : L W W W L alors que le dernier pari listé est gagné). state.a n'a pas d'ordre
+   garanti : state.a.unshift() à l'archivage (récent en tête) mais push() + tri croissant à l'import (ancien en tête), donc un tableau mélangé ;
+   or la série et la forme prenaient « les 5 premiers » tels quels. Désormais tri du plus récent au plus ancien (date + heure du match),
+   à égalité l'ordre d'origine est gardé ; un pari sans date lisible compte comme le plus ancien. */
+function _g45TsPari(p){var d=String((p&&p.date)||'').match(/(\d{4})-(\d{1,2})-(\d{1,2})/),h=String((p&&p.heure)||'').match(/(\d{1,2}):(\d{2})/);if(!d)return 0;return Date.UTC(+d[1],+d[2]-1,+d[3],h?+h[1]:0,h?+h[2]:0);}
+function _g45RecentsD(paris){return (paris||[]).map(function(p,i){return [p,i];}).sort(function(a,b){return (_g45TsPari(b[0])-_g45TsPari(a[0]))||(a[1]-b[1]);}).map(function(x){return x[0];});}
+function streak(paris){paris=_g45RecentsD(paris);if(!paris.length)return{n:0,t:null};var t=paris[0].win,c=0;for(var i=0;i<paris.length;i++){if(paris[i].win===t)c++;else break;}return{n:c,t:t};}
 
 /* ── FORME ── */
 function formeHtml(paris,n){
-  var last=paris.slice(0,n||5);
+  var last=_g45RecentsD(paris).slice(0,n||5);
   if(!last.length)return '';
   var d=last.map(function(p){return '<div class="fp '+(p.win?'fw':'fl')+'">'+(p.win?'W':'L')+'</div>';}).join('');
   return '<div class="forme-row">'+d+'</div>';
