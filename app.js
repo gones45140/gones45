@@ -75642,7 +75642,7 @@ function _g45ClubTuiles() {
   /* 20261011d (capture : logo Dodgers sur fond blanc, « ça fait bizarre », fichier supprimé mais gardé en mémoire par le
      téléphone) : sur bet45, une image presque CARRÉE (un logo, posée en petit par _g45AccRegrouper) est remplacée par le
      dessin du sport, comme les tuiles sans club. Les photos larges (fanart, bannière) restent. */
-  [].forEach.call(zone.querySelectorAll('[data-k] > img'), function (im) {
+  [].forEach.call(zone.querySelectorAll('[data-k] > img:not(.g45-acc-ph)'), function (im) {
     var t = im.parentNode, v = t.getAttribute('data-k');
     var logo = function () {
       if (!im.parentNode || !(im.naturalWidth && im.naturalWidth < im.naturalHeight * 1.3)) return;
@@ -75654,7 +75654,7 @@ function _g45ClubTuiles() {
   [].forEach.call(zone.querySelectorAll('[data-k]'), function (t) {
     var v = t.getAttribute('data-k'), d = _g45AccDef(v);
     if (!d || !_G45_CLUB_EX[v] || !_g45ClubSansVrai(v)) return;
-    [].forEach.call(t.querySelectorAll('img'), function (im) { im.remove(); });
+    [].forEach.call(t.querySelectorAll('img:not(.g45-acc-ph)'), function (im) { im.remove(); });
     var li = v === '🎾' ? _g45AccLigueImg(v) : '';
     var fond = li ? '<img src="' + _g45AccEsc(li) + '" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;">'
       : '<span aria-hidden="true" style="position:absolute;left:0;right:0;top:2px;text-align:center;font-size:52px;opacity:.6;pointer-events:none;">' + d.v + '</span>';
@@ -92101,6 +92101,45 @@ window.g45SerNs = function (nom, n, el) {
     return L[0] ? { u: L[0], fav: 0 } : null;
   }
   function logoDe(u) { var l = ''; try { l = (typeof g45LogoUrlDe === 'function' ? g45LogoUrlDe(u.n) : '') || u.logoUrl || ''; } catch (e) { l = u.logoUrl || ''; } return l; }
+  /* ═══ 20261206a — PHOTO SUR LA TUILE RUGBY (« faudrait mettre une image au rugby comme les autres, là ça fait moche ») ═══
+     Tuile 🏉 « Choisis ton club › » (aucun club de rugby au mur) : avant, un simple fond vert + petite balle, alors que NHL / NBA / NFL / MLB / NRL
+     ont une vraie photo. Ordre : 1) images/equipes/rugby-xv.jpg SI Antoine dépose une photo (comme nba-ballon.jpg, f1-redbull.jpg) ; 2) sinon la
+     photo de la ligue Top 14 de TheSportsDB (lookupleague 4430, gardée SEULEMENT si le nom de la ligue contient « Top 14 ») ; 3) sinon rien ne change
+     (dessin actuel). Résultat gardé 30 j dans g45rugbyph1 ; « rien trouvé » seulement 1 jour (jamais de refus mémorisé longtemps). */
+  function rugbyPhoto(cb) {
+    var cle = 'g45rugbyph1', o = null;
+    try { o = JSON.parse(localStorage.getItem(cle) || 'null'); } catch (e) {}
+    var tente = function (u) { return new Promise(function (ok) { if (!u) return ok(''); var im = new Image(); im.onload = function () { ok(u); }; im.onerror = function () { ok(''); }; im.src = u; }); };
+    tente('images/equipes/rugby-xv.jpg').then(function (loc) {
+      if (loc) return loc;
+      if (o && Date.now() - o.t < (o.u ? 30 : 1) * 864e5) return o.u || '';
+      return fetch('https://www.thesportsdb.com/api/v1/json/3/lookupleague.php?id=4430').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var l = j && (j.leagues || [])[0], u = l && /top ?14/i.test(l.strLeague || '') ? (l.strFanart1 || l.strFanart2 || l.strFanart3 || l.strBanner || '') : '';
+        if (u) u = u.replace('://www.thesportsdb.com/images/', '://r2.thesportsdb.com/images/');
+        return tente(u);
+      }).catch(function () { return ''; }).then(function (u) { try { localStorage.setItem(cle, JSON.stringify({ u: u || '', t: Date.now() })); } catch (e) {} return u; });
+    }).then(function (u) { cb(u || ''); }, function () { cb(''); });
+  }
+  function rugbyTuile(zone) {
+    [].forEach.call(zone.querySelectorAll('div[data-k="🏉"][role="button"]'), function (t) {
+      if (!/g45AccClub/.test(t.getAttribute('onclick') || '') || t.getAttribute('data-g45rugby')) return;
+      t.setAttribute('data-g45rugby', '1');
+      rugbyPhoto(function (u) {
+        if (!u || !t.isConnected || t.querySelector('.g45-acc-ph')) return;
+        if (!document.getElementById('g45-rugby-css')) { var st = document.createElement('style'); st.id = 'g45-rugby-css'; st.textContent = 'div[data-g45rugby="2"] > span[aria-hidden]{display:none !important}'; document.head.appendChild(st); }
+        var ph = document.createElement('img'), voile = t.querySelector(':scope > div');
+        ph.src = u; ph.alt = ''; ph.className = 'g45-acc-ph';
+        ph.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;pointer-events:none;';
+        ph.onerror = function () { ph.remove(); t.setAttribute('data-g45rugby', '1'); };
+        ph.onload = function () { if (ph.naturalWidth < ph.naturalHeight * 1.5 && !t.querySelector('.g45-acc-flou')) {   /* photo carrée : entière devant une copie floue, comme les autres tuiles */
+          var fl = document.createElement('img'); fl.src = ph.src; fl.alt = ''; fl.className = 'g45-acc-flou';
+          fl.style.cssText = 'position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(16px) brightness(.7);pointer-events:none;';
+          t.insertBefore(fl, ph); ph.style.objectFit = 'contain'; ph.style.objectPosition = 'center'; } };
+        if (voile) t.insertBefore(ph, voile); else t.insertBefore(ph, t.firstChild);
+        t.setAttribute('data-g45rugby', '2');
+      });
+    });
+  }
   function habiller() {
     /* 20261117e (captures « c'est quoi ça ? » : sport ouvert → bloc noir avec logo OL / coq géant qui déborde) : en vue d'UN sport, les BOUTONS
        de l'en-tête (Compétitions, Équipes / Joueurs) portent aussi data-k → ils recevaient photo + logo + hauteur. Seules les TUILES
@@ -92120,6 +92159,7 @@ window.g45SerNs = function (nom, n, el) {
       ph.onerror = function () { ph.remove(); };
       if (voile) t.insertBefore(ph, voile); else t.insertBefore(ph, t.firstChild);
     });
+    try { rugbyTuile(zone); } catch (e) {}
     [].forEach.call(zone.querySelectorAll('div[data-k][role="button"]'), function (t) {
       var v = t.getAttribute('data-k'); if (/g45AccClub/.test(t.getAttribute('onclick') || '') && !LG[v]) return;   /* 20261116r : tuile « Choisis ton club » d'une ligue US / NRL → photo de la ligue quand même */   /* bet45 : « Choisis ton club » */
       var url = '', fav = 0;
