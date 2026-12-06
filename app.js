@@ -93726,6 +93726,7 @@ window._g45FaF = (function () {
     var s = val(Z[z].sport);
     if (s === '⚽') return 'foot'; if (s === '🏒') return 'hockey'; if (s === '🏀') return 'basket'; if (s === '🏈') return 'nfl';
     if (s.indexOf('🏉') === 0) return 'rugby';
+    if (s.indexOf('🏎') === 0) return 'f1';   /* 20261206b : onglets Pilote / Écurie */
     return '';
   }
   function carte(z) {   /* carte du mur choisie (Cockpit) */
@@ -93771,7 +93772,8 @@ window._g45FaF = (function () {
     hockey: ['🏆 Résultat', '🥅 Buts', '⏱️ Tiers-temps', '👤 Joueur'],
     basket: ['🏆 Résultat', '🏀 Points', '⏱️ Quart-temps', '👤 Joueur'],
     nfl: ['🏆 Résultat', '🏈 Points', '⏱️ Quart-temps', '👤 Joueur'],
-    rugby: ['🏆 Résultat', '🏉 Points', '🏉 Essais', '👤 Joueur']
+    rugby: ['🏆 Résultat', '🏉 Points', '🏉 Essais', '👤 Joueur'],
+    f1: ['🏁 Pilote', '🏎️ Écurie']
   };
   /* ── libellés (voir l'en-tête : jamais de mot qui tromperait le règlement auto) ── */
   function lib(z, k, a) {
@@ -93804,6 +93806,7 @@ window._g45FaF = (function () {
       case 'tib': return tiers(a.t) + ' : ' + ou(a.l, a.o, 'but');
       case 'es': return 'Essais du match : ' + ou(a.l, a.o, 'essai').replace(/ essais?/, '');
       case 'ese': return eq + ' : ' + ou(a.l, a.o, 'essai');
+      case 'f1': return f1Lib(z, a);
     }
     return '';
   }
@@ -94008,6 +94011,7 @@ window._g45FaF = (function () {
   function contenu(z, sp, tab) {
     var Lp = L[sp], eq = equipe(z), ad = adversaire(z), h = '';
     var res = function (arr) { return grille(z, arr.map(function (x) { return ['type', { t: x[0] }, x[0], x[1]]; })); };
+    if (sp === 'f1') return f1Contenu(z, tab);
     if (sp === 'foot') {
       if (tab === 0) return res([['Victoire'], ['Vainqueur', 'avec prolong.'], ['Nul'], ['Défaite'], ['Domicile ou nul'], ['Extérieur ou nul']])
         + fam('⚖️ Handicap') + hcGrille(z, Lp.hc)
@@ -94091,6 +94095,74 @@ window._g45FaF = (function () {
       + '.mm-wrap .mm-row .mm-del{color:#ff8a8a;font-size:18px}';
     document.head.appendChild(s);
   }
+  /* ═══ 20261206b — PARI F1 : PILOTE / ÉCURIE + MARCHÉS + « CONTRE » (maquette validée « l'idée est là », + « pouvoir parier contre ») ═══
+     Avant : sport F1 = ancienne liste (formulaire du foot : Buteur, Domicile/Extérieur…). Maintenant : onglets 🏁 Pilote / 🏎️ Écurie ; ✅ Pour / 🚫 Contre ;
+     marchés Victoire, Podium, Top 6, Top 10, Meilleur tour. Pilotes et écuries = classement du championnat en cours (Jolpica, gratuit, déjà utilisé par
+     l'onglet Championnat ; saison précédente si la nouvelle est vide), gardés 12 h. Libellé = format des tickets de course déjà lus par l'appli :
+     « Vainqueur : Verstappen, Antonelli » (plusieurs noms = l'un OU l'autre, 3 max). Contre = UN seul nom : « Hors podium : Verstappen »,
+     « Pas vainqueur », « Hors top 6 », « Hors top 10 », « Pas le meilleur tour ». Liste indisponible : saisie du nom à la main. */
+  var F1S = { c: { tab: -1, sel: [], contre: 0 }, n: { tab: -1, sel: [], contre: 0 } };
+  var F1G = { t: 0, d: null, e: null, chg: false };
+  var F1_M = [['Victoire', '🏆 Victoire', 'Vainqueur', 'Pas vainqueur'], ['Podium', '🥉 Podium', 'Podium', 'Hors podium'], ['Top 6', 'Top 6', 'Top 6', 'Hors top 6'],
+    ['Top 10', 'Top 10', 'Top 10', 'Hors top 10'], ['Meilleur tour', '⏱️ Meilleur tour', 'Meilleur tour', 'Pas le meilleur tour']];
+  var F1_COUL = [['mclaren', '#ff8000'], ['mercedes', '#27f4d2'], ['red bull', '#3671c6'], ['ferrari', '#e8002d'], ['williams', '#64c4ff'], ['racing bulls', '#6692ff'], ['rb f1', '#6692ff'],
+    ['alphatauri', '#6692ff'], ['aston', '#229971'], ['haas', '#b6babd'], ['alpine', '#ff87bc'], ['audi', '#f50537'], ['sauber', '#52e252'], ['cadillac', '#c9c9c9']];
+  function f1Coul(eq) { var x = String(eq || '').toLowerCase(); for (var i = 0; i < F1_COUL.length; i++) if (x.indexOf(F1_COUL[i][0]) >= 0) return F1_COUL[i][1]; return '#8b97c4'; }
+  function f1Charger() {
+    if (F1G.chg || (F1G.d && Date.now() - F1G.t < 432e5) || (F1G.t && !F1G.d && Date.now() - F1G.t < 6e5)) return;   /* « liste vide » : nouvel essai après 10 min seulement */
+    try { var c = JSON.parse(localStorage.getItem('g45tpf1') || 'null'); if (c && c.d && c.d.length && Date.now() - c.t < 432e5) { F1G.d = c.d; F1G.e = c.e; F1G.t = c.t; return; } } catch (e) {}
+    F1G.chg = true;
+    var an = new Date().getFullYear();
+    var lire = function (y) {
+      return fetch('https://api.jolpi.ca/ergast/f1/' + y + '/driverStandings.json').then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { var l = j && j.MRData && j.MRData.StandingsTable && j.MRData.StandingsTable.StandingsLists; return (l && l[0] && l[0].DriverStandings) || []; }).catch(function () { return []; });
+    };
+    lire(an).then(function (rows) { return rows.length ? rows : lire(an - 1); }).then(function (rows) {
+      F1G.t = Date.now(); F1G.chg = false;
+      var seen = {}, E = [];
+      var D = rows.map(function (x) {
+        var d = x.Driver || {}, C = x.Constructors || [], eq = String((C[C.length - 1] || {}).name || '').replace(/ F1 Team$/i, '');
+        return { n: d.familyName || '', eq: eq, coul: f1Coul(eq) };
+      }).filter(function (x) { return x.n; });
+      D.forEach(function (x) { if (x.eq && !seen[x.eq]) { seen[x.eq] = 1; E.push({ n: x.eq, coul: x.coul }); } });
+      F1G.d = D.length ? D : null; F1G.e = E.length ? E : null;
+      if (F1G.d) { try { localStorage.setItem('g45tpf1', JSON.stringify({ d: F1G.d, e: F1G.e, t: F1G.t })); } catch (e) {} }
+      try { dessiner('c'); dessiner('n'); } catch (e) {}
+    });
+  }
+  function f1Etat(z, tab) { var s = F1S[z]; if (s.tab !== tab) { s.tab = tab; s.sel = []; } return s; }
+  function f1Lib(z, a) {
+    var s = F1S[z], m = F1_M.filter(function (x) { return x[0] === a.m; })[0];
+    if (!m || !s.sel.length) return '';
+    return (s.contre ? m[3] : m[2]) + ' : ' + s.sel.join(', ');
+  }
+  function f1Ajoute(z, n) {
+    var s = F1S[z], i = s.sel.indexOf(n);
+    if (i >= 0) s.sel.splice(i, 1);
+    else if (s.contre) s.sel = [n];
+    else { if (s.sel.length >= 3) s.sel.shift(); s.sel.push(n); }
+  }
+  function f1Contenu(z, tab) {
+    f1Charger();
+    var s = f1Etat(z, tab), L = tab === 0 ? F1G.d : F1G.e, un = tab === 0 ? 'pilote' : 'écurie';
+    var h = '<div class="g45tp-l"><span class="g45tp-lc">'
+      + '<button type="button" class="g45tp-ch sel' + (!s.contre ? ' on' : '') + '" onclick="g45TpF1Contre(\'' + z + '\',0)">✅ Pour</button>'
+      + '<button type="button" class="g45tp-ch sel' + (s.contre ? ' on' : '') + '" onclick="g45TpF1Contre(\'' + z + '\',1)">🚫 Contre</button></span></div>';
+    h += fam(s.contre ? 'Choisis 1 ' + un : 'Choisis 1 à 3 ' + un + 's');
+    L = (L || []).concat(s.sel.filter(function (n) { return !(L || []).some(function (x) { return x.n === n; }); }).map(function (n) { return { n: n, coul: '#8b97c4' }; }));   /* nom saisi à la main : affiché comme choisi */
+    if (L.length) h += '<div class="g45tp-l"><span class="g45tp-lc">' + L.map(function (x) {
+      return '<button type="button" class="g45tp-ch sel' + (s.sel.indexOf(x.n) >= 0 ? ' on' : '') + '" data-n="' + esc(x.n) + '" onclick="g45TpF1Sel(\'' + z + '\',this.getAttribute(\'data-n\'))" style="border-left:4px solid ' + x.coul + ';">'
+        + esc(x.n) + (tab === 0 && x.eq ? '<small style="display:block;font-size:11px;font-weight:600;color:#c9d3ee;">' + esc(x.eq) + '</small>' : '') + '</button>'; }).join('') + '</span></div>';
+    else h += '<div style="font-size:13px;color:#c9d3ee;margin:4px 0;">' + (F1G.chg || !F1G.t ? '⏳ Chargement de la liste…' : 'Liste indisponible pour le moment : écris le nom.') + '</div>';
+    h += '<input class="g45tp-in" style="width:100%;box-sizing:border-box;margin:4px 0;" placeholder="Autre ' + un + ' : écris le nom puis valide" onchange="g45TpF1Nom(\'' + z + '\',this.value)">';
+    h += fam('Marché' + (s.contre ? ' (contre)' : ''));
+    if (!s.sel.length) return h + '<div style="font-size:13px;color:#c9d3ee;margin:4px 0;">👆 Choisis d\'abord ' + (tab === 0 ? 'un pilote' : 'une écurie') + '.</div>'
+      + '<div class="g45tp-g" style="grid-template-columns:repeat(3,minmax(0,1fr));opacity:.35;pointer-events:none;">' + F1_M.map(function (m) { return '<button type="button" class="g45tp-b">' + esc(m[1]) + '</button>'; }).join('') + '</div>';
+    return h + grille(z, F1_M.map(function (m) { return ['f1', { m: m[0] }, m[1], s.contre ? m[3] : '']; }), 3);
+  }
+  window.g45TpF1Sel = function (z, n) { f1Ajoute(z, n); dessiner(z); };
+  window.g45TpF1Contre = function (z, v) { var s = F1S[z]; s.contre = v ? 1 : 0; if (s.contre && s.sel.length > 1) s.sel = s.sel.slice(-1); dessiner(z); };
+  window.g45TpF1Nom = function (z, v) { v = String(v || '').trim(); if (v) { v = v.charAt(0).toUpperCase() + v.slice(1); var s = F1S[z]; if (s.sel.indexOf(v) < 0) f1Ajoute(z, v); } dessiner(z); };
   function dessiner(z) {
     var box = document.getElementById(Z[z].types); if (!box) return;
     var sp = sportDe(z);
@@ -94099,7 +94171,7 @@ window._g45FaF = (function () {
     if (S.sp[z] !== sp) { S.sp[z] = sp; S.tab[z] = 0; }
     R[z] = [];
     var T = TABS[sp], tab = S.tab[z] || 0;
-    var h = '<div class="g45tp-tabs">' + T.map(function (t, i) { return '<button type="button" class="g45tp-tab' + (i === tab ? ' on' : '') + '" onclick="g45TpTab(\'' + z + '\',' + i + ')">' + esc(t) + '</button>'; }).join('') + '</div>'
+    var h = '<div class="g45tp-tabs"' + (T.length === 2 ? ' style="grid-template-columns:repeat(2,minmax(0,1fr));"' : '') + '>' + T.map(function (t, i) { return '<button type="button" class="g45tp-tab' + (i === tab ? ' on' : '') + '" onclick="g45TpTab(\'' + z + '\',' + i + ')">' + esc(t) + '</button>'; }).join('') + '</div>'
       + contenu(z, sp, tab)
       + '<button type="button" class="g45tp-autre" onclick="g45TpAutre(\'' + z + '\')">✍️ Autre pari (écrire à la main)</button>';
     box.setAttribute('data-g45tp', sp); box.style.display = 'block';
