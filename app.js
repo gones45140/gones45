@@ -92596,11 +92596,12 @@ function _g45ScoreRedessiner() {
     var M = { mont: ['🚀 Cockpit', '#4d84ff'], cb: ['📉 Cotes basses', '#ff9f43'], fib: ['🐚 Fibonacci', '#b07cff'], dal: ['🪜 D\'Alembert', '#2dd4bf'], simple: ['🎯 Pari simple', '#c9d3ee'] }[o.meth] || ['🚀 Cockpit', '#4d84ff'];
     var pal = ''; if (o.meth === 'mont' && o.u) { try { pal = ' · Palier ' + (typeof _g45PalLieu === 'function' ? _g45PalLieu(o.u, o.lieu || 'dom') : (o.u.l || 1)); } catch (e) {} }
     var dt = /^\d{4}-\d\d-\d\d$/.test(o.date) ? o.date.slice(8, 10) + '/' + o.date.slice(5, 7) : '';
+    var gp = ''; try { gp = typeof window._g45LmGp === 'function' ? (window._g45LmGp(o.f === 'simple' ? 'n' : 'c') || '') : ''; } catch (e) {}   /* 20261207a : GP de la date (F1) */
     return '<div style="' + BOX + 'position:relative;overflow:hidden;">'
       + '<div style="font-size:14px;font-weight:800;color:#ffd34d;margin-bottom:6px;">🎫 TON PARI</div>'
       + '<div style="display:flex;align-items:center;gap:10px;">' + (/^https?:/.test(lo) ? '<img src="' + esc(lo) + '" alt="" onerror="this.remove()" style="width:54px;height:54px;object-fit:contain;flex:0 0 54px;filter:drop-shadow(0 0 3px rgba(0,0,0,.7));">' : '')
       + '<div style="min-width:0;"><div style="font-size:17px;font-weight:800;">' + esc(o.nom || (o.f === 'simple' ? 'Écris une équipe' : 'Choisis une carte')) + li + (o.adv ? ' <span style="font-weight:400;color:#dfe6f7;">vs ' + esc(o.adv) + '</span>' : '') + '</div>'
-      + '<div style="font-size:13px;color:#c9d3ee;">' + [esc(o.comp), dt, esc(o.heure)].filter(Boolean).join(' · ') + '</div></div></div>'
+      + '<div style="font-size:13px;color:#c9d3ee;">' + [esc(o.comp), esc(gp), dt, esc(o.heure)].filter(Boolean).join(' · ') + '</div></div></div>'
       + '<div style="font-size:15px;margin-top:8px;">' + (o.lab ? '✅ <b>' + esc(o.lab) + '</b>' : '<span style="color:#c9d3ee;">Coche un pari à gauche</span>') + '</div>'
       + '<div style="font-size:15px;margin-top:4px;">Cote <b>' + (o.cote ? f2(o.cote) : '—') + '</b> · Mise <b>' + (o.mise ? f2(o.mise) + ' €' : '—') + '</b></div>'
       + '<div style="font-size:15px;margin-top:4px;"><span style="display:inline-block;padding:2px 8px;border-radius:7px;font-size:14px;font-weight:800;color:#0b101d;background:' + M[1] + ';">' + M[0] + '</span>' + esc(pal)
@@ -94375,6 +94376,53 @@ window._g45FaF = (function () {
     var H2 = bt(d === auj && !AUTRE[z], '📅 Aujourd\'hui', "g45LmDate('" + z + "',0)") + bt(d === dem && !AUTRE[z], '📅 Demain', "g45LmDate('" + z + "',1)") + bt(autre, '🗓️ Autre date', "g45LmDate('" + z + "',-1)");
     if ($(k('date')) && $(k('date')).innerHTML !== H2) $(k('date')).innerHTML = H2;
     if ($(C.date)) $(C.date).style.display = autre ? '' : 'none';
+    try { f1Gp(z); } catch (e) {}   /* 20261207a */
+  }
+  /* ═══ 20261207a — F1 : OÙ SE DÉROULE LE GRAND PRIX + adversaire « les autres » (« faudrait pouvoir afficher où le GP s'est déroulé » ; « et adversaire je mets quoi,
+     les autres ? ») ═══ Sport F1 : un cadre sous le titre donne le Grand Prix de la date du formulaire (même recherche que le bouton 🏁 des paris archivés :
+     calendrier ESPN, GP le plus proche à ± 4 jours) : nom officiel, circuit, ville, pays. L'adversaire reçoit « les autres » UNE fois par carte (jamais
+     écrasé si tu le remplis). La compétition n'est PAS modifiée : les paliers de la montante en dépendent. */
+  var GPC = {}, AUTOF1 = {};
+  function gpEvents(an) {
+    var c = GPC[an];
+    if (c && c.evs && Date.now() - c.t < 216e5) return c.evs;
+    try { if (typeof _g45F1Cache !== 'undefined' && _g45F1Cache && String(_g45F1Cache.year) === String(an) && (_g45F1Cache.events || []).length) return _g45F1Cache.events; } catch (e) {}
+    if (c && (c.chg || (c.t && !c.evs && Date.now() - c.t < 6e5))) return null;   /* en cours, ou échec récent : nouvel essai après 10 min */
+    GPC[an] = { chg: 1, t: c && c.t };
+    fetch('https://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard?dates=' + an).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { GPC[an] = { t: Date.now(), evs: (j && j.events && j.events.length) ? j.events : null }; }, function () { GPC[an] = { t: Date.now() }; })
+      .then(function () { try { maj('c'); maj('n'); } catch (e) {} });
+    return null;
+  }
+  function gpDe(z) {
+    var C = Z[z], sp = ($(C.sport) || {}).value || '';
+    if (sp.indexOf('🏎') !== 0) return null;
+    var d = ($(C.date) || {}).value || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { vide: 1 };
+    var evs = gpEvents(d.slice(0, 4)); if (!evs) return { attente: 1 };
+    var ev = typeof window._g45EprF1Trouve === 'function' ? window._g45EprF1Trouve(evs, d) : null;
+    if (!ev) return { aucun: 1 };
+    var ci = ev.circuit || {}, ad = ci.address || {}, pays = '';
+    try { pays = (typeof _g45F1CountryFR === 'function' ? _g45F1CountryFR(ad.country) : '') || ad.country || ''; } catch (e) {}
+    return { nom: pays ? 'GP ' + pays : (ev.shortName || ev.name || 'Grand Prix'), long: ev.name || '', circuit: ci.fullName || '', ville: ad.city || '', pays: pays };
+  }
+  window._g45LmGp = function (z) { var g = gpDe(z || 'c'); return g && g.nom ? g.nom + (g.ville ? ' · ' + g.ville : '') : ''; };
+  function f1Gp(z) {
+    var C = Z[z], id = 'lm-gp-' + z, e = $(id), sp = ($(C.sport) || {}).value || '';
+    if (sp.indexOf('🏎') !== 0) { if (e) e.remove(); AUTOF1[z] = ''; return; }
+    var b = $(C.bloc); if (!b) return;
+    if (!e) { e = document.createElement('div'); e.id = id; e.style.cssText = 'margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:#16213f;border:1px solid #2a3a63;font-size:14px;line-height:1.5;color:#fff;'; var vs = b.querySelector('.lm-vs'); if (vs) b.insertBefore(e, vs); else b.appendChild(e); }
+    var g = gpDe(z), h;
+    if (g.vide) h = '🏁 Choisis la date pour voir le Grand Prix';
+    else if (g.attente) h = '🏁 Recherche du Grand Prix…';
+    else if (g.aucun) h = '🏁 Aucun Grand Prix trouvé à cette date <span style="color:#c9d3ee;">(week-end du vendredi au dimanche)</span>';
+    else h = '🏁 <b>' + esc(g.long || g.nom) + '</b><br>📍 ' + esc([g.circuit, g.ville, g.pays].filter(Boolean).join(' · '));
+    if (e.innerHTML !== h) e.innerHTML = h;
+    var adv = $(C.adv), cle = sp + '|' + (($(C.unit) || {}).value || '');
+    if (adv && AUTOF1[z] !== cle) {
+      AUTOF1[z] = cle;
+      if (!String(adv.value || '').trim()) { adv.value = 'les autres'; try { adv.dispatchEvent(new Event('input', { bubbles: true })); adv.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) {} }
+    }
   }
   /* compatibilité 20261124p : g45LmLieu('dom') / g45LmDate(1) sans formulaire = Engager */
   window.g45LmLieu = function (z, v) { if (v === undefined) { v = z; z = 'c'; } Z[z].setLieu(v); maj(z); };
