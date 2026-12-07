@@ -95837,6 +95837,9 @@ window._g45TicketRemplirCombi = function (o) {
       } catch (e) {}
       if (!v) try { v = okU(typeof _g45JoueurClubLogo === 'function' ? _g45JoueurClubLogo(u) : ''); } catch (e) {}
     }
+    /* 20261207b (« screen 2 : il manque les logos » : FORMULE 1 en « F » et AU NRL en « AN ») : les cartes génériques d'un sport (FORMULE 1, AU NRL…)
+       n'ont pas de logo de club ; leur image est celle que le Mur utilise déjà, images/equipes/formule1.png, aunrl.png… (g45VisuelCategorie) */
+    if (!v && u.type !== 'joueur') try { v = okU(typeof g45VisuelCategorie === 'function' ? g45VisuelCategorie(n) : ''); if (v) return { u: v, ph: 0, cat: 1 }; } catch (e) {}
     if (!v) try { v = okU(typeof g45LogoUrlDe === 'function' ? g45LogoUrlDe(n) : ''); } catch (e) {}
     if (!v) v = okU(u.logoUrl);
     if (!v) try { v = okU(typeof window._g45LogoIndex === 'function' ? window._g45LogoIndex(n) : ''); } catch (e) {}
@@ -95850,7 +95853,7 @@ window._g45TicketRemplirCombi = function (o) {
     var P = pal(u), vv = visu(u), v = vv.u, ini = esc(String(u.n).replace(/[^A-Za-zÀ-ÿ ]/g, '').split(' ').filter(Boolean).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase());
     var on = u.n === cur, sous = emo(u) + ' ' + (u.type === 'joueur' ? 'joueur' + (u.club ? ' · ' + esc(u.club) : '') : esc(u.comp || u.lg || ''));
     return '<div onclick="g45CcChoisir(this.getAttribute(\'data-n\'))" data-n="' + esc(u.n) + '" style="display:flex;align-items:center;gap:10px;background:' + (on ? '#14321f' : '#151c30') + ';border:' + (on ? '2px solid #1ed760' : '1px solid #2a3a63') + ';border-radius:12px;padding:8px 10px;margin-bottom:6px;cursor:pointer;">'
-      + '<span style="width:42px;height:42px;border-radius:50%;flex:none;overflow:hidden;background:#2a3a63;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;">' + (v ? '<img src="' + esc(v) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:' + (vv.ph ? 'cover;object-position:top' : 'contain') + ';" onerror="this.outerHTML=\'' + ini + '\'">' : ini) + '</span>'
+      + '<span style="width:42px;height:42px;border-radius:50%;flex:none;overflow:hidden;background:' + (vv.cat ? '#10131f' : '#2a3a63') + ';display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;">' + (v ? '<img src="' + esc(v) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:' + (vv.ph ? 'cover;object-position:top' : 'contain') + ';" onerror="this.outerHTML=\'' + ini + '\'">' : ini) + '</span>'
       + '<div style="flex:1;min-width:0;"><div style="font-size:16px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(u.n) + '</div><div style="font-size:13px;color:#c9d3ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sous + '</div></div>'
       + (P.l ? '<span style="font-size:14px;background:rgba(255,255,255,.08);border-radius:7px;padding:2px 6px;">' + (P.l === 'dom' ? '🏠' : '✈️') + '</span>' : '')
       + '<span style="font-size:15px;font-weight:900;border-radius:9px;padding:4px 9px;' + COL(P.p) + '">P' + P.p + '</span>' + (on ? '<span style="font-size:20px;">✅</span>' : '') + '</div>';
