@@ -94391,7 +94391,7 @@ window._g45FaF = (function () {
     GPC[an] = { chg: 1, t: c && c.t };
     fetch('https://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard?dates=' + an).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { GPC[an] = { t: Date.now(), evs: (j && j.events && j.events.length) ? j.events : null }; }, function () { GPC[an] = { t: Date.now() }; })
-      .then(function () { try { maj('c'); maj('n'); } catch (e) {} });
+      .then(function () { try { maj('c'); maj('n'); } catch (e) {} try { if ($('g45gp-ov')) gpOvDessiner(); } catch (e) {} });
     return null;
   }
   function gpDe(z) {
@@ -94412,11 +94412,13 @@ window._g45FaF = (function () {
     if (sp.indexOf('🏎') !== 0) { if (e) e.remove(); AUTOF1[z] = ''; return; }
     var b = $(C.bloc); if (!b) return;
     if (!e) { e = document.createElement('div'); e.id = id; e.style.cssText = 'margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:#16213f;border:1px solid #2a3a63;font-size:14px;line-height:1.5;color:#fff;'; var vs = b.querySelector('.lm-vs'); if (vs) b.insertBefore(e, vs); else b.appendChild(e); }
+    e.style.cursor = 'pointer'; e.setAttribute('onclick', "g45LmGpOuvrir('" + z + "')");   /* 20261207c : touche pour choisir un autre GP */
     var g = gpDe(z), h;
     if (g.vide) h = '🏁 Choisis la date pour voir le Grand Prix';
     else if (g.attente) h = '🏁 Recherche du Grand Prix…';
     else if (g.aucun) h = '🏁 Aucun Grand Prix trouvé à cette date <span style="color:#c9d3ee;">(week-end du vendredi au dimanche)</span>';
     else h = '🏁 <b>' + esc(g.long || g.nom) + '</b><br>📍 ' + esc([g.circuit, g.ville, g.pays].filter(Boolean).join(' · '));
+    h += '<div style="font-size:12px;color:#9fc3ff;margin-top:2px;">▾ Touche pour choisir un autre Grand Prix</div>';
     if (e.innerHTML !== h) e.innerHTML = h;
     var adv = $(C.adv), cle = sp + '|' + (($(C.unit) || {}).value || '');
     if (adv && AUTOF1[z] !== cle) {
@@ -94424,6 +94426,65 @@ window._g45FaF = (function () {
       if (!String(adv.value || '').trim()) { adv.value = 'les autres'; try { adv.dispatchEvent(new Event('input', { bubbles: true })); adv.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) {} }
     }
   }
+  /* ═══ 20261207c — SÉLECTEUR DE GRAND PRIX (maquette validée « oui ») ═══ Toucher le cadre du GP ouvre la liste de la saison (calendrier ESPN, flèches ◀ ▶ pour l'année) ;
+     choisir un GP règle la date du formulaire sur le jour de sa COURSE (pas les essais) et l'heure sur son départ si elle est vide ou posée par ce sélecteur.
+     La compétition n'est pas touchée (paliers de la montante). */
+  var GPOV = { z: 'c', an: 0 };
+  function p2(n) { return String(n).padStart(2, '0'); }
+  function gpCourse(ev) {
+    var r = (ev.competitions || []).filter(function (c) { var t = (c.type && (c.type.abbreviation || c.type.text)) || ''; return /race/i.test(t) && !/sprint/i.test(t); }).pop();
+    var d = new Date((r && r.date) || ev.date); return isNaN(d.getTime()) ? null : d;
+  }
+  function gpListe(an) {
+    var evs = gpEvents(String(an)); if (!evs) return null;
+    return evs.map(function (ev) { return { ev: ev, d: gpCourse(ev) }; }).filter(function (x) { return x.d; }).sort(function (a, b) { return a.d - b.d; });
+  }
+  function gpOvDessiner() {
+    var ov = $('g45gp-ov'); if (!ov) return;
+    var z = GPOV.z, an = GPOV.an, L = gpListe(an), C = Z[z], cur = null;
+    var df = ($(C.date) || {}).value || '';
+    if (L && /^\d{4}-\d{2}-\d{2}$/.test(df) && typeof window._g45EprF1Trouve === 'function') cur = window._g45EprF1Trouve(L.map(function (x) { return x.ev; }), df);
+    var now = Date.now(), an0 = new Date().getFullYear();
+    var h = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><div style="flex:1;font-size:16px;font-weight:900;color:#fff;">🏁 Choisis le Grand Prix</div>'
+      + '<button type="button" onclick="g45LmGpFermer()" style="background:#1b2a52;border:1px solid #3a4f8a;color:#fff;border-radius:8px;padding:5px 11px;font-size:15px;font-weight:800;cursor:pointer;">✕</button></div>'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px;font-size:14px;color:#c9d3ee;">'
+      + '<button type="button" onclick="g45LmGpAn(-1)" style="background:none;border:none;color:#9fc3ff;font-size:20px;cursor:pointer;padding:2px 10px;"' + (an <= 2019 ? ' disabled' : '') + '>◀</button><b style="color:#fff;">Saison ' + an + '</b>'
+      + '<button type="button" onclick="g45LmGpAn(1)" style="background:none;border:none;color:#9fc3ff;font-size:20px;cursor:pointer;padding:2px 10px;"' + (an > an0 ? ' disabled' : '') + '>▶</button></div>';
+    if (!L) h += '<div style="padding:14px 4px;color:#c9d3ee;font-size:14px;">' + ((GPC[an] && GPC[an].chg) || !GPC[an] ? '⏳ Chargement du calendrier…' : 'Calendrier indisponible pour le moment. Réessaie dans quelques minutes.') + '</div>';
+    else if (!L.length) h += '<div style="padding:14px 4px;color:#c9d3ee;font-size:14px;">Aucun Grand Prix trouvé pour cette saison.</div>';
+    else h += L.map(function (x, i) {
+      var ci = x.ev.circuit || {}, ad = ci.address || {}, pays = '';
+      try { pays = (typeof _g45F1CountryFR === 'function' ? _g45F1CountryFR(ad.country) : '') || ad.country || ''; } catch (e) {}
+      var on = cur && x.ev === cur, fut = x.d.getTime() > now;
+      return '<div onclick="g45LmGpChoisir(' + i + ')" style="display:flex;align-items:center;gap:10px;background:' + (on ? '#14321f' : '#151c30') + ';border:' + (on ? '2px solid #1ed760' : '1px solid #2a3a63') + ';border-radius:10px;padding:7px 10px;margin-bottom:5px;cursor:pointer;' + (fut && !on ? 'opacity:.6;' : '') + '">'
+        + '<span style="flex:none;width:46px;font-weight:800;font-size:14px;color:#9fc3ff;">' + p2(x.d.getDate()) + '/' + p2(x.d.getMonth() + 1) + '</span>'
+        + '<span style="flex:1;min-width:0;"><span style="display:block;font-size:15px;font-weight:800;color:#fff;">' + esc(ad.city || x.ev.shortName || x.ev.name || '') + '</span>'
+        + '<span style="display:block;font-size:12px;color:#c9d3ee;">' + esc([ci.fullName, pays].filter(Boolean).join(' · ')) + '</span></span>'
+        + (on ? '<span style="font-size:18px;">✅</span>' : '') + '</div>';
+    }).join('');
+    ov.firstChild.innerHTML = h;
+  }
+  window.g45LmGpOuvrir = function (z) {
+    z = z || 'c'; var d = ($(Z[z].date) || {}).value || '';
+    GPOV = { z: z, an: /^\d{4}/.test(d) ? +d.slice(0, 4) : new Date().getFullYear() };
+    var ov = $('g45gp-ov'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'g45gp-ov';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,8,16,.8);display:flex;align-items:center;justify-content:center;padding:12px;';
+    ov.onclick = function (e) { if (e.target === ov) window.g45LmGpFermer(); };
+    ov.innerHTML = '<div style="background:#0b101d;border:1px solid #2a3a63;border-radius:14px;width:100%;max-width:520px;max-height:84vh;overflow:auto;padding:12px;"></div>';
+    document.body.appendChild(ov); gpOvDessiner();
+  };
+  window.g45LmGpFermer = function () { var ov = $('g45gp-ov'); if (ov) ov.remove(); };
+  window.g45LmGpAn = function (n) { GPOV.an = Math.max(2019, GPOV.an + n); gpOvDessiner(); };
+  window.g45LmGpChoisir = function (i) {
+    var L = gpListe(GPOV.an), x = L && L[i]; if (!x) return;
+    var z = GPOV.z, C = Z[z], d = x.d, e = $(C.date); if (!e) return;
+    e.value = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    var hh = $(C.heure);
+    if (hh && (!String(hh.value || '').trim() || hh._g45Gp)) { hh.value = p2(d.getHours()) + ':' + p2(d.getMinutes()); hh._g45Gp = 1; try { hh.dispatchEvent(new Event('input', { bubbles: true })); hh.dispatchEvent(new Event('change', { bubbles: true })); } catch (x2) {} }
+    try { e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } catch (x2) {}
+    window.g45LmGpFermer(); maj(z);
+  };
   /* compatibilité 20261124p : g45LmLieu('dom') / g45LmDate(1) sans formulaire = Engager */
   window.g45LmLieu = function (z, v) { if (v === undefined) { v = z; z = 'c'; } Z[z].setLieu(v); maj(z); };
   window.g45LmDate = function (z, n) {
