@@ -2534,7 +2534,9 @@ serveur.listen(0, async () => {
           : [{ id: 'c1', t: now - 864e5, ek: '315-2026', tr: 'Rolex Shanghai Masters', sf: 'dur', ind: false, cat: 'm1000', adv: '1', an: 'Alan', w: false, sc: '6-4 6-4', rd: 'Round 1' }];
         const bx = document.createElement('div'); bx.id = 'g45tn-smoke'; document.body.appendChild(bx);
         await g45TnAnalyser('g45tn-smoke', { lg: 'atp', a: { id: '1', n: 'Alan' }, b: { id: '2', n: 'Bob' }, tour: 'Rolex Shanghai Masters', ek: '' });
+        /* attente du RÉSULTAT (20261208 : avant, 300 ms fixes → échec intermittent quand « Chargement de Bob… » durait un peu plus) */
         await new Promise(r => setTimeout(r, 300));
+        for (let k = 0; k < 150 && /Chargement de/.test(bx.innerHTML); k++) await new Promise(r => setTimeout(r, 100));
         const t2 = bx.innerHTML; g45TnOnglet('g45tn-smoke', 'h2h'); const t3 = bx.innerHTML; g45TnOnglet('g45tn-smoke', 'bil'); const t4 = bx.innerHTML;
         /* 20261021o : ⚖️ Mes coefficients (+ 20261021n : surface 2 mois, tournoi précédent) */
         const c0 = localStorage.getItem('g45tn_coefs'); localStorage.removeItem('g45tn_coefs');
