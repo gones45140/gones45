@@ -61126,6 +61126,21 @@ function _g45BandEtatFr(ev, t) {
     return typeof _g45EtatFr === 'function' ? _g45EtatFr(t, sp) : t;
   } catch (e) { return t; }
 }
+/* ═══ 20261209a — LOGO DU PSG = STADE FRANÇAIS dans le bandeau (capture d'Antoine : « Aston Villa – PSG » avec l'écusson rose SF Paris) ═══
+   Cause : le remplacement par les logos du Top 14 (20261203m) s'appliquait à TOUS les matchs dès que la table _g45T14LG était chargée, et
+   _g45T14Slug reconnaît un MOT du nom (« paris », « lyon », « toulous », « montpellier », « bordeaux », « racing »…) : « Paris Saint-Germain » → Stade Français,
+   et pareil pour Toulouse FC, Olympique Lyonnais, Montpellier HSC, Girondins de Bordeaux, RC Strasbourg (Racing)… Maintenant le logo du Top 14 ne remplace
+   QUE ce qui est un drapeau de pays (le cas Perpignan / Vannes) ou un logo ESPN de rugby ; un écusson ESPN d'un autre sport est gardé tel quel. */
+function _g45BandLogoLNR(lg, n, dn) {
+  try {
+    if (!window._g45T14LG || typeof _g45T14Slug !== 'function') return lg;
+    var drap = /\/countries\//.test(lg || '');
+    if (!drap && !/rugby/i.test(lg || '')) return lg;
+    var sl = _g45T14Slug(n) || _g45T14Slug(dn || '');
+    if (sl && window._g45T14LG[sl]) return window._g45T14LG[sl];
+    return drap ? '' : lg;
+  } catch (e) { return lg; }
+}
 function _g45BandTuile(ev, monNom, estMoi) {
   var comp = (ev.competitions && ev.competitions[0]) || {};
   var cs = comp.competitors || [];
@@ -61159,8 +61174,7 @@ function _g45BandTuile(ev, monNom, estMoi) {
     var lg = (c.team && (c.team.logo || (c.team.logos && c.team.logos[0] && c.team.logos[0].href))) || '';   /* 20261203j : logo du club */
     /* 20261203m (capture Top 14 : Perpignan = drapeau USA, Vannes = drapeau du Vanuatu) : logos LNR déjà utilisés au classement
        (_g45T14Logos, chargés par _g45BandJournee rugby) ; un drapeau de pays (…/countries/…) n'est jamais un logo de club → rien. */
-    try { var sl = window._g45T14LG && typeof _g45T14Slug === 'function' ? _g45T14Slug(n) || _g45T14Slug((c.team && c.team.displayName) || '') : '';
-      if (sl && window._g45T14LG[sl]) lg = window._g45T14LG[sl]; else if (/\/countries\//.test(lg) && window._g45T14LG) lg = ''; } catch (e) {}
+    lg = _g45BandLogoLNR(lg, n, (c.team && c.team.displayName) || '');   /* 20261209a : voir _g45BandLogoLNR */
     return '<span class="g45-mt-li' + (perd ? ' perd' : '') + (moi ? ' moi' : '') + '">'
       + (lg ? '<img class="g45-mt-lg" src="' + lg + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<i class="g45-mt-lg"></i>')
       + '<span>' + n + '</span>' + (sc !== '' ? '<b>' + sc + '</b>' : '') + '</span>';
@@ -93728,6 +93742,12 @@ window._g45FaF = (function () {
     if (s === '⚽') return 'foot'; if (s === '🏒') return 'hockey'; if (s === '🏀') return 'basket'; if (s === '🏈') return 'nfl';
     if (s.indexOf('🏉') === 0) return 'rugby';
     if (s.indexOf('🏎') === 0) return 'f1';   /* 20261206b : onglets Pilote / Écurie */
+    if (s.indexOf('🏍') === 0) return 'moto';   /* 20261208a : mêmes onglets que la F1 pour les sports de course / classement */
+    if (s.indexOf('🚴') === 0) return 'cyc';
+    if (s.indexOf('⛷') === 0) return 'ski';
+    if (s.indexOf('🎿') === 0) return 'bia';
+    if (s.indexOf('🚗') === 0) return 'wrc';
+    if (s.indexOf('🏊') === 0) return 'nat';
     return '';
   }
   function carte(z) {   /* carte du mur choisie (Cockpit) */
@@ -93774,7 +93794,9 @@ window._g45FaF = (function () {
     basket: ['🏆 Résultat', '🏀 Points', '⏱️ Quart-temps', '👤 Joueur'],
     nfl: ['🏆 Résultat', '🏈 Points', '⏱️ Quart-temps', '👤 Joueur'],
     rugby: ['🏆 Résultat', '🏉 Points', '🏉 Essais', '👤 Joueur'],
-    f1: ['🏁 Pilote', '🏎️ Écurie']
+    f1: ['🏁 Pilote', '🏎️ Écurie'],
+    moto: ['🏍️ Pilote', '🏁 Écurie'], cyc: ['🚴 Coureur', '👥 Équipe'], ski: ['⛷️ Skieur', '🌍 Nation'],
+    bia: ['🎿 Biathlète', '🌍 Nation'], wrc: ['🚗 Pilote', '🏁 Constructeur'], nat: ['🏊 Nageur', '🌍 Nation']
   };
   /* ── libellés (voir l'en-tête : jamais de mot qui tromperait le règlement auto) ── */
   function lib(z, k, a) {
@@ -93808,6 +93830,7 @@ window._g45FaF = (function () {
       case 'es': return 'Essais du match : ' + ou(a.l, a.o, 'essai').replace(/ essais?/, '');
       case 'ese': return eq + ' : ' + ou(a.l, a.o, 'essai');
       case 'f1': return f1Lib(z, a);
+      case 'cr': return crLib(z, a);
     }
     return '';
   }
@@ -94013,6 +94036,7 @@ window._g45FaF = (function () {
     var Lp = L[sp], eq = equipe(z), ad = adversaire(z), h = '';
     var res = function (arr) { return grille(z, arr.map(function (x) { return ['type', { t: x[0] }, x[0], x[1]]; })); };
     if (sp === 'f1') return f1Contenu(z, tab);
+    if (CR[sp]) return crContenu(z, sp, tab);
     if (sp === 'foot') {
       if (tab === 0) return res([['Victoire'], ['Vainqueur', 'avec prolong.'], ['Nul'], ['Défaite'], ['Domicile ou nul'], ['Extérieur ou nul']])
         + fam('⚖️ Handicap') + hcGrille(z, Lp.hc)
@@ -94164,6 +94188,70 @@ window._g45FaF = (function () {
   window.g45TpF1Sel = function (z, n) { f1Ajoute(z, n); dessiner(z); };
   window.g45TpF1Contre = function (z, v) { var s = F1S[z]; s.contre = v ? 1 : 0; if (s.contre && s.sel.length > 1) s.sel = s.sel.slice(-1); dessiner(z); };
   window.g45TpF1Nom = function (z, v) { v = String(v || '').trim(); if (v) { v = v.charAt(0).toUpperCase() + v.slice(1); var s = F1S[z]; if (s.sel.indexOf(v) < 0) f1Ajoute(z, v); } dessiner(z); };
+  /* ═══ 20261208a — MÊME FORMULAIRE QUE LA F1 POUR MOTOGP / CYCLISME / SKI / BIATHLON / WRC / NATATION (maquette validée « oui ») ═══
+     Onglets participant / équipe-nation, ✅ Pour / 🚫 Contre (un seul nom), marchés propres à chaque sport, libellé « Podium : Nom ».
+     AUCUNE liste de noms en dur (« Pinturault faut mettre à jour » → plus de noms périmés) : les puces viennent des paris DÉJÀ saisis dans le même
+     sport (archives + en cours) et des noms choisis ou écrits ici, 15 au plus par onglet ; un champ permet d'écrire n'importe quel nom. */
+  var M5 = [['Victoire', '🏆 Victoire', 'Vainqueur', 'Pas vainqueur'], ['Podium', '🥉 Podium', 'Podium', 'Hors podium'], ['Top 5', 'Top 5', 'Top 5', 'Hors top 5'], ['Top 10', 'Top 10', 'Top 10', 'Hors top 10']];
+  var MM = [M5[0], M5[1], ['Top 6', 'Top 6', 'Top 6', 'Hors top 6'], M5[3], ['Meilleur tour', '⏱️ Meilleur tour', 'Meilleur tour', 'Pas le meilleur tour']];
+  var MN = [M5[0], ['Médaille', '🥉 Médaille', 'Médaille', 'Sans médaille'], ['Finale', 'Finale', 'Finale', 'Hors finale']];
+  var CR = { moto: { e: '🏍', u: ['pilote', 'écurie'], m: MM }, cyc: { e: '🚴', u: ['coureur', 'équipe'], m: M5 }, ski: { e: '⛷', u: ['skieur', 'nation'], m: M5 },
+    bia: { e: '🎿', u: ['biathlète', 'nation'], m: M5 }, wrc: { e: '🚗', u: ['pilote', 'constructeur'], m: M5 }, nat: { e: '🏊', u: ['nageur', 'nation'], m: MN } };
+  var CRS = { c: {}, n: {} };
+  function crEtat(z, sp, tab) { var o = CRS[z][sp] || (CRS[z][sp] = { tab: -1, sel: [], contre: 0 }); if (o.tab !== tab) { o.tab = tab; o.sel = []; } return o; }
+  function crMemoLire(sp, tab) { try { var a = JSON.parse(localStorage.getItem('g45tpcr_' + sp + '_' + tab) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function crMemo(sp, tab, n) {
+    var a = crMemoLire(sp, tab).filter(function (x) { return x !== n; }); a.unshift(n);
+    try { localStorage.setItem('g45tpcr_' + sp + '_' + tab, JSON.stringify(a.slice(0, 15))); } catch (e) {}
+  }
+  /* noms déjà utilisés dans mes paris de ce sport : « Vainqueur : A, B » → A, B (onglet participant seulement) */
+  function crPasses(sp) {
+    var out = {}, e = CR[sp].e, st = (typeof state !== 'undefined' && state) || {};
+    (st.a || []).concat(st.h || []).forEach(function (h) {
+      if (!h || String(h.sport || '').indexOf(e) !== 0) return;
+      String(h.type || '').split(/\s\+\s|\n/).forEach(function (t) {
+        var m = /^(?:Vainqueur|Pas vainqueur|Podium|Hors podium|Top \d+|Hors top \d+|Meilleur tour|Pas le meilleur tour|Médaille|Sans médaille|Finale|Hors finale) : (.+)$/.exec(t.trim());
+        if (m) m[1].split(/,| ou /).forEach(function (x) { x = x.trim(); if (x) out[x] = (out[x] || 0) + 1; });
+      });
+    });
+    return Object.keys(out).sort(function (a, b) { return out[b] - out[a]; });
+  }
+  function crNoms(sp, tab) {
+    var L = crMemoLire(sp, tab).slice();
+    if (tab === 0) crPasses(sp).forEach(function (n) { if (L.indexOf(n) < 0) L.push(n); });
+    return L.slice(0, 15);
+  }
+  function crLib(z, a) {
+    var sp = sportDe(z), c = CR[sp]; if (!c) return '';
+    var o = CRS[z][sp], m = c.m.filter(function (x) { return x[0] === a.m; })[0];
+    if (!o || !m || !o.sel.length) return '';
+    return (o.contre ? m[3] : m[2]) + ' : ' + o.sel.join(', ');
+  }
+  function crAjoute(z, sp, n) {
+    var o = CRS[z][sp], i = o.sel.indexOf(n);
+    if (i >= 0) { o.sel.splice(i, 1); return; }
+    if (o.contre) o.sel = [n]; else { if (o.sel.length >= 3) o.sel.shift(); o.sel.push(n); }
+    crMemo(sp, o.tab, n);
+  }
+  function crContenu(z, sp, tab) {
+    var c = CR[sp], o = crEtat(z, sp, tab), un = c.u[tab];
+    var h = '<div class="g45tp-l"><span class="g45tp-lc">'
+      + '<button type="button" class="g45tp-ch sel' + (!o.contre ? ' on' : '') + '" onclick="g45TpCrContre(\'' + z + '\',0)">✅ Pour</button>'
+      + '<button type="button" class="g45tp-ch sel' + (o.contre ? ' on' : '') + '" onclick="g45TpCrContre(\'' + z + '\',1)">🚫 Contre</button></span></div>';
+    h += fam(o.contre ? 'Choisis 1 ' + un : 'Choisis 1 à 3 ' + un + 's');
+    var L = crNoms(sp, tab); o.sel.forEach(function (n) { if (L.indexOf(n) < 0) L.push(n); });
+    if (L.length) h += '<div class="g45tp-l"><span class="g45tp-lc">' + L.map(function (n) {
+      return '<button type="button" class="g45tp-ch sel' + (o.sel.indexOf(n) >= 0 ? ' on' : '') + '" data-n="' + esc(n) + '" onclick="g45TpCrSel(\'' + z + '\',this.getAttribute(\'data-n\'))">' + esc(n) + '</button>'; }).join('') + '</span></div>';
+    else h += '<div style="font-size:13px;color:#c9d3ee;margin:4px 0;">Aucun nom enregistré pour l\'instant : écris-en un ci-dessous.</div>';
+    h += '<input class="g45tp-in" style="width:100%;box-sizing:border-box;margin:4px 0;" placeholder="Autre ' + un + ' : écris le nom puis valide" onchange="g45TpCrNom(\'' + z + '\',this.value)">';
+    h += fam('Marché' + (o.contre ? ' (contre)' : ''));
+    if (!o.sel.length) return h + '<div style="font-size:13px;color:#c9d3ee;margin:4px 0;">👆 Choisis d\'abord un nom.</div>'
+      + '<div class="g45tp-g" style="grid-template-columns:repeat(3,minmax(0,1fr));opacity:.35;pointer-events:none;">' + c.m.map(function (m) { return '<button type="button" class="g45tp-b">' + esc(m[1]) + '</button>'; }).join('') + '</div>';
+    return h + grille(z, c.m.map(function (m) { return ['cr', { m: m[0] }, m[1], o.contre ? m[3] : '']; }), 3);
+  }
+  window.g45TpCrSel = function (z, n) { var sp = sportDe(z); if (!CR[sp]) return; crAjoute(z, sp, n); dessiner(z); };
+  window.g45TpCrContre = function (z, v) { var sp = sportDe(z), o = CRS[z][sp]; if (!o) return; o.contre = v ? 1 : 0; if (o.contre && o.sel.length > 1) o.sel = o.sel.slice(-1); dessiner(z); };
+  window.g45TpCrNom = function (z, v) { var sp = sportDe(z); v = String(v || '').trim(); if (CR[sp] && v) { v = v.charAt(0).toUpperCase() + v.slice(1); if (CRS[z][sp].sel.indexOf(v) < 0) crAjoute(z, sp, v); } dessiner(z); };
   function dessiner(z) {
     var box = document.getElementById(Z[z].types); if (!box) return;
     var sp = sportDe(z);
