@@ -81616,7 +81616,7 @@ window._g45ClLogo = _g45ClLogo;
       if (!u) { if (!h || !h.comp || !_G45_CL_MAP.some(function (m) { return m[0].test(String(h.comp)); })) el.setAttribute('data-g45cl', '0'); return; }
       el.setAttribute('data-g45cl', '1');
       var im = document.createElement('img');
-      im.className = 'g45-cl-fil'; im.alt = ''; im.loading = 'lazy'; im.src = u;
+      im.className = 'g45-cl-fil'; im.alt = ''; im.loading = 'eager'; im.decoding = 'sync'; im.src = u;   /* 20261210b : plus de chargement paresseux (le logo « sautait » à chaque rafraîchissement) */
       im.onerror = function () { im.remove(); };
       im.setAttribute('style', 'position:absolute;left:58%;top:50%;transform:translate(-50%,-50%);height:92px;width:92px;max-height:96%;object-fit:contain;opacity:.9;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));');   /* 20261108c (« logo à faire ressortir, plus visible comme ce matin ») : opacité .5 → .9, 92 px */
       if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
@@ -81624,7 +81624,10 @@ window._g45ClLogo = _g45ClLogo;
     });
   };
   var minut = null;
-  var planifier = function () { if (minut) return; minut = setTimeout(function () { minut = null; try { passe(); } catch (e) {} }, 250); };
+  /* 20261210b (« les logos NHL / NBA sautent des millisecondes, ça fait bizarre » + « pas bouger ») : avant, le logo était ajouté 250 ms APRÈS chaque redessin de la
+     liste (setTimeout) → la ligne redessinée s'affichait sans logo puis le logo réapparaissait un quart de seconde plus tard = clignotement. Maintenant il est
+     posé dans une micro-tâche, c.-à-d. avant que le navigateur ne peigne la ligne : la ligne et son logo apparaissent ensemble. */
+  var planifier = function () { if (minut) return; minut = true; Promise.resolve().then(function () { minut = false; try { passe(); } catch (e) {} }); };
   var brancher = function () {
     if (!document.body) return false;
     new MutationObserver(planifier).observe(document.body, { childList: true, subtree: true });
