@@ -75446,7 +75446,12 @@ if (typeof _G45_VIS_SPORT !== 'undefined') {
 }
 function _g45CarteJoueursNoms(h) {
   var L = (h.joueurs && h.joueurs.length) ? h.joueurs.map(function (j) { return j && j.nom; }) : (h.joueur ? [h.joueur] : []);
-  return L.filter(function (x) { return x && String(x).trim(); }).map(function (x) { return String(x).trim(); }).slice(0, 3);
+  /* 20261210a (« pourquoi JH alors que j'ai la photo » : pari « Jack Hughes ou Timo Meier ou Nico Hischier ») : h.joueur contient TOUS les noms d'un pari
+     « au moins un de », lus comme UN seul nom → photo introuvable, initiales J + H(ischier). On sépare sur « ou », « et », virgule (3 noms au plus) :
+     le rond affiche la photo du 1er joueur, et la carte partagée celles des trois. */
+  var out = [];
+  L.forEach(function (x) { String(x == null ? '' : x).split(/\s+(?:ou|et)\s+|\s*[,;]\s*/i).forEach(function (y) { y = y.trim(); if (y && out.indexOf(y) < 0) out.push(y); }); });
+  return out.slice(0, 3);
 }
 function _g45CarteVisSport(h) {
   var sp = String(h.sport || ''), t = sp + ' ' + String(h.comp || '');
