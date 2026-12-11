@@ -77376,7 +77376,12 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         if (seul || C.lg === 'rsel') continue;   /* 20261113k : sélections rugby = archives seulement */
         if (sa.ms.some(function (m) { return m[6] && !(old.parMatch && old.parMatch[m[6]]); })) {   /* 20261031n : archives GitHub d'abord (index complet de la saison) */
           var AX = null; try { AX = await aJouUS(C.sp, C.lg, C.id, sa.an); } catch (e) {}
-          if (AX && sa.ms.every(function (m) { return !m[6] || AX.parMatch[m[6]]; })) { old = AX; old.total = Object.keys(AX.parMatch).length; try { localStorage.setItem(cle, JSON.stringify(old)); } catch (e) {} U.f += sa.ms.length; }
+          /* 20261210c (« pourquoi j'arrive pas à lire la fiche joueur » : bouton « Lire les feuilles de match des 4 saisons (277 matchs) » sans résultat) : avant, l'archive n'était
+             utilisée que si elle couvrait TOUS les matchs de la saison ; un seul match absent (joué hier, pas encore archivé) → archive ignorée → toute la saison relue sur
+             ESPN, un match après l'autre (jusqu'à ~280 requêtes), ce qui bloque ou échoue. Maintenant l'archive est gardée dès qu'elle couvre au moins autant de matchs que ce
+             qu'on avait déjà ; seuls les matchs MANQUANTS sont demandés à ESPN (la suite du code les calcule : liste L). */
+          var cvA = AX ? sa.ms.filter(function (m) { return m[6] && AX.parMatch[m[6]]; }).length : 0, cvO = sa.ms.filter(function (m) { return m[6] && old.parMatch && old.parMatch[m[6]]; }).length;
+          if (AX && cvA > 0 && cvA >= cvO) { old = AX; old.total = Object.keys(AX.parMatch).length; try { localStorage.setItem(cle, JSON.stringify(old)); } catch (e) {} U.f += cvA; }
         }
         var L = sa.ms.filter(function (m) { return m[6] && !(old.parMatch && old.parMatch[m[6]]); }).map(function (m) { return { id: m[6] }; });
         if (!L.length) continue;
