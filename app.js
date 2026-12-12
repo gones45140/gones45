@@ -67082,8 +67082,35 @@ function _g45JouCfg(sp) { return _G45_JOU_TABLE[String(sp || '')] || null; }
 /* 20261005p : v1 → v2 — l'index garde aussi QUI A JOUÉ chaque match (idx.pres) pour repérer un joueur absent. */
 function _g45JouCle(sp, lg, an, teamId) { return 'g45_jou_v' + (sp === 'baseball' ? '3' : '2') + '_' + sp + '_' + lg + '_' + (teamId || '?') + '_' + an; }
 
+/* ═══ 20261210d — « Sur PC ça fonctionne mais pas sur tel pour la NHL » (Joueurs : « Lire les feuilles de match » sans résultat, « Lis d'abord les feuilles… ») ═══
+   Le résultat de la lecture (feuilles de match) était rangé UNIQUEMENT dans le localStorage, et un échec d'écriture (stockage plein : fréquent sur téléphone, où
+   photos, logos et caches s'accumulent) était ignoré sans rien dire ; l'affichage relisait ensuite ce même localStorage → rien trouvé. Maintenant : copie en
+   MÉMOIRE (valable pour la session, lue en premier), et si le stockage est plein on efface d'abord les entrées de cache g45… DÉJÀ PÉRIMÉES (champ « x » = date
+   limite dépassée) avant de réessayer. Rien de valide n'est supprimé. */
+var _g45JouMem = {};
 function _g45JouLire(cle) {
+  if (_g45JouMem[cle]) return _g45JouMem[cle];
   try { return JSON.parse(localStorage.getItem(cle) || 'null'); } catch (e) { return null; }
+}
+function _g45LsPurgerPerimes() {
+  var n = 0, now = Date.now();
+  try {
+    var K = []; for (var i = 0; i < localStorage.length; i++) K.push(localStorage.key(i));
+    K.forEach(function (k) {
+      if (!k || k.indexOf('g45') !== 0) return;
+      var v = localStorage.getItem(k); if (!v || v.charAt(0) !== '{' || v.indexOf('"x"') < 0) return;
+      try { var o = JSON.parse(v); if (o && typeof o.x === 'number' && o.x < now) { localStorage.removeItem(k); n++; } } catch (e) {}
+    });
+  } catch (e) {}
+  return n;
+}
+function _g45JouEcrire(cle, obj) {
+  _g45JouMem[cle] = obj;
+  var j; try { j = JSON.stringify(obj); } catch (e) { return false; }
+  try { localStorage.setItem(cle, j); return true; } catch (e) {}
+  try { if (_g45LsPurgerPerimes() > 0) { localStorage.setItem(cle, j); return true; } } catch (e) {}
+  window._g45JouMemSeule = true;   /* stockage plein : gardé seulement pour cette session */
+  return false;
 }
 
 /* Une valeur de stat n'est retenue que si c'est un ENTIER seul : « 0-2 »
@@ -67374,7 +67401,7 @@ async function _g45JouConstruire(sp, lg, an, teamId, nom, liste, cb) {
      barre afficherait « aucun joueur » pour toujours. Piège déjà payé deux
      fois sur ce projet (`g45CoreTeams`, `_g45CatPerso`). */
   if (ok > 0 && Object.keys(idx.joueurs).length) {
-    try { localStorage.setItem(_g45JouCle(sp, lg, an, teamId), JSON.stringify(idx)); } catch (e) {}
+    _g45JouEcrire(_g45JouCle(sp, lg, an, teamId), idx);
   }
   return idx;
 }
@@ -77371,7 +77398,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
             old.parMatch = Object.assign(old.parMatch || {}, AR.parMatch); old.pres = Object.assign(old.pres || {}, AR.pres); old.es = Object.assign(old.es || {}, AR.es);
             old.joueurs = old.joueurs || {}; Object.keys(AR.joueurs).forEach(function (a) { if (!old.joueurs[a] || old.joueurs[a].nom === '?') old.joueurs[a] = { nom: AR.joueurs[a].nom, tot: {} }; });
           }
-          if (lu) { old.ar = 1; old.builtAt = Date.now(); old.total = Object.keys(old.parMatch).length; rgTot(old); if (Object.keys(old.joueurs).length) { try { localStorage.setItem(cle, JSON.stringify(old)); } catch (e) {} } }
+          if (lu) { old.ar = 1; old.builtAt = Date.now(); old.total = Object.keys(old.parMatch).length; rgTot(old); if (Object.keys(old.joueurs).length) { _g45JouEcrire(cle, old); } }
         }
         if (seul || C.lg === 'rsel') continue;   /* 20261113k : sélections rugby = archives seulement */
         if (sa.ms.some(function (m) { return m[6] && !(old.parMatch && old.parMatch[m[6]]); })) {   /* 20261031n : archives GitHub d'abord (index complet de la saison) */
@@ -77381,7 +77408,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
              ESPN, un match après l'autre (jusqu'à ~280 requêtes), ce qui bloque ou échoue. Maintenant l'archive est gardée dès qu'elle couvre au moins autant de matchs que ce
              qu'on avait déjà ; seuls les matchs MANQUANTS sont demandés à ESPN (la suite du code les calcule : liste L). */
           var cvA = AX ? sa.ms.filter(function (m) { return m[6] && AX.parMatch[m[6]]; }).length : 0, cvO = sa.ms.filter(function (m) { return m[6] && old.parMatch && old.parMatch[m[6]]; }).length;
-          if (AX && cvA > 0 && cvA >= cvO) { old = AX; old.total = Object.keys(AX.parMatch).length; try { localStorage.setItem(cle, JSON.stringify(old)); } catch (e) {} U.f += cvA; }
+          if (AX && cvA > 0 && cvA >= cvO) { old = AX; old.total = Object.keys(AX.parMatch).length; _g45JouEcrire(cle, old); U.f += cvA; }
         }
         var L = sa.ms.filter(function (m) { return m[6] && !(old.parMatch && old.parMatch[m[6]]); }).map(function (m) { return { id: m[6] }; });
         if (!L.length) continue;
@@ -77393,7 +77420,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
           Object.keys(nw.joueurs || {}).forEach(function (a) { var o = old.joueurs[a] || (old.joueurs[a] = { nom: nw.joueurs[a].nom, tot: {} }); Object.keys(nw.joueurs[a].tot || {}).forEach(function (k) { o.tot[k] = (o.tot[k] || 0) + nw.joueurs[a].tot[k]; }); });
           old.n = (old.n || 0) + (nw.n || 0); old.builtAt = Date.now(); old.total = Object.keys(old.parMatch).length;
           if (rg()) rgTot(old);   /* 20261103k */
-          if (Object.keys(old.joueurs).length) { try { localStorage.setItem(cle, JSON.stringify(old)); } catch (e) {} }
+          if (Object.keys(old.joueurs).length) { _g45JouEcrire(cle, old); }
         }
       }
       U.enCours = false; U.fait = true; try { redessiner(); } catch (e) {}
@@ -79002,6 +79029,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       h += '<div style="font-size:15px;font-weight:800;margin:14px 0 2px;padding-top:8px;border-top:1px solid #2a3a63;">👤 Joueurs</div>';
       if (UU.enCours) h += '<div id="g45cr-up" style="font-size:14px;color:#f5c542;margin:4px 0;">⏳ Feuilles de match : ' + (UU.f || 0) + ' / ' + (UU.n || '…') + ' (la 1re fois seulement)</div>';
       else if (man) h += b(false, '📥 Lire les feuilles de match des ' + nbS() + ' saisons (' + man + ' matchs, la 1re fois seulement)', 'g45CrUsLire()');
+      if (window._g45JouMemSeule) h += '<div style="font-size:13px;color:#f5c542;margin:4px 0;">📱 Mémoire de l\'appareil pleine : les feuilles ne sont gardées que pour cette session (il faudra les relire à la prochaine ouverture).</div>';
       if (LJ.length) {
         h += lab('Joueurs (1 à 3, matchs où ils ont TOUS joué)') + (PGJ ? grilleJ() : selU(1, 'jo') + (c.jo ? selU(2, 'jo2') : '') + (c.jo2 ? selU(3, 'jo3') : ''))
           + lab('Ce qu\'il doit faire') + RL.map(function (r) { return b(c.jm === r.k, (r.ico || '') + ' ' + r.lab, "g45CrSet('jm','" + r.k + "')"); }).join('')
