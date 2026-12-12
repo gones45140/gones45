@@ -887,6 +887,9 @@ var BK={
   "orbitx":     {n:"OrbitX",     c:"#8dc63f", d:"", logo:"images/books/orbitx.png"},
   "betsson":    {n:"Betsson",    c:"#f0b020", d:"betsson.com"},
   "betify":     {n:"Betify",     c:"#22d3ee", d:"betify.com"},
+  /* 20261212b : AsianOdds (nouveau site d'Antoine) — logo = favicon réel du site (comme Winamax, Betclic…) ; pour un logo plus grand, déposer images/books/asianodds.png
+     et remplacer d:"asianodds.com" par logo:"images/books/asianodds.png" (comme OrbitX). */
+  "asianodds":  {n:"AsianOdds",  c:"#2f80ed", d:"asianodds.com"},
   "bet365":     {n:"Bet365",     c:"#d4b006", d:"bet365.com"}
 };
 function bkFavicon(k,sz){
