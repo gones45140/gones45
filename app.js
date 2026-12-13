@@ -92915,6 +92915,10 @@ function _g45ScoreRedessiner() {
     /* 20261119t (capture : « le mettre ici pour l'adversaire ? », 2e colonne entourée à droite) : fiche de l'adversaire en 2e colonne si la place le permet */
     var w2 = mob ? 0 : Math.min(360, Math.floor(libre - 24 - 360 - 12 - 8)), col2 = mob || w2 >= 300;
     if (place) { z.style.width = (col2 ? 360 + 12 + w2 : 360) + 'px';
+    /* 20261213a (capture PC : « là je peux pas valider mes paris » — boutons ✅ Gagné / ❌ Perdu des cartes « En cours » sans effet) : ce panneau
+       (position absolute, hauteur = formulaire, 1 663 px mesurés) passait PAR-DESSUS les cartes « En cours » du même #sub-simple et prenait tous
+       les clics (elementFromPoint = #g45-tkpc-s). Le cadre laisse passer les clics ; seul son contenu (.g45-tkpc-in) les reçoit. */
+    z.style.pointerEvents = 'none'; var zIn = z.querySelector('.g45-tkpc-in'); if (zIn) zIn.style.pointerEvents = 'auto';
     z.style.display = ''; z.style.left = Math.round(rM.right - rS.left + 24) + 'px'; z.style.top = Math.round(rM.top - rS.top) + 'px'; z.style.height = Math.max(200, Math.round(rF.bottom - rM.top)) + 'px'; }
     var o = lire(f), k = cle(o), Rk = RES[k], ex = '';
     if (Rk && !Rk.err) { try { ex = (typeof Rk.der === 'function' ? Rk.der() : '') + '|' + (typeof Rk.mpm === 'function' ? JSON.stringify(Rk.mpm(SA_I[k] || 0)).length : ''); } catch (e) {} }
