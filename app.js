@@ -77005,7 +77005,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
             var cpt = LF.map(function (nom) { var c = 0; suF.keyEvents.forEach(function (e) {
               var tt = ((e.type && e.type.text) || '').toLowerCase(); if (!(e.scoringPlay === true || /goal|\bbut\b/.test(tt)) || /own/.test(tt)) return;
               var pa = (e.participants || [])[pasF ? 1 : 0], dn = pa && pa.athlete && pa.athlete.displayName; if (dn && memeF(dn, nom)) c++; }); return c; });
-            var nbF = (/(\d+)\s*(?:ou plus|buts|passes|\+)/.exec(tF) || [])[1], seuilF = nbF ? +nbF : 1;
+            var mN = /(?:^|[^\d.,])(\d+)\s*(?:buts?|passes?)?\s*ou plus/.exec(tF) || /(?:^|[^\d.,])(\d+)\s*(?:buts|passes)\b/.exec(tF) || /(?:^|[^\d.,])(\d+)\s*\+\s*(?:buts?|passes?)\b/.exec(tF), nbF = mN && mN[1], seuilF = nbF ? +nbF : 1;   /* 20261213d (capture « Under 5.5 + Buteur Kylian Mbappé » : « 5 + » lu comme 5 buts → « 1 but ⏳ ») : nombre de buts SEULEMENT s'il n'est pas dans une ligne 5.5 */
             var okF = tousF ? cpt.every(function (x) { return x >= seuilF; }) : cpt.some(function (x) { return x >= seuilF; }), libF = pasF ? 'passe' : 'but';
             pj = ' · 🎯 ' + LF.map(function (n, i) { return esc(String(n).split(' ').slice(-1)[0]) + ' : ' + cpt[i] + ' ' + libF + (cpt[i] > 1 ? 's' : ''); }).join(' / ')
               + (okF ? ' ✅' + (st.state === 'post' ? ' gagné' : '') : (st.state === 'post' ? ' ❌ perdu' : ' ⏳'));
