@@ -76989,6 +76989,29 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
           }
         }
       } catch (e) {}
+      /* 20261203u (capture Barcelone – Atlético 2-0 82', « Buteur : Raphinha » sans verdict : « en mode pari simple il reconnaît pas les buteurs ? »
+         + « le jeu des couleurs rouge / vert fonctionne ? ») : pari JOUEUR FOOT (buteur / passeur, « 2 buts ou plus »…) → summary ESPN keyEvents
+         (scoringPlay, participants[0] = buteur, [1] = passeur, csc exclu : même lecture que la fenêtre de match « Buteurs / Passeurs ») →
+         « 🎯 Raphinha : 1 but ✅ / ⏳ », fini → gagné / perdu (donc carte verte / rouge). Un ou plusieurs joueurs (« A ou B » = au moins un). */
+      try {
+        var jF = joueurs(h), tF = String(h.type || '').toLowerCase();
+        if (!pj && jF && meta.sp === 'soccer' && /buteur|marqueur|passeur|passe d|\bbuts?\b/.test(tF)) {
+          var LF = String(jF).split(/\s+(?:ou|et)\s+|,\s*/).map(function (x) { return x.trim(); }).filter(Boolean), tousF = /\set\s/.test(jF);
+          var suF = await sumJ('soccer', meta.lg, meta.eid), nF = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); };
+          if (suF && Array.isArray(suF.keyEvents)) {
+            var pasF = /passeur|passe d/.test(tF) && !/buteur|marqueur/.test(tF);
+            var memeF = function (dn, nom) { var a = nF(dn), b = nF(nom); if (!a || !b) return false; if (a === b || (b.length > 4 && a.indexOf(b) >= 0)) return true;
+              var t1 = String(dn).trim().split(/\s+/), t2 = String(nom).trim().split(/\s+/); return nF(t1.slice(-1)[0]) === nF(t2.slice(-1)[0]) && nF(t1[0]).charAt(0) === nF(t2[0]).charAt(0); };
+            var cpt = LF.map(function (nom) { var c = 0; suF.keyEvents.forEach(function (e) {
+              var tt = ((e.type && e.type.text) || '').toLowerCase(); if (!(e.scoringPlay === true || /goal|\bbut\b/.test(tt)) || /own/.test(tt)) return;
+              var pa = (e.participants || [])[pasF ? 1 : 0], dn = pa && pa.athlete && pa.athlete.displayName; if (dn && memeF(dn, nom)) c++; }); return c; });
+            var nbF = (/(\d+)\s*(?:ou plus|buts|passes|\+)/.exec(tF) || [])[1], seuilF = nbF ? +nbF : 1;
+            var okF = tousF ? cpt.every(function (x) { return x >= seuilF; }) : cpt.some(function (x) { return x >= seuilF; }), libF = pasF ? 'passe' : 'but';
+            pj = ' · 🎯 ' + LF.map(function (n, i) { return esc(String(n).split(' ').slice(-1)[0]) + ' : ' + cpt[i] + ' ' + libF + (cpt[i] > 1 ? 's' : ''); }).join(' / ')
+              + (okF ? ' ✅' + (st.state === 'post' ? ' gagné' : '') : (st.state === 'post' ? ' ❌ perdu' : ' ⏳'));
+          }
+        }
+      } catch (e) {}
       /* 20261202b (capture Dallas – Seattle, pari « Buteur : Wyatt Johnston ou Mikko Rantanen » sans rien après le match) : pari à 2 joueurs
          (« A ou B » = au moins un, « A et B » = tous) NHL buteur / passeur / pointeur, NBA points… → même fiche ESPN, joueur par joueur. */
       try {
