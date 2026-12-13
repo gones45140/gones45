@@ -8323,8 +8323,12 @@ async function syncStatsFromGithub() {
 async function loadPublicStats() {
   try {
     // Chemin relatif encodé (gère l'accent de "données" sur mobile)
+    /* 20261213b : GitHub Pages ne republie plus le site à chaque écriture dans données/ (workflow pages.yml, paths-ignore données/) →
+       lecture d'abord sur raw.githubusercontent.com (toujours à jour, comme CK_RAW / tendances), puis l'ancien chemin en secours. */
+    var r = null;
+    try { r = await fetch('https://raw.githubusercontent.com/gones45140/gones45/main/donn%C3%A9es/joueurs.json?t=' + Date.now(), { cache: 'no-store' }); } catch (e) { r = null; }
     var url = encodeURI('données/joueurs.json') + '?t=' + Date.now();
-    var r = await fetch(url);
+    if (!r || !r.ok) r = await fetch(url);
     if(!r.ok) {
       // Fallback URL absolue encodée
       r = await fetch(encodeURI('https://gones45140.github.io/gones45/données/joueurs.json') + '?t=' + Date.now());
@@ -23453,7 +23457,9 @@ function chargerSimuDepuisUrl() {
   var simId = params.get('sim');
   if(simId && /^[a-z0-9]{6}$/.test(simId)) {
     var simUrl = encodeURI('https://gones45140.github.io/gones45/données/simulations/'+simId+'.json') + '?t=' + Date.now();
-    fetch(simUrl).then(function(r){
+    /* 20261213b : simulation partagée lue d'abord sur raw.githubusercontent.com (le site n'est plus republié à chaque écriture dans données/) */
+    fetch('https://raw.githubusercontent.com/gones45140/gones45/main/donn%C3%A9es/simulations/' + simId + '.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r : fetch(simUrl); }, function(){ return fetch(simUrl); }).then(function(r){
       if(!r.ok) throw new Error('HTTP '+r.status);
       return r.json();
     }).then(function(data){
