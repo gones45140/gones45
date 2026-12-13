@@ -38900,6 +38900,10 @@ window._g45TypeSansEquipe=_g45TypeSansEquipe;
 function _g45TypeMots(t, eq, adv){
   var raw=(t==null?'':(''+t)).trim(); if(!raw) return raw;
   if(typeof g45TypeSansCote==='function') raw=g45TypeSansCote(raw);
+  /* 20261213f (capture Antoine : ticket Winamax « Performance (points + rebonds + passes) du joueur (+/-) / Victor Wembanyama - de 46,5 »
+     → pari « … ( + /-) de 46,5 » sans sens, « pas de données ») : Winamax écrit « - de » = MOINS de, « + de » = PLUS de. On les remet en
+     toutes lettres AVANT le découpage en jambes (sinon « + de 46,5 » serait pris pour une 2e jambe). */
+  raw=raw.replace(/(^|[\s)])-\s*de\s+(\d)/g,'$1Moins de $2').replace(/(^|[\s)])\+\s*de\s+(\d)/g,'$1Plus de $2');
   var nz=function(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();};
   var num=function(x){return String(x).replace(',','.');};
   /* 20261121p (ticket Winamax « Total du joueur (passes + rebonds) - Victor Wembanyama Plus de 14,5 » enregistré en « Total du joueur
@@ -74187,6 +74191,8 @@ async function _g45TicketIa(dataUrl) {
     + 'Un marché « Vainqueur <équipe> » (ou « Vainqueur du match », « Gagnant prolongation comprise ») reste « Vainqueur <équipe> » : ne le change JAMAIS en « Victoire » (ce n\'est pas le même pari). '
     /* 20261129i (ticket Winamax « 2e quart-temps - Écart de points (handicap) Cleveland Cavaliers +1.5 » lu « Gagne le 2 ») */
     + 'Un marché d\'UN quart-temps (ou d\'une mi-temps / période) avec une équipe, avec ou sans handicap (« 2e quart-temps - Écart de points (handicap) Cleveland Cavaliers +1.5 », « Vainqueur du 1er quart-temps ») s\'écrit « 2e quart-temps : Cleveland Cavaliers +1,5 » (sans handicap : « 1er quart-temps : <équipe> ») : garde TOUJOURS le numéro du quart-temps, l\'équipe et le handicap. '
+    /* 20261213f (ticket Winamax « Victor Wembanyama - de 46,5 » lu « … (+/-) de 46,5 » : le sens du pari était perdu) */
+    + 'Pari joueur avec une ligne (points, rebonds, passes, « Performance (points + rebonds + passes) du joueur (+/-) »…) : Winamax écrit « - de 46,5 » = MOINS de 46,5 et « + de 46,5 » = PLUS de 46,5 ; écris TOUJOURS « Plus de » ou « Moins de » en toutes lettres dans le type (ex : Performance points + rebonds + passes Moins de 46,5), jamais « de 46,5 » seul. '
     + '"selections":["TOUS les pilotes / coureurs choisis, pour une COURSE (F1, MotoGP, cyclisme)"] ou null,'
     /* 20261127r (capture ticket combiné Sinayoko décisif / Chelsea / Kelleher essai, onglet Combiné : « rien se lit sur un combiné ») */
     + '"legs":[{"equipe":"équipe de la sélection (pour un joueur : SON équipe)","adversaire":"l\'autre équipe du match","joueur":"joueur ou null","type":"marché court en français (ex : Victoire Chelsea, Buteur, Joueur décisif, Marqueur d\'essai)","cote":cote de CETTE sélection,"sport":"football, rugby, hockey…","competition":"ou null","date":"AAAA-MM-JJ ou null","heure":"HH:MM ou null"}] : pour un COMBINÉ (plusieurs sélections sur UN même ticket), UNE entrée par sélection, dans l\'ordre du ticket ; sinon null,'
@@ -92447,6 +92453,9 @@ function _g45ScoreRedessiner() {
       if (/buteur|but|marqu/.test(t)) return { f: S(['G']), n: n, sup: sup, l: lib('Buteur') };
     } else if (sp === 'basketball') {
       /* 20261205a : « 31 points ou plus » (mot entre le nombre et « ou plus »), « moins de 30,5 », « 30 points max » (= moins de 30,5) : avant → « pari joueur pas lisible » */
+      /* 20261213f : « - de 46,5 » / « + de 46,5 » (Winamax) = moins de / plus de */
+      t = t.replace(/(^|[\s)])-\s*de\s+(\d)/g, '$1moins de $2').replace(/(^|[\s)])\+\s*de\s+(\d)/g, '$1plus de $2');
+      if (!mo) { mo = t.match(/(over|plus de)\s*(\d+(?:[.,]\d+)?)/); sup = !!mo; if (mo) n = parseFloat(mo[2].replace(',', '.')); }
       var mu = t.match(/(moins de|under)\s*(\d+(?:[.,]\d+)?)/), mx = !mu && (t.match(/(\d+(?:[.,]\d+)?)\s*(?:[a-zéèêàâ+]+\s+){0,3}?(?:max|maximum|ou moins|et moins)(?![a-zé])/) || t.match(/(?:^|\s)(?:max|maximum)\s*(\d+(?:[.,]\d+)?)/)), mw = !mn && t.match(/(\d+)\s*(?:[a-zéèêàâ+]+\s+){0,3}?(?:ou plus|et plus)(?![a-zé])/), un = false;
       if (!mo && !mn && !mu && !mx && !mw) return null;
       if (mu) { n = parseFloat(mu[2].replace(',', '.')); un = true; }
