@@ -92689,6 +92689,94 @@ function _g45ScoreRedessiner() {
     return h + '</div>';
   }
   window._g45TkAbs = { html: absHtml, cle: absCle, AB: AB };   /* tests */
+  /* ═══ 20261213g — 👥 AVEC / SANS UN COÉQUIPIER + 🏀 5 MAJEUR PROBABLE (Antoine : capture spongebot.io « Castle 63 % … up from 49 % without
+     Wembanyama » → « oui fais le bloc avec maquette » → « faudrait voir avec un 5 majeur ? après ok pour les autres sports » → maquette v2 « OUI »).
+     NBA d'abord (pari joueur lu par jPari : points / rebonds / passes, combinés, over / moins de / N ou plus). Archives gones45-archives
+     cotes/basket/nba/<saison>/joueurs/<idEspn>.json (m : [t, mois, n° match, n° club, {J, MIN, PTS, REB, AST, TIT…}, cotes, h|a]), 2 saisons.
+     « Avec lui » = le coéquipier a une ligne (J) dans le même match avec le même club ; « sans lui » = il n'en a pas (blessé, repos…) — compté
+     seulement les saisons où il était dans ce club (sinon un transfert ferait « sans lui » tous les matchs). 5 probable = 5 de départ (TIT) du
+     dernier match joué, moins les absents 🚑 (même lecture ESPN que le bloc Absents, ids ESPN = ids des archives) ; remplaçant = celui qui a le
+     plus souvent démarré quand l'absent manquait. Moins de 5 matchs = « ⚠️ pas fiable ». Données lues une fois / 30 min (AV). ═══ */
+  var AV = {}, AVSEL = {}, AVK = [];
+  async function avCharger(nom) {
+    var ds = new Date(), y = ds.getMonth() + 1 >= 7 ? ds.getFullYear() : ds.getFullYear() - 1, S = [y + '-' + String(y + 1).slice(2), (y - 1) + '-' + String(y).slice(2)];
+    var base = ARC + 'cotes/basket/nba/', J = await jget(base + S[0] + '/joueurs.json'); if (!J) return { err: 'archives illisibles' };
+    var ids = Object.keys(J), n0 = nz(nom), id = ids.filter(function (k) { return nz(J[k][0]) === n0; })[0];
+    if (!id) { var fam = n0.split(' ').pop(), Lf = ids.filter(function (k) { return nz(J[k][0]).split(' ').pop() === fam; }); if (Lf.length === 1) id = Lf[0]; }
+    if (!id) return { err: 'joueur introuvable' };
+    var club = String(J[id][1]), mates = ids.filter(function (k) { return k !== id && String(J[k][1]) === club && (+J[k][2] || 0) >= 3; });
+    var tous = [id].concat(mates), F = {};
+    await Promise.all(S.map(function (s) { F[s] = {}; return Promise.all(tous.map(function (k) { return jget(base + s + '/joueurs/' + k + '.json').then(function (x) { F[s][k] = x; }); })); }));
+    if (!F[S[0]][id] && !F[S[1]][id]) return { err: 'pas de matchs' };
+    return { id: id, club: club, S: S, J: J, F: F, mates: mates };
+  }
+  function avHtml(o) {
+    if (spJ(o) !== 'basketball' || !estNhlJ(o) || (o.jns || []).length > 1) return '';
+    var P = jPari(o.lab, 'basketball'); if (!P) return '';
+    var nom = jNom(o), k = nom; if (!nom) return '';
+    var A = AV[k];
+    if (!A || Date.now() - A.t > 30 * 60e3) { if (!A || !A.en) { AV[k] = A = { t: Date.now(), en: 1, R: A && A.R }; avCharger(nom).then(function (R) { AV[k] = { t: Date.now(), R: R }; }, function () { AV[k] = { t: Date.now(), R: { err: 'réseau' } }; }).then(function () { SIG.strat = ''; SIG.simple = ''; }); } }
+    var D = A.R; if (!D) return '<div style="' + BOX + 'font-size:14px;">👥 Avec / sans un coéquipier… ⏳</div>';
+    if (D.err) return '';
+    var ok = function (v) { return P.un ? v < P.n : P.sup ? v > P.n : v >= P.n; }, id = D.id, club = D.club, S = D.S, J = D.J, nm = function (x) { return (J[x] && J[x][0]) || x; };
+    var M = {}, T = {}; S.forEach(function (s) { M[s] = {}; [id].concat(D.mates).forEach(function (x) { var mp = new Map(); ((D.F[s][x] && D.F[s][x].m) || []).forEach(function (r) { if (String(r[3]) === club && r[4] && r[4].J) { mp.set(r[2], r[4]); if (!T[r[2]] || r[0] > T[r[2]]) T[r[2]] = r[0]; } }); M[s][x] = mp; }); });
+    var cible = []; S.forEach(function (s) { M[s][id].forEach(function (st, mid) { cible.push({ s: s, mid: mid, st: st, v: P.f(st) }); }); });
+    /* absents du soir (bloc 🚑) */
+    var Ab = AB[absCle(o)], Rb = Ab && Ab.R, tm = Rb && Rb.T ? Rb.T.filter(function (t) { return String(t.id) === club; })[0] : null;
+    var inc = /day|question|doubt|probable/i, out = tm ? tm.L.filter(function (x) { return !inc.test(x.st); }).map(function (x) { return x.id; }) : [], douteux = tm ? tm.L.filter(function (x) { return inc.test(x.st); }).map(function (x) { return x.id; }) : [];
+    /* 5 de départ du dernier match joué (cette saison) */
+    var s0 = S[0], dern = '', tD = 0;
+    Object.keys(T).forEach(function (mid) { var n = [id].concat(D.mates).filter(function (x) { var st = M[s0][x].get(mid); return st && st.TIT; }).length; if (n >= 4 && T[mid] > tD) { tD = T[mid]; dern = mid; } });
+    var tit = dern ? [id].concat(D.mates).filter(function (x) { var st = M[s0][x].get(dern); return st && st.TIT; }) : [];
+    var cinq = tit.filter(function (x) { return out.indexOf(x) < 0; }), remp = {};
+    tit.filter(function (x) { return out.indexOf(x) >= 0; }).forEach(function (ab) {
+      var best = null, bs = -1;
+      D.mates.forEach(function (c) { if (cinq.indexOf(c) >= 0 || out.indexOf(c) >= 0 || c === ab) return; var sc = 0;
+        S.forEach(function (s) { M[s][c].forEach(function (st, mid) { if (st.TIT && !M[s][ab].has(mid) && M[s][ab].size) sc += 1000; else if (st.TIT) sc += 1; }); });
+        if (sc > bs) { bs = sc; best = c; } });
+      if (best) { cinq.push(best); remp[best] = ab; }
+    });
+    var moy = function (x, c) { var L = []; M[s0][x].forEach(function (st) { L.push(+st[c] || 0); }); return L.length ? (L.reduce(function (a, b) { return a + b; }, 0) / L.length).toFixed(1).replace('.', ',') : '—'; };
+    var ens = function (ks, tit2) { var n = 0, g = 0; cible.forEach(function (c) { if (tit2 && !c.st.TIT) return; if (ks.every(function (x) { if (x === id) return true; var st = M[c.s][x].get(c.mid); return st && (!tit2 || st.TIT); })) { n++; if (ok(c.v)) g++; } }); return { n: n, g: g }; };
+    var pc = function (a, b) { return b ? Math.round(a / b * 100) + ' %' : '—'; };
+    var fiable = function (n) { return n < 5 ? ' <span style="color:#f5c542;font-size:13px;">⚠️ pas fiable</span>' : ''; };
+    var lig = function (lb, r, vert) { return lb + ' : ' + r.n + ' match' + (r.n > 1 ? 's' : '') + (r.n ? ' · ✅ <b' + (vert ? ' style="color:#5ee08a"' : '') + '>' + r.g + ' / ' + r.n + ' = ' + pc(r.g, r.n) + '</b>' : '') + fiable(r.n); };
+    var avs = function (t) { var a = { n: 0, g: 0, s: 0 }, b = { n: 0, g: 0, s: 0 }; cible.forEach(function (c) { if (!M[c.s][t].size) return; var X = M[c.s][t].has(c.mid) ? a : b; X.n++; X.s += c.v; if (ok(c.v)) X.g++; }); return { a: a, b: b }; };
+    var TH = '<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse;color:#fff;table-layout:fixed;"><colgroup><col style="width:42%"><col style="width:16%"><col style="width:20%"><col style="width:22%"></colgroup><tr style="color:#c9d3ee;font-size:13px;"><td></td><td>matchs</td><td>moyenne</td><td>ton pari ✅</td></tr>';
+    var bloc = function (t) {
+      var r = avs(t), estOut = out.indexOf(t) >= 0, estInc = douteux.indexOf(t) >= 0, soir = !tm ? '' : estOut ? 'b' : (estInc ? '' : 'a');   /* absents inconnus → pas de « ce soir » */
+      var row = function (lb, X, w) { var hl = soir === w; return '<tr style="' + (hl ? 'background:' + (w === 'b' ? 'rgba(245,197,66,.15)' : 'rgba(94,224,138,.12)') : '') + '"><td>' + (hl ? '<b>' + lb + ' ← ce soir</b>' : lb) + '</td><td>' + X.n + '</td><td>' + (X.n ? (X.s / X.n).toFixed(1).replace('.', ',') : '—') + '</td><td><b' + (hl && X.n >= 5 ? ' style="color:#5ee08a"' : '') + '>' + pc(X.g, X.n) + '</b></td></tr>'; };
+      return '<div style="margin-top:10px;background:#1e2740;border-radius:10px;padding:10px;' + (estOut ? 'border-left:4px solid #f5c542;' : '') + '"><div style="font-size:15px;font-weight:900;">' + esc(nm(t))
+        + (estOut ? ' <span style="font-size:13px;color:#ff8a8a;">🚑 absent ce soir</span>' : estInc ? ' <span style="font-size:13px;color:#f5c542;">❓ incertain</span>' : (tm ? ' <span style="font-size:13px;color:#5ee08a;">✅ joue</span>' : '')) + '</div>'
+        + TH + row('Avec lui', r.a, 'a') + row('Sans lui', r.b, 'b') + '</table>'
+        + (r.b.n < 5 && r.b.n >= 0 && estOut ? '<div style="font-size:13px;color:#f5c542;margin-top:4px;">⚠️ seulement ' + r.b.n + ' match' + (r.b.n > 1 ? 's' : '') + ' sans lui : pas fiable</div>' : '') + '</div>';
+    };
+    var h = '<div style="' + BOX + '"><div style="font-size:15px;font-weight:900;">👥 AVEC / SANS UN COÉQUIPIER</div>'
+      + '<div style="font-size:13px;color:#c9d3ee;margin-top:2px;">' + esc(nm(id)) + ' · ' + esc(P.l) + ' · archives 2 saisons</div>';
+    var absN = out.filter(function (x) { return J[x] && String(J[x][1]) === club; });
+    h += '<div style="font-size:14px;margin-top:10px;background:#1e2740;border-radius:10px;padding:8px 10px;">🚑 <b>Absents ce soir :</b> ' + (!Rb ? '⏳' : Rb.err || !tm ? 'inconnus' : (absN.length ? absN.map(function (x) { return esc(nm(x)); }).join(', ') : 'aucun ✅')) + '</div>';
+    if (cinq.length >= 5) {
+      var r5 = ens(cinq, true), rT = ens(cinq, false), rH = ens(tit, true), same = tit.join() === cinq.join();
+      h += '<div style="margin-top:10px;background:#1e2740;border-radius:10px;padding:10px;border-left:4px solid #4d84ff;"><div style="font-size:15px;font-weight:900;">🏀 5 MAJEUR PROBABLE CE SOIR</div>'
+        + '<div style="font-size:13px;color:#c9d3ee;margin-top:2px;">5 de départ du dernier match' + (same ? '' : ', sans les absents') + ' · moyennes de la saison</div>'
+        + '<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse;color:#fff;table-layout:fixed;"><colgroup><col style="width:44%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:14%"></colgroup><tr style="color:#c9d3ee;font-size:13px;"><td></td><td>min</td><td>pts</td><td>reb</td><td>pas</td></tr>'
+        + cinq.map(function (x) { return '<tr style="' + (x === id ? 'background:rgba(245,197,66,.15)' : '') + '"><td><b>' + esc(nm(x)) + '</b>' + (x === id ? ' 🎯' : '') + (remp[x] ? '<br><span style="font-size:12px;color:#f5c542;">remplace ' + esc(nm(remp[x]).split(' ').pop()) + ' 🚑</span>' : '') + (douteux.indexOf(x) >= 0 ? '<br><span style="font-size:12px;color:#f5c542;">❓ incertain</span>' : '') + '</td><td>' + moy(x, 'MIN') + '</td><td>' + moy(x, 'PTS') + '</td><td>' + moy(x, 'REB') + '</td><td>' + moy(x, 'AST') + '</td></tr>'; }).join('') + '</table>'
+        + (cinq.indexOf(id) < 0 ? '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">' + esc(nm(id)) + ' n\'est pas dans ce 5 (il sort du banc).</div>' : '')
+        + '<div style="font-size:14px;margin-top:8px;line-height:1.6;">' + lig('Ce 5 <b>ensemble au départ</b>', r5, r5.n >= 5) + '<br>' + lig('Ces 5 <b>sur le terrain</b> (titulaires ou pas)', rT, rT.n >= 5)
+        + (same ? '' : '<br>' + lig('5 habituel (avec ' + esc(Object.keys(remp).map(function (x) { return nm(remp[x]).split(' ').pop(); }).join(', ')) + ')', rH, false)) + '</div></div>';
+    }
+    var vus = absN.slice();
+    absN.forEach(function (x) { h += bloc(x); });
+    var choix = D.mates.filter(function (x) { return vus.indexOf(x) < 0 && M[s0][x].size; }).sort(function (a, b) { return parseFloat(moy(b, 'PTS').replace(',', '.')) - parseFloat(moy(a, 'PTS').replace(',', '.')); });
+    var ki = AVK.indexOf(k); if (ki < 0) { AVK.push(k); ki = AVK.length - 1; }
+    var sel = AVSEL[k] && choix.indexOf(AVSEL[k]) >= 0 ? AVSEL[k] : (choix.filter(function (x) { return cinq.indexOf(x) >= 0 && x !== id; })[0] || choix[0]);
+    if (sel) h += bloc(sel);
+    if (choix.length) h += '<div style="margin-top:10px;font-size:14px;display:flex;gap:8px;align-items:center;"><span style="color:#c9d3ee;">Autre coéquipier :</span><select onchange="g45AvSel(' + ki + ',this.value)" style="flex:1;min-width:0;background:#0d1322;border:1px solid #2c3550;border-radius:8px;color:#fff;font-size:14px;padding:7px 8px;">'
+      + choix.map(function (x) { return '<option value="' + esc(x) + '"' + (x === sel ? ' selected' : '') + '>' + esc(nm(x)) + '</option>'; }).join('') + '</select></div>';
+    return h + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;line-height:1.4;">« ton pari ✅ » = % de matchs où ton pari serait passé. Sans lui = il n\'a pas joué ce match-là (blessé, repos…).</div></div>';
+  }
+  window.g45AvSel = function (i, x) { var k = AVK[i]; if (k == null) return; AVSEL[k] = x; SIG.strat = ''; SIG.simple = ''; poser(); };
+  window._g45TkAv = { html: avHtml, AV: AV };   /* tests */
   /* 20261120x — 📚 : cotes DraftKings du match (même match ESPN que 🚑) → matchs semblables (window._g45FicheSembl) ; une fois / 30 min (SB) */
   var SB = {}, SBL = { hockey: 'nhl', basketball: 'nba', football: 'nfl' };
   function sembDe(o) {
@@ -92977,6 +93065,7 @@ function _g45ScoreRedessiner() {
     }
     sig += '|' + (mob ? 'm' + (MOBO[f] ? 1 : 0) : 'p');
     try { var kSb = absCle(o) + '|' + o.lab, xs = SB[kSb]; sig += '|sb' + (xs && xs.R ? (xs.R.err ? 'e' : xs.t) : 0); } catch (e) {}   /* 20261120x */
+    try { var kAv = jNom(o), xAv = AV[kAv]; if (spJ(o) === 'basketball' && xAv) sig += '|av' + (xAv.R ? xAv.t : 0) + (AVSEL[kAv] || '');  } catch (e) {}   /* 20261213g */
     try { var kAb = absCle(o); if (kAb) sig += '|ab' + (AB[kAb] && AB[kAb].R ? (AB[kAb].R.err ? 'e' : AB[kAb].t) : 0); } catch (e) {}   /* 20261120v */
     if (sig === SIG[f]) return; SIG[f] = sig;
     var zi = mob ? zm : z.querySelector('.g45-tkpc-in');
@@ -92992,7 +93081,7 @@ function _g45ScoreRedessiner() {
     };
     /* 20261119u (capture : « METTRE À LA MÊME HAUTEUR ») : grille 2 colonnes, une ligne par bloc → 📋 fiche face à 📋 fiche, match par match face à
        match par match (fiche() marque ses blocs : \u0002 avant la fiche, \u0003 avant le match par match) */
-    var P1 = (ticket(o) + absHtml(o) + fafHtml(o, f) + fiche(o)).split(/[\u0002\u0003]/), sep = function (x) { return String(x || '').replace(/[\u0002\u0003]/g, ''); };
+    var P1 = (ticket(o) + absHtml(o) + avHtml(o) + fafHtml(o, f) + fiche(o)).split(/[\u0002\u0003]/), sep = function (x) { return String(x || '').replace(/[\u0002\u0003]/g, ''); };
     if (!zi) return;
     var Rj = RES[k];
     if (mob && !(oA || (Rj && Rj.jo && Rj.hJ && Rj.hJ.aid))) { sortie(P1, []); return; }
