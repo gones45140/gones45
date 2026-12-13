@@ -91396,7 +91396,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
   var BT = function (on) { return 'flex:1;min-width:0;cursor:pointer;border-radius:10px;padding:10px 6px;font-size:14px;font-weight:800;color:#fff;border:' + (on ? '2px solid #f5c542;background:#2a2410;' : '1px solid #2a3a63;background:#0b1226;'); };
   function lire() {
     var v = function (id) { var e = $(id); return e ? e.value : ''; };
-    return { k: ST.k, p: ST.p, a: v('sb-a'), b: v('sb-b'), c: v('sb-c'), c1: v('sb-c1'), S: v('sb-m'), T: v('sb-m'), m1: v('sb-p1'), m2: v('sb-p2'), match: v('sb-match'), b1: v('sb-bk1'), b2: v('sb-bk2'), date: v('sb-date'), heure: v('sb-heure') };
+    return { k: ST.k, p: ST.p, a: v('sb-a'), b: v('sb-b'), c: v('sb-c'), c1: v('sb-c1'), S: v('sb-m'), T: v('sb-m'), m1: v('sb-p1'), m2: v('sb-p2'), match: v('sb-match'), sport: v('sb-sport'), b1: v('sb-bk1'), b2: v('sb-bk2'), date: v('sb-date'), heure: v('sb-heure') };
   }
   function libs(D) {
     var p1 = String(D.m1 || '').trim() || 'Issue 1', p2 = String(D.m2 || '').trim();
@@ -91428,6 +91428,23 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
       + (num(D.c) > 0 || num(D.c1) > 0 ? '<div style="font-size:13px;color:#c9d3ee;">(commissions déjà retirées)</div>' : '') + '</div>';
     z.innerHTML = h;
   }
+  /* ═══ 20261212c — SUREBET : CATÉGORIE SPORT (capture d'Antoine : « il manque la catégorie sport » — Biathlon · Annecy-Le Grand Bornand, jambes enregistrées avec sport:'' → ni icône
+     ni filtre « sport » dans le Bilan). Liste déroulante des sports du formulaire (G45_SPORTS_PARI) ; si elle est vide, le sport est deviné d'après le texte du match
+     (biathlon, NBA, tennis, F1…) au moment de remplir et d'enregistrer. ═══ */
+  var SB_SPORT_MOTS = [[/biathlon/i, '🎿'], [/\bski\b|slalom|descente|super-?g\b|géant|geant/i, '⛷'], [/\bnrl\b/i, '🏉🇦🇺'], [/rugby|top ?14|six nations|champions cup/i, '🏉'],
+    [/\bnba\b|basket|euroleague|euroligue/i, '🏀'], [/\bnhl\b|hockey|\bkhl\b/i, '🏒'], [/\bnfl\b|super ?bowl/i, '🏈'], [/\bmlb\b|baseball/i, '⚾'],
+    [/tennis|\batp\b|\bwta\b|roland|wimbledon|us open|open d'australie/i, '🎾'], [/\bf1\b|formule ?1|formula ?1/i, '🏎'], [/moto ?gp/i, '🏍'], [/\bwrc\b|rallye|rally/i, '🚗'],
+    [/cyclisme|tour de france|giro|vuelta|paris.?roubaix/i, '🚴'], [/natation|swimming|nageur/i, '🏊'], [/\bufc\b|\bmma\b/i, '🥊'], [/boxe|boxing/i, '👊'],
+    [/handball/i, '🤾'], [/volley/i, '🏐'], [/athl[ée]tisme|marathon/i, '🏃'], [/judo/i, '🥋'], [/golf/i, '⛳'], [/ligue ?1|ligue ?2|liga|premier league|serie ?a|bundesliga|champions league|europa|foot/i, '⚽']];
+  function sbSportDe(t) { t = String(t || ''); for (var i = 0; i < SB_SPORT_MOTS.length; i++) if (SB_SPORT_MOTS[i][0].test(t)) return SB_SPORT_MOTS[i][1]; return ''; }
+  function sbSportOpts(sel) {
+    var L = (typeof G45_SPORTS_PARI !== 'undefined' && G45_SPORTS_PARI) || [];
+    return '<option value="">🏷️ Sport (catégorie)</option>' + L.map(function (x) { return '<option value="' + esc(x.v) + '"' + (x.v === sel ? ' selected' : '') + '>' + esc(x.v + ' ' + x.n) + '</option>'; }).join('');
+  }
+  function sbSportAuto() {   /* sport vide → deviné d'après le texte du match */
+    var e = $('sb-sport'), m = $('sb-match'); if (!e || !m || e.value) return;
+    var d = sbSportDe(m.value); if (d) { e.value = d; if (e.value !== d) e.value = ''; }
+  }
   function panneau() {
     var z = $('sub-sb'); if (!z) return;
     var B = books(), bOr = B.filter(function (k) { return /orbit/i.test(k + ' ' + nomB(k)); })[0] || '', bFr = B.filter(function (k) { return k !== bOr; })[0] || B[0] || '';
@@ -91446,7 +91463,8 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     };
     var h = '<div style="background:#121b36;border:1px solid #2a3a63;border-radius:14px;padding:12px;color:#fff;margin-bottom:12px;">'
       + '<div style="display:flex;gap:6px;margin-bottom:10px;">' + [['2b', '📗 Back + 📗 Back'], ['lay', '📗 Back + 📕 Lay'], ['rn', '🔄 Remb. si nul']]   /* 20261110e (capture : PSG back OrbitX 1,5 + l'issue contraire back Betify 5 saisis dans « Book + contre » → lu comme un lay, perte) : noms clairs, Back + Back en premier */.map(function (x) { return '<button onclick="g45SbKind(\'' + x[0] + '\')" style="' + BT(k === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>'
-      + '<input id="sb-match" placeholder="Match (ex. PSG – Lyon)" style="' + IN + 'width:100%;box-sizing:border-box;font-weight:700;">'
+      + '<select id="sb-sport" onchange="g45SbMaj()" style="' + IN + 'width:100%;box-sizing:border-box;font-weight:700;margin-bottom:6px;">' + sbSportOpts((ST.vals || {})['sb-sport'] || '') + '</select>'
+      + '<input id="sb-match" placeholder="Match (ex. PSG – Lyon)" oninput="g45SbMaj()" style="' + IN + 'width:100%;box-sizing:border-box;font-weight:700;">'
       + '<div style="display:flex;gap:8px;margin-top:6px;"><input id="sb-date" type="date" style="' + IN + 'flex:1;min-width:0;"><input id="sb-heure" type="time" style="' + IN + 'width:110px;"></div>'
       + lab(k === 'lay' ? 'Jambes' : 'Jambes (une issue et son contraire)');
     if (k === 'lay') h += jambe(1, 'POUR', '#1e7a43', 'sb-p1', 'Pari (ex. PSG gagne)', 'sb-bk1', o1, 'sb-a', 'cote')
@@ -91461,7 +91479,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     var keep = ST.vals || {};
     z.innerHTML = h + '<div id="sb-encours"></div>';
     Object.keys(keep).forEach(function (id) { var e = $(id); if (e && keep[id] != null && id !== 'sb-c') e.value = keep[id]; });
-    sbEnCours();
+    sbEnCours(); sbSportAuto();
     if (!$('sb-date').value) { try { $('sb-date').value = new Date().toLocaleDateString('sv-SE'); } catch (e) {} }
     try { var ef = $('sb-m' + ST.fix); if (ef && ST.fv) ef.value = ST.fv; } catch (e) {}   /* 20261110d : la mise tapée reste */
     resultat();
@@ -91476,8 +91494,8 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     if (ST.k === 'lay') return p1 ? (o === '1' ? '✅ ' : '❌ ') + esc(cut(p1)) : '';
     var t = o === '1' ? p1 : p2; return t ? esc(cut(t)) : '';
   }
-  function garder() { var o = {}; ['sb-match', 'sb-date', 'sb-heure', 'sb-p1', 'sb-p2', 'sb-a', 'sb-b', 'sb-bk1', 'sb-bk2'].forEach(function (id) { var e = $(id); if (e) o[id] = e.value; }); ST.vals = o; var c = $('sb-c'); if (c) ST.c = c.value; var c1 = $('sb-c1'); if (c1) ST.c1 = c1.value; }
-  window.g45SbMaj = function (bk) { garder(); if (bk) { ST.b1 = ST.vals['sb-bk1']; ST.b2 = ST.vals['sb-bk2']; ST.c = null; ST.c1 = null; panneau(); return; } resultat(); };   /* 20261110c : autre book → commission par défaut du book (OrbitX 3 %) */
+  function garder() { var o = {}; ['sb-match', 'sb-sport', 'sb-date', 'sb-heure', 'sb-p1', 'sb-p2', 'sb-a', 'sb-b', 'sb-bk1', 'sb-bk2'].forEach(function (id) { var e = $(id); if (e) o[id] = e.value; }); ST.vals = o; var c = $('sb-c'); if (c) ST.c = c.value; var c1 = $('sb-c1'); if (c1) ST.c1 = c1.value; }
+  window.g45SbMaj = function (bk) { try { sbSportAuto(); } catch (e) {} garder(); if (bk) { ST.b1 = ST.vals['sb-bk1']; ST.b2 = ST.vals['sb-bk2']; ST.c = null; ST.c1 = null; panneau(); return; } resultat(); };   /* 20261110c : autre book → commission par défaut du book (OrbitX 3 %) */
   /* 20261122h (Back Winamax 4 / Lay OrbitX 3,4 : « par contre ça me recalcule le lay automatiquement, c'est un peu chiant ») : la 1re mise tapée
      calcule l'autre ; si on tape ENSUITE dans l'autre case, les DEUX mises tapées sont gardées telles quelles (fix 'b', comme 2 tickets lus),
      plus aucun recalcul. Taper dans « Enjeu total » relance le calcul automatique. */
@@ -91542,7 +91560,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     if ((parseFloat(B[D.b2]) || 0) < R.s2) return alert('Solde insuffisant sur ' + nomB(D.b2) + ' (' + fr(R.s2) + ' € ' + (D.k === 'lay' ? 'bloqués' : 'nécessaires') + ').');
     var now = new Date(), t = now.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     var g = 'sb' + Date.now(), match = String(D.match || '').trim() || 'Surebet', iss = D.k === 'rn' ? [String(D.m1 || 'Issue 1'), 'Nul', String(D.m2 || 'Issue 2').replace(/\s+ou\s+nul$/i, '')] : D.k === 'lay' ? [L[2], L[3]] : [L[0], L[1]];
-    var base = { n: 'SIMPLE', target: match, eq: '', l: 1, isS: false, isFlash: false, isFreebet: false, t: t, sport: '', comp: '', heure: D.heure || '', date: D.date || '', domicile: '', notif: false, joueur: '', joueurs: [], jmode: '' };
+    var base = { n: 'SIMPLE', target: match, eq: '', l: 1, isS: false, isFlash: false, isFreebet: false, t: t, sport: D.sport || sbSportDe(match), comp: '', heure: D.heure || '', date: D.date || '', domicile: '', notif: false, joueur: '', joueurs: [], jmode: '' };
     var j1 = Object.assign({}, base, { id: String(Date.now()), b: D.b1, m: R.s1, cote: Math.round(R.a * 1e6) / 1e6, isLay: false, type: '⚖️ ' + L[0], notes: '⚖️ Surebet' + (num(D.c1) > 0 ? ' · @' + String(num(D.a)).replace('.', ',') + ' commission ' + String(num(D.c1)).replace('.', ',') + ' %' : ''), sb: { g: g, k: D.k, i: 1, iss: iss } });
     var j2 = Object.assign({}, base, { id: String(Date.now() + 1), b: D.b2, m: R.s2, cote: D.k === 'lay' ? R.cote2 : Math.round(R.b * 1e6) / 1e6, isLay: D.k === 'lay', type: '⚖️ ' + L[1], notes: '⚖️ Surebet' + (D.k === 'lay' ? ' · contre ' + fr(R.L) + ' € @' + String(num(D.b)).replace('.', ',') + ' · commission ' + String(num(D.c)).replace('.', ',') + ' %' : ''), sb: { g: g, k: D.k, i: 2, iss: iss } });
     B[D.b1] = (parseFloat(B[D.b1]) - R.s1).toFixed(2); B[D.b2] = (parseFloat(B[D.b2]) - R.s2).toFixed(2);
