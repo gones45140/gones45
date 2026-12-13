@@ -1965,6 +1965,8 @@ function showBilanTab(mode,btn){
   bilanMode=mode;
   var outils=$i('t-outils');
   if(outils)outils.querySelectorAll('.gtab').forEach(function(b){if(b.id&&b.id.startsWith('btab-'))b.classList.remove('on');});
+  /* 20261213e (capture Bilan : Global, Simple, Combiné, Flash, Archive TOUS encadrés or) : les onglets sont dans #t-bilan, plus dans #t-outils → l'ancien « on » restait. */
+  document.querySelectorAll('.gtab[id^="btab-"]').forEach(function(b){b.classList.remove('on');});
   if(btn)btn.classList.add('on');
 
   /* ARCHIVE, devenue le sixieme sous-onglet du Bilan : c'est un bloc HTML
@@ -10833,6 +10835,8 @@ function showBilanTab(mode,btn){
   bilanMode=mode;
   var outils=$i('t-outils');
   if(outils)outils.querySelectorAll('.gtab').forEach(function(b){if(b.id&&b.id.startsWith('btab-'))b.classList.remove('on');});
+  /* 20261213e (capture Bilan : Global, Simple, Combiné, Flash, Archive TOUS encadrés or) : les onglets sont dans #t-bilan, plus dans #t-outils → l'ancien « on » restait. */
+  document.querySelectorAll('.gtab[id^="btab-"]').forEach(function(b){b.classList.remove('on');});
   if(btn)btn.classList.add('on');
 
   /* ARCHIVE, devenue le sixieme sous-onglet du Bilan : c'est un bloc HTML
