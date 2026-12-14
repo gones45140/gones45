@@ -79138,7 +79138,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (!PAN[TB]) TB = 'res';
     if (TB === 'coe') { var cidC = CoeF ? CoeF.tid : S.ctx.id, spC = CoeF ? 'soccer' : S.ctx.sp, lgC = CoeF ? CoeF.lg : S.ctx.lg;   /* 20261214b : + NHL */ /* 20261214d (capture PC PSG → Coéquipiers = « ⏳ » sans fin) : au foot, le panneau est inséré dans la page APRÈS d'autres lectures (html += …
        puis innerHTML plus tard) → #g45-coe-z n'existait pas encore au setTimeout 0 → jamais monté. On réessaie toutes les 250 ms pendant 15 s. */
-      var essC = 0, monterC = function () { var el = document.getElementById('g45-coe-z'); if (el && !el.getAttribute('data-m')) { el.setAttribute('data-m', '1'); window._g45CoeMonter(el, cidC, spC, lgC); } else if (!el && ++essC < 60) setTimeout(monterC, 250); }; setTimeout(monterC, 0); }   /* 20261213h */
+      var essC = 0, monterC = function () { var el = document.getElementById('g45-coe-z'); if (el && !el.getAttribute('data-m')) { el.setAttribute('data-m', '1'); window._g45CoeMonter(el, cidC, spC, lgC, S.lieu); } else if (!el && ++essC < 60) setTimeout(monterC, 250); }; setTimeout(monterC, 0); }   /* 20261213h */
     h = h.slice(0, q0) + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px;">' + ONG.map(function (o) { var on = o[0] === TB;
       return '<span onclick="g45CrTab(\'' + o[0] + '\')" style="flex:1;min-width:104px;text-align:center;cursor:pointer;padding:10px 6px;border-radius:10px;font-weight:800;font-size:14px;color:#fff;'
         + (on ? 'background:#2563eb;border:1px solid #5aa9ff;' : 'background:#16213f;border:1px solid #2a3a63;') + '">' + o[1]
@@ -92757,7 +92757,10 @@ function _g45ScoreRedessiner() {
     var ok = function (v) { return P.un ? v < P.n : P.sup ? v > P.n : v >= P.n; }, id = D.id, club = D.club, S = D.S, J = D.J, nm = function (x) { return (J[x] && J[x][0]) || x; };
     /* a joué : NBA = ligne J ; foot = TIT ou REM (J = carton jaune au foot) */
     var joue = function (st) { return FT ? !!(st.TIT || st.REM) : !!st.J; };
-    var M = {}, T = {}; S.forEach(function (s) { M[s] = {}; [id].concat(D.mates).forEach(function (x) { var mp = new Map(); ((D.F[s][x] && D.F[s][x].m) || []).forEach(function (r) { if (String(r[3]) === club && r[4] && joue(r[4])) { mp.set(r[2], r[4]); if (!T[r[2]] || r[0] > T[r[2]]) T[r[2]] = r[0]; } }); M[s][x] = mp; }); });
+    /* 20261214f (Antoine, onglet Coéquipiers des critères : « oui domicile / extérieur / les 2 ») : o._lieu 'dom' / 'ext' → seuls les matchs à
+       domicile (r[6] 'h') ou à l'extérieur ('a') comptent (M) ; le 5 / 11 de départ reste celui du DERNIER match, quel que soit le lieu (MA). */
+    var LI = o._lieu === 'dom' ? 'h' : o._lieu === 'ext' ? 'a' : '';
+    var M = {}, MA = {}, T = {}; S.forEach(function (s) { M[s] = {}; MA[s] = {}; [id].concat(D.mates).forEach(function (x) { var mp = new Map(), ma = new Map(); ((D.F[s][x] && D.F[s][x].m) || []).forEach(function (r) { if (String(r[3]) === club && r[4] && joue(r[4])) { ma.set(r[2], r[4]); if (!T[r[2]] || r[0] > T[r[2]]) T[r[2]] = r[0]; if (!LI || r[6] === LI) mp.set(r[2], r[4]); } }); M[s][x] = mp; MA[s][x] = ma; }); });
     var cible = []; S.forEach(function (s) { M[s][id].forEach(function (st, mid) { cible.push({ s: s, mid: mid, st: st, v: P.f(st) }); }); });
     /* absents du soir (bloc 🚑) */
     /* 20261213h : absents lus avec le NOM DU CLUB (o.nom peut être le joueur : « Victor Wembanyama » dans Équipe → match introuvable avant) ;
@@ -92770,8 +92773,8 @@ function _g45ScoreRedessiner() {
     var inc = /day|question|doubt|probable/i, out = tm ? tm.L.filter(function (x) { return !inc.test(x.st); }).map(idDe).filter(Boolean) : [], douteux = tm ? tm.L.filter(function (x) { return inc.test(x.st); }).map(idDe).filter(Boolean) : [];
     /* 5 (11) de départ du dernier match joué (cette saison) */
     var s0 = S[0], dern = '', tD = 0;
-    Object.keys(T).forEach(function (mid) { var n = [id].concat(D.mates).filter(function (x) { var st = M[s0][x].get(mid); return st && st.TIT; }).length; if (n >= NB - 1 && T[mid] > tD) { tD = T[mid]; dern = mid; } });
-    var tit = dern ? [id].concat(D.mates).filter(function (x) { var st = M[s0][x].get(dern); return st && st.TIT; }) : [];
+    Object.keys(T).forEach(function (mid) { var n = [id].concat(D.mates).filter(function (x) { var st = MA[s0][x].get(mid); return st && st.TIT; }).length; if (n >= NB - 1 && T[mid] > tD) { tD = T[mid]; dern = mid; } });
+    var tit = dern ? [id].concat(D.mates).filter(function (x) { var st = MA[s0][x].get(dern); return st && st.TIT; }) : [];
     var cinq = tit.filter(function (x) { return out.indexOf(x) < 0; }), remp = {};
     /* ═══ 20261214b — 🏒 NHL (maquette maq_nhl2 McDavid « oui ») : pas de titulaires dans les archives → ⛸️ LES PLUS UTILISÉS = les 5 coéquipiers
        (hors gardiens : stats AR) au plus fort temps de glace moyen (TOI) cette saison, au moins 1/3 des matchs du club ; un absent 🚑 est remplacé
@@ -92834,7 +92837,7 @@ function _g45ScoreRedessiner() {
     };
     var LGN = { 'fra.1': 'Ligue 1', 'fra.2': 'Ligue 2', 'eng.1': 'Premier League', 'esp.1': 'Liga', 'ita.1': 'Serie A', 'ger.1': 'Bundesliga', 'ned.1': 'Eredivisie', 'por.1': 'Liga Portugal', 'bra.1': 'Brésil', 'arg.1': 'Argentine' };
     var h = '<div class="g45-av" style="' + BOX + '"><div style="font-size:15px;font-weight:900;">👥 AVEC / SANS UN COÉQUIPIER</div>'
-      + '<div style="font-size:13px;color:#c9d3ee;margin-top:2px;">' + esc(nm(id)) + ' · ' + esc(P.l) + (FT ? ' · ' + esc(LGN[D.lg] || D.lg || '') + ',' : ' ·') + ' archives 2 saisons</div>';
+      + '<div style="font-size:13px;color:#c9d3ee;margin-top:2px;">' + esc(nm(id)) + ' · ' + esc(P.l) + (FT ? ' · ' + esc(LGN[D.lg] || D.lg || '') + ',' : ' ·') + ' archives 2 saisons' + (LI === 'h' ? ' · 🏠 à domicile' : LI === 'a' ? ' · ✈️ à l\'extérieur' : '') + '</div>';
     var absN = out.filter(function (x) { return J[x] && String(J[x][1]) === club; });
     if (FT && Rb && (Rb.err || !tm)) h += '<div style="font-size:14px;margin-top:10px;background:#1e2740;border-radius:10px;padding:8px 10px;">🚑 <b>Absents :</b> pas de source gratuite' + (D.lg === 'eng.1' ? '' : ' pour ' + esc(LGN[D.lg] || 'ce championnat')) + '<br><span style="color:#f5c542;">→ touche ✏️ pour mettre ton 11</span></div>';
     else h += '<div style="font-size:14px;margin-top:10px;background:#1e2740;border-radius:10px;padding:8px 10px;">🚑 <b>Absents ce soir :</b> ' + (!Rb ? (FT && !absCle(oA) ? 'inconnus <span style="color:#f5c542;">→ touche ✏️ pour mettre ton 11</span>' : '⏳') : Rb.err || !tm ? 'inconnus' : (absN.length ? absN.map(function (x) { return esc(nm(x)); }).join(', ') : 'aucun ✅')) + '</div>';
@@ -92894,12 +92897,29 @@ function _g45ScoreRedessiner() {
     if (NF) crit = function (x) { return tot(x, 'rY') + tot(x, 'reY') + tot(x, 'pY') / 3; };
     var choix = D.mates.filter(function (x) { return vus.indexOf(x) < 0 && M[s0][x].size && !GK[x] && (!NF || OFF[x]); }).sort(function (a, b) { return crit(b) - crit(a); });   /* NHL : gardiens à part (🥅) */
     var ki = AVK.indexOf(k); if (ki < 0) { AVK.push(k); ki = AVK.length - 1; }
+    /* ═══ 20261214f — 📋 SES 10 DERNIERS MATCHS (capture PC d'Antoine, zone vide entourée : « s'il n'y a rien dans cette partie vide, peut-être y
+       mettre les derniers matchs en question ») : ses 10 derniers matchs avec le club (lieu choisi respecté), adversaire + score lus dans
+       matchs/AAAA-MM.json des archives (n° du match), ce qu'il a fait, ✅ / ❌ pour ton pari, et si le coéquipier choisi a joué. ═══ */
+    var dernHtml = function (cx) {
+      var base = ARC + (FT ? 'cotes/foot/' + D.lg + '/' : HK ? 'cotes/hockey/nhl/' : NF ? 'cotes/football-us/nfl/' : 'cotes/basket/nba/'), R = [];
+      S.forEach(function (s) { ((D.F[s][id] && D.F[s][id].m) || []).forEach(function (r) { if (String(r[3]) === club && r[4] && joue(r[4]) && (!LI || r[6] === LI)) R.push([s, r]); }); });
+      R.sort(function (a, b) { return b[1][0] - a[1][0]; }); R = R.slice(0, 10); if (!R.length) return '';
+      var nG = 0, cxn = cx ? nm(cx).split(' ').pop() : '';
+      var lig = R.map(function (z) { var s = z[0], r = z[1], Mm = avJ(base + s + '/matchs/' + r[1] + '.json'), x = Mm && Mm[r[2]], dom = r[6] === 'h';
+        var adv = x && x.h && x.a ? (String(x.h.id) === club ? x.a.nom : x.h.nom) : '', sc = x && x.f ? (dom ? x.f.h + '-' + x.f.a : x.f.a + '-' + x.f.h) : '';
+        var v = P.f(r[4]), g = ok(v); if (g) nG++;
+        return '<tr style="border-top:1px solid #2c3550;"><td>' + new Date(r[0]).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit' }) + '</td><td>' + (dom ? '🏠' : '✈️') + ' ' + esc(adv || '…') + (sc ? ' <span style="color:#c9d3ee;font-size:13px;">' + sc + '</span>' : '') + '</td><td><b>' + String(Math.round(v * 10) / 10).replace('.', ',') + '</b></td><td>' + (g ? '✅' : '❌') + '</td>'
+          + (cx ? '<td>' + (MA[s][cx] && MA[s][cx].has(r[2]) ? '<span style="color:#5ee08a;">✔ joué</span>' : '<span style="color:#ff8a8a;">— absent</span>') + '</td>' : '') + '</tr>'; }).join('');
+      return '<div style="margin-top:10px;background:#1e2740;border-radius:10px;padding:10px;"><div style="font-size:15px;font-weight:900;">📋 SES ' + R.length + ' DERNIERS MATCHS</div><div style="font-size:13px;color:#c9d3ee;margin-top:2px;">ton pari : ' + esc(P.l) + (LI === 'h' ? ' · 🏠 à domicile' : LI === 'a' ? ' · ✈️ à l\'extérieur' : '') + ' · <b style="color:#fff;">✅ ' + nG + ' / ' + R.length + '</b></div>'
+        + '<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse;color:#fff;"><tr style="color:#c9d3ee;font-size:13px;"><td>date</td><td>contre</td><td>lui</td><td></td>' + (cx ? '<td>' + esc(cxn) + '</td>' : '') + '</tr>' + lig + '</table></div>';
+    };
     if (FT || HK || NF) {
       /* 20261214a : foot = les 3 coéquipiers dont l'absence change le plus le % de ton pari (au moins 3 matchs avec et 3 sans), puis celui choisi */
       var imp = choix.map(function (x) { var r = avs(x); var mn = HK ? 8 : NF ? 4 : 3; return [x, r.a.n >= (HK ? 10 : NF ? 6 : mn) && r.b.n >= mn ? Math.abs(r.a.g / r.a.n - r.b.g / r.b.n) : -1]; }).filter(function (z) { return z[1] >= 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3).map(function (z) { return z[0]; });
       imp.forEach(function (x) { h += bloc(x); vus.push(x); });
       if (AVSEL[k] && choix.indexOf(AVSEL[k]) >= 0 && vus.indexOf(AVSEL[k]) < 0) h += bloc(AVSEL[k]);
       var selF = AVSEL[k] || '';
+      h += dernHtml(selF || imp[0] || '');   /* 20261214f */
       if (choix.length) h += '<div style="margin-top:10px;font-size:14px;display:flex;gap:8px;align-items:center;"><span style="color:#c9d3ee;">Autre coéquipier :</span><select onchange="g45AvSel(' + ki + ',this.value)" style="flex:1;min-width:0;background:#0d1322;border:1px solid #2c3550;border-radius:8px;color:#fff;font-size:14px;padding:7px 8px;"><option value="">▼ choisir</option>'
         + choix.map(function (x) { return '<option value="' + esc(x) + '"' + (x === selF ? ' selected' : '') + '>' + esc(nm(x)) + '</option>'; }).join('') + '</select></div>';
       if (NF) return h + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;line-height:1.4;">« ton pari ✅ » = % de matchs où ton pari serait passé. Seuls les joueurs d\'attaque sont proposés (pas de stats de défense gardées). Absents lus sur ESPN.</div></div>';
@@ -92908,6 +92928,7 @@ function _g45ScoreRedessiner() {
     }
     var sel = AVSEL[k] && choix.indexOf(AVSEL[k]) >= 0 ? AVSEL[k] : (choix.filter(function (x) { return cinq.indexOf(x) >= 0 && x !== id; })[0] || choix[0]);
     if (sel) h += bloc(sel);
+    h += dernHtml(sel || '');   /* 20261214f */
     if (choix.length) h += '<div style="margin-top:10px;font-size:14px;display:flex;gap:8px;align-items:center;"><span style="color:#c9d3ee;">Autre coéquipier :</span><select onchange="g45AvSel(' + ki + ',this.value)" style="flex:1;min-width:0;background:#0d1322;border:1px solid #2c3550;border-radius:8px;color:#fff;font-size:14px;padding:7px 8px;">'
       + choix.map(function (x) { return '<option value="' + esc(x) + '"' + (x === sel ? ' selected' : '') + '>' + esc(nm(x)) + '</option>'; }).join('') + '</select></div>';
     return h + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;line-height:1.4;">« ton pari ✅ » = % de matchs où ton pari serait passé. Sans lui = il n\'a pas joué ce match-là (blessé, repos…).</div></div>';
@@ -92918,6 +92939,9 @@ function _g45ScoreRedessiner() {
      G, RB, CD-R, CD-L, LB, CM, LM, RM, F, LF, RF, SUB…, formationPlace, starter } (poste PRÉCIS du match). → poste du DERNIER match (summary,
      n° du match = archives), sinon celui de l'effectif (« r:F » = attaquant). Lu une fois par club + match (PSF). ═══ */
   var PSF = {};
+  /* 20261214f : fichiers d'archives lus à la demande pour 📋 SES 10 DERNIERS MATCHS (undefined = en lecture, null = absent) */
+  var AVJC = {};
+  function avJ(u) { if (!(u in AVJC)) { AVJC[u] = undefined; jget(u).then(function (x) { AVJC[u] = x || null; }, function () { AVJC[u] = null; }).then(function () { SIG.strat = ''; SIG.simple = ''; remonterAv(); }); } return AVJC[u]; }
   function posFoot(lg, club, eid) {
     var k = lg + '|' + club + '|' + eid, X = PSF[k];
     if (!X) { PSF[k] = X = { en: 1 };
@@ -92961,7 +92985,7 @@ function _g45ScoreRedessiner() {
   var COKF = { G: ['Buteur', ['G']], A: ['Passeur', ['A']], GA: ['Décisif', ['G', 'A']] };
   var COKH = { P: ['Points', ['G', 'A']], G: ['Buteur', ['G']], A: ['Passeur', ['A']] };
   var COKN = { TD: ['Marque un TD', ['rTD', 'reTD']], PTD: ['TD à la passe', ['pTD']] };   /* 20261214d : NFL */   /* 20261214b : NHL */
-  function coeHtml(cid, sp, lg) {
+  function coeHtml(cid, sp, lg, li) {
     var FT = sp === 'soccer', NF = sp === 'football', HK = sp === 'hockey' || NF, KK = FT ? COKF : NF ? COKN : sp === 'hockey' ? COKH : COK,   /* NFL traité comme la NHL (totaux, 1-2-3 ou plus) */ ds = new Date(), y = ds.getMonth() + 1 >= 7 ? ds.getFullYear() : ds.getFullYear() - 1;
     var base = FT ? ARC + 'cotes/foot/' + lg + '/' : NF ? ARC + 'cotes/football-us/nfl/' : HK ? ARC + 'cotes/hockey/nhl/' : ARC + 'cotes/basket/nba/', ck = FT ? lg : NF ? 'nfl' : HK ? 'nhl' : 'nba', COJ = COJM[ck];
     if (!COJ) { if (!COEN[ck]) { COEN[ck] = 1;
@@ -92989,13 +93013,13 @@ function _g45ScoreRedessiner() {
       + '<input type="number" step="0.5" min="0.5" value="' + st.L + '" onchange="' + q('L', '').replace("''", 'this.value') + '" style="width:90px;background:#0d1322;border:1px solid #2c3550;border-radius:8px;color:#fff;font-size:15px;font-weight:800;padding:8px 10px;">';
     var nomJ = COJ[st.j][0], A = AV[nomJ + (FT ? '|ft|' + lg : NF ? '|nf' : HK ? '|hk' : '')], nx = A && A.R && A.R.nx;
     if (nx) g += '<div style="font-size:14px;color:#c9d3ee;margin-top:14px;line-height:1.5;background:#1e2740;border-radius:10px;padding:10px;">Prochain match : <b style="color:#fff;">' + esc(new Date(nx.t).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + ' ' + (nx.dom ? '🏠' : '✈️') + ' vs ' + esc(nx.adv) + '</b><br>' + (FT && !HK ? (lg === 'eng.1' ? 'Absents lus sur la Fantasy Premier League.' : 'Pas d\'absents gratuits pour ce championnat : touche ✏️ dans le 11.') : 'Absents lus sur ESPN pour ce match.') + '</div>';
-    var droite = avHtml({ u: { type: 'joueur', sport: FT ? '⚽' : NF ? '🏈' : HK ? '🏒' : '🏀' }, nom: nomJ, lab: lab, adv: '', date: '', _lg: FT ? lg : '' });
+    var droite = avHtml({ u: { type: 'joueur', sport: FT ? '⚽' : NF ? '🏈' : HK ? '🏒' : '🏀' }, nom: nomJ, lab: lab, adv: '', date: '', _lg: FT ? lg : '', _lieu: li });
     /* 20261214c (capture PC d'Antoine « sur PC ça fait un gros vide, sur tél c'est bien ») : sur grand écran la colonne de gauche (choix) reste
        étroite et le bloc de droite prend la place, en 2 colonnes dès 840 px (blocs jamais coupés) ; téléphone inchangé (1 colonne). */
     return '<style>#g45-coe-z .g45-av{column-width:400px;column-gap:14px;}#g45-coe-z .g45-av>div{break-inside:avoid;}</style><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;"><div style="flex:0 1 420px;min-width:0;">' + g + '</div><div style="flex:1 1 400px;min-width:0;max-width:100%;">' + (droite || '<div style="' + BOX + 'font-size:14px;">Pari pas lisible.</div>') + '</div></div>';
   }
   window.g45CoeSet = function (cid, k, v) { var st = CO[cid]; if (!st || (k === 'j' && !v)) return; if (k === 'L') { v = parseFloat(String(v).replace(',', '.')); if (!(v > 0)) return; } st[k] = v; if (k === 'j' || k === 'k') st.L = null; remonterAv(); };
-  window._g45CoeMonter = function (el, cid, sp, lg) { if (!el) return; var m = MONT.filter(function (x) { return x.el === el; })[0]; if (!m) { m = { el: el }; MONT.push(m); } m.f = function () { try { el.innerHTML = coeHtml(cid, sp || 'basketball', lg || 'nba'); } catch (e) { el.innerHTML = '<div style="font-size:14px;color:#ffb13d;padding:10px 0;">⚠️ Coéquipiers : lecture impossible (' + esc(String(e && e.message || e).slice(0, 80)) + ')</div>'; } }; m.f(); };   /* 20261214d : plus jamais « ⏳ » muet */
+  window._g45CoeMonter = function (el, cid, sp, lg, li) { if (!el) return; var m = MONT.filter(function (x) { return x.el === el; })[0]; if (!m) { m = { el: el }; MONT.push(m); } m.f = function () { try { el.innerHTML = coeHtml(cid, sp || 'basketball', lg || 'nba', li); } catch (e) { el.innerHTML = '<div style="font-size:14px;color:#ffb13d;padding:10px 0;">⚠️ Coéquipiers : lecture impossible (' + esc(String(e && e.message || e).slice(0, 80)) + ')</div>'; } }; m.f(); };   /* 20261214d : plus jamais « ⏳ » muet */
   /* 20261120x — 📚 : cotes DraftKings du match (même match ESPN que 🚑) → matchs semblables (window._g45FicheSembl) ; une fois / 30 min (SB) */
   var SB = {}, SBL = { hockey: 'nhl', basketball: 'nba', football: 'nfl' };
   function sembDe(o) {
