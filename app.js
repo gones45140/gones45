@@ -40173,6 +40173,23 @@ try{
 /* PULL (au démarrage) : si GitHub est plus récent que le local, on charge et on recharge la page */
 async function _g45PullBetsGithub(){
   if(!_g45BetSyncOn()) return;
+  /* ═══ 20261214i — 🏦 ADRESSE / APPAREIL EN RETARD (Antoine : « l'autre jour j'ai été sur mon compte à partir du lien gones45140… toute ma bk
+     avait bougé » ; « ça avait gardé mes derniers paris, juste la bk et la banque avaient bougé » ; « on peut pas éviter le problème ? »).
+     CAUSE : chaque adresse (gones45140.github.io, bet45.fr, appli installée) a SA mémoire. Une adresse pas ouverte depuis longtemps garde un
+     vieil état, et le moindre save() au démarrage pose g45_dirty → le garde-fou ci-dessous poussait ce VIEIL état après n'y avoir ajouté que
+     les paris manquants (+ leur effet) : les paris revenaient justes, mais la bankroll / les banques partaient de vieux soldes → fausses, puis
+     recopiées sur GitHub et sur l'appareil habituel. MAINTENANT : modifié ici ET GitHub plus récent que notre dernière synchro → on garde de
+     côté l'état local (g45_fus_loc), on charge la version GitHub (soldes récents), puis au rechargement on y AJOUTE seulement ce qui n'existe
+     qu'ici (paris, mouvements de banque : _g45BetsFusion) avant d'envoyer. ═══ */
+  var _fl=null; try{ _fl=localStorage.getItem('g45_fus_loc'); }catch(e){}
+  if(_fl){
+    try{ localStorage.removeItem('g45_fus_loc'); }catch(e){}
+    try{ var _old=JSON.parse(_fl), _fz=window._g45BetsFusion||_g45BetsFusion; if(_old && typeof _fz==='function'){ var _nb=_fz(_old); localStorage.setItem('g45v5', JSON.stringify(state)); console.warn('🏦 synchro : version récente reprise + '+_nb+' pari(s) qui n\'existaient qu\'ici'); try{ if(typeof render==='function') render(); }catch(e){} } }
+    catch(e){ console.warn('fusion locale', e); }
+    try{ localStorage.setItem('g45_dirty','1'); }catch(e){}
+    _g45PushBetsGithub(true);
+    return;
+  }
   try{
     var res=await _gh_getBets();
     if(!res || !res.data || (!res.data.enc && !res.data.state)){ _g45PushBetsGithub(true); return; } // 1ère fois : on initialise le fichier
@@ -40183,6 +40200,12 @@ async function _g45PullBetsGithub(){
        un ajout au mur suivi d'un rechargement disparaissait au profit d'une version
        antérieure (symptôme vécu : trois joueurs perdus deux fois de suite). */
     var sale=false; try{ sale=(localStorage.getItem('g45_dirty')==='1'); }catch(e){}
+    if(sale && remoteTs>localTs){   /* 20261214i : état local en retard → on le met de côté, la version GitHub est chargée plus bas */
+      var _cp=null; try{ _cp=localStorage.getItem('g45v5'); localStorage.setItem('g45_fus_loc', _cp||''); }catch(e){}
+      var _okC=false; try{ _okC=!!_cp && localStorage.getItem('g45_fus_loc')===_cp; }catch(e){}
+      if(_okC){ sale=false; try{ localStorage.removeItem('g45_dirty'); }catch(e){} console.warn('🏦 état local en retard : version GitHub chargée, ce qui n\'existe qu\'ici sera ajouté'); }
+      else { try{ localStorage.removeItem('g45_fus_loc'); }catch(e){} }   /* mémoire pleine : on garde l'ancien comportement */
+    }
     if(sale){
       console.warn('⚠️ modifications locales non synchronisées — la version GitHub n\'est PAS appliquée, on pousse le local.');
       _g45PushBetsGithub(true);
