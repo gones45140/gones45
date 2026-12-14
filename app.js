@@ -79130,7 +79130,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     /* 20261213h — 👥 onglet Coéquipiers (NBA) : contenu monté après le dessin (#g45-coe-z, bloc « Ton pari » 20261213h) */
     /* 20261214a : + foot (S.ctx nul, club + championnat dans S.data[nom] : tid / lg ; sélections et coupes exclues) */
     var CoeF = !S.ctx && S.data[nom] && S.data[nom].tid && /^(fra|eng|esp|ita|ger|ned|por|bra|arg)\.\d$/.test(S.data[nom].lg || '') ? S.data[nom] : null;
-    if (((S.ctx && ((S.ctx.sp === 'basketball' && S.ctx.lg === 'nba') || (S.ctx.sp === 'hockey' && S.ctx.lg === 'nhl') || (S.ctx.sp === 'football' && S.ctx.lg === 'nfl') || (S.ctx.sp === 'baseball' && S.ctx.lg === 'mlb')) && S.ctx.id) || CoeF) && typeof window._g45CoeMonter === 'function') PAN.coe = '<div id="g45-coe-z"><div style="font-size:14px;color:#c9d3ee;padding:10px 0;">⏳</div></div>';
+    if (((S.ctx && ((S.ctx.sp === 'basketball' && S.ctx.lg === 'nba') || (S.ctx.sp === 'hockey' && S.ctx.lg === 'nhl') || (S.ctx.sp === 'football' && S.ctx.lg === 'nfl') || (S.ctx.sp === 'baseball' && S.ctx.lg === 'mlb' && window._G45_MLB_AV)) && S.ctx.id) || CoeF) && typeof window._g45CoeMonter === 'function') PAN.coe = '<div id="g45-coe-z"><div style="font-size:14px;color:#c9d3ee;padding:10px 0;">⏳</div></div>';
     var NB = { res: (c.res ? 1 : 0) + (c.ec ? 1 : 0) + (c.ha ? 1 : 0) + (c.hb ? 1 : 0), buts: (c.ou ? 1 : 0) + (c.tb ? 1 : 0) + (c.qb ? 1 : 0) + (c.te ? 1 : 0) + (c.ad ? 1 : 0) + (c.bts ? 1 : 0) + (c.m1 ? 1 : 0) + (c.m2 ? 1 : 0), jou: joueurs(c).length ? 1 : 0,
       feu: ['fs', 'ts', 'as', 'cad', 'mt', 'mh', 'mp', 'bo'].filter(function (k) { return c[k]; }).length, ctx: c.pm ? 1 : 0, ess: rg() ? ['ess', 'esm', 'esb'].filter(function (k) { return c[k]; }).length : 0, tiers: hk() ? ['tqr', 'tqo', 'tqb', 'tqm', 'tqp'].filter(function (k) { return c[k]; }).length : 0, qt: qtOk() ? ['qtm', 'mtm', 'qgq'].filter(function (k) { return c[k]; }).length : 0 };
     var ONG = [['res', '🏁 Résultat'], ['buts', '⚽ ' + motUnite()], ['ess', '🏉 Essais'], ['tiers', '⏱️ Tiers-temps'], ['qt', '⏱️ Quart-temps'], ['jou', '👤 Joueurs'], ['coe', '👥 Coéquipiers'], ['feu', '🎯 Feuille'], ['ctx', '🔁 Contexte']].filter(function (o) { return PAN[o[0]]; });
@@ -79138,7 +79138,12 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (!PAN[TB]) TB = 'res';
     if (TB === 'coe') { var cidC = CoeF ? CoeF.tid : S.ctx.id, spC = CoeF ? 'soccer' : S.ctx.sp, lgC = CoeF ? CoeF.lg : S.ctx.lg;   /* 20261214b : + NHL */ /* 20261214d (capture PC PSG → Coéquipiers = « ⏳ » sans fin) : au foot, le panneau est inséré dans la page APRÈS d'autres lectures (html += …
        puis innerHTML plus tard) → #g45-coe-z n'existait pas encore au setTimeout 0 → jamais monté. On réessaie toutes les 250 ms pendant 15 s. */
-      var essC = 0, monterC = function () { var el = document.getElementById('g45-coe-z'); if (el && !el.getAttribute('data-m')) { el.setAttribute('data-m', '1'); window._g45CoeMonter(el, cidC, spC, lgC, S.lieu); } else if (!el && ++essC < 60) setTimeout(monterC, 250); }; setTimeout(monterC, 0); }   /* 20261213h */
+      /* 20261214g (capture Real Madrid « encore le bug » : onglet Coéquipiers = ⏳ sans fin) : getElementById rendait un ANCIEN #g45-coe-z déjà
+         monté (une autre fiche de critères encore dans la page) → le nouveau n'était jamais monté et on arrêtait de chercher. On monte TOUS les
+         #g45-coe-z pas encore montés, et on réessaie (de plus en plus lentement) jusqu'à 2 min si la fiche arrive tard. */
+      var essC = 0, monterC = function () { var Ls = Array.prototype.slice.call(document.querySelectorAll('[id="g45-coe-z"]')).filter(function (e) { return !e.getAttribute('data-m'); });
+        Ls.forEach(function (el) { el.setAttribute('data-m', '1'); window._g45CoeMonter(el, cidC, spC, lgC, S.lieu); });
+        if (!Ls.length && ++essC < 100) setTimeout(monterC, essC < 60 ? 250 : 1500); }; setTimeout(monterC, 0); }   /* 20261213h */
     h = h.slice(0, q0) + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px;">' + ONG.map(function (o) { var on = o[0] === TB;
       return '<span onclick="g45CrTab(\'' + o[0] + '\')" style="flex:1;min-width:104px;text-align:center;cursor:pointer;padding:10px 6px;border-radius:10px;font-weight:800;font-size:14px;color:#fff;'
         + (on ? 'background:#2563eb;border:1px solid #5aa9ff;' : 'background:#16213f;border:1px solid #2a3a63;') + '">' + o[1]
@@ -92756,7 +92761,7 @@ function _g45ScoreRedessiner() {
     return { id: id, club: club, cnom: cnom, nx: nx, S: S, J: J, F: F, mates: mates, sp: sp, lg: lgF };
   }
   function avHtml(o) {
-    var BB = /⚾/.test(String((o && o.u && o.u.sport) || '')), spA = BB ? 'baseball' : spJ(o);   /* 20261214g : ⚾ MLB (spJ inchangé : le reste de « Ton pari » ne connaît pas le baseball) */
+    var BB = /⚾/.test(String((o && o.u && o.u.sport) || '')), spA = BB ? 'baseball' : spJ(o); if (BB && !window._G45_MLB_AV) return '';   /* 20261214g : MLB prêt, allumé au « oui » d'Antoine sur la maquette */   /* 20261214g : ⚾ MLB (spJ inchangé : le reste de « Ton pari » ne connaît pas le baseball) */
     if (BB ? (!(o.u.type === 'joueur' || (o.jn && o.lab && jPari(o.lab, 'baseball'))) || (o.jns || []).length > 1) : ((spA !== 'basketball' && spA !== 'soccer' && spA !== 'hockey' && spA !== 'football') || !estNhlJ(o) || (o.jns || []).length > 1)) return '';
     var FT = spA === 'soccer', HK = spA === 'hockey', NF = spA === 'football', NB = FT ? 11 : BB ? 8 : 5;   /* 20261214d : NFL = attaque type */   /* 20261214a : foot = 11 type ; 20261214b : NHL = 5 plus utilisés */
     var P = jPari(o.lab, spA); if (!P) return '';
