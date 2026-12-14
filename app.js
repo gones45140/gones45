@@ -92815,7 +92815,7 @@ function _g45ScoreRedessiner() {
         + (r.b.n < 5 && (estOut || (FT && r.b.n > 0)) ? '<div style="font-size:13px;color:#f5c542;margin-top:4px;">⚠️ seulement ' + r.b.n + ' match' + (r.b.n > 1 ? 's' : '') + ' sans lui : pas fiable</div>' : '') + '</div>';
     };
     var LGN = { 'fra.1': 'Ligue 1', 'fra.2': 'Ligue 2', 'eng.1': 'Premier League', 'esp.1': 'Liga', 'ita.1': 'Serie A', 'ger.1': 'Bundesliga', 'ned.1': 'Eredivisie', 'por.1': 'Liga Portugal', 'bra.1': 'Brésil', 'arg.1': 'Argentine' };
-    var h = '<div style="' + BOX + '"><div style="font-size:15px;font-weight:900;">👥 AVEC / SANS UN COÉQUIPIER</div>'
+    var h = '<div class="g45-av" style="' + BOX + '"><div style="font-size:15px;font-weight:900;">👥 AVEC / SANS UN COÉQUIPIER</div>'
       + '<div style="font-size:13px;color:#c9d3ee;margin-top:2px;">' + esc(nm(id)) + ' · ' + esc(P.l) + (FT ? ' · ' + esc(LGN[D.lg] || D.lg || '') + ',' : ' ·') + ' archives 2 saisons</div>';
     var absN = out.filter(function (x) { return J[x] && String(J[x][1]) === club; });
     if (FT && Rb && (Rb.err || !tm)) h += '<div style="font-size:14px;margin-top:10px;background:#1e2740;border-radius:10px;padding:8px 10px;">🚑 <b>Absents :</b> pas de source gratuite' + (D.lg === 'eng.1' ? '' : ' pour ' + esc(LGN[D.lg] || 'ce championnat')) + '<br><span style="color:#f5c542;">→ touche ✏️ pour mettre ton 11</span></div>';
@@ -92928,7 +92928,9 @@ function _g45ScoreRedessiner() {
     var nomJ = COJ[st.j][0], A = AV[nomJ + (FT ? '|ft|' + lg : HK ? '|hk' : '')], nx = A && A.R && A.R.nx;
     if (nx) g += '<div style="font-size:14px;color:#c9d3ee;margin-top:14px;line-height:1.5;background:#1e2740;border-radius:10px;padding:10px;">Prochain match : <b style="color:#fff;">' + esc(new Date(nx.t).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + ' ' + (nx.dom ? '🏠' : '✈️') + ' vs ' + esc(nx.adv) + '</b><br>' + (FT && !HK ? (lg === 'eng.1' ? 'Absents lus sur la Fantasy Premier League.' : 'Pas d\'absents gratuits pour ce championnat : touche ✏️ dans le 11.') : 'Absents lus sur ESPN pour ce match.') + '</div>';
     var droite = avHtml({ u: { type: 'joueur', sport: FT ? '⚽' : HK ? '🏒' : '🏀' }, nom: nomJ, lab: lab, adv: '', date: '', _lg: FT ? lg : '' });
-    return '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;"><div style="flex:1 1 300px;min-width:0;">' + g + '</div><div style="flex:0 1 400px;min-width:0;max-width:100%;">' + (droite || '<div style="' + BOX + 'font-size:14px;">Pari pas lisible.</div>') + '</div></div>';
+    /* 20261214c (capture PC d'Antoine « sur PC ça fait un gros vide, sur tél c'est bien ») : sur grand écran la colonne de gauche (choix) reste
+       étroite et le bloc de droite prend la place, en 2 colonnes dès 840 px (blocs jamais coupés) ; téléphone inchangé (1 colonne). */
+    return '<style>#g45-coe-z .g45-av{column-width:400px;column-gap:14px;}#g45-coe-z .g45-av>div{break-inside:avoid;}</style><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;"><div style="flex:0 1 420px;min-width:0;">' + g + '</div><div style="flex:1 1 400px;min-width:0;max-width:100%;">' + (droite || '<div style="' + BOX + 'font-size:14px;">Pari pas lisible.</div>') + '</div></div>';
   }
   window.g45CoeSet = function (cid, k, v) { var st = CO[cid]; if (!st || (k === 'j' && !v)) return; if (k === 'L') { v = parseFloat(String(v).replace(',', '.')); if (!(v > 0)) return; } st[k] = v; if (k === 'j' || k === 'k') st.L = null; remonterAv(); };
   window._g45CoeMonter = function (el, cid, sp, lg) { if (!el) return; var m = MONT.filter(function (x) { return x.el === el; })[0]; if (!m) { m = { el: el }; MONT.push(m); } m.f = function () { el.innerHTML = coeHtml(cid, sp || 'basketball', lg || 'nba'); }; m.f(); };
