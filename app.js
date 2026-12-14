@@ -79130,7 +79130,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     /* 20261213h — 👥 onglet Coéquipiers (NBA) : contenu monté après le dessin (#g45-coe-z, bloc « Ton pari » 20261213h) */
     /* 20261214a : + foot (S.ctx nul, club + championnat dans S.data[nom] : tid / lg ; sélections et coupes exclues) */
     var CoeF = !S.ctx && S.data[nom] && S.data[nom].tid && /^(fra|eng|esp|ita|ger|ned|por|bra|arg)\.\d$/.test(S.data[nom].lg || '') ? S.data[nom] : null;
-    if (((S.ctx && ((S.ctx.sp === 'basketball' && S.ctx.lg === 'nba') || (S.ctx.sp === 'hockey' && S.ctx.lg === 'nhl') || (S.ctx.sp === 'football' && S.ctx.lg === 'nfl')) && S.ctx.id) || CoeF) && typeof window._g45CoeMonter === 'function') PAN.coe = '<div id="g45-coe-z"><div style="font-size:14px;color:#c9d3ee;padding:10px 0;">⏳</div></div>';
+    if (((S.ctx && ((S.ctx.sp === 'basketball' && S.ctx.lg === 'nba') || (S.ctx.sp === 'hockey' && S.ctx.lg === 'nhl') || (S.ctx.sp === 'football' && S.ctx.lg === 'nfl') || (S.ctx.sp === 'baseball' && S.ctx.lg === 'mlb')) && S.ctx.id) || CoeF) && typeof window._g45CoeMonter === 'function') PAN.coe = '<div id="g45-coe-z"><div style="font-size:14px;color:#c9d3ee;padding:10px 0;">⏳</div></div>';
     var NB = { res: (c.res ? 1 : 0) + (c.ec ? 1 : 0) + (c.ha ? 1 : 0) + (c.hb ? 1 : 0), buts: (c.ou ? 1 : 0) + (c.tb ? 1 : 0) + (c.qb ? 1 : 0) + (c.te ? 1 : 0) + (c.ad ? 1 : 0) + (c.bts ? 1 : 0) + (c.m1 ? 1 : 0) + (c.m2 ? 1 : 0), jou: joueurs(c).length ? 1 : 0,
       feu: ['fs', 'ts', 'as', 'cad', 'mt', 'mh', 'mp', 'bo'].filter(function (k) { return c[k]; }).length, ctx: c.pm ? 1 : 0, ess: rg() ? ['ess', 'esm', 'esb'].filter(function (k) { return c[k]; }).length : 0, tiers: hk() ? ['tqr', 'tqo', 'tqb', 'tqm', 'tqp'].filter(function (k) { return c[k]; }).length : 0, qt: qtOk() ? ['qtm', 'mtm', 'qgq'].filter(function (k) { return c[k]; }).length : 0 };
     var ONG = [['res', '🏁 Résultat'], ['buts', '⚽ ' + motUnite()], ['ess', '🏉 Essais'], ['tiers', '⏱️ Tiers-temps'], ['qt', '⏱️ Quart-temps'], ['jou', '👤 Joueurs'], ['coe', '👥 Coéquipiers'], ['feu', '🎯 Feuille'], ['ctx', '🔁 Contexte']].filter(function (o) { return PAN[o[0]]; });
@@ -92475,6 +92475,15 @@ function _g45ScoreRedessiner() {
       var K = []; if (/point|\bpts\b/.test(t)) K.push('PTS'); if (/rebond|\breb\b/.test(t)) K.push('REB'); if (/passe|assist|\bast\b/.test(t)) K.push('AST');
       if (K.length) { var lb = K.map(function (k) { return { PTS: 'Points', REB: 'Rebonds', AST: 'Passes' }[k]; }).join(' + ');
         return { f: S(K), n: n, sup: un ? false : sup, un: un, l: un ? lb + ' moins de ' + String(n).replace('.', ',') : lib(lb) }; }
+    } else if (sp === 'baseball') {
+      /* 20261214g — ⚾ MLB (Antoine : « oui maintenant ») : archives joueurs = J, H (coups sûrs), HR, RBI (points produits), R (points marqués),
+         BB, K (retraits du batteur) ; lanceurs IP, pH, pK (retraits au bâton), ER, pBB. */
+      if (/strike|retrait/.test(t)) return { f: S(['pK']), n: n, sup: sup, l: lib('Strikeouts (lanceur)') };
+      if (/home ?run|\bhr\b|circuit/.test(t)) return { f: S(['HR']), n: n, sup: sup, l: lib('Home run') };
+      if (/coups? s[uû]rs?|\bhits?\b/.test(t) && /produit|rbi/.test(t)) return { f: S(['H', 'R', 'RBI']), n: n, sup: sup, l: lib('Coups sûrs + points + RBI') };
+      if (/coups? s[uû]rs?|\bhits?\b/.test(t)) return { f: S(['H']), n: n, sup: sup, l: lib('Coups sûrs') };
+      if (/produit|rbi/.test(t)) return { f: S(['RBI']), n: n, sup: sup, l: lib('Points produits') };
+      if (/point|\bruns?\b/.test(t)) return { f: S(['R']), n: n, sup: sup, l: lib('Points marqués') };
     } else if (sp === 'football') {
       if (/td|touchdown/.test(t) && /passe|lancer|qb/.test(t)) return { f: S(['pTD']), n: n, sup: sup, l: lib('TD à la passe') };
       if (/td|touchdown|marqu/.test(t)) return { f: S(['rTD', 'reTD']), n: n, sup: sup, l: lib('Marque un TD') };
@@ -92716,7 +92725,7 @@ function _g45ScoreRedessiner() {
   async function avCharger(nom, sp, lgH, clubH) {
     sp = sp || 'basketball';
     var ds = new Date(), y = ds.getMonth() + 1 >= 7 ? ds.getFullYear() : ds.getFullYear() - 1, S = [y + '-' + String(y + 1).slice(2), (y - 1) + '-' + String(y).slice(2)];
-    var base = ARC + (sp === 'hockey' ? 'cotes/hockey/nhl/' : sp === 'football' ? 'cotes/football-us/nfl/' : 'cotes/basket/nba/'),   /* 20261214d : + NFL */ n00 = nz(nom), lgF = '';   /* 20261214b : + NHL */
+    var base = ARC + (sp === 'hockey' ? 'cotes/hockey/nhl/' : sp === 'football' ? 'cotes/football-us/nfl/' : sp === 'baseball' ? 'cotes/baseball/mlb/' : 'cotes/basket/nba/'),   /* 20261214d : + NFL */ n00 = nz(nom), lgF = '';   /* 20261214b : + NHL */
     if (sp === 'soccer') {
       var LX = await jget(ARC + 'loi/equipes.json'), LL = ((LX && LX.L) || []).filter(function (x) { return x[0] === 'soccer' && x[1] !== 'sel' && !/fifa|uefa|conmebol|concacaf|caf\.|afc\./.test(x[1]); }), cz = nz(clubH);
       lgF = lgH || '';
@@ -92730,11 +92739,12 @@ function _g45ScoreRedessiner() {
       var RJ = await jFoot(lgF); if (!RJ) return { err: 'archives illisibles' };
       if (RJ[1]) S = [String(ds.getFullYear()), String(ds.getFullYear() - 1)];   /* championnat en année civile */
     }
+    if (sp === 'baseball') { S = [String(ds.getFullYear()), String(ds.getFullYear() - 1)]; if (!(await jget(base + S[0] + '/joueurs.json'))) S = [S[1], String(ds.getFullYear() - 2)]; }   /* 20261214g : MLB = saisons civiles (2026, 2025) */
     var J = await jget(base + S[0] + '/joueurs.json'); if (!J) return { err: 'archives illisibles' };
     var ids = Object.keys(J), n0 = nz(nom), id = ids.filter(function (k) { return nz(J[k][0]) === n0; })[0];
     if (!id) { var fam = n0.split(' ').pop(), Lf = ids.filter(function (k) { return nz(J[k][0]).split(' ').pop() === fam; }); if (Lf.length === 1) id = Lf[0]; }
     if (!id) return { err: 'joueur introuvable' };
-    var club = String(J[id][1]), mates = ids.filter(function (k) { return k !== id && String(J[k][1]) === club && (+J[k][2] || 0) >= (sp === 'basketball' ? 3 : 1); });   /* foot (11 complet) / NHL (gardiens remplaçants) dès 1 match */
+    var club = String(J[id][1]), mates = ids.filter(function (k) { return k !== id && String(J[k][1]) === club && (+J[k][2] || 0) >= (sp === 'basketball' || sp === 'baseball' ? 3 : 1); });   /* foot (11 complet) / NHL (gardiens remplaçants) dès 1 match */
     var tous = [id].concat(mates), F = {};
     await Promise.all(S.map(function (s) { F[s] = {}; return Promise.all(tous.map(function (k) { return jget(base + s + '/joueurs/' + k + '.json').then(function (x) { F[s][k] = x; }); })); }));
     if (!F[S[0]][id] && !F[S[1]][id]) return { err: 'pas de matchs' };
@@ -92746,10 +92756,11 @@ function _g45ScoreRedessiner() {
     return { id: id, club: club, cnom: cnom, nx: nx, S: S, J: J, F: F, mates: mates, sp: sp, lg: lgF };
   }
   function avHtml(o) {
-    var spA = spJ(o); if ((spA !== 'basketball' && spA !== 'soccer' && spA !== 'hockey' && spA !== 'football') || !estNhlJ(o) || (o.jns || []).length > 1) return '';
-    var FT = spA === 'soccer', HK = spA === 'hockey', NF = spA === 'football', NB = FT ? 11 : 5;   /* 20261214d : NFL = attaque type */   /* 20261214a : foot = 11 type ; 20261214b : NHL = 5 plus utilisés */
+    var BB = /⚾/.test(String((o && o.u && o.u.sport) || '')), spA = BB ? 'baseball' : spJ(o);   /* 20261214g : ⚾ MLB (spJ inchangé : le reste de « Ton pari » ne connaît pas le baseball) */
+    if (BB ? (!(o.u.type === 'joueur' || (o.jn && o.lab && jPari(o.lab, 'baseball'))) || (o.jns || []).length > 1) : ((spA !== 'basketball' && spA !== 'soccer' && spA !== 'hockey' && spA !== 'football') || !estNhlJ(o) || (o.jns || []).length > 1)) return '';
+    var FT = spA === 'soccer', HK = spA === 'hockey', NF = spA === 'football', NB = FT ? 11 : BB ? 8 : 5;   /* 20261214d : NFL = attaque type */   /* 20261214a : foot = 11 type ; 20261214b : NHL = 5 plus utilisés */
     var P = jPari(o.lab, spA); if (!P) return '';
-    var nom = jNom(o), k = nom + (FT ? '|ft|' + (o._lg || '') : HK ? '|hk' : NF ? '|nf' : ''); if (!nom) return '';
+    var nom = jNom(o), k = nom + (FT ? '|ft|' + (o._lg || '') : HK ? '|hk' : NF ? '|nf' : BB ? '|bb' : ''); if (!nom) return '';
     var A = AV[k];
     if (!A || Date.now() - A.t > 30 * 60e3) { if (!A || !A.en) { AV[k] = A = { t: Date.now(), en: 1, R: A && A.R }; avCharger(nom, spA, o._lg || '', o.u && o.u.type === 'joueur' ? '' : o.nom).then(function (R) { AV[k] = { t: Date.now(), R: R }; }, function () { AV[k] = { t: Date.now(), R: { err: 'réseau' } }; }).then(function () { SIG.strat = ''; SIG.simple = ''; remonterAv(); }); } }
     var D = A.R; if (!D) return '<div style="' + BOX + 'font-size:14px;">👥 Avec / sans un coéquipier… ⏳</div>';
@@ -92765,7 +92776,7 @@ function _g45ScoreRedessiner() {
     /* absents du soir (bloc 🚑) */
     /* 20261213h : absents lus avec le NOM DU CLUB (o.nom peut être le joueur : « Victor Wembanyama » dans Équipe → match introuvable avant) ;
        adversaire / date du formulaire, sinon prochain match du club (archives). */
-    var oA = { u: { sport: FT ? '⚽' : HK ? '🏒' : NF ? '🏈' : '🏀' }, nom: D.cnom || o.nom, adv: o.adv || (D.nx && D.nx.adv) || '', date: /^\d{4}-\d\d-\d\d$/.test(o.date || '') ? o.date : (D.nx ? new Date(D.nx.t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }) : '') };
+    var oA = { u: { sport: FT ? '⚽' : HK ? '🏒' : NF ? '🏈' : BB ? '⚾' : '🏀' }, nom: D.cnom || o.nom, adv: o.adv || (D.nx && D.nx.adv) || '', date: /^\d{4}-\d\d-\d\d$/.test(o.date || '') ? o.date : (D.nx ? new Date(D.nx.t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }) : '') };
     try { if (absCle(oA)) absHtml(oA); } catch (e) {}
     var Ab = AB[absCle(oA)], Rb = Ab && Ab.R, tm = Rb && Rb.T ? (FT ? Rb.T[0] : Rb.T.filter(function (t) { return String(t.id) === club; })[0]) : null;
     /* 20261214a : foot (FPL) → ids FPL ≠ ids ESPN : absent retrouvé dans le club par le nom complet, sinon par le nom de famille (s'il est seul) */
@@ -92803,11 +92814,21 @@ function _g45ScoreRedessiner() {
       var c0 = pris(parQ, 1, 1), c1 = pris(parR.filter(function (x) { return c0.indexOf(x) < 0; }), 1, 1); cinq = c0.concat(c1, pris(parW.filter(function (x) { return c0.indexOf(x) < 0 && c1.indexOf(x) < 0; }), 3, 1));
       var absA = tit.filter(function (x) { return out.indexOf(x) >= 0; }); cinq.filter(function (x) { return tit.indexOf(x) < 0; }).forEach(function (x, i) { if (absA[i]) remp[x] = absA[i]; });
       cinq = cinq.filter(function (x) { return x !== id; }); tit = tit.filter(function (x) { return x !== id; }); NB = cinq.length; dern = ''; }
+    /* ═══ 20261214g — ⚾ MLB : pas d'ordre au bâton ni de poste dans les archives → ⚾ LES BATTEURS LES PLUS UTILISÉS = les 8 coéquipiers
+       (hors lanceurs : a lancé dans plus de la moitié de ses matchs) qui ont joué le plus de matchs cette saison ; absent 🚑 = le suivant ;
+       le joueur du pari en tête 🎯. Pari d'un batteur → les lanceurs ne sont pas proposés (GK) ; pari d'un lanceur → tout le monde. ═══ */
+    var PIT = {};
+    if (BB) { [id].concat(D.mates).forEach(function (x) { var n = 0, p = 0; S.forEach(function (s) { M[s][x].forEach(function (st) { n++; if (st.IP || st.pK || st.pH || st.ER || st.pBB) p++; }); }); if (n && p * 2 > n) PIT[x] = 1; });
+      if (!PIT[id]) D.mates.forEach(function (x) { if (PIT[x]) GK[x] = 1; });
+      var RB = D.mates.filter(function (x) { return !PIT[x] && M[s0][x].size >= 3; }).sort(function (a, b) { return M[s0][b].size - M[s0][a].size; });
+      tit = RB.slice(0, 8); cinq = RB.filter(function (x) { return out.indexOf(x) < 0; }).slice(0, 8);
+      var absB = tit.filter(function (x) { return out.indexOf(x) >= 0; }); cinq.filter(function (x) { return tit.indexOf(x) < 0; }).forEach(function (x, i) { if (absB[i]) remp[x] = absB[i]; });
+      dern = ''; }
     /* 20261213h (« je pourrais le changer manuellement le 5 type ? » → maquette maq5 → « c'est sympa ») : 5 choisi à la main, gardé par club
        (localStorage g45_av5) jusqu'à 4 h après le prochain match (sinon 24 h) ; ↩️ 5 automatique l'efface. 20261214a : foot = 11, clé « ft|club ». */
-    var ck = (FT ? 'ft|' : '') + club, A5 = av5Lire()[ck], perso = false;
+    var ck = (FT ? 'ft|' : BB ? 'bb|' : '') + club, A5 = av5Lire()[ck], perso = false;
     if (A5 && A5.x > Date.now() && A5.c && A5.c.length === NB && A5.c.every(function (x) { return x === id || D.mates.indexOf(x) >= 0; })) { perso = true; }
-    if (!HK && !NF) tit.filter(function (x) { return out.indexOf(x) >= 0; }).forEach(function (ab) {
+    if (!HK && !NF && !BB) tit.filter(function (x) { return out.indexOf(x) >= 0; }).forEach(function (ab) {
       var best = null, bs = -1;
       D.mates.forEach(function (c) { if (cinq.indexOf(c) >= 0 || out.indexOf(c) >= 0 || c === ab) return; var sc = 0;
         S.forEach(function (s) { M[s][c].forEach(function (st, mid) { if (st.TIT && !M[s][ab].has(mid) && M[s][ab].size) sc += 1000; else if (st.TIT) sc += 1; }); });
@@ -92825,7 +92846,7 @@ function _g45ScoreRedessiner() {
     var fiable = function (n) { return n < 5 ? ' <span style="color:#f5c542;font-size:13px;">⚠️ pas fiable</span>' : ''; };
     var lig = function (lb, r, vert) { return lb + ' : ' + r.n + ' match' + (r.n > 1 ? 's' : '') + (r.n ? ' · ✅ <b' + (vert ? ' style="color:#5ee08a"' : '') + '>' + r.g + ' / ' + r.n + ' = ' + pc(r.g, r.n) + '</b>' : '') + fiable(r.n); };
     var avs = function (t) { var a = { n: 0, g: 0, s: 0 }, b = { n: 0, g: 0, s: 0 }; cible.forEach(function (c) { if (!M[c.s][t].size) return; var X = M[c.s][t].has(c.mid) ? a : b; X.n++; X.s += c.v; if (ok(c.v)) X.g++; }); return { a: a, b: b }; };
-    var colM = NF ? (/passe/.test(P.l) ? 'TD passe / m.' : 'TD / m.') : HK ? (/Passeur/.test(P.l) ? 'passes / m.' : /Buteur/.test(P.l) ? 'buts / m.' : 'points / m.') : !FT ? 'moyenne' : /Passeur/.test(P.l) ? 'passes / m.' : /D[ée]cisif/.test(P.l) ? 'b + p / m.' : 'buts / m.', dec = FT || HK || NF ? 2 : 1;
+    var colM = BB ? (/Strikeouts/.test(P.l) ? 'strikeouts / m.' : /Home/.test(P.l) ? 'HR / m.' : /\+/.test(P.l) ? 'total / m.' : /Coups/.test(P.l) ? 'coups sûrs / m.' : /produits/.test(P.l) ? 'RBI / m.' : 'points / m.') : NF ? (/passe/.test(P.l) ? 'TD passe / m.' : 'TD / m.') : HK ? (/Passeur/.test(P.l) ? 'passes / m.' : /Buteur/.test(P.l) ? 'buts / m.' : 'points / m.') : !FT ? 'moyenne' : /Passeur/.test(P.l) ? 'passes / m.' : /D[ée]cisif/.test(P.l) ? 'b + p / m.' : 'buts / m.', dec = FT || HK || NF || BB ? 2 : 1;
     var TH = '<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse;color:#fff;table-layout:fixed;"><colgroup><col style="width:42%"><col style="width:16%"><col style="width:20%"><col style="width:22%"></colgroup><tr style="color:#c9d3ee;font-size:13px;"><td></td><td>matchs</td><td>' + colM + '</td><td>ton pari ✅</td></tr>';
     var bloc = function (t) {
       var r = avs(t), estOut = out.indexOf(t) >= 0, estInc = douteux.indexOf(t) >= 0, soir = !tm ? '' : estOut ? 'b' : (estInc ? '' : 'a');   /* absents inconnus → pas de « ce soir » */
@@ -92839,7 +92860,8 @@ function _g45ScoreRedessiner() {
     var h = '<div class="g45-av" style="' + BOX + '"><div style="font-size:15px;font-weight:900;">👥 AVEC / SANS UN COÉQUIPIER</div>'
       + '<div style="font-size:13px;color:#c9d3ee;margin-top:2px;">' + esc(nm(id)) + ' · ' + esc(P.l) + (FT ? ' · ' + esc(LGN[D.lg] || D.lg || '') + ',' : ' ·') + ' archives 2 saisons' + (LI === 'h' ? ' · 🏠 à domicile' : LI === 'a' ? ' · ✈️ à l\'extérieur' : '') + '</div>';
     var absN = out.filter(function (x) { return J[x] && String(J[x][1]) === club; });
-    if (FT && Rb && (Rb.err || !tm)) h += '<div style="font-size:14px;margin-top:10px;background:#1e2740;border-radius:10px;padding:8px 10px;">🚑 <b>Absents :</b> pas de source gratuite' + (D.lg === 'eng.1' ? '' : ' pour ' + esc(LGN[D.lg] || 'ce championnat')) + '<br><span style="color:#f5c542;">→ touche ✏️ pour mettre ton 11</span></div>';
+    if (BB) h += '<div style="font-size:14px;margin-top:10px;background:#1e2740;border-radius:10px;padding:8px 10px;">🚑 <b>Absents :</b> pas encore lus pour le baseball<br><span style="color:#f5c542;">→ touche ✏️ pour changer les batteurs</span></div>';   /* 20261214g */
+    else if (FT && Rb && (Rb.err || !tm)) h += '<div style="font-size:14px;margin-top:10px;background:#1e2740;border-radius:10px;padding:8px 10px;">🚑 <b>Absents :</b> pas de source gratuite' + (D.lg === 'eng.1' ? '' : ' pour ' + esc(LGN[D.lg] || 'ce championnat')) + '<br><span style="color:#f5c542;">→ touche ✏️ pour mettre ton 11</span></div>';
     else h += '<div style="font-size:14px;margin-top:10px;background:#1e2740;border-radius:10px;padding:8px 10px;">🚑 <b>Absents ce soir :</b> ' + (!Rb ? (FT && !absCle(oA) ? 'inconnus <span style="color:#f5c542;">→ touche ✏️ pour mettre ton 11</span>' : '⏳') : Rb.err || !tm ? 'inconnus' : (absN.length ? absN.map(function (x) { return esc(nm(x)); }).join(', ') : 'aucun ✅')) + '</div>';
     if (cinq.length >= NB) {
       var r5 = ens(cinq, true), rT = ens(cinq, false), rH = ens(tit, true), same = tit.join() === cinq.join();
@@ -92850,17 +92872,17 @@ function _g45ScoreRedessiner() {
       if (HK) cinq = cinq.filter(function (x) { return x !== id; });
       var ydN = function (x) { var y = 0, t = 0, tp = 0; M[s0][x].forEach(function (st) { if (ROLE[x] === 'QB') { y += +st.pY || 0; tp += +st.pTD || 0; t += +st.rTD || 0; } else { y += (+st.rY || 0) + (+st.reY || 0); t += (+st.rTD || 0) + (+st.reTD || 0); } }); return { y: y.toLocaleString('fr-FR'), t: ROLE[x] === 'QB' ? tp + ' + ' + t : t }; };
       var PP = FT ? posFoot(D.lg, club, dern) : null;   /* 20261214e */
-      var COLS = NF ? [['m.', function (x) { return M[s0][x].size; }], ['yards', function (x) { return ydN(x).y; }], ['TD', function (x) { return ydN(x).t; }]] : HK ? [['m.', function (x) { return M[s0][x].size; }], ['temps', mmss], ['buts', function (x) { return tot(x, 'G'); }], ['passes', function (x) { return tot(x, 'A'); }]] : FT ? [['matchs', function (x) { return M[s0][x].size; }], ['buts', function (x) { return tot(x, 'G'); }], ['passes', function (x) { return tot(x, 'A'); }]]
+      var COLS = BB ? [['m.', function (x) { return M[s0][x].size; }], ['coups sûrs', function (x) { return tot(x, 'H'); }], ['HR', function (x) { return tot(x, 'HR'); }], ['RBI', function (x) { return tot(x, 'RBI'); }]] : NF ? [['m.', function (x) { return M[s0][x].size; }], ['yards', function (x) { return ydN(x).y; }], ['TD', function (x) { return ydN(x).t; }]] : HK ? [['m.', function (x) { return M[s0][x].size; }], ['temps', mmss], ['buts', function (x) { return tot(x, 'G'); }], ['passes', function (x) { return tot(x, 'A'); }]] : FT ? [['matchs', function (x) { return M[s0][x].size; }], ['buts', function (x) { return tot(x, 'G'); }], ['passes', function (x) { return tot(x, 'A'); }]]
         : [['min', function (x) { return moy(x, 'MIN'); }], ['pts', function (x) { return moy(x, 'PTS'); }], ['reb', function (x) { return moy(x, 'REB'); }], ['pas', function (x) { return moy(x, 'AST'); }]];
       var w1 = FT || NF ? 52 : HK ? 48 : 44, wc = Math.floor((100 - w1) / COLS.length);
-      h += '<div style="margin-top:10px;background:#1e2740;border-radius:10px;padding:10px;border-left:4px solid #4d84ff;"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="font-size:15px;font-weight:900;">' + (FT ? '⚽ 11 TYPE ' : HK ? '⛸️ LES PLUS UTILISÉS ' : NF ? '🏈 ATTAQUE TYPE ' : '🏀 5 MAJEUR ') + (perso ? '<span style="color:#f5c542;">✏️ choisi par toi</span>' : (FT || HK || NF ? '' : 'PROBABLE CE SOIR')) + '</div>'
+      h += '<div style="margin-top:10px;background:#1e2740;border-radius:10px;padding:10px;border-left:4px solid #4d84ff;"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="font-size:15px;font-weight:900;">' + (FT ? '⚽ 11 TYPE ' : BB ? '⚾ BATTEURS LES PLUS UTILISÉS ' : HK ? '⛸️ LES PLUS UTILISÉS ' : NF ? '🏈 ATTAQUE TYPE ' : '🏀 5 MAJEUR ') + (perso ? '<span style="color:#f5c542;">✏️ choisi par toi</span>' : (FT || HK || NF || BB ? '' : 'PROBABLE CE SOIR')) + '</div>'
         + (perso ? '<span onclick="g45Av5Auto(' + ki5 + ')" style="cursor:pointer;flex:0 0 auto;font-size:13px;border:1px solid #6d9dff;border-radius:8px;padding:5px 8px;">↩️ ' + NB + ' automatique</span>' : '') + '</div>'
-        + '<div style="font-size:13px;color:#c9d3ee;margin-top:2px;">' + (NF ? (perso ? '' : 'Pas de titulaires dans les archives → le quarterback, le 1er coureur et les 3 receveurs les plus utilisés cette saison' + (Object.keys(remp).length ? ', sans les absents' : '') + ' · ') + 'touche ✏️ pour remplacer' : HK ? (perso ? '' : 'Pas de titulaires au hockey → les 5 joueurs avec le plus de temps de glace cette saison' + (Object.keys(remp).length ? ', sans les absents' : '') + ' · ') + 'touche ✏️ pour remplacer' : (perso ? '' : NB + ' de départ du dernier match' + (FT && dD ? ' (' + dD + ')' : '') + (same ? '' : ', sans les absents') + ' · ') + (FT ? 'cette saison' : 'moyennes de la saison') + ' · touche ✏️ pour remplacer un joueur') + '</div>'
+        + '<div style="font-size:13px;color:#c9d3ee;margin-top:2px;">' + (NF ? (perso ? '' : 'Pas de titulaires dans les archives → le quarterback, le 1er coureur et les 3 receveurs les plus utilisés cette saison' + (Object.keys(remp).length ? ', sans les absents' : '') + ' · ') + 'touche ✏️ pour remplacer' : BB ? (perso ? '' : 'Pas d\'ordre au bâton dans les archives → les 8 batteurs qui ont joué le plus de matchs cette saison' + (Object.keys(remp).length ? ', sans les absents' : '') + ' · ') + 'touche ✏️ pour remplacer' : HK ? (perso ? '' : 'Pas de titulaires au hockey → les 5 joueurs avec le plus de temps de glace cette saison' + (Object.keys(remp).length ? ', sans les absents' : '') + ' · ') + 'touche ✏️ pour remplacer' : (perso ? '' : NB + ' de départ du dernier match' + (FT && dD ? ' (' + dD + ')' : '') + (same ? '' : ', sans les absents') + ' · ') + (FT ? 'cette saison' : 'moyennes de la saison') + ' · touche ✏️ pour remplacer un joueur') + '</div>'
         + '<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse;color:#fff;table-layout:fixed;"><colgroup><col style="width:' + w1 + '%">' + COLS.map(function () { return '<col style="width:' + wc + '%">'; }).join('') + '</colgroup><tr style="color:#c9d3ee;font-size:13px;"><td></td>' + COLS.map(function (c) { return '<td>' + c[0] + '</td>'; }).join('') + '</tr>'
-        + (HK || NF ? [id].concat(cinq.filter(function (z) { return z !== id; })) : PP ? cinq.slice().sort(function (a, b) { return posRang(PP[a]) - posRang(PP[b]); }) : cinq).map(function (x) { if (AVED.k === k && AVED.x === x) return '<tr><td colspan="' + (COLS.length + 1) + '" style="padding:4px 0;"><select onchange="g45Av5Set(' + ki5 + ',\'' + esc(x) + '\',this.value)" style="width:100%;background:#0d1322;border:1px solid #f5c542;border-radius:8px;color:#fff;font-size:14px;padding:7px 8px;"><option value="">' + esc(nm(x)) + ' → remplacer par…</option>'
+        + (HK || NF || BB ? [id].concat(cinq.filter(function (z) { return z !== id; })) : PP ? cinq.slice().sort(function (a, b) { return posRang(PP[a]) - posRang(PP[b]); }) : cinq).map(function (x) { if (AVED.k === k && AVED.x === x) return '<tr><td colspan="' + (COLS.length + 1) + '" style="padding:4px 0;"><select onchange="g45Av5Set(' + ki5 + ',\'' + esc(x) + '\',this.value)" style="width:100%;background:#0d1322;border:1px solid #f5c542;border-radius:8px;color:#fff;font-size:14px;padding:7px 8px;"><option value="">' + esc(nm(x)) + ' → remplacer par…</option>'
             + hors.map(function (y) { return '<option value="' + esc(y) + '">' + esc(nm(y)) + (out.indexOf(y) >= 0 ? ' 🚑' : '') + '</option>'; }).join('') + '</select></td></tr>';
           return '<tr style="' + (x === id ? 'background:rgba(245,197,66,.15)' : '') + '"><td' + (x === id ? '' : ' onclick="g45Av5Ed(' + ki5 + ',\'' + esc(x) + '\')" style="cursor:pointer;"') + '><b>' + esc(nm(x)) + '</b>' + (x === id ? ' 🎯' : ' ✏️') + (NF && ROLE[x] ? ' <span style="color:#c9d3ee;font-size:12px;">' + ROLE[x] + '</span>' : '') + (PP && posLib(PP[x]) ? '<br><span style="color:#c9d3ee;font-size:13px;">' + posLib(PP[x]) + '</span>' : '') + (remp[x] ? '<br><span style="font-size:12px;color:#f5c542;">remplace ' + esc(nm(remp[x]).split(' ').pop()) + ' 🚑</span>' : '') + (douteux.indexOf(x) >= 0 ? '<br><span style="font-size:12px;color:#f5c542;">❓ incertain</span>' : '') + '</td>' + COLS.map(function (c) { return '<td>' + c[1](x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'
-        + (cinq.indexOf(id) < 0 && !HK && !NF ? '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">' + esc(nm(id)) + ' n\'est pas dans ce ' + NB + (FT ? ' (il entre en jeu).' : ' (il sort du banc).') + '</div>' : '');
+        + (cinq.indexOf(id) < 0 && !HK && !NF && !BB ? '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">' + esc(nm(id)) + ' n\'est pas dans ce ' + NB + (FT ? ' (il entre en jeu).' : ' (il sort du banc).') + '</div>' : '');
       if (NF) { var rAt = ens(cinq, false), rTn = ens([], false);
         h += '<div style="font-size:13px;color:#c9d3ee;margin-top:4px;">QB : yards à la passe, TD passe + TD course. Les autres : yards course + réception.</div>'
           + '<div style="font-size:14px;margin-top:8px;line-height:1.6;">' + lig('Cette attaque <b>au complet</b> avec lui', rAt, rAt.n >= 5) + '<br>' + lig('Tous ses matchs (2 saisons)', rTn, false) + '</div></div>';
@@ -92885,6 +92907,8 @@ function _g45ScoreRedessiner() {
           + '<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse;color:#fff;table-layout:fixed;"><colgroup><col style="width:42%"><col style="width:16%"><col style="width:20%"><col style="width:22%"></colgroup><tr style="color:#c9d3ee;font-size:13px;"><td></td><td>matchs</td><td>encaissés / m.</td><td>ton pari ✅</td></tr>'
           + GL.map(function (z) { var dm = z.tl && z.tl === tlMax, ab = out.indexOf(z.x) >= 0; return '<tr style="' + (dm ? 'background:rgba(94,224,138,.12)' : '') + '"><td><b>' + esc(nm(z.x)) + '</b>' + (dm ? '<br><span style="font-size:12px;color:#5ee08a;">dernier match</span>' : '') + (ab ? '<br><span style="font-size:12px;color:#ff8a8a;">🚑 absent</span>' : '') + '</td><td>' + z.n + '</td><td>' + z.be.toFixed(2).replace('.', ',') + '</td><td><b>' + pc(z.g, z.n) + '</b>' + (z.n < 5 ? ' <span style="color:#f5c542;font-size:12px;">⚠️</span>' : '') + '</td></tr>'; }).join('') + '</table></div>';
       }
+      else if (BB) { var rB8 = ens(cinq, false), rBt = ens([], false);   /* 20261214g */
+        h += '<div style="font-size:14px;margin-top:8px;line-height:1.6;">' + lig('Ces 8 <b>tous en jeu</b> avec lui', rB8, rB8.n >= 5) + '<br>' + lig('Tous ses matchs (2 saisons)', rBt, false) + '</div></div>'; }
       else if (FT) { var r8 = ensMin(cinq, 8), rTi = ensMin([], 0);
         h += '<div style="font-size:14px;margin-top:8px;line-height:1.6;">' + lig('Ce 11 <b>exact au départ</b>', r5, r5.n >= 5) + '<br>' + lig('<b>Au moins 8 des 10</b> coéquipiers titulaires', r8, r8.n >= 5) + '<br>' + lig('Toutes ses titularisations (2 saisons)', rTi, false) + '</div></div>'; }
       else h += '<div style="font-size:14px;margin-top:8px;line-height:1.6;">' + lig('Ce 5 <b>ensemble au départ</b>', r5, r5.n >= 5) + '<br>' + lig('Ces 5 <b>sur le terrain</b> (titulaires ou pas)', rT, rT.n >= 5)
@@ -92895,13 +92919,14 @@ function _g45ScoreRedessiner() {
     var crit = FT ? function (x) { return tot(x, 'G') + tot(x, 'A'); } : function (x) { return parseFloat(moy(x, 'PTS').replace(',', '.')); };
     if (HK) crit = function (x) { return tot(x, 'G') + tot(x, 'A'); };
     if (NF) crit = function (x) { return tot(x, 'rY') + tot(x, 'reY') + tot(x, 'pY') / 3; };
+    if (BB) crit = function (x) { return tot(x, 'H') + tot(x, 'HR') + tot(x, 'RBI') + tot(x, 'pK'); };
     var choix = D.mates.filter(function (x) { return vus.indexOf(x) < 0 && M[s0][x].size && !GK[x] && (!NF || OFF[x]); }).sort(function (a, b) { return crit(b) - crit(a); });   /* NHL : gardiens à part (🥅) */
     var ki = AVK.indexOf(k); if (ki < 0) { AVK.push(k); ki = AVK.length - 1; }
     /* ═══ 20261214f — 📋 SES 10 DERNIERS MATCHS (capture PC d'Antoine, zone vide entourée : « s'il n'y a rien dans cette partie vide, peut-être y
        mettre les derniers matchs en question ») : ses 10 derniers matchs avec le club (lieu choisi respecté), adversaire + score lus dans
        matchs/AAAA-MM.json des archives (n° du match), ce qu'il a fait, ✅ / ❌ pour ton pari, et si le coéquipier choisi a joué. ═══ */
     var dernHtml = function (cx) {
-      var base = ARC + (FT ? 'cotes/foot/' + D.lg + '/' : HK ? 'cotes/hockey/nhl/' : NF ? 'cotes/football-us/nfl/' : 'cotes/basket/nba/'), R = [];
+      var base = ARC + (FT ? 'cotes/foot/' + D.lg + '/' : BB ? 'cotes/baseball/mlb/' : HK ? 'cotes/hockey/nhl/' : NF ? 'cotes/football-us/nfl/' : 'cotes/basket/nba/'), R = [];
       S.forEach(function (s) { ((D.F[s][id] && D.F[s][id].m) || []).forEach(function (r) { if (String(r[3]) === club && r[4] && joue(r[4]) && (!LI || r[6] === LI)) R.push([s, r]); }); });
       R.sort(function (a, b) { return b[1][0] - a[1][0]; }); R = R.slice(0, 10); if (!R.length) return '';
       var nG = 0, cxn = cx ? nm(cx).split(' ').pop() : '';
@@ -92913,9 +92938,9 @@ function _g45ScoreRedessiner() {
       return '<div style="margin-top:10px;background:#1e2740;border-radius:10px;padding:10px;"><div style="font-size:15px;font-weight:900;">📋 SES ' + R.length + ' DERNIERS MATCHS</div><div style="font-size:13px;color:#c9d3ee;margin-top:2px;">ton pari : ' + esc(P.l) + (LI === 'h' ? ' · 🏠 à domicile' : LI === 'a' ? ' · ✈️ à l\'extérieur' : '') + ' · <b style="color:#fff;">✅ ' + nG + ' / ' + R.length + '</b></div>'
         + '<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse;color:#fff;"><tr style="color:#c9d3ee;font-size:13px;"><td>date</td><td>contre</td><td>lui</td><td></td>' + (cx ? '<td>' + esc(cxn) + '</td>' : '') + '</tr>' + lig + '</table></div>';
     };
-    if (FT || HK || NF) {
+    if (FT || HK || NF || BB) {
       /* 20261214a : foot = les 3 coéquipiers dont l'absence change le plus le % de ton pari (au moins 3 matchs avec et 3 sans), puis celui choisi */
-      var imp = choix.map(function (x) { var r = avs(x); var mn = HK ? 8 : NF ? 4 : 3; return [x, r.a.n >= (HK ? 10 : NF ? 6 : mn) && r.b.n >= mn ? Math.abs(r.a.g / r.a.n - r.b.g / r.b.n) : -1]; }).filter(function (z) { return z[1] >= 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3).map(function (z) { return z[0]; });
+      var imp = choix.map(function (x) { var r = avs(x); var mn = BB ? 15 : HK ? 8 : NF ? 4 : 3; return [x, r.a.n >= (BB ? 30 : HK ? 10 : NF ? 6 : mn) && r.b.n >= mn ? Math.abs(r.a.g / r.a.n - r.b.g / r.b.n) : -1]; }).filter(function (z) { return z[1] >= 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3).map(function (z) { return z[0]; });
       imp.forEach(function (x) { h += bloc(x); vus.push(x); });
       if (AVSEL[k] && choix.indexOf(AVSEL[k]) >= 0 && vus.indexOf(AVSEL[k]) < 0) h += bloc(AVSEL[k]);
       var selF = AVSEL[k] || '';
@@ -92923,6 +92948,7 @@ function _g45ScoreRedessiner() {
       if (choix.length) h += '<div style="margin-top:10px;font-size:14px;display:flex;gap:8px;align-items:center;"><span style="color:#c9d3ee;">Autre coéquipier :</span><select onchange="g45AvSel(' + ki + ',this.value)" style="flex:1;min-width:0;background:#0d1322;border:1px solid #2c3550;border-radius:8px;color:#fff;font-size:14px;padding:7px 8px;"><option value="">▼ choisir</option>'
         + choix.map(function (x) { return '<option value="' + esc(x) + '"' + (x === selF ? ' selected' : '') + '>' + esc(nm(x)) + '</option>'; }).join('') + '</select></div>';
       if (NF) return h + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;line-height:1.4;">« ton pari ✅ » = % de matchs où ton pari serait passé. Seuls les joueurs d\'attaque sont proposés (pas de stats de défense gardées). Absents lus sur ESPN.</div></div>';
+      if (BB) return h + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;line-height:1.4;">« ton pari ✅ » = % de matchs où ton pari serait passé. Sans lui = il n\'a pas joué ce match-là. Saison MLB : de mars à octobre.</div></div>';
       if (HK) return h + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;line-height:1.4;">« ton pari ✅ » = % de matchs où ton pari serait passé. Sans lui = il n\'a pas joué ce match-là. Absents lus sur ESPN.</div></div>';
       return h + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;line-height:1.4;">« ton pari ✅ » = % de matchs où ton pari serait passé. Avec lui = il a joué (titulaire ou entré en jeu). Sans lui = absent de la feuille ou resté sur le banc. Premier League : absents lus tout seuls (FPL).</div></div>';
     }
@@ -92972,8 +92998,8 @@ function _g45ScoreRedessiner() {
   window.g45Av5Ed = function (i, x) { var k = AVK[i]; if (k == null) return; AVED = { k: k, x: x }; avMaj(); };
   window.g45Av5Set = function (i, x, y) { var k = AVK[i], D = k != null && AV[k] && AV[k].R; AVED = {}; if (!D || !y) { avMaj(); return; }
     var c5 = (window._g45AvCinq && window._g45AvCinq[k]) || []; c5 = c5.map(function (z) { return z === x ? y : z; });
-    var o5 = av5Lire(); o5[(D.sp === 'soccer' ? 'ft|' : '') + D.club] = { c: c5, x: (D.nx ? D.nx.t + 4 * 36e5 : Date.now() + 864e5) }; av5Ecrire(o5); avMaj(); };
-  window.g45Av5Auto = function (i) { var k = AVK[i], D = k != null && AV[k] && AV[k].R; if (!D) return; var o5 = av5Lire(); delete o5[(D.sp === 'soccer' ? 'ft|' : '') + D.club]; av5Ecrire(o5); AVED = {}; avMaj(); };
+    var o5 = av5Lire(); o5[(D.sp === 'soccer' ? 'ft|' : D.sp === 'baseball' ? 'bb|' : '') + D.club] = { c: c5, x: (D.nx ? D.nx.t + 4 * 36e5 : Date.now() + 864e5) }; av5Ecrire(o5); avMaj(); };
+  window.g45Av5Auto = function (i) { var k = AVK[i], D = k != null && AV[k] && AV[k].R; if (!D) return; var o5 = av5Lire(); delete o5[(D.sp === 'soccer' ? 'ft|' : D.sp === 'baseball' ? 'bb|' : '') + D.club]; av5Ecrire(o5); AVED = {}; avMaj(); };
   window._g45TkAv = { html: avHtml, AV: AV };   /* tests */
   /* ═══ 20261213h — 👥 ONGLET « COÉQUIPIERS » DES CRITÈRES (Antoine, capture Tes critères → onglet Joueurs : « on met ça où ? » → « ou on rajoute
      une section ici ? » → maquette maq_tab « c'est sympa ») : NBA. À gauche : joueur du club (archives joueurs.json, saison en cours),
@@ -92984,36 +93010,37 @@ function _g45ScoreRedessiner() {
   /* 20261214a : ⚽ foot (critères d'un club de championnat gardé) : buteur / passeur / décisif, 1 ou 2 et plus ; saison « 2026-27 » ou civile */
   var COKF = { G: ['Buteur', ['G']], A: ['Passeur', ['A']], GA: ['Décisif', ['G', 'A']] };
   var COKH = { P: ['Points', ['G', 'A']], G: ['Buteur', ['G']], A: ['Passeur', ['A']] };
+  var COKB = { H: ['Coups sûrs', ['H']], HR: ['Home run', ['HR']], RBI: ['Points produits', ['RBI']], R: ['Points marqués', ['R']], K: ['Strikeouts (lanceur)', ['pK']] };   /* 20261214g : MLB */
   var COKN = { TD: ['Marque un TD', ['rTD', 'reTD']], PTD: ['TD à la passe', ['pTD']] };   /* 20261214d : NFL */   /* 20261214b : NHL */
   function coeHtml(cid, sp, lg, li) {
-    var FT = sp === 'soccer', NF = sp === 'football', HK = sp === 'hockey' || NF, KK = FT ? COKF : NF ? COKN : sp === 'hockey' ? COKH : COK,   /* NFL traité comme la NHL (totaux, 1-2-3 ou plus) */ ds = new Date(), y = ds.getMonth() + 1 >= 7 ? ds.getFullYear() : ds.getFullYear() - 1;
-    var base = FT ? ARC + 'cotes/foot/' + lg + '/' : NF ? ARC + 'cotes/football-us/nfl/' : HK ? ARC + 'cotes/hockey/nhl/' : ARC + 'cotes/basket/nba/', ck = FT ? lg : NF ? 'nfl' : HK ? 'nhl' : 'nba', COJ = COJM[ck];
+    var BB = sp === 'baseball', FT = sp === 'soccer', NF = sp === 'football' || BB, HK = sp === 'hockey' || NF, KK = FT ? COKF : BB ? COKB : NF ? COKN : sp === 'hockey' ? COKH : COK,   /* 20261214g : MLB traité comme la NFL (totaux, ou plus) */   /* NFL traité comme la NHL (totaux, 1-2-3 ou plus) */ ds = new Date(), y = ds.getMonth() + 1 >= 7 ? ds.getFullYear() : ds.getFullYear() - 1;
+    var base = FT ? ARC + 'cotes/foot/' + lg + '/' : BB ? ARC + 'cotes/baseball/mlb/' : NF ? ARC + 'cotes/football-us/nfl/' : HK ? ARC + 'cotes/hockey/nhl/' : ARC + 'cotes/basket/nba/', ck = FT ? lg : BB ? 'mlb' : NF ? 'nfl' : HK ? 'nhl' : 'nba', COJ = COJM[ck];
     if (!COJ) { if (!COEN[ck]) { COEN[ck] = 1;
-        jget(base + y + '-' + String(y + 1).slice(2) + '/joueurs.json').then(function (J) { return J || (FT ? jget(base + ds.getFullYear() + '/joueurs.json') : null); }).then(function (J) { COJM[ck] = J || {}; COEN[ck] = 0; remonterAv(); }); }
+        (BB ? jget(base + ds.getFullYear() + '/joueurs.json').then(function (J) { return J || jget(base + (ds.getFullYear() - 1) + '/joueurs.json'); }) : jget(base + y + '-' + String(y + 1).slice(2) + '/joueurs.json')).then(function (J) { return J || (FT ? jget(base + ds.getFullYear() + '/joueurs.json') : null); }).then(function (J) { COJM[ck] = J || {}; COEN[ck] = 0; remonterAv(); }); }
       return '<div style="font-size:14px;color:#c9d3ee;padding:10px 0;">⏳ Lecture des joueurs…</div>'; }
     var L = Object.keys(COJ).filter(function (x) { return String(COJ[x][1]) === String(cid) && (+COJ[x][2] || 0) >= 3; });
     var pm = function (x, ks) { var t = COJ[x][3] || {}, n = +COJ[x][2] || 1; return ks.reduce(function (a, s) { return a + (+t[s] || 0); }, 0) / (FT || HK ? 1 : n); };
-    var tri = NF ? ['rTD', 'reTD', 'pTD'] : FT || HK ? ['G', 'A'] : ['PTS'];
-    L.sort(function (a, b) { return pm(b, tri) - pm(a, tri); });
+    var tri = BB ? ['H', 'HR', 'RBI'] : NF ? ['rTD', 'reTD', 'pTD'] : FT || HK ? ['G', 'A'] : ['PTS'];
+    L.sort(function (a, b) { return BB ? (+COJ[b][2] || 0) - (+COJ[a][2] || 0) : pm(b, tri) - pm(a, tri); });   /* 20261214g : MLB = joueurs.json sans totaux → triés par matchs joués */
     if (!L.length) return '<div style="font-size:14px;color:#c9d3ee;padding:10px 0;">Pas de joueurs dans les archives pour cette équipe.</div>';
-    var cK = (FT ? lg + ':' : NF ? 'nfl:' : HK ? 'nhl:' : '') + cid, st = CO[cK] = CO[cK] || { j: L[0], k: FT ? 'G' : NF ? 'TD' : HK ? 'P' : 'PTS', s: 'p', L: null }; if (L.indexOf(st.j) < 0) st.j = L[0];
-    var moyS = pm(st.j, KK[st.k][1]) / (FT || HK ? (+COJ[st.j][2] || 1) : 1); if (st.L == null) st.L = FT || HK ? 1 : Math.floor(moyS) + 0.5;
+    var cK = (FT ? lg + ':' : BB ? 'mlb:' : NF ? 'nfl:' : HK ? 'nhl:' : '') + cid, st = CO[cK] = CO[cK] || { j: L[0], k: FT ? 'G' : BB ? 'H' : NF ? 'TD' : HK ? 'P' : 'PTS', s: 'p', L: null }; if (L.indexOf(st.j) < 0) st.j = L[0];
+    var moyS = pm(st.j, KK[st.k][1]) / (FT || HK ? (+COJ[st.j][2] || 1) : 1); if (st.L == null) st.L = BB && st.k === 'K' ? 5 : FT || HK ? 1 : Math.floor(moyS) + 0.5;
     var lab = FT || HK ? KK[st.k][0] + (st.L > 1 ? ' ' + st.L + ' ou plus' : '') : KK[st.k][0] + (st.s === 'm' ? ' moins de ' : ' plus de ') + String(st.L).replace('.', ',');
     var bt = function (on, t, fn) { return '<span onclick="' + fn + '" style="display:inline-block;cursor:pointer;padding:8px 13px;border-radius:18px;margin:0 6px 6px 0;font-size:14px;font-weight:700;color:#fff;background:' + (on ? '#1d3a8a' : '#141c33') + ';border:1px solid ' + (on ? '#4d84ff' : '#2a3a63') + ';">' + (on ? '✓ ' : '') + t + '</span>'; };
     var q = function (k, v) { return "g45CoeSet('" + esc(cK) + "','" + k + "','" + esc(v) + "')"; };
     var lab2 = function (t) { return '<div style="font-size:14px;color:#c9d3ee;margin:10px 0 6px;">' + t + '</div>'; };
     var top = L.slice(0, 6), reste = L.slice(6);
-    var etq = function (x) { return NF ? pm(x, ['rTD', 'reTD', 'pTD']) + ' TD' : FT || HK ? (pm(x, ['G']) + ' b · ' + pm(x, ['A']) + ' p') : pm(x, ['PTS']).toFixed(1).replace('.', ','); };
+    var etq = function (x) { return BB ? (+COJ[x][2] || 0) + ' m.' : NF ? pm(x, ['rTD', 'reTD', 'pTD']) + ' TD' : FT || HK ? (pm(x, ['G']) + ' b · ' + pm(x, ['A']) + ' p') : pm(x, ['PTS']).toFixed(1).replace('.', ','); };
     var g = '<div style="font-size:16px;font-weight:900;margin:6px 0 4px;">👥 Coéquipiers · avec / sans</div>'
       + lab2('Joueur') + top.map(function (x) { return bt(x === st.j, esc(COJ[x][0]) + ' <span style="color:#c9d3ee;font-weight:400;">' + etq(x) + '</span>', q('j', x)); }).join('')
       + (reste.length ? '<select onchange="' + q('j', '') .replace("''", 'this.value') + '" style="background:#141c33;color:#fff;border:1px solid ' + (reste.indexOf(st.j) >= 0 ? '#4d84ff' : '#2a3a63') + ';border-radius:18px;padding:8px 10px;font-size:14px;margin:0 6px 6px 0;"><option value="">▼ autres</option>' + reste.map(function (x) { return '<option value="' + esc(x) + '"' + (x === st.j ? ' selected' : '') + '>' + esc(COJ[x][0]) + '</option>'; }).join('') + '</select>' : '')
       + lab2('Ce qu\'il doit faire') + Object.keys(KK).map(function (k) { return bt(st.k === k, KK[k][0].replace('Points + Rebonds + Passes', 'Pts + reb + passes').replace('Points + Rebonds', 'Pts + reb').replace('Points + Passes', 'Pts + passes').replace('Rebonds + Passes', 'Reb + passes'), q('k', k)); }).join('');
-    if (FT || HK) g += lab2('Combien <span style="font-size:13px;">(cette saison : ' + pm(st.j, KK[st.k][1]) + ' en ' + (+COJ[st.j][2] || 0) + ' matchs)</span>') + bt(st.L == 1, '1 ou plus', q('L', '1')) + bt(st.L == 2, '2 ou plus', q('L', '2')) + (HK ? bt(st.L == 3, '3 ou plus', q('L', '3')) : '');
+    if (FT || HK) g += lab2('Combien <span style="font-size:13px;">(cette saison : ' + (BB ? '' : pm(st.j, KK[st.k][1]) + ' en ') + (+COJ[st.j][2] || 0) + ' matchs)</span>') + (BB && st.k === 'K' ? [3, 4, 5, 6, 7, 8].map(function (z) { return bt(st.L == z, z + ' ou plus', q('L', String(z))); }).join('') : bt(st.L == 1, '1 ou plus', q('L', '1')) + bt(st.L == 2, '2 ou plus', q('L', '2')) + (HK ? bt(st.L == 3, '3 ou plus', q('L', '3')) : ''));   /* 20261214g : strikeouts lanceur 3 à 8 ou plus */
     else g += lab2('Ligne <span style="font-size:13px;">(sa moyenne cette saison : ' + moyS.toFixed(1).replace('.', ',') + ')</span>') + bt(st.s === 'p', 'Plus de', q('s', 'p')) + bt(st.s === 'm', 'Moins de', q('s', 'm'))
       + '<input type="number" step="0.5" min="0.5" value="' + st.L + '" onchange="' + q('L', '').replace("''", 'this.value') + '" style="width:90px;background:#0d1322;border:1px solid #2c3550;border-radius:8px;color:#fff;font-size:15px;font-weight:800;padding:8px 10px;">';
-    var nomJ = COJ[st.j][0], A = AV[nomJ + (FT ? '|ft|' + lg : NF ? '|nf' : HK ? '|hk' : '')], nx = A && A.R && A.R.nx;
+    var nomJ = COJ[st.j][0], A = AV[nomJ + (FT ? '|ft|' + lg : BB ? '|bb' : NF ? '|nf' : HK ? '|hk' : '')], nx = A && A.R && A.R.nx;
     if (nx) g += '<div style="font-size:14px;color:#c9d3ee;margin-top:14px;line-height:1.5;background:#1e2740;border-radius:10px;padding:10px;">Prochain match : <b style="color:#fff;">' + esc(new Date(nx.t).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + ' ' + (nx.dom ? '🏠' : '✈️') + ' vs ' + esc(nx.adv) + '</b><br>' + (FT && !HK ? (lg === 'eng.1' ? 'Absents lus sur la Fantasy Premier League.' : 'Pas d\'absents gratuits pour ce championnat : touche ✏️ dans le 11.') : 'Absents lus sur ESPN pour ce match.') + '</div>';
-    var droite = avHtml({ u: { type: 'joueur', sport: FT ? '⚽' : NF ? '🏈' : HK ? '🏒' : '🏀' }, nom: nomJ, lab: lab, adv: '', date: '', _lg: FT ? lg : '', _lieu: li });
+    var droite = avHtml({ u: { type: 'joueur', sport: FT ? '⚽' : BB ? '⚾' : NF ? '🏈' : HK ? '🏒' : '🏀' }, nom: nomJ, lab: lab, adv: '', date: '', _lg: FT ? lg : '', _lieu: li });
     /* 20261214c (capture PC d'Antoine « sur PC ça fait un gros vide, sur tél c'est bien ») : sur grand écran la colonne de gauche (choix) reste
        étroite et le bloc de droite prend la place, en 2 colonnes dès 840 px (blocs jamais coupés) ; téléphone inchangé (1 colonne). */
     return '<style>#g45-coe-z .g45-av{column-width:400px;column-gap:14px;}#g45-coe-z .g45-av>div{break-inside:avoid;}</style><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;"><div style="flex:0 1 420px;min-width:0;">' + g + '</div><div style="flex:1 1 400px;min-width:0;max-width:100%;">' + (droite || '<div style="' + BOX + 'font-size:14px;">Pari pas lisible.</div>') + '</div></div>';
