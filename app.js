@@ -93015,6 +93015,7 @@ function _g45ScoreRedessiner() {
   /* 20261214a : ⚽ foot (critères d'un club de championnat gardé) : buteur / passeur / décisif, 1 ou 2 et plus ; saison « 2026-27 » ou civile */
   var COKF = { G: ['Buteur', ['G']], A: ['Passeur', ['A']], GA: ['Décisif', ['G', 'A']] };
   var COKH = { P: ['Points', ['G', 'A']], G: ['Buteur', ['G']], A: ['Passeur', ['A']] };
+  window._G45_MLB_AV = true;   /* 20261214h : « oui » d'Antoine sur la maquette MLB (Yankees / Judge) → ⚾ avec / sans allumé */
   var COKB = { H: ['Coups sûrs', ['H']], HR: ['Home run', ['HR']], RBI: ['Points produits', ['RBI']], R: ['Points marqués', ['R']], K: ['Strikeouts (lanceur)', ['pK']] };   /* 20261214g : MLB */
   var COKN = { TD: ['Marque un TD', ['rTD', 'reTD']], PTD: ['TD à la passe', ['pTD']] };   /* 20261214d : NFL */   /* 20261214b : NHL */
   function coeHtml(cid, sp, lg, li) {
