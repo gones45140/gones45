@@ -92846,6 +92846,7 @@ function _g45ScoreRedessiner() {
       var mmss = function (x) { var t = 0; M[s0][x].forEach(function (st) { t += toi(st.TOI); }); if (!M[s0][x].size) return '—'; t /= M[s0][x].size; return Math.floor(t) + ':' + String(Math.round((t % 1) * 60)).padStart(2, '0'); };
       if (HK) cinq = cinq.filter(function (x) { return x !== id; });
       var ydN = function (x) { var y = 0, t = 0, tp = 0; M[s0][x].forEach(function (st) { if (ROLE[x] === 'QB') { y += +st.pY || 0; tp += +st.pTD || 0; t += +st.rTD || 0; } else { y += (+st.rY || 0) + (+st.reY || 0); t += (+st.rTD || 0) + (+st.reTD || 0); } }); return { y: y.toLocaleString('fr-FR'), t: ROLE[x] === 'QB' ? tp + ' + ' + t : t }; };
+      var PP = FT ? posFoot(D.lg, club, dern) : null;   /* 20261214e */
       var COLS = NF ? [['m.', function (x) { return M[s0][x].size; }], ['yards', function (x) { return ydN(x).y; }], ['TD', function (x) { return ydN(x).t; }]] : HK ? [['m.', function (x) { return M[s0][x].size; }], ['temps', mmss], ['buts', function (x) { return tot(x, 'G'); }], ['passes', function (x) { return tot(x, 'A'); }]] : FT ? [['matchs', function (x) { return M[s0][x].size; }], ['buts', function (x) { return tot(x, 'G'); }], ['passes', function (x) { return tot(x, 'A'); }]]
         : [['min', function (x) { return moy(x, 'MIN'); }], ['pts', function (x) { return moy(x, 'PTS'); }], ['reb', function (x) { return moy(x, 'REB'); }], ['pas', function (x) { return moy(x, 'AST'); }]];
       var w1 = FT || NF ? 52 : HK ? 48 : 44, wc = Math.floor((100 - w1) / COLS.length);
@@ -92853,9 +92854,9 @@ function _g45ScoreRedessiner() {
         + (perso ? '<span onclick="g45Av5Auto(' + ki5 + ')" style="cursor:pointer;flex:0 0 auto;font-size:13px;border:1px solid #6d9dff;border-radius:8px;padding:5px 8px;">↩️ ' + NB + ' automatique</span>' : '') + '</div>'
         + '<div style="font-size:13px;color:#c9d3ee;margin-top:2px;">' + (NF ? (perso ? '' : 'Pas de titulaires dans les archives → le quarterback, le 1er coureur et les 3 receveurs les plus utilisés cette saison' + (Object.keys(remp).length ? ', sans les absents' : '') + ' · ') + 'touche ✏️ pour remplacer' : HK ? (perso ? '' : 'Pas de titulaires au hockey → les 5 joueurs avec le plus de temps de glace cette saison' + (Object.keys(remp).length ? ', sans les absents' : '') + ' · ') + 'touche ✏️ pour remplacer' : (perso ? '' : NB + ' de départ du dernier match' + (FT && dD ? ' (' + dD + ')' : '') + (same ? '' : ', sans les absents') + ' · ') + (FT ? 'cette saison' : 'moyennes de la saison') + ' · touche ✏️ pour remplacer un joueur') + '</div>'
         + '<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse;color:#fff;table-layout:fixed;"><colgroup><col style="width:' + w1 + '%">' + COLS.map(function () { return '<col style="width:' + wc + '%">'; }).join('') + '</colgroup><tr style="color:#c9d3ee;font-size:13px;"><td></td>' + COLS.map(function (c) { return '<td>' + c[0] + '</td>'; }).join('') + '</tr>'
-        + (HK || NF ? [id].concat(cinq.filter(function (z) { return z !== id; })) : cinq).map(function (x) { if (AVED.k === k && AVED.x === x) return '<tr><td colspan="' + (COLS.length + 1) + '" style="padding:4px 0;"><select onchange="g45Av5Set(' + ki5 + ',\'' + esc(x) + '\',this.value)" style="width:100%;background:#0d1322;border:1px solid #f5c542;border-radius:8px;color:#fff;font-size:14px;padding:7px 8px;"><option value="">' + esc(nm(x)) + ' → remplacer par…</option>'
+        + (HK || NF ? [id].concat(cinq.filter(function (z) { return z !== id; })) : PP ? cinq.slice().sort(function (a, b) { return posRang(PP[a]) - posRang(PP[b]); }) : cinq).map(function (x) { if (AVED.k === k && AVED.x === x) return '<tr><td colspan="' + (COLS.length + 1) + '" style="padding:4px 0;"><select onchange="g45Av5Set(' + ki5 + ',\'' + esc(x) + '\',this.value)" style="width:100%;background:#0d1322;border:1px solid #f5c542;border-radius:8px;color:#fff;font-size:14px;padding:7px 8px;"><option value="">' + esc(nm(x)) + ' → remplacer par…</option>'
             + hors.map(function (y) { return '<option value="' + esc(y) + '">' + esc(nm(y)) + (out.indexOf(y) >= 0 ? ' 🚑' : '') + '</option>'; }).join('') + '</select></td></tr>';
-          return '<tr style="' + (x === id ? 'background:rgba(245,197,66,.15)' : '') + '"><td' + (x === id ? '' : ' onclick="g45Av5Ed(' + ki5 + ',\'' + esc(x) + '\')" style="cursor:pointer;"') + '><b>' + esc(nm(x)) + '</b>' + (x === id ? ' 🎯' : ' ✏️') + (NF && ROLE[x] ? ' <span style="color:#c9d3ee;font-size:12px;">' + ROLE[x] + '</span>' : '') + (remp[x] ? '<br><span style="font-size:12px;color:#f5c542;">remplace ' + esc(nm(remp[x]).split(' ').pop()) + ' 🚑</span>' : '') + (douteux.indexOf(x) >= 0 ? '<br><span style="font-size:12px;color:#f5c542;">❓ incertain</span>' : '') + '</td>' + COLS.map(function (c) { return '<td>' + c[1](x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'
+          return '<tr style="' + (x === id ? 'background:rgba(245,197,66,.15)' : '') + '"><td' + (x === id ? '' : ' onclick="g45Av5Ed(' + ki5 + ',\'' + esc(x) + '\')" style="cursor:pointer;"') + '><b>' + esc(nm(x)) + '</b>' + (x === id ? ' 🎯' : ' ✏️') + (NF && ROLE[x] ? ' <span style="color:#c9d3ee;font-size:12px;">' + ROLE[x] + '</span>' : '') + (PP && posLib(PP[x]) ? '<br><span style="color:#c9d3ee;font-size:13px;">' + posLib(PP[x]) + '</span>' : '') + (remp[x] ? '<br><span style="font-size:12px;color:#f5c542;">remplace ' + esc(nm(remp[x]).split(' ').pop()) + ' 🚑</span>' : '') + (douteux.indexOf(x) >= 0 ? '<br><span style="font-size:12px;color:#f5c542;">❓ incertain</span>' : '') + '</td>' + COLS.map(function (c) { return '<td>' + c[1](x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'
         + (cinq.indexOf(id) < 0 && !HK && !NF ? '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">' + esc(nm(id)) + ' n\'est pas dans ce ' + NB + (FT ? ' (il entre en jeu).' : ' (il sort du banc).') + '</div>' : '');
       if (NF) { var rAt = ens(cinq, false), rTn = ens([], false);
         h += '<div style="font-size:13px;color:#c9d3ee;margin-top:4px;">QB : yards à la passe, TD passe + TD course. Les autres : yards course + réception.</div>'
@@ -92911,6 +92912,32 @@ function _g45ScoreRedessiner() {
       + choix.map(function (x) { return '<option value="' + esc(x) + '"' + (x === sel ? ' selected' : '') + '>' + esc(nm(x)) + '</option>'; }).join('') + '</select></div>';
     return h + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;line-height:1.4;">« ton pari ✅ » = % de matchs où ton pari serait passé. Sans lui = il n\'a pas joué ce match-là (blessé, repos…).</div></div>';
   }
+  /* ═══ 20261214e — ⚽ POSTES DU 11 (Antoine, capture PSG : « peuvent-ils être classés par position et indiquer sa position : gardien,
+     attaquant, défenseur, ailier… ») : les archives n'ont pas le poste. SONDE console d'Antoine (14/12) : …/soccer/fra.1/teams/160/roster →
+     position.abbreviation G / D / M / F (général) ; …/soccer/fra.1/summary?event=<match> → rosters[].roster[] { athlete.id, position.abbreviation
+     G, RB, CD-R, CD-L, LB, CM, LM, RM, F, LF, RF, SUB…, formationPlace, starter } (poste PRÉCIS du match). → poste du DERNIER match (summary,
+     n° du match = archives), sinon celui de l'effectif (« r:F » = attaquant). Lu une fois par club + match (PSF). ═══ */
+  var PSF = {};
+  function posFoot(lg, club, eid) {
+    var k = lg + '|' + club + '|' + eid, X = PSF[k];
+    if (!X) { PSF[k] = X = { en: 1 };
+      (async function () { var P = {};
+        try { var r = await _g45TrEspn('/apis/site/v2/sports/soccer/' + lg + '/teams/' + club + '/roster'); ((r && r.athletes) || []).forEach(function (g) { (g.items || [g]).forEach(function (a) { if (a && a.id && a.position && a.position.abbreviation) P[String(a.id)] = 'r:' + a.position.abbreviation; }); }); } catch (e) {}
+        if (eid) { try { var su = await _g45TrEspn('/apis/site/v2/sports/soccer/' + lg + '/summary?event=' + eid); ((su && su.rosters) || []).forEach(function (t) { (t.roster || []).forEach(function (q) { var ab = (q.position || {}).abbreviation; if (q.athlete && q.athlete.id && ab && ab !== 'SUB') P[String(q.athlete.id)] = ab; }); }); } catch (e) {} }
+        PSF[k] = { P: P }; })().then(function () { SIG.strat = ''; SIG.simple = ''; remonterAv(); }, function () { PSF[k] = { P: {} }; });
+    }
+    return X.P || null;
+  }
+  function posLib(a) { a = String(a || '').toUpperCase();
+    if (/^R:/.test(a)) return { 'R:G': 'Gardien', 'R:D': 'Défenseur', 'R:M': 'Milieu', 'R:F': 'Attaquant' }[a] || '';
+    if (/^G/.test(a)) return 'Gardien'; if (a === 'RB') return 'Latéral droit'; if (a === 'LB') return 'Latéral gauche'; if (a === 'RWB') return 'Piston droit'; if (a === 'LWB') return 'Piston gauche';
+    if (/^(CD|CB|SW)/.test(a)) return 'Défenseur central'; if (a === 'D') return 'Défenseur'; if (/^DM/.test(a)) return 'Milieu défensif'; if (/^AM/.test(a)) return 'Milieu offensif';
+    if (a === 'LM') return 'Milieu gauche'; if (a === 'RM') return 'Milieu droit'; if (/^CM/.test(a)) return 'Milieu central'; if (a === 'M') return 'Milieu';
+    if (/^(LW|LF)$/.test(a)) return 'Ailier gauche'; if (/^(RW|RF)$/.test(a)) return 'Ailier droit'; if (/^(F|CF|ST)/.test(a)) return 'Avant-centre'; return ''; }
+  function posRang(a) { a = String(a || '').toUpperCase().replace(/^R:/, ''); if (!a) return 99;
+    var l = /^G/.test(a) ? 0 : /^(RB|LB|RWB|LWB|CD|CB|SW|D$)/.test(a) ? 1 : /^DM/.test(a) ? 2 : /^(CM|M$|LM|RM)/.test(a) ? 3 : /^AM/.test(a) ? 4 : /^(F|CF|ST|LW|RW|LF|RF)/.test(a) ? 5 : 6;
+    var sd = /-R$/.test(a) ? 1 : /-L$/.test(a) ? 3 : /^R/.test(a) ? 0 : /^L/.test(a) ? 4 : 2;   /* même ligne : droite (latéral, ailier) → axe droit → centre → axe gauche → gauche */
+    return l * 10 + sd; }
   window.g45AvSel = function (i, x) { var k = AVK[i]; if (k == null) return; AVSEL[k] = x; avMaj(); };
   /* 20261213h — 5 modifiable + rafraîchissement commun (« Ton pari » et onglet 👥 des critères) */
   var AVED = {}, AVV = 0, MONT = [];
