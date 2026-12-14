@@ -1,7 +1,7 @@
 # CLAUDE.md — GONES45 / BET45
 
 Lis ce fichier EN ENTIER avant toute action (il est court exprès). Le détail de tout l'historique est dans HISTORIQUE.md
-(à chercher avec grep, jamais à lire en entier). Mis à jour le 31/10/2026 (version déployée : 20261214c, même app.js sur gones45 et fenotte45).
+(à chercher avec grep, jamais à lire en entier). Mis à jour le 31/10/2026 (version déployée : 20261214d, même app.js sur gones45 et fenotte45).
 
 ## 1. Le projet
 
@@ -168,7 +168,7 @@ PIÈGES À NE JAMAIS OUBLIER :
 - 🎯 Cote estimée foot : « par les buts » (Poisson archives, 20261122m) + « 📚 Calée sur DraftKings » (20261122n, 1N2 + BTS 152 + buts par équipe 253) + Calculatrice Cote juste (20261122u) — à confirmer à l'écran par Antoine.
 - 🚀 MODE UNIQUE 🚀 + 📉 (maquette 21/11) : FAIT 20261122v-x (mise selon la cote, fusion + reprise des séries 📉 state.mode1, pastilles + filtre Bilan) — à confirmer à l'écran par Antoine.
 - 🖼️ BANNIÈRES : FAIT 20261130c (Cockpit bannière + logo pour les cartes « logo au centre » sauf France ⚽, France 🏉 = écusson rugby, Shiffrin = photo Wikipédia) ; France ⚽ Cockpit = photo Commons XI France – Sénégal 16/06/2026 (20261130d)  ; PSG Cockpit = photo Commons Parc des Princes (20261130g). À confirmer à l'écran par Antoine.
-- 👥 Avec / sans un coéquipier + 🏀 5 majeur (Ton pari) : NBA FAIT 20261213g-h (onglet 👥 Coéquipiers des critères, 5 modifiable) ; FOOT FAIT 20261214a (⚽ 11 type modifiable, absents Premier League seule) ; NHL FAIT 20261214b (⛸️ 5 plus utilisés + 🥅 gardiens ; absents du prochain match NHL dans l'onglet des critères : archives sans matchs à venir → seulement si le pari a adversaire + date) — à faire NFL, MLB ; rugby plus tard (Antoine : « ok pour les autres sports »).
+- 👥 Avec / sans un coéquipier + 🏀 5 majeur (Ton pari) : NBA FAIT 20261213g-h (onglet 👥 Coéquipiers des critères, 5 modifiable) ; FOOT FAIT 20261214a (⚽ 11 type modifiable, absents Premier League seule) ; NHL FAIT 20261214b (⛸️ 5 plus utilisés + 🥅 gardiens ; absents du prochain match NHL dans l'onglet des critères : archives sans matchs à venir → seulement si le pari a adversaire + date) ; NFL FAIT 20261214d (🏈 attaque type QB + coureur + 3 receveurs, 🎯 son quarterback) — à faire MLB ; rugby plus tard (Antoine : « ok pour les autres sports »).
 - Cédric : toucher 🤍 sur Portugal. Worker : budget `_lourd` 4 → 2 proposé.
 
 ## 8. Façon de travailler en session cloud
