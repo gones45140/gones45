@@ -90065,7 +90065,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
         try { if (TAB === 'bil' && typeof renderGlobalCharts === 'function') setTimeout(function () { try { renderGlobalCharts(); } catch (y) {} }, 50); } catch (x) {} }
     } else bilRendre();
     if (TAB === 'eng') { try { if (typeof swBet === 'function') swBet('strat'); } catch (x) {} var ss = $('sub-strat'); if (ss) ss.style.display = 'block'; }
-    if (TAB === 'tdb' && t) { try { t.innerHTML = tableau(); } catch (x) {} }
+    if (TAB === 'tdb' && t) { try { tdbPoser(t); } catch (x) {} }
     /* 20261104w : 🔍 Trouver = les classements du championnat (Séries individuelles / Séries équipes / Jouable en Cockpit ?) restent dans
        Compétitions, où on choisit le championnat ; cet onglet explique et y mène. */
     if (false && TAB === 'tr' && t) { t.style.display = ''; t.innerHTML = '<div style="' + CARTE + '"><div style="font-size:16px;font-weight:800;margin-bottom:6px;">🔍 Trouver tes équipes et joueurs à jouer</div>'
@@ -90096,7 +90096,10 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
   window.g45CkActiver = function () { try { window.g45CkOnSet(true); } catch (e) {} window.g45CkOuvrir(null, 'tdb'); };
   window.g45BilMeth = function (k) { window._g45BilMeth = ({ mont: 1, mb: 1, mh: 1, fib: 1, dal: 1, cb: 1, tout: 1 })[k] ? k : 'mont'; window.g45CkOnglet(TAB); };   /* 20261106h */
   window.g45CkOuvrir = function (btn, k) { squelette(); if (typeof showTab === 'function') showTab('t-cockpit', btn || $('g45-ni-ck')); if (!actif()) { vitrine(); return; } var v = $('ck-vit'); if (v) v.style.display = 'none'; var ht0 = $('ck-tabs'); if (ht0) ht0.style.display = ''; window.g45CkOnglet(k || TAB); };
-  function dessiner() { var p = $('t-cockpit'); if (p && p.style.display !== 'none' && TAB === 'tdb') { squelette(); var t = $('ck-tdb'); try { if (t) t.innerHTML = tableau(); var ht = $('ck-tabs'); if (ht && !ht.innerHTML) ht.innerHTML = entete(); } catch (e) { if (t) t.innerHTML = '<div style="color:#ff5a5a;">Erreur du tableau de bord.</div>'; } } }
+  /* 20261215i (« ça saute encore une milliseconde mais ça se voit ») : le Tableau de bord était RÉÉCRIT en entier toutes les 15 s (setInterval
+     poser + dessiner) et à chaque render → images rechargées, clignement. Le HTML n'est remis que s'il a changé (dernier HTML gardé sur la case). */
+  function tdbPoser(t) { var hh = tableau(); if (t._g45H === hh && t.innerHTML) return; t._g45H = hh; t.innerHTML = hh; }
+  function dessiner() { var p = $('t-cockpit'); if (p && p.style.display !== 'none' && TAB === 'tdb') { squelette(); var t = $('ck-tdb'); try { if (t) tdbPoser(t); var ht = $('ck-tabs'); if (ht && !ht.innerHTML) ht.innerHTML = entete(); } catch (e) { if (t) t.innerHTML = '<div style="color:#ff5a5a;">Erreur du tableau de bord.</div>'; } } }
   function poser() {
     try {
       var main = document.querySelector('main') || document.body;
