@@ -79162,19 +79162,33 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
           return { t: tri > 0 ? out.join(' ') : '', tri: tri };
         };
         var pris = joueurs(c).map(function (x) { return String(x.id); });
+        /* 20261215d (capture tél. Carolina, onglet 👤 Joueurs en boutons longs : « on pourrait faire screen 2 comme screen 1 [fiches de
+           l'onglet 👥 Coéquipiers] sans toucher aux chiffres, juste la mise en page » → maquette joueurs_tel.png « oui c'est parfait ») :
+           chaque joueur = petite FICHE (nom en majuscules italiques, photo ronde — portrait ESPN par id pour NHL / NBA / NFL / MLB, sinon
+           _g45JoueurVisLire, sinon initiales —, « (total) sur N saisons », bande sombre en bas = MÊMES chiffres de la saison en cours) ;
+           choisi = couleurs du club (window._g45CrDc) + contour blanc + ✓ ; ancien joueur = fiche grise avec « parti en … ». Toucher = inchangé. */
+        var DCj = window._g45CrDc || { a: '#3a4fa8', b: '#1c2650' }, LGj = S.ctx && S.ctx.lg, NSj = (S.uiI || []).length;
         var bt = function (x, anc) {
-          var on = pris.indexOf(String(x.id)) >= 0, st = anc ? '' : stTxt(x.id).t;
-          return '<button type="button" data-id="' + esc(String(x.id)) + '" onclick="g45CrJTap(this.getAttribute(\'data-id\'))" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:10px 12px;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;'
-            + (on ? 'background:#1f6b3a;border:1px solid #3fbf6a;color:#fff;' : anc ? 'background:#1a2135;border:1px solid #2a3350;color:#8a93a8;' : 'background:#2a3d70;border:1px solid #3c5596;color:#fff;') + '">'
-            + '<span>' + (on ? '✓ ' : '') + esc(x.nom) + (x.v ? ' <span style="font-weight:600;color:#c9d3ee;">(' + x.v + ')</span>' : '') + '</span><small style="font-size:14px;font-weight:600;white-space:nowrap;' + (anc && !on ? 'color:#8a93a8;' : 'color:#dfe6ff;') + '">' + esc(anc ? anc : st) + '</small></button>';
+          var on = pris.indexOf(String(x.id)) >= 0, st = anc ? '' : stTxt(x.id).t, nm = String(x.nom || '?'), ps = nm.split(' '), pre = ps.length > 1 ? ps.shift() : '';
+          var ini = nm.split(/\s+/).map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase(), ph = '';
+          if (/^(nfl|nba|nhl|mlb)$/.test(String(LGj)) && /^\d+$/.test(String(x.id))) ph = 'https://a.espncdn.com/i/headshots/' + LGj + '/players/full/' + x.id + '.png';
+          else { try { var vj = typeof _g45JoueurVisLire === 'function' ? _g45JoueurVisLire(nm) : null; if (vj && (vj.cut || vj.thumb)) ph = vj.cut || vj.thumb; } catch (e) {} }
+          var bas = anc ? [anc] : (st ? st.split(/ (?=\d)/) : ['–']);
+          return '<button type="button" data-id="' + esc(String(x.id)) + '" onclick="g45CrJTap(this.getAttribute(\'data-id\'))" style="display:block;width:100%;position:relative;text-align:left;cursor:pointer;border-radius:12px;overflow:hidden;min-height:96px;padding:10px 10px 38px;font-family:inherit;'
+            + 'border:2px solid ' + (on ? '#fff' : '#2a3a63') + ';background:linear-gradient(160deg,' + (on ? DCj.a + ',' + DCj.b : anc ? '#1a2135,#121828' : '#1c2650,#0e1830') + ');color:' + (anc && !on ? '#a9b1c4' : '#fff') + ';">'
+            + '<span style="float:right;margin:0 0 4px 6px;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#2a3a63;border:2px solid rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;">'
+            + (ph ? '<img src="' + esc(ph) + '" alt="" onerror="this.replaceWith(document.createTextNode(\'' + esc(ini) + '\'))" style="width:100%;height:100%;object-fit:cover;object-position:top;">' : esc(ini)) + '</span>'
+            + '<span style="display:block;font-size:14px;font-weight:900;font-style:italic;text-transform:uppercase;line-height:1.1;text-shadow:0 2px 6px rgba(0,0,0,.6);">' + (on ? '✓ ' : '') + (pre ? esc(pre) + '<br>' : '') + esc(ps.join(' ')) + '</span>'
+            + (x.v ? '<span style="display:block;font-size:13px;margin-top:3px;opacity:.9;">(' + x.v + ') sur ' + NSj + ' saisons</span>' : '')
+            + '<span style="position:absolute;left:0;right:0;bottom:0;display:flex;background:rgba(0,0,0,.4);font-size:13px;">' + bas.map(function (z) { var m = String(z).match(/^([\d,.]+) (.*)$/); return '<span style="flex:1;text-align:center;padding:5px 0;white-space:nowrap;">' + (m ? '<b style="font-size:16px;">' + esc(m[1]) + '</b> ' + esc(m[2]) : esc(z)) + '</span>'; }).join('') + '</span></button>';
         };
-        var G = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:4px 0 6px;';
+        var G = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:4px 0 6px;';   /* 20261215d : fiches, 2 par ligne sur tél. */
         var CU = LJ.filter(function (x) { return CUR0[x.id]; }).map(function (x) { return { x: x, tri: stTxt(x.id).tri }; })
           .sort(function (a, b) { return b.tri - a.tri || String(a.x.nom).localeCompare(String(b.x.nom)); }).map(function (o) { return o.x; });
         var AN = LJ.filter(function (x) { return !CUR0[x.id]; });
         var SAi = ((S.data[nom] || {}).saisons || []), parti = function (a) { for (var q = 1; q < S.uiI.length; q++) { if (S.uiI[q] && S.uiI[q].joueurs && S.uiI[q].joueurs[a]) return SAi[q] && SAi[q].an ? 'parti en ' + (SAi[q].an + 1) : 'ancien'; } return 'ancien'; };
         var VJ = S.jgTout ? CU : CU.slice(0, 8); CU.forEach(function (x) { if (VJ.indexOf(x) < 0 && pris.indexOf(String(x.id)) >= 0) VJ.push(x); });
-        var t = '<div style="font-size:14px;color:#c9d3ee;margin:6px 0 2px;">' + esc(nom) + ' · à droite : saison en cours · entre parenthèses : total « ' + esc(RJS.lab || '') + ' » sur les ' + (S.uiI || []).length + ' saisons — touche jusqu\'à 3 joueurs</div><div style="' + G + '">' + VJ.map(function (x) { return bt(x); }).join('') + '</div>';
+        var t = '<div style="font-size:14px;color:#c9d3ee;margin:6px 0 2px;">' + esc(nom) + ' · en bas : saison en cours · entre parenthèses : total « ' + esc(RJS.lab || '') + ' » sur les ' + (S.uiI || []).length + ' saisons — touche jusqu\'à 3 joueurs</div><div style="' + G + '">' + VJ.map(function (x) { return bt(x); }).join('') + '</div>';
         if (CU.length > 8) t += '<button type="button" onclick="g45CrJVoir(\'jgTout\')" style="width:100%;padding:9px;border-radius:9px;border:1px dashed #3c5596;background:transparent;color:#8fb0ff;font-weight:700;font-size:15px;cursor:pointer;margin-bottom:6px;">' + (S.jgTout ? '▲ Moins' : '▼ Voir les ' + CU.length + ' joueurs') + '</button>';
         if (AN.length) {
           var VA = S.jgAnc ? AN : AN.filter(function (x) { return pris.indexOf(String(x.id)) >= 0; });
