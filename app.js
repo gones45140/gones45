@@ -77549,7 +77549,9 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   S.bk = S.bk || {}; S.bkE = S.bkE || {};
   function bkOk() { return !!(S.ctx && S.ctx.lg === 'nba'); }
   function bkL(pid, m, jm) { var t = BKT[jm], o = S.bk[m[6]] && S.bk[m[6]][pid]; var L = o && t && o[t] && o[t][0] && o[t][0][0]; return L == null || isNaN(+L) ? null : +L; }
-  async function bkCharger() {
+  S.bkP = S.bkP || {}; S.bkD = S.bkD || {};   /* 20261215j : promesse + « lu » par équipe (Top stratégies attend les lignes) */
+  function bkCharger() { var C = S.ctx; if (!C) return Promise.resolve(); var k0 = C.lg + '|' + C.id; if (S.bkP[k0] && S.bkE[k0]) return S.bkP[k0]; var p0 = bkCharger0(); if (S.bkE[k0]) S.bkP[k0] = p0.then(function () { S.bkD[k0] = 1; }); return S.bkP[k0] || p0; }
+  async function bkCharger0() {
     var C = S.ctx; if (!C || (C.lg !== 'nba' && C.lg !== 'nhl')) return; var cle = C.lg + '|' + C.id;   /* 20261112c : + NHL (cotes joueurs de la 💶) */ if (S.bkE[cle]) return; S.bkE[cle] = 1;
     try {
       var an = annees(C.lg)[0], B = ASP[C.sp] + '/' + C.lg + '/' + aSaUS(C.lg, an), q = await aLire(B + '/equipes/' + C.id + '.json'), M = {};
@@ -78687,8 +78689,13 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     /* 20261127m — ANNULE 20261127l (Antoine : « je m'étais trompé, c'est double ou trio ; la sélection de base c'est Chacun, il y avait 0 erreur ») :
        « Chacun » (jx 'et') = chaque joueur fait son rôle = paris séparés qui existent au book (pointeur compris) → on ne filtre QUE « au moins un ». */
     if (J.length > 1 && c0.jx === 'un' && (sp === 'hockey' || sp === 'soccer')) ROL = ROL.filter(function (ro) { return +ro.jmin === 1 && (sp === 'hockey' ? ro.jm === 'g' : ro.jm === ''); });
+    /* 20261215j (capture Top stratégies Wembanyama « pts + reb plus de 28,5 · book ≈ 1,38 » alors que le book (captures Winamax) met
+       pts + reb à 44,5 et le palier 29,5 à 1,01 : « que des critères que les books proposent pas » → « on fait ça de suite ») : NBA → plus de
+       seuils fixés par l'appli ; chaque marché du book (points, rebonds, passes, 3 pts, P+R, P+A, R+A, P+R+A) testé PLUS et MOINS que
+       la VRAIE ligne DraftKings de chaque match (archives, c.jbk 20261103h). « Au moins un de » n'existe pas au book → pas de duo. */
+    if (bkOk()) { ROL = bestBkRoles(); if (J.length > 1 && c0.jx === 'un') ROL = []; }
     var RJ = [''].concat(us() ? ['vqr'] : ['vic']), XJ = [X[0]].concat(X.filter(function (f, i) { return i > 0 && i <= LO.length * 2; }));
-    ROL.forEach(function (ro) { RJ.forEach(function (r) { XJ.forEach(function (f) { var c = base(); c.jm = ro.jm; c.jmin = ro.jmin; c.res = r; f(c); out.push(c); }); }); });
+    ROL.forEach(function (ro) { RJ.forEach(function (r) { XJ.forEach(function (f) { var c = base(); c.jm = ro.jm; c.jmin = ro.jmin; if (ro.bk) { c.jbk = '1'; c.jsens = ro.sens; } c.res = r; f(c); out.push(c); }); }); });
     return out;
   }
   /* ═══ 20261123h — ② 👥 TOUS LES JOUEURS DE L'ÉQUIPE dans « Trouver la meilleure stratégie » (maquette maq_equipe.png « oui ») : B.tous = 1 →
@@ -78696,6 +78703,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
      12 premiers joueurs de la liste du formulaire (S.ro : sports US = classés par le rôle choisi, foot = buts + passes). Foot : journaux des
      joueurs lus d'abord (jCharger, ⏳), le calcul se lance quand ils sont là. Plafond 3 000 paris testés. ═══ */
   var BEST_NJ = 12;
+  function bestBkRoles() { var R = []; ['pts', 'reb', 'ast', 'tp', 'pr', 'pa', 'ra', 'pra'].forEach(function (k) { ['ov', 'un'].forEach(function (sn) { R.push({ jm: k, jmin: 0.5, bk: 1, sens: sn }); }); }); return R; }   /* 20261215j */
   function bestJTous() {
     var RO = S.ro[S.nom] || {}, L = RO.l || [];
     if (RO.cur) { var Lc = L.filter(function (x) { return RO.cur[String(x.id)]; }); if (Lc.length) L = Lc; }   /* 20261123z : joueurs encore au club seulement */
@@ -78706,10 +78714,11 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var CF = S.ctx && typeof _g45JouCfg === 'function' ? _g45JouCfg(S.ctx.sp) : null;
     if (CF) CF.roles.forEach(function (r) { if (r.k === 'lp') return; var SE = r.seuils ? r.seuils.map(Number) : [1, 2]; SE.forEach(function (n) { ROL.push({ jm: r.k, jmin: n }); }); });
     else [['', 1], ['', 2], ['pas', 1], ['dec', 1]].forEach(function (x) { ROL.push({ jm: x[0], jmin: x[1] }); });
-    var mk = function (A, B2, ro) { var c = norm(combo0()); c.res = ''; c.jo = A.id; c.jn = A.n; if (B2) { c.jo2 = B2.id; c.jn2 = B2.n; c.jx = 'un'; } c.jm = ro.jm; c.jmin = ro.jmin; return c; };
+    if (bkOk()) ROL = bestBkRoles();   /* 20261215j : NBA = lignes du book seulement, joueur par joueur (pas de duo / trio au book) */
+    var mk = function (A, B2, ro) { var c = norm(combo0()); c.res = ''; c.jo = A.id; c.jn = A.n; if (B2) { c.jo2 = B2.id; c.jn2 = B2.n; c.jx = 'un'; } c.jm = ro.jm; c.jmin = ro.jmin; if (ro.bk) { c.jbk = '1'; c.jsens = ro.sens; } return c; };
     /* 20261123y (captures Winamax Dallas – Pittsburgh : « Buteur multichance » seul, pas de passeur / pointeur à plusieurs → « duo pointeur duo
        passeur existe pas ») : NHL et foot → DUOS seulement en buteur 1 ou + ; les autres rôles restent testés joueur par joueur. */
-    var spT = S.ctx ? S.ctx.sp : 'soccer', duoOk = function (ro) { return spT === 'hockey' ? (ro.jm === 'g' && +ro.jmin === 1) : spT === 'soccer' ? (ro.jm === '' && +ro.jmin === 1) : true; };
+    var spT = S.ctx ? S.ctx.sp : 'soccer', duoOk = function (ro) { if (ro.bk) return false; return spT === 'hockey' ? (ro.jm === 'g' && +ro.jmin === 1) : spT === 'soccer' ? (ro.jm === '' && +ro.jmin === 1) : true; };
     ROL.forEach(function (ro) { var dOk = duoOk(ro); P.forEach(function (A, i) { out.push(mk(A, null, ro)); if (dOk) for (var j = i + 1; j < P.length; j++) out.push(mk(A, P[j], ro)); }); });
     /* 20261125e (capture Top stratégies Carolina « au moins un de (Jarvis, Ehlers) buteur » : « si je veux un trio c'est impossible ? » → « oui ») :
        + TRIOS « au moins un de (A, B, C) » aux mêmes rôles que les duos (NHL / foot : buteur 1 ou + seulement ; autres sports : tous), APRÈS les
@@ -78727,14 +78736,16 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       bestCandsDe(S.combos[S.a] || combo0()).forEach(function (c) {
         var tous = []; SA.slice().reverse().forEach(function (s) { var L0 = s && msS(c, s); if (L0) tous = tous.concat(filtrer(L0)); });
         if (!tous.length) return; var T = calc(c, tous); if (!(T.n >= 15)) return;
-        var p = T.ok / T.n; if (!(p > 0)) return; var cj = 1 / p; if (cj < B.cm) return;   /* 20261116x (« j'ai pas les cotes en dessous de 1,5 ? ») : + boutons 1,20 et 1,30 (paris très réguliers, cotes basses) */
-        R.push({ c: c, lib: libCombo(c), pire: T.pire, p: p, cj: cj, n: T.n });
+        var p = T.ok / T.n; if (!(p > 0)) return; var cj = 1 / p, bc = c.jbk ? bestBkCote(c) : null; if ((bc || cj) < B.cm) return;   /* 20261215j : ligne du book → la cote mini se compare à la VRAIE cote du book (moyenne DraftKings) */   /* 20261116x (« j'ai pas les cotes en dessous de 1,5 ? ») : + boutons 1,20 et 1,30 (paris très réguliers, cotes basses) */
+        R.push({ c: c, lib: libCombo(c), pire: T.pire, p: p, cj: cj, n: T.n, bc: bc });
       });
     } catch (e) {}
     S.lieu = l0;
     R.sort(function (a, b) { return B.tri === 'p' ? (b.p - a.p || a.pire - b.pire) : (a.pire - b.pire || b.p - a.p); });
     return R.slice(0, 10);
   }
+  /* 20261215j : cote MOYENNE DraftKings du joueur sur ce marché / ce sens (matchs gardés de la saison), à la place de l'estimation « ÷ 1,09 » */
+  function bestBkCote(c) { var t = BKT[c.jm], pid = String(c.jo || ''), s0 = 0, n0 = 0; Object.keys(S.bk || {}).forEach(function (eid) { var o = S.bk[eid] && S.bk[eid][pid], q = o && t && o[t] && o[t][c.jsens === 'un' ? 1 : 0]; if (q && +q[1] > 1) { s0 += +q[1]; n0++; } }); return n0 ? s0 / n0 : null; }
   function bestHtml(D) {
     var B = S.best, bt = function (on, t, f) { return '<span onclick="' + f + '" style="display:inline-block;cursor:pointer;margin:3px 6px 3px 0;padding:7px 11px;border-radius:10px;font-size:14px;font-weight:800;color:#fff;' + (on ? 'border:2px solid #f5c542;background:#2a2410;' : 'border:1px solid #2a3a63;background:#16213f;') + '">' + t + '</span>'; };
     if (!B.on || B.nom !== S.nom) return '<div style="margin:4px 0 8px;"><span onclick="g45CrBest(\'on\')" style="display:inline-block;cursor:pointer;padding:9px 14px;border-radius:10px;font-size:15px;font-weight:900;color:#fff;background:#2f6bff;">🔍 Trouver la meilleure stratégie</span></div>';
@@ -78752,6 +78763,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         + (B.tous ? '<div style="font-size:13px;color:#c9d3ee;">l\'appli teste chaque joueur seul + chaque duo « l\'un ou l\'autre » (les ' + bestJTous().length + ' premiers joueurs de la liste)</div>' : '') : '')
       + '<div onclick="g45CrBest(\'go\')" style="cursor:pointer;margin-top:8px;text-align:center;padding:11px;border-radius:12px;font-size:16px;font-weight:900;background:#2f6bff;">🔍 Chercher (' + bestCandsDe(S.combos[S.a] || combo0()).length + ' paris testés)</div>';
     if (B.att) { if (bestPrets(D)) { B.att = 0; B.R = bestCalc(D); } else { var nP = bestJTous().filter(function (x) { return S.jl[x.id] && S.jl[x.id].d; }).length; h += '<div style="font-size:14px;color:#f5c542;margin-top:8px;">⏳ Lecture des joueurs : ' + nP + ' / ' + bestJTous().length + '…</div>'; } }
+    if (B.bkAtt) h += '<div style="font-size:14px;color:#f5c542;margin-top:8px;">⏳ Lecture des lignes du book…</div>';   /* 20261215j */
     if (B.R) {
       h += '<div style="font-size:16px;font-weight:900;margin-top:12px;">🏆 Top stratégies</div>';
       if (!B.R.length) h += '<div style="font-size:14px;color:#c9d3ee;padding:6px 0;">Aucun pari à cette cote mini avec au moins 15 matchs. Baisse la cote mini ou change de lieu.</div>';
@@ -78759,7 +78771,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         var col = x.pire <= 2 ? '#1ed760' : x.pire <= 4 ? '#ff9f43' : '#ff5a5a', pal = x.pire + 1;
         h += '<div style="background:#0b1226;border:1px solid #2a3a63;border-radius:12px;padding:10px;margin-top:8px;font-size:15px;line-height:1.5;">'
           + '<b style="background:#f5c542;color:#0b1226;border-radius:8px;padding:0 7px;margin-right:6px;">' + (i + 1) + '</b><b>' + ({ dom: '🏠 ', ext: '✈️ ' }[B.lieu] || '🌍 ') + esc(x.lib) + '</b><br>'
-          + 'Pire série <b style="color:' + col + ';">' + x.pire + '</b> → ' + pal + ' palier' + (pal > 1 ? 's' : '') + ' ' + (pal <= 5 ? '✅' : '⚠️') + ' · ' + Math.round(100 * x.p) + ' % (' + Math.round(x.n) + ' matchs) · cote juste ≈ <b style="color:#f5c542;">' + x.cj.toFixed(2).replace('.', ',') + '</b> · book ≈ <b style="color:#6dd3ff;">' + (x.cj / 1.09).toFixed(2).replace('.', ',') + '</b><br>'   /* 20261111e (« à côté de cote juste mets cote estimée book avec environ 9 % de marge ») */
+          + 'Pire série <b style="color:' + col + ';">' + x.pire + '</b> → ' + pal + ' palier' + (pal > 1 ? 's' : '') + ' ' + (pal <= 5 ? '✅' : '⚠️') + ' · ' + Math.round(100 * x.p) + ' % (' + Math.round(x.n) + ' matchs) · cote juste ≈ <b style="color:#f5c542;">' + x.cj.toFixed(2).replace('.', ',') + '</b> · book ≈ <b style="color:#6dd3ff;">' + (x.bc || x.cj / 1.09).toFixed(2).replace('.', ',') + '</b>' + (x.bc ? ' <span style="color:#c9d3ee;">(moyenne DraftKings)</span>' : '') + '<br>'   /* 20261111e (« à côté de cote juste mets cote estimée book avec environ 9 % de marge ») */
           + '<span onclick="g45CrBest(\'use\',' + i + ')" style="display:inline-block;cursor:pointer;margin-top:6px;border:1px solid #6d9dff;background:#16213f;border-radius:8px;padding:5px 11px;font-size:14px;font-weight:800;">➡️ Utiliser ce critère</span></div>';
       });
       h += '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">Cote juste = 1 ÷ réussite. Book ≈ cote juste ÷ 1,09 (marge d\'environ 9 %).</div>';
@@ -78775,7 +78787,10 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     else if (k === 'ns') { try { localStorage.setItem('g45cr_ns', String(v)); } catch (e) {} if (B.R) B.R = D ? bestCalc(D) : null; }   /* 20261112h */
     else if (k === 'tri') { B.tri = v; if (B.R) B.R = D ? bestCalc(D) : null; }
     else if (k === 'tous') { B.tous = +v ? 1 : 0; B.R = null; B.att = 0; }   /* 20261123h */
-    else if (k === 'go') { if (D && D.saisons && B.tous && !bestPrets(D)) { B.att = 1; B.R = null; } else B.R = D && D.saisons ? bestCalc(D) : []; }
+    else if (k === 'go') {
+      /* 20261215j : NBA → lignes du book de l'équipe lues AVANT le calcul (sinon aucun match compté) */
+      if (D && D.saisons && bkOk() && !S.bkD[S.ctx.lg + '|' + S.ctx.id]) { B.R = null; B.bkAtt = 1; bkCharger().then(function () { B.bkAtt = 0; try { window.g45CrBest('go'); } catch (e) {} }); }
+      else if (D && D.saisons && B.tous && !bestPrets(D)) { B.att = 1; B.R = null; } else B.R = D && D.saisons ? bestCalc(D) : []; }
     else if (k === 'use') { var x = B.R && B.R[+v]; if (x) { S.combos[S.a] = norm(Object.assign({}, x.c)); S.lieu = B.lieu; B.on = 0; B.R = null; } }
     try { redessiner(); } catch (e) {}
   };
