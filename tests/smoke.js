@@ -3729,6 +3729,22 @@ serveur.listen(0, async () => {
       } catch (e) { return e.message; }
     });
     ok('🚑 Agenda : joueur du pari absent', agAb === true, agAb);
+    /* 20261215f : Prochaines 24 h (téléphone) : fiche rangée + 🔎 Critères + 🚑 */
+    const ck24 = await page.evaluate(async () => {
+      try {
+        if (typeof window._g45CkTableau !== 'function') return 'tableau absent';
+        const u0 = state.u, vrai = window._g45AbsLire, at = Date.now(), d = new Date();
+        state.u = [{ n: 'Kirill Kaprizov', type: 'joueur', sport: '🏒', club: 'Minnesota Wild', s: 9, l: 1, note: '🏠 Au moins un de (Kirill Kaprizov, Joel Eriksson Ek) buteur' }];
+        window._g45CkAg = { j: d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), L: [{ t: at + 3600e3, n: 'Kirill Kaprizov', d: 1, adv: 'Toronto Maple Leafs', sp: 'hockey' }] };
+        window._g45AbsLire = () => Promise.resolve({ sp: 'hockey', T: [{ L: [{ n: 'Kirill Kaprizov', st: 'Out' }] }] });
+        let el = document.getElementById('ck-tdb'), cree = false; if (!el) { el = document.createElement('div'); el.id = 'ck-tdb'; document.body.appendChild(el); cree = true; }
+        el.innerHTML = window._g45CkTableau(); await new Promise(r => setTimeout(r, 80));
+        const t = el.textContent, h = el.innerHTML;
+        window._g45AbsLire = vrai; state.u = u0; window._g45CkAg = null; if (cree) el.remove(); else el.innerHTML = '';
+        return (/🔎 Critères/.test(t) && /Kirill Kaprizov absent ce soir/.test(t) && /g45SerCrit\(/.test(h) && /Au moins un de/.test(t)) || t.slice(0, 300);
+      } catch (e) { return e.message; }
+    });
+    ok('🏁 Prochaines 24 h : 🔎 Critères + 🚑 absent', ck24 === true, ck24);
     /* Chart.js vient d'un CDN, simulé ici : son absence n'est pas une erreur de l'appli. */
     const vraies = erreurs.filter(m => !/Chart is not defined/.test(m));
     ok('Aucune erreur JavaScript', vraies.length === 0, vraies.slice(0, 3).join(' | '));

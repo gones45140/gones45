@@ -89464,6 +89464,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     h += '<div style="' + CARTE + '"><div style="font-size:16px;font-weight:800;margin-bottom:6px;">📅 Prochaines 24 h</div>';
     if (!ag) h += '<div style="color:#c9d3ee;">Ouvre l\'onglet 📅 Agenda une fois : les matchs de tes équipes apparaîtront ici. <button onclick="g45CkOnglet(\'ag\')" style="' + BTN + '">📅 Ouvrir l\'Agenda</button></div>';
     else if (!M.length) h += '<div style="color:#c9d3ee;">Aucun match de tes équipes dans les prochaines 24 h.</div>';
+    var abP = 0;   /* 20261215f */
     M.slice(0, 12).forEach(function (m) {
       var u = (state.u || []).filter(function (x) { return x.n === m.n; })[0], G = u && _g45Grille(u, m.d ? 'dom' : 'ext'), p = u ? ((typeof _g45PalLieu === 'function') ? _g45PalLieu(u, m.d ? 'dom' : 'ext') : (parseInt(u.l, 10) || 1)) : 1;
       var mi = G ? (+G[Math.min(p, G.length) - 1] || 0) : 0, dt = new Date(m.t), hr = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][dt.getDay()] + ' ' + dt.getDate() + ' ' + ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][dt.getMonth()] + ' · ' + String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');   /* 20261201c (capture Prochaines 24 h : « faudrait les dates ») : jour + date avant l'heure */
@@ -89510,6 +89511,41 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
       /* 20261116m (capture « MON PAUVRE COQ » : image perso carrée de la France zoomée dans la bande) : image presque carrée ou haute → ENTIÈRE
          (object-fit contain, onload) sur le fond couleur de la carte ; même chose dans « Par carte ». */
       var pcW = false; try { pcW = !!(window.matchMedia && window.matchMedia('(min-width: 900px)').matches); } catch (e) {}
+      /* 20261215f (capture tél. Prochaines 24 h Kaprizov / Wembanyama : « sur tel … c'est un peu le fouillis » + « à côté de déjà engagé je mettrais
+         bien voir critères » → maquette prochaines_tel.png « sinon parfait ») : 🔎 Critères (g45SerCrit, comme Outils → Équipes, lieu du match) à
+         côté de Déjà engagé (PC + tél.) ; 🚑 absents du match (window._g45AgAbs, même case data-g45agab que l'Agenda 20261215e) sous le pari ;
+         TÉLÉPHONE rangé : photo ronde + date / NOM / adversaire + petit logo en haut, grand logo très pâle derrière (plus de bannière ni de photo
+         détourée sur le texte), un seul bloc sombre (palier, 🎯 pari, 🚑), boutons en bas. PC inchangé. */
+      var crB = u ? '<button onclick="g45SerCrit(' + esc(JSON.stringify(m.n)).replace(/"/g, '&quot;') + ',\'' + lz + '\')" style="background:#2a2410;border:1px solid #f5c542;border-radius:9px;padding:6px 11px;font-weight:800;font-size:14px;color:#fff;cursor:pointer;">🔎 Critères</button>' : '';
+      var abBox = '';
+      try {
+        var spA = String((u && u.sport) || ''), dA = new Date(m.t);
+        if (u && /🏒|🏀|🏈|⚽/.test(spA) && !isNaN(dA)) {
+          var clA = u.type === 'joueur' ? ((typeof _g45UClub === 'function' && _g45UClub(u)) || '') : m.n, txA = ((u.type === 'joueur' ? u.n : '') + ' ' + typ).trim();
+          if (clA && txA) { abBox = '<div style="width:100%;" data-g45agab="' + encodeURIComponent(JSON.stringify({ sp: (spA.match(/🏒|🏀|🏈|⚽/) || [''])[0], nom: clA, adv: m.adv || '', date: dA.toISOString().slice(0, 10), tx: txA })) + '"></div>'; abP = 1; }
+        }
+      } catch (e) {}
+      if (!pcW) {
+        var phR = F.cut || (u && u.type === 'joueur' && u.logoUrl) || '', lgR = F.logo || F.img || '';
+        h += '<div style="position:relative;overflow:hidden;border-radius:12px;margin:8px 0;' + (eng ? 'opacity:.55;filter:grayscale(.5);' : '') + 'border-left:4px solid ' + cc + ';background:linear-gradient(90deg,' + cc + '66,' + cc + '22);">'
+          + (lgR ? '<img src="' + esc(lgR) + '" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;right:-30px;top:-20px;height:170px;opacity:.10;pointer-events:none;">' : '')
+          + '<div style="position:relative;padding:10px;">'
+          + '<div style="display:flex;align-items:center;gap:10px;">'
+          + ((phR || lgR) ? '<img src="' + esc(phR || lgR) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'" style="flex:none;width:58px;height:58px;border-radius:50%;' + (phR ? 'object-fit:cover;object-position:50% 15%;' : 'object-fit:contain;padding:6px;box-sizing:border-box;') + 'background:#1a2135;border:2px solid #fff;">' : '')
+          + '<div style="flex:1;min-width:0;"><div style="font-size:14px;color:#c9d3ee;font-weight:700;">' + hr + '</div>'
+          + '<div style="font-size:17px;font-weight:900;font-style:italic;text-transform:uppercase;color:#fff;">' + esc(m.n) + ' ' + (m.d ? '🏠' : '✈️') + '</div>'
+          + (m.adv ? '<div style="font-size:14px;color:#dfe6f7;">contre ' + esc(m.adv) + '</div>' : '') + '</div>'
+          + ((phR && lgR) ? '<img src="' + esc(lgR) + '" alt="" loading="lazy" onerror="this.remove()" style="flex:none;width:44px;height:44px;object-fit:contain;">' : '')
+          + '</div>'
+          + '<div style="margin-top:9px;background:rgba(11,16,29,.88);border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.45;color:#fff;">'
+          + '<div style="font-weight:800;">' + palTxt + '</div>' + palListe
+          + (typ ? '<div style="border-top:1px solid rgba(255,255,255,.14);margin-top:6px;padding-top:6px;">🎯 ' + esc(typ) + '</div>' : '')
+          + abBox + '</div>'
+          + '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;">'
+          + (eng ? '' : '<button onclick="g45CkEngager(' + esc(JSON.stringify(m.n)).replace(/"/g, '&quot;') + ',' + (m.d ? 1 : 0) + ',' + esc(JSON.stringify(m.adv || '')).replace(/"/g, '&quot;') + ',' + m.t + ')" style="background:#4d7cff;border:0;border-radius:9px;padding:7px 9px;font-weight:800;font-size:14px;color:#fff;cursor:pointer;">✅ Engager</button>')
+          + '<label style="' + bd + 'padding:4px 7px;font-size:14px;font-weight:800;cursor:' + (engA ? 'default' : 'pointer') + ';display:flex;align-items:center;gap:6px;"><input type="checkbox"' + (eng ? ' checked' : '') + (engA ? ' disabled' : '') + ' onchange="g45CkEngCoche(' + esc(JSON.stringify(m.n)).replace(/"/g, '&quot;') + ',' + m.t + ',this.checked)" style="width:20px;height:20px;">' + (eng ? '✅ Déjà engagé' : 'Déjà engagé') + '</label>' + crB.replace('padding:6px 11px', 'padding:6px 8px') + '</div></div></div>';
+        return;
+      }
       h += '<div style="position:relative;overflow:hidden;border-radius:10px;margin:6px 0;min-height:' + (pcW ? '260px' : '96px') + ';' + (eng ? 'opacity:.55;filter:grayscale(.5);' : '') + 'border-left:4px solid ' + cc + ';background:linear-gradient(90deg,' + cc + '8c 0%,' + cc + '55 50%,' + cc + '30 100%);text-shadow:0 1px 3px rgba(0,0,0,.85);">'
         + (F.vis ? '<img src="' + esc(F.vis) + '" alt="" loading="lazy" onerror="this.remove()" onload=\"if(this.naturalWidth<this.naturalHeight*1.5){this.style.objectFit=\'contain\';this.style.top=\'0\';this.style.height=\'100%\';this.style.opacity=\'.9\';}\" style="position:absolute;left:0;' + (pcW ? 'top:0;height:100%;object-position:center 30%;' : 'top:-25%;height:150%;') + 'width:100%;object-fit:cover;opacity:.75;pointer-events:none;"><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,14,26,.55),rgba(10,14,26,.15) 60%,rgba(10,14,26,.45));pointer-events:none;"></div>' : '')
         + (F.cut ? '<img src="' + esc(F.cut) + '" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;left:62%;transform:translateX(-50%);bottom:0;height:100%;max-width:25%;object-fit:contain;object-position:bottom center;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55));">' : '')
@@ -89521,9 +89557,10 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
         + (typ ? '<div style="' + bd + 'font-size:14px;">🎯 ' + esc(typ) + '</div>' : '')
         + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
         + (eng ? '' : '<button onclick="g45CkEngager(' + esc(JSON.stringify(m.n)).replace(/"/g, '&quot;') + ',' + (m.d ? 1 : 0) + ',' + esc(JSON.stringify(m.adv || '')).replace(/"/g, '&quot;') + ',' + m.t + ')" style="background:#4d7cff;border:0;border-radius:9px;padding:7px 12px;font-weight:800;font-size:14px;color:#fff;cursor:pointer;">✅ Engager</button>')
-        + '<label style="' + bd + 'font-size:14px;font-weight:800;cursor:' + (engA ? 'default' : 'pointer') + ';display:flex;align-items:center;gap:6px;"><input type="checkbox"' + (eng ? ' checked' : '') + (engA ? ' disabled' : '') + ' onchange="g45CkEngCoche(' + esc(JSON.stringify(m.n)).replace(/"/g, '&quot;') + ',' + m.t + ',this.checked)" style="width:20px;height:20px;">' + (eng ? '✅ Déjà engagé' : 'Déjà engagé') + '</label></div></div></div>';
+        + '<label style="' + bd + 'font-size:14px;font-weight:800;cursor:' + (engA ? 'default' : 'pointer') + ';display:flex;align-items:center;gap:6px;"><input type="checkbox"' + (eng ? ' checked' : '') + (engA ? ' disabled' : '') + ' onchange="g45CkEngCoche(' + esc(JSON.stringify(m.n)).replace(/"/g, '&quot;') + ',' + m.t + ',this.checked)" style="width:20px;height:20px;">' + (eng ? '✅ Déjà engagé' : 'Déjà engagé') + '</label>' + crB + '</div>' + abBox + '</div></div>';
     });
     h += '</div>';
+    if (abP) setTimeout(function () { try { if (window._g45AgAbs) window._g45AgAbs(document.getElementById('ck-tdb')); } catch (e) {} }, 0);   /* 20261215f : 🚑 absents */
     var A = [];
     en.forEach(function (x) { if (c > 0 && x.reste > c) A.push('🔴 <b>' + esc(x.u.n) + '</b> : ta bankroll (' + eu(c) + ') ne couvre pas la fin de la série (' + eu(x.reste) + ' jusqu\'à P' + x.N + ').'); });
     S.forEach(function (x) { var b = (typeof window._g45BrunoU === 'function' ? window._g45BrunoU(x.u) : null) || (x.u.ps && x.u.ps.b); /* 20261203s : série du jour */ if (b && b.cr >= 2 && b.n >= 5 && 100 * b.ok / b.n <= b.pt - 10) A.push('🛑 Bruno time : <b>' + esc(x.u.n) + '</b> a réussi ' + b.cr + ' fois de suite → après ' + b.k + ' réussites, ' + Math.round(100 * b.ok / b.n) + ' % seulement (' + b.pt + ' % d\'habitude).'); });
