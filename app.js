@@ -94990,9 +94990,39 @@ window._g45FaF = (function () {
          setLieu: function (v) { try { if (typeof setLieu === 'function') setLieu(v); else if ($('n-lieu')) $('n-lieu').value = v; } catch (e) {} try { if (typeof togglePariDom === 'function') togglePariDom(v === 'dom' ? true : v === 'ext' ? false : null); } catch (e) {} } }
   };
   var AUTRE = { c: false, n: false };
+  /* 20261215a (capture formulaire ⛷ Romane Miradoli / Elena Curtoni avec « R » / « E » dans les ronds, « possible de trouver des photos ») :
+     pour un sport où l'on parie sur une PERSONNE (ski, tennis, F1, golf, boxe…), pas de logo → photo de Wikipédia FR. _g45WkPhoto ne
+     cherche que des footballeurs (« … footballeur ») → recherche à part, avec le mot du sport. SONDE d'Antoine 15/12 (« Nom ski alpin ») :
+     Romane Miradoli → « skieuse alpine française » + photo, Elena Curtoni → « skieuse italienne » + photo. Contrôle : le nom de famille
+     doit être dans le titre de la page (sinon pas de photo, la lettre reste). Cache localStorage g45wk1_i_… (préfixe déjà déclaré),
+     vide gardé 14 j. Les sports d'équipe gardent leurs logos. */
+  var INDIV = { '🎾': 'tennis', '🏎': 'pilote Formule 1', '🏍': 'pilote moto', '🥊': 'MMA', '🚗': 'pilote rallye', '🚴': 'cycliste', '🎿': 'biathlon',
+                '⛷': 'ski alpin', '🏊': 'nageur', '🏃': 'athlète', '👊': 'boxeur', '🥋': 'judoka', '⛳': 'golfeur', '🎯': 'fléchettes', '🏓': 'tennis de table' };
+  var PH = {}, PHE = {};
+  function phNorm(x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function photo(nom, sp, z) {
+    var mot = INDIV[sp]; if (!mot || !nom || !/[a-zA-Z\u00C0-\u024F]{2,}\s+[a-zA-Z\u00C0-\u024F]/.test(nom)) return '';
+    var k = phNorm(nom); if (!k) return '';
+    if (PH[k] != null) return PH[k];
+    try { var c = JSON.parse(localStorage.getItem('g45wk1_i_' + k) || 'null'); if (c && (c.u || Date.now() - c.t < 14 * 86400000)) return (PH[k] = c.u || ''); } catch (e) {}
+    if (PHE[k] || typeof fetch !== 'function') return '';
+    PHE[k] = 1;
+    fetch('https://fr.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=1&gsrsearch=' + encodeURIComponent(nom + ' ' + mot)
+      + '&prop=pageimages|description&piprop=thumbnail&pithumbsize=200&format=json&origin=*')
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) {
+        var pg = (j && j.query && j.query.pages) || {}, p = pg[Object.keys(pg)[0]] || {}, mots = String(nom).trim().split(/\s+/), fam = phNorm(mots[mots.length - 1]);
+        var u = (p.thumbnail && p.thumbnail.source && fam && phNorm(p.title).indexOf(fam) >= 0) ? String(p.thumbnail.source) : '';
+        PH[k] = u; try { localStorage.setItem('g45wk1_i_' + k, JSON.stringify({ u: u, t: Date.now() })); } catch (e) {}
+        delete PHE[k]; if (u) try { maj(z); } catch (e) {}
+      })
+      .catch(function () { delete PHE[k]; });   /* échec réseau : rien gardé, nouvel essai au prochain passage */
+    return '';
+  }
+  window._g45LmPhoto = photo;
   function carte(z) { if (z !== 'c') return null; var n = $('c-unit') ? $('c-unit').value : '', U = (typeof state !== 'undefined' && state && state.u) || []; return U.filter(function (u) { return u && u.n === n; })[0] || null; }
-  function rond(url, txt) {
-    return url ? '<img src="' + esc(url) + '" alt="" style="width:100%;height:100%;object-fit:contain;" onerror="this.replaceWith(document.createTextNode(\'' + esc(String(txt || '?').charAt(0)) + '\'))">' : esc(String(txt || '?').charAt(0).toUpperCase());
+  function rond(url, txt, ph) {
+    return url ? '<img src="' + esc(url) + '" alt="" style="width:100%;height:100%;object-fit:' + (ph ? 'cover;object-position:50% 15%;border-radius:50%' : 'contain') + ';" onerror="this.replaceWith(document.createTextNode(\'' + esc(String(txt || '?').charAt(0)) + '\'))">' : esc(String(txt || '?').charAt(0).toUpperCase());
   }
   /* 20261125b (capture PC : le panneau « Ton pari / Cote estimée » à droite recouvrait « Le match » — case Adversaire cachée) : même largeur
      que « Ton pari » (.mm-wrap 640 px, style.css) → le panneau de droite, posé après .mm-wrap, ne mord plus sur les blocs 2 et 3. */
@@ -95073,9 +95103,12 @@ window._g45FaF = (function () {
     var u = carte(z), nom = $(C.unit) ? $(C.unit).value : '', club = '';
     if (u && u.type === 'joueur') { try { club = typeof _g45UClub === 'function' ? _g45UClub(u) : ''; } catch (e) {} }
     var l1 = logo(club || nom), adv = $(C.adv) ? $(C.adv).value.trim() : '', l2 = logo(adv);
+    var spv = $(C.sport) ? $(C.sport).value : '', p1 = 0, p2 = 0;   /* 20261215a : photo d'une personne (ski, tennis…) si pas de logo */
+    if (!l1 && !club) { l1 = photo(nom, spv, z); p1 = !!l1; }
+    if (!l2) { l2 = photo(adv, spv, z); p2 = !!l2; }
     var g1 = $(k('lg1')), g2 = $(k('lg2'));
-    if (g1) { var h1 = nom || club ? rond(l1, club || nom) : '?'; if (g1.getAttribute('data-k') !== (l1 + '|' + (club || nom))) { g1.innerHTML = h1; g1.setAttribute('data-k', l1 + '|' + (club || nom)); } g1.className = 'lm-lg' + (l1 ? '' : ' vide'); }
-    if (g2) { if (g2.getAttribute('data-k') !== (l2 + '|' + adv)) { g2.innerHTML = adv ? rond(l2, adv) : '?'; g2.setAttribute('data-k', l2 + '|' + adv); } g2.className = 'lm-lg' + (l2 ? '' : ' vide'); }
+    if (g1) { var h1 = nom || club ? rond(l1, club || nom, p1) : '?'; if (g1.getAttribute('data-k') !== (l1 + '|' + (club || nom))) { g1.innerHTML = h1; g1.setAttribute('data-k', l1 + '|' + (club || nom)); } g1.className = 'lm-lg' + (l1 ? '' : ' vide'); g1.style.padding = p1 ? '0' : ''; }
+    if (g2) { if (g2.getAttribute('data-k') !== (l2 + '|' + adv)) { g2.innerHTML = adv ? rond(l2, adv, p2) : '?'; g2.setAttribute('data-k', l2 + '|' + adv); } g2.className = 'lm-lg' + (l2 ? '' : ' vide'); g2.style.padding = p2 ? '0' : ''; }
     var sp = $(C.sport); if ($(k('sp'))) $(k('sp')).textContent = sp && sp.value ? sp.value : '⚽';
     var lieu = C.lieu();
     if ($(k('sub1'))) $(k('sub1')).textContent = (club ? club + ' · ' : '') + (lieu === 'dom' ? '🏠 domicile' : lieu === 'ext' ? '✈️ extérieur' : (z === 'c' ? '🌍 tous les matchs' : '➖ neutre'));
