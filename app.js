@@ -27066,7 +27066,7 @@ async function loadCalendrier() {
       try {
         if (/🏒|🏀|🏈|⚽/.test(_S.e || '')) {
           var _uA = _agMur(m), _txA = ((m.joueur ? m.joueur.nom : '') + ' ' + ((_uA && _uA.note) || '')).trim(), _dA = new Date(m.date);
-          if (_txA && !isNaN(_dA)) html += '<div data-g45agab="' + encodeURIComponent(JSON.stringify({ sp: _S.e, nom: (m.joueur && m.joueur.club) || m.ourName || '', adv: m.adv || '', date: _dA.toISOString().slice(0, 10), tx: _txA })) + '"></div>';
+          if (_txA && !isNaN(_dA)) { var _kA = encodeURIComponent(JSON.stringify({ sp: _S.e, nom: (m.joueur && m.joueur.club) || m.ourName || '', adv: m.adv || '', date: _dA.toISOString().slice(0, 10), tx: _txA })); html += '<div data-g45agab="' + _kA + '">' + ((window._g45AgAbsC || {})[_kA] || '') + '</div>'; }   /* 20261215h : dernier contenu remis tout de suite */
         }
       } catch(e) {}
       html += '</div>';
@@ -27110,16 +27110,20 @@ window._g45AgAbs = function (el) {
     var nz = function (t) { return ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' '; };
     var ec = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
     Array.prototype.forEach.call(el.querySelectorAll('[data-g45agab]'), function (bx) {
-      var o; try { o = JSON.parse(decodeURIComponent(bx.getAttribute('data-g45agab'))); } catch (e) { return; }
+      /* 20261215h (« l'écran saute un peu ») : la case 🚑 repartait VIDE à chaque redessin du Cockpit puis se remplissait → la carte changeait de
+         hauteur. Dernier contenu gardé par case (window._g45AgAbsC, remis dès le dessin) et réécrit seulement s'il change. */
+      var kB = bx.getAttribute('data-g45agab'), CA = window._g45AgAbsC = window._g45AgAbsC || {};
+      var poser = function (hh) { CA[kB] = hh; if (bx.innerHTML !== hh) bx.innerHTML = hh; };
+      var o; try { o = JSON.parse(decodeURIComponent(kB)); } catch (e) { return; }
       window._g45AbsLire({ u: { sport: o.sp }, nom: o.nom, adv: o.adv, date: o.date }).then(function (R) {
-        if (!R || R.err || !R.T) { bx.innerHTML = ''; return; }
+        if (!R || R.err || !R.T) { poser(''); return; }
         var tx = nz(o.tx), vus = {}, L = [];
         R.T.forEach(function (t) { (t.L || []).forEach(function (x) {
           var n = String(x.n || '').trim(); if (!n || vus[n]) return;
           var w = n.split(/\s+/), fam = w.length > 1 ? w.slice(1).join(' ') : '';
           if (tx.indexOf(nz(n)) >= 0 || (fam.length >= 4 && tx.indexOf(nz(fam)) >= 0)) { vus[n] = 1; L.push(x); }
         }); });
-        bx.innerHTML = L.map(function (x) {
+        poser(L.map(function (x) {
           var inc = /day|question|doubt|probable/i.test(String(x.st || ''));
           /* 20261215g (capture « Injured Reserve · Lower Body (ESPN) » → « English 😂 ») : statut et blessure ESPN traduits (inconnu = laissé tel quel). */
           var FRs = { 'out': 'Forfait', 'injured reserve': 'Liste des blessés', 'injured reserve - long term': 'Liste des blessés (long terme)', 'day-to-day': 'Incertain, au jour le jour', 'questionable': 'Incertain', 'doubtful': 'Peu probable', 'probable': 'Probable', 'suspension': 'Suspendu', 'suspended': 'Suspendu', 'out for season': 'Forfait pour la saison', 'physically unable to perform': 'Inapte physiquement', 'not injury related': 'Hors blessure' };
@@ -27129,7 +27133,7 @@ window._g45AgAbs = function (el) {
           return '<div style="margin-top:6px;max-width:100%;box-sizing:border-box;background:' + (inc ? 'rgba(255,159,67,.22);border:1px solid #ff9f43' : 'rgba(255,69,69,.22);border:1px solid #ff5a5a')
             + ';border-radius:8px;padding:6px 9px;font-size:15px;color:#fff;font-weight:800;line-height:1.4;">🚑 ' + ec(x.n) + (inc ? ' incertain ce soir' : ' absent ce soir')
             + '<div style="font-size:13px;font-weight:600;color:' + (inc ? '#ffe2c4' : '#ffd0d0') + ';">' + ec(det) + '</div></div>';
-        }).join('');
+        }).join(''));
       }, function () {});
     });
   } catch (e) {}
@@ -89526,7 +89530,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
         var spA = String((u && u.sport) || ''), dA = new Date(m.t);
         if (u && /🏒|🏀|🏈|⚽/.test(spA) && !isNaN(dA)) {
           var clA = u.type === 'joueur' ? ((typeof _g45UClub === 'function' && _g45UClub(u)) || '') : m.n, txA = ((u.type === 'joueur' ? u.n : '') + ' ' + typ).trim();
-          if (clA && txA) { abBox = '<div style="width:100%;" data-g45agab="' + encodeURIComponent(JSON.stringify({ sp: (spA.match(/🏒|🏀|🏈|⚽/) || [''])[0], nom: clA, adv: m.adv || '', date: dA.toISOString().slice(0, 10), tx: txA })) + '"></div>'; abP = 1; }
+          if (clA && txA) { var kA = encodeURIComponent(JSON.stringify({ sp: (spA.match(/🏒|🏀|🏈|⚽/) || [''])[0], nom: clA, adv: m.adv || '', date: dA.toISOString().slice(0, 10), tx: txA })); abBox = '<div style="width:100%;" data-g45agab="' + kA + '">' + ((window._g45AgAbsC || {})[kA] || '') + '</div>'; abP = 1; }   /* 20261215h */
         }
       } catch (e) {}
       if (!pcW) {
