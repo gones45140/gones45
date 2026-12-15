@@ -3188,6 +3188,14 @@ serveur.listen(0, async () => {
       /* 20261109b : « En cours (N) » */
       try { window._g45EnCoursNb(); const tb = document.getElementById('live-norm'), bl = tb && tb.closest('.g45-nu-tbl'); let sc = bl && bl.previousElementSibling; while (sc && !sc.classList.contains('sec')) sc = sc.previousElementSibling;
         const tx = sc ? sc.textContent.trim() : '', n = state.h.filter((x) => !x.isS && !x.meth).length; o.enCoursNb = (tx === 'En cours (' + n + ')') || tx; } catch (e) { o.enCoursNb = 'erreur : ' + e.message; }
+      /* 20261215m : 💰 Misé / 🎯 Gain possible sous « En cours (N) » */
+      try { const h0 = state.h.length; state.h.unshift({ id: 'ecT1', team: 'Ec T', type: 'Victoire', cote: 2, m: 5, d: '2026-12-15' }, { id: 'ecT2', team: 'Ec T2', type: 'Victoire', cote: '1,5', m: 10, d: '2026-12-15' });
+        render(); window._g45EnCoursNb(); const tb = document.getElementById('live-norm'), bl = tb && tb.closest('.g45-nu-tbl'); let sc = bl && bl.previousElementSibling; while (sc && !sc.classList.contains('sec')) sc = sc.previousElementSibling;
+        const z = sc && sc.nextElementSibling, tz = z && z.classList.contains('g45ec-tot') ? z.textContent : '';
+        const L = state.h.filter((x) => !x.isS && !x.meth); let mt = 0, gp = 0; L.forEach((x) => { const m = parseFloat(String(x.m).replace(',', '.')) || 0, q = parseFloat(String(x.cote).replace(',', '.')) || 0; mt += m; gp += m * q; });
+        const e = (v) => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
+        state.h = state.h.filter((x) => x.id !== 'ecT1' && x.id !== 'ecT2'); render();
+        o.ecTot = (tz.indexOf('Misé : ' + e(mt)) >= 0 && tz.indexOf('Gain possible : ' + e(gp)) >= 0 && state.h.length === h0) || tz || 'ligne absente'; } catch (e) { o.ecTot = 'erreur : ' + e.message; }
       /* 20261108x : ☑️ Déjà engagé (Prochaines 24 h) */
       try { localStorage.removeItem('g45ck_engm'); const t1 = Date.now() + 3600000; window.g45CkEngCoche('Test FC', t1, true); const a1 = JSON.parse(localStorage.getItem('g45ck_engm') || '{}')['Test FC|' + t1] === 1;
         window.g45CkEngCoche('Test FC', t1, false); const a2 = !JSON.parse(localStorage.getItem('g45ck_engm') || '{}')['Test FC|' + t1]; o.ckEng = (a1 && a2) || JSON.stringify({ a1, a2 }); } catch (e) { o.ckEng = 'erreur : ' + e.message; }
@@ -3435,6 +3443,7 @@ serveur.listen(0, async () => {
     ok('🏒 Séries carte joueur : matchs deux soirs de suite', r.serB2b === true, r.serB2b);
     ok('📉 Cotes basses (Calculatrice) : tableau + essai', r.cotesBasses === true, r.cotesBasses);
     ok('🧮 Calculatrice rangée (3 groupes, règle ×5,33)', r.calcRange === true, r.calcRange);
+    ok('💰 En cours : misé + gain possible', r.ecTot === true, r.ecTot);
     ok('⭐ Étoiles par lieu (🏠 / ✈️)', r.etLieu === true, r.etLieu);
     ok('🔟 Critères : ligne 10 derniers', r.cr10 === true, r.cr10);
     ok('🔎 Duo → ses critères (+ ↩️ retour)', r.duoCr === true, r.duoCr);

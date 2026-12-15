@@ -89467,7 +89467,13 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
           var maj = function (t) { t = t.replace(/^(over|under)\b/i, function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }); return t.charAt(0).toUpperCase() + t.slice(1); };
           if (typeof mmRows !== 'undefined') {
             mmRows.length = 0;
-            typ.split(/\s*\+\s*(?![\d.,])/).map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (x) {
+            /* 20261215m (capture « En cours » : « (reb + Victor Wembanyama passes )moins de 15,5 ») : « reb + passes » = UNE stat combinée
+               (NBA pts / reb / passes), pas 2 jambes d'un combiné → parenthèses autour d'un combiné de stats retirées et « + » entre deux
+               stats protégé (\u0001) avant le découpage, remis ensuite. */
+            var STW = '(?:pts|points?|reb|rebonds?|passes?|ast|assists?|3 ?pts|contres?|interceptions?)';
+            typ = typ.replace(new RegExp('\\(\\s*(' + STW + '(?:\\s*\\+\\s*' + STW + ')+)\\s*\\)\\s*', 'gi'), '$1 ')
+              .replace(new RegExp('(' + STW + ')\\s*\\+\\s*(?=' + STW + '\\b)', 'gi'), '$1 \u0001 ').replace(/\s+/g, ' ').trim();
+            typ.split(/\s*\+\s*(?![\d.,])/).map(function (x) { return x.replace(/\u0001/g, '+').trim(); }).filter(Boolean).forEach(function (x) {
               var nm = String(u.n || ''), dern = nm.split(' ').slice(-1)[0];
               var t = u.type === 'joueur' && JOU.test(x) && !(dern && new RegExp(dern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(x)) ? nm + ' ' + x.toLowerCase() : maj(x);
               mmRows.push({ type: t, cote: '' });
@@ -91657,6 +91663,14 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
         var sp = sec && sec.querySelector('span'); if (!sp || !/^En cours/.test(sp.textContent)) return;
         var n = state.h.filter(function (x) { return x && c[1](x); }).length, t = 'En cours (' + n + ')';
         if (sp.textContent !== t) sp.textContent = t;
+        /* 20261215m (capture « En cours (4) » : « à côté il faudrait la mise totale engagée et le gain possible » → maquette texte « oui ») :
+           ligne sous le titre = Σ mises et Σ (mise × cote) des paris en cours de CE bloc, + bénéfice entre parenthèses. */
+        var L = state.h.filter(function (x) { return x && c[1](x); }), mt = 0, gp = 0;
+        L.forEach(function (x) { var m = parseFloat(String(x.m).replace(',', '.')) || 0, q = parseFloat(String(x.cote).replace(',', '.')) || 0; mt += m; gp += m * (q > 0 ? q : 0); });
+        var eu = function (v) { return (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €'; };
+        var tx = L.length ? '💰 Misé : <b>' + eu(mt) + '</b> · 🎯 Gain possible : <b>' + eu(gp) + '</b> <span style="color:#1ed760;font-weight:800;">(' + (gp - mt >= 0 ? '+' : '−') + eu(Math.abs(gp - mt)) + ')</span>' : '';
+        var z = sec.nextElementSibling; if (!(z && z.classList && z.classList.contains('g45ec-tot'))) { z = document.createElement('div'); z.className = 'g45ec-tot'; z.style.cssText = 'font-size:15px;color:#fff;margin:-4px 0 8px 2px;line-height:1.5;'; sec.insertAdjacentElement('afterend', z); }
+        if (z._t !== tx) { z._t = tx; z.innerHTML = tx; } z.style.display = tx ? "" : "none";
       });
     } catch (e) {}
   }
