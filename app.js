@@ -78820,6 +78820,22 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       + '<th style="text-align:left;font-size:13px;color:#c9d3ee;padding:6px 4px;border-bottom:1px solid #2a3a63;">' + (CL ? 'Pire' : 'Pire série<br>de défaites') + '</th>'
       + '<th style="text-align:left;font-size:13px;color:#c9d3ee;padding:6px 4px;border-bottom:1px solid #2a3a63;">' + (CL ? 'Meill.' : 'Meilleure<br>série') + '</th></tr>';
     D.saisons.slice().reverse().forEach(function (s) { var L0 = s && msS(c, s); if (L0) tous = tous.concat(filtrer(L0)); });
+    /* 20261215k — 🔟 10 DERNIERS (Wemby R+P / PRA à l'extérieur, Antoine : « donc là il manque les 10 derniers matchs ? » → maquette texte
+       « oui vas-y ») : en basket (joueur surtout) la forme récente compte plus que les vieilles saisons → 1re ligne du tableau = les 10
+       derniers matchs COMPTÉS (mêmes filtres : lieu ✈️ / 🏠, cote mini, joueur présent…), en remontant sur la saison d'avant si besoin.
+       tous = saisons gardées, du plus ancien au plus récent (msS trié par date). Bande jaune à gauche pour la repérer. */
+    try {
+      var d10 = jFiltre(c, tous).filter(function (m) { return valeur(c, m).n > 0; }).slice(-10);
+      if (d10.length >= 3) {
+        var R10 = calc(c, d10), c10 = ''; try { c10 = CL ? usClubsHtml(c, d10) : ''; } catch (e) {}
+        var t10 = 'padding:8px 4px;border-bottom:1px solid #1c2747;vertical-align:middle;background:rgba(245,197,66,.10);';
+        if (R10.n) h += '<tr><td style="' + t10 + 'border-left:4px solid #f5c542;font-weight:800;color:#ffd34d;">🔟 ' + d10.length + ' derniers</td>'
+          + (CL ? '<td style="' + t10 + '">' + (c10 || '—') + '</td>' : '')
+          + '<td style="' + t10 + 'font-weight:800;">' + nbV(R10.ok) + '/' + nbV(R10.n) + ' · ' + Math.round(100 * R10.ok / R10.n) + ' %</td>'
+          + '<td style="' + t10 + 'font-weight:700;color:' + coul(R10.pire) + ';">' + R10.pire + '</td>'
+          + '<td style="' + t10 + 'font-weight:700;color:#5aa9ff;">' + R10.best + '</td></tr>';
+      }
+    } catch (e) {}
     D.saisons.forEach(function (s) {
       if (!s) return;
       var td = 'padding:8px 4px;border-bottom:1px solid #1c2747;vertical-align:middle;', cs = CL ? '4' : '3', clT = '';

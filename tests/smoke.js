@@ -254,6 +254,7 @@ serveur.listen(0, async () => {
         try { localStorage.setItem('g45_cr_tab', 'res'); } catch (e) {}
         window._g45CrHtml('Der T', ctx); const cb = C.combos[C.a]; cb.res = 'vic';
         const H2 = window._g45CrHtml('Der T', ctx).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        o.cr10 = /🔟 5 derniers 3\/5 · 60 % 1 2/.test(H2) || H2.slice(H2.indexOf('Réussite'), H2.indexOf('Réussite') + 200);   /* 20261215k */
         delete C.data['Der T']; C.nom = '';
         o.crDer = /Dernières réussites : 28\/09\/2025 ✈️ 31-7 · 21\/09\/2025 🏠 30-7 · 07\/09\/2025 🏠 24-10/.test(H2) || H2.slice(H2.indexOf('Série en cours'), H2.indexOf('Série en cours') + 300); } catch (e) { o.crDer = 'erreur : ' + e.message; }
       /* 20261030i : Séries individuelles NBA, valeur d'une ligne du journal [min, pts, reb, ast, 3pts] */
@@ -3426,6 +3427,7 @@ serveur.listen(0, async () => {
     ok('🏒 Séries carte joueur : matchs deux soirs de suite', r.serB2b === true, r.serB2b);
     ok('📉 Cotes basses (Calculatrice) : tableau + essai', r.cotesBasses === true, r.cotesBasses);
     ok('🧮 Calculatrice rangée (3 groupes, règle ×5,33)', r.calcRange === true, r.calcRange);
+    ok('🔟 Critères : ligne 10 derniers', r.cr10 === true, r.cr10);
     ok('🔎 Duo → ses critères (+ ↩️ retour)', r.duoCr === true, r.duoCr);
     ok('👤 Critères : joueurs en boutons (saison, anciens, toucher)', r.crJg === true, r.crJg);
     ok('👥 Fenêtre du match : joueurs des 2 équipes', r.jds === true, r.jds);
