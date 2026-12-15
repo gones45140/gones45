@@ -77840,7 +77840,25 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
      Une carte par joueur choisi (1 à 3), à DROITE des choix sur PC, en dessous sur téléphone (flex-wrap). Chiffres = saison en cours
      (archives joueurs.json [nom, club, matchs, {G, A}]) ; poste / n° / photo = effectif ESPN (roCharger), sinon photo _g45JoueurVisLire.
      Sélections nationales : pas de fiche (pas d'effectif ESPN, compétitions mélangées). ═══ */
-  function g45CrFiches(c, D, RO) {
+  /* 20261214k (capture Mbappé / Güler / Vinícius : fiches sans photo — l'effectif ESPN du foot n'a pas headshot) : MÊME recherche que la
+     fiche d'équipe (20261130f : _g45PhotosFoot du club + _g45PhotoDe, puis _g45WkPhoto), gardée dans CRPH (la carte est redessinée souvent). */
+  var CRPH = {}, CRPHC = {};
+  function crPhotos(club) {
+    setTimeout(async function () {
+      var E = Array.prototype.slice.call(document.querySelectorAll('[data-g45crph]')); if (!E.length) return;
+      var liste = []; try { if (typeof _g45PhotosFoot === 'function') liste = (await (CRPHC[club] || (CRPHC[club] = _g45PhotosFoot(club)))) || []; } catch (e) {}
+      for (var i = 0; i < E.length; i++) {
+        var el = E[i], nm = el.getAttribute('data-g45crph'); el.removeAttribute('data-g45crph');
+        if (CRPH[nm] === undefined) { var u = ''; try { u = typeof _g45PhotoDe === 'function' ? _g45PhotoDe(liste, nm) : ''; } catch (e) {}
+          if (!u && typeof _g45WkPhoto === 'function') { try { u = await _g45WkPhoto(nm); } catch (e) {} } CRPH[nm] = u || ''; }
+        if (!CRPH[nm] || !el.isConnected) continue;
+        var im = document.createElement('img'); im.src = CRPH[nm]; im.alt = ''; im.onerror = function () { this.remove(); };
+        im.style.cssText = 'position:absolute;right:8px;top:22px;width:110px;height:110px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid rgba(255,255,255,.8);';
+        el.insertBefore(im, el.firstChild);
+      }
+    }, 0);
+  }
+  function g45CrFiches(c, D, RO, club) {
     if (D.sel) return '';
     var L = joueurs(c); if (!L.length) return '';
     var sa = (D.saisons || [])[0]; if (!sa || !sa.an) return '';
@@ -77857,10 +77875,11 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var a = J && J[x.id], s = (a && a[3]) || {}, n = a ? +a[2] || 0 : null, G = +s.G || 0, A = +s.A || 0;
       var nm = (r && r.nom) || (a && a[0]) || x.n || '?', ps = String(nm).split(' '), pre = ps.shift();
       var ph = (r && r.ph) || ''; if (!ph) { try { var v = typeof _g45JoueurVisLire === 'function' ? _g45JoueurVisLire(nm) : null; if (v && (v.cut || v.thumb)) ph = v.cut || v.thumb; } catch (e) {} }
+      var rond = !ph && !!CRPH[nm]; if (rond) ph = CRPH[nm]; var cherche = !ph && CRPH[nm] === undefined; if (cherche) crPhotos(club);   /* 20261214k */
       var pos = r ? ((POS[r.po] || '') + (r.nu ? ' #' + r.nu : '')).trim() : '';
       var vv = function (k) { return J === null ? '…' : (a ? k : '–'); };
-      t += '<div style="flex:0 0 250px;max-width:100%;background:linear-gradient(160deg,' + c1 + ',' + c2 + ');border-radius:14px;overflow:hidden;position:relative;color:#fff;min-height:200px;">'
-        + (ph ? '<img src="' + esc(ph) + '" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;right:0;top:18px;height:120px;max-width:55%;object-fit:contain;object-position:bottom right;">' : '')
+      t += '<div' + (cherche ? ' data-g45crph="' + esc(nm) + '"' : '') + ' style="flex:0 0 250px;max-width:100%;background:linear-gradient(160deg,' + c1 + ',' + c2 + ');border-radius:14px;overflow:hidden;position:relative;color:#fff;min-height:200px;">'
+        + (ph ? '<img src="' + esc(ph) + '" alt="" loading="lazy" onerror="this.remove()" style="' + (rond ? 'position:absolute;right:8px;top:22px;width:110px;height:110px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid rgba(255,255,255,.8);' : 'position:absolute;right:0;top:18px;height:120px;max-width:55%;object-fit:contain;object-position:bottom right;') + '">' : '')
         + '<div style="position:relative;padding:12px;font-size:21px;font-weight:900;font-style:italic;line-height:1.05;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,.6);">' + esc(pre) + '<br>' + esc(ps.join(' ')) + (pos ? '<span style="display:block;font-size:14px;opacity:.9;margin-top:4px;">' + esc(pos) + '</span>' : '') + '</div>'
         + '<div style="position:relative;padding:0 12px 8px;font-size:14px;text-shadow:0 2px 6px rgba(0,0,0,.6);">Buts<b style="display:block;font-size:30px;font-style:italic;">' + vv(G) + '</b></div>'
         + '<div style="position:relative;display:flex;background:rgba(0,0,0,.4);padding:8px 4px;">' + [['Passes D.', A], ['Matchs', n], ['Décisifs', G + A]].map(function (q) { return '<div style="flex:1;text-align:center;font-size:13px;">' + q[0] + '<b style="display:block;font-size:19px;">' + vv(q[1]) + '</b></div>'; }).join('') + '</div>'
@@ -79035,7 +79054,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       if (c.jo2) h += lab('Avec ' + (c.jo3 ? '3' : '2') + ' joueurs') + b(c.jx === 'un', 'Au moins un (double chance)', "g45CrSet('jx','un')") + b(c.jx === 'cha', 'Chacun', "g45CrSet('jx','cha')")   /* 20261127n : double chance en 1er */
         + b(c.jx === 'c15', 'Buts cumulés +1,5', "g45CrSet('jx','c15')") + b(c.jx === 'c25', '+2,5', "g45CrSet('jx','c25')") + b(c.jx === 'c35', '+3,5', "g45CrSet('jx','c35')");
       joueurs(c).forEach(function (x) { jCharger(x.id, D); var JJ = S.jl[x.id] || {}; if (JJ.enCours) h += '<div style="font-size:13px;color:#c9d3ee;">⏳ Matchs de ' + esc(x.n) + '…</div>'; else if (!JJ.n) h += '<div style="font-size:13px;color:#ff9f43;">⚠️ Aucun match trouvé pour ' + esc(x.n) + ' dans ce championnat.</div>'; });
-      h += '</div>' + g45CrFiches(c, D, RO) + '</div>';   /* 20261214j */
+      h += '</div>' + g45CrFiches(c, D, RO, nom) + '</div>';   /* 20261214j */
       q4 = h.length;
       /* 20261021d : feuille de match (foot) */
       var selN = function (k, a, z) { var t = '<select onchange="g45CrSet(\'' + k + '\',this.value)" style="background:#16213f;color:#fff;border:1px solid #6d9dff;border-radius:8px;padding:7px 10px;font-size:14px;margin:0 6px 6px 0;">'; for (var x = a; x <= z; x += 0.5) t += '<option value="' + x + '"' + (c[k] === x ? ' selected' : '') + '>' + x + '</option>'; return t + '</select>'; };   /* 20261024c */
