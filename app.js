@@ -79270,7 +79270,11 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       + '<div style="background:#0f1730;border-radius:10px;padding:4px 12px 8px;margin-top:6px;">' + PAN[TB].replace(/margin:14px 0 2px;padding-top:8px;border-top:1px solid #2a3a63;/g, 'margin:8px 0 2px;') + '</div>';
     /* 20261213i (captures tél. d'Antoine : sous 👥 Coéquipiers, « Ton combiné : aucun critère » 100 % partout) : cet onglet ne se sert pas du
        combiné → ni tableau des saisons, ni « Comparer », ni « Trouver la meilleure stratégie » */
-    if (TB === 'coe') return h + '</div>';
+    /* 20261215c (captures tél. Carolina : PAS d'onglet 👤 Joueurs, ligne « Carolina Hurricanes · 🏠 à domicile » SANS « NHL · saison régulière »,
+       alors que sur PC tout est là) : VRAIE CAUSE — le téléphone avait gardé l'onglet 👥 Coéquipiers (localStorage g45_cr_tab), et ce retour
+       anticipé (20261213i) sautait la lecture des saisons ci-dessous → S.data[nom] jamais rempli → pas d'onglet Joueurs (il a besoin des
+       saisons) ni de ligue, et ça restait ainsi à chaque ouverture. On lance donc la lecture AUSSI sous Coéquipiers. */
+    if (TB === 'coe') { if (!D || (!D.err && !D.saisons)) setTimeout(function () { if (!S.enCours || !S.enCours[nom]) charger(nom).then(function () { redessiner(); }); }, 0); return h + '</div>'; }
     h += '<div style="margin:6px 0 4px;">' + (S.combos.length < 3 ? b(false, '➕ Comparer avec un autre combiné (OU)', 'g45CrAjout()') : '')
       + (S.combos.length > 1 ? b(false, '✕ Retirer le combiné ' + (S.a + 1), 'g45CrSuppr()') : '') + '</div>';
     try { if (D && D.saisons) h += bestHtml(D); } catch (e) {}   /* 20261110g : 🔍 Trouver la meilleure stratégie */
