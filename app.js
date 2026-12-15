@@ -1889,7 +1889,15 @@ var STRATS={"1":[1,2,6,18,54,162,486,1458,4374],"2":[2,4,12,36,108,324,972,2916,
    u.gl = { dom: [...], ext: [...] } prioritaire quand le lieu est connu (2e argument : 'dom' / 'ext' / true / false) ; sinon u.g, sinon les ⭐. */
 function _g45GlOk(g){ return Array.isArray(g) && g.length>=6 && g.length<=9; }
 function _g45GlLieu(l){ if(l===true) return 'dom'; if(l===false) return 'ext'; l=String(l||'').toLowerCase(); return (l==='dom'||l==='ext')?l:(/\|dom$/.test(l)?'dom':(/\|ext$/.test(l)?'ext':'')); }
-function _g45Grille(u, lieu){ if(!u) return undefined; var L=_g45GlLieu(lieu); if(L && u.gl && _g45GlOk(u.gl[L])) return u.gl[L]; if(_g45GlOk(u.g)) return u.g; return (typeof STRATS!=='undefined') ? STRATS[u.s] : undefined; }
+/* 20261215l — ⭐ ÉTOILES PAR LIEU (Antoine, carte Wemby ⭐⭐⭐⭐⭐ avec 🏠 et ✈️ : « un joueur / équipe n'a pas forcément la même confiance
+   d'étoiles global / domicile ou extérieur » → maquette texte « oui vas-y ») : u.sL = { dom: '5', ext: '3' } posé en touchant les étoiles
+   du lieu sur la carte (g45EtLieu). Ordre : grille perso du lieu u.gl[L] (🎯) > étoiles du lieu u.sL[L] > grille perso u.g > étoiles u.s.
+   Changement pendant une série du lieu (palier > 1) : en attente u.sLa[L], appliqué ici dès que ce lieu est revenu à P1 (même logique
+   que 20261111a : on ne change pas la mise au milieu d'une série). */
+function _g45Grille(u, lieu){ if(!u) return undefined; var L=_g45GlLieu(lieu); if(L && u.gl && _g45GlOk(u.gl[L])) return u.gl[L];
+  if(L && u.sLa && u.sLa[L]){ try{ if(_g45PalLieu(u, L)<=1){ u.sL=u.sL||{}; u.sL[L]=u.sLa[L]; delete u.sLa[L]; } }catch(e){} }
+  if(L && u.sL && u.sL[L] && typeof STRATS!=='undefined' && STRATS[u.sL[L]]) return STRATS[u.sL[L]];
+  if(_g45GlOk(u.g)) return u.g; return (typeof STRATS!=='undefined') ? STRATS[u.s] : undefined; }
 var PCOLS=["#4d84ff","#1ed760","#f59e0b","#a855f7","#22d3ee","#f97316","#ef4444","#ec4899","#14b8a6","#6366f1","#84cc16","#e879f9"];
 /* Palette étendue pour courbes - couleurs vraiment distinctes */
 var CURVE_COLS=["#4d84ff","#1ed760","#f59e0b","#a855f7","#ef4444","#22d3ee","#f97316","#ec4899","#14b8a6","#84cc16","#e879f9","#6366f1","#fbbf24","#34d399","#fb7185","#60a5fa"];
@@ -81542,7 +81550,7 @@ window._G45_PAL_COUL = ['#1ed760', '#8fdc4a', '#f5c542', '#ffa53a', '#ff7a3a', '
       var info = row.querySelector('.uname'); info = info && info.nextElementSibling;
       try { if (u.type === 'joueur' && typeof window._g45AgePoser === 'function' && info) window._g45AgePoser(u, info); } catch (e) {}   /* 20261106q : drapeau + pays + âge */
       if (info && /Palier/.test(info.textContent || '')) {
-        info.innerHTML = '<span style="color:#f5c542;font-size:15px;">' + '⭐'.repeat(Math.max(0, parseInt(u.s, 10) || 0)) + '</span>'
+        info.innerHTML = window._g45EtLieuHtml(u)
           + '<span style="display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle;">' + window._g45UlPaliers(u, C) + '</span>';
         info.style.fontSize = '13px';
         var no = info.nextElementSibling;
@@ -81573,6 +81581,33 @@ window._G45_PAL_COUL = ['#1ed760', '#8fdc4a', '#f5c542', '#ffa53a', '#ff7a3a', '
     });
   };
   window._g45UlistHabiller = habiller;
+  /* 20261215l — ⭐ étoiles par lieu sur la carte (voir _g45Grille) : lieux de la carte = séries u.lc « |dom » / « |ext » + paris 🏠 / ✈️ de la note ;
+     aucun → une seule ligne ⭐ comme avant. Chaque étoile se touche (1 → 5). */
+  window._g45EtLieux = function (u) {
+    var L = {}; Object.keys((u && u.lc) || {}).forEach(function (k) { var l = String(k).split('|')[1]; if (l === 'dom' || l === 'ext') L[l] = 1; });
+    try { var D = u && u.note ? window._g45UfDecoupe(u.note) : null; if (D && D.dom) L.dom = 1; if (D && D.ext) L.ext = 1; } catch (e) {}
+    return ['dom', 'ext'].filter(function (l) { return L[l]; });
+  };
+  window._g45EtLieuHtml = function (u) {
+    var LX = window._g45EtLieux(u), n0 = Math.max(0, parseInt(u.s, 10) || 0);
+    if (!LX.length) return '<span style="color:#f5c542;font-size:15px;">' + '⭐'.repeat(n0) + '</span>';
+    var nj = JSON.stringify(String(u.n)).replace(/"/g, '&quot;');
+    return LX.map(function (l) {
+      var k = parseInt((u.sL && u.sL[l]) || u.s, 10) || 1, at = u.sLa && u.sLa[l];
+      var st = [1, 2, 3, 4, 5].map(function (i) { return '<span onclick="event.stopPropagation();g45EtLieu(' + nj + ',\'' + l + '\',' + i + ')" style="cursor:pointer;padding:2px 1px;' + (i <= k ? '' : 'opacity:.25;filter:grayscale(1);') + '">⭐</span>'; }).join('');
+      return '<span style="display:inline-block;margin:0 12px 2px 0;font-size:17px;color:#fff;white-space:nowrap;">' + (l === 'dom' ? '🏠' : '✈️') + ' ' + st
+        + (at ? ' <span style="font-size:13px;color:#ffd34d;">⏳ ' + '⭐'.repeat(+at) + ' au retour à P1</span>' : '') + '</span>';
+    }).join('') + '<br>';
+  };
+  window.g45EtLieu = function (n, l, k) {
+    var u = (state.u || []).filter(function (x) { return x.n === n; })[0]; if (!u || (l !== 'dom' && l !== 'ext')) return;
+    k = String(Math.max(1, Math.min(5, +k || 1))); if (typeof STRATS !== 'undefined' && !STRATS[k]) return;
+    var cur = String((u.sL && u.sL[l]) || u.s || '1'), p = 1; try { p = _g45PalLieu(u, l); } catch (e) {}
+    if (k === cur) { if (u.sLa) delete u.sLa[l]; }
+    else if (p > 1) { u.sLa = u.sLa || {}; u.sLa[l] = k; }
+    else { u.sL = u.sL || {}; u.sL[l] = k; if (u.sLa) delete u.sLa[l]; }
+    try { save(); } catch (e) {} try { render(); } catch (e) {}
+  };
   /* 20261028q (« mets les mêmes mises que moi » + capture Outils → Mises par palier : « actuellement 5 étoiles équipe, 4 étoiles joueur ») : la mise
      affichée après une pire série d'une CARTE suit les ⭐ de la carte (_g45Grille(u), grille modifiée comprise), plus l'échelle ⭐ choisie dans les
      critères (g45_pal_et, gardée pour les écrans sans carte). ✅ = 5 paliers ou moins, ⚠️ = jusqu'à la dernière case, ❌ = au-delà. */

@@ -3204,6 +3204,14 @@ serveur.listen(0, async () => {
         F.q1 = { h: { id: '9' }, a: { id: '5' }, f: { h: 4, a: 3 }, ot: 1, tot: { L: 6.5, o: 1.9, u: 1.91 } }; F.q2 = { h: { id: '7' }, a: { id: '8' }, f: { h: 0, a: 0 }, ml: { h: 2.5, d: 3, a: 3 } };
         const hq = window._g45LoiBilHtml().replace(/<[^>]+>/g, ' '); const a = M.d.L[0], b = M.d.L[1]; delete F.q1; delete F.q2; M.d = sv;
         o.loiScore = (a.r === 0 && a.sc === '4-3 (prol.)' && b.r === 0 && b.sc === '0-0' && /4-3/.test(hq)) || JSON.stringify({ a, b }); } catch (e) { o.loiScore = 'erreur : ' + e.message; }
+      /* 20261215l : ⭐ étoiles par lieu */
+      try { const u = { n: 'Et Lieu T', s: '5', l: 1, lc: { 'x|dom': 2, 'x|ext': 1 } }; state.u.push(u);
+        const H = window._g45EtLieuHtml(u); window.g45EtLieu('Et Lieu T', 'ext', 3); const e1 = u.sL && u.sL.ext === '3' && _g45Grille(u, 'ext') === STRATS['3'];
+        window.g45EtLieu('Et Lieu T', 'dom', 2); const d1 = u.sLa && u.sLa.dom === '2' && _g45Grille(u, 'dom') === STRATS['5'] && /au retour à P1/.test(window._g45EtLieuHtml(u));
+        u.lc['x|dom'] = 1; const d2 = _g45Grille(u, 'dom') === STRATS['2'] && u.sL.dom === '2' && !u.sLa.dom;
+        const g1 = _g45Grille({ n: 'z', s: '4' }, 'dom') === STRATS['4'] && !/🏠/.test(window._g45EtLieuHtml({ n: 'z', s: '4' }));
+        state.u = state.u.filter((x) => x.n !== 'Et Lieu T'); save();
+        o.etLieu = (/🏠/.test(H) && /✈️/.test(H) && e1 && d1 && d2 && g1) || JSON.stringify({ e1, d1, d2, g1, H: H.slice(0, 120) }); } catch (e) { o.etLieu = 'erreur : ' + e.message; }
       /* 20261110b : 📅 nombre de saisons — carte (barrée + boutons) et critères */
       try { const u = { n: 'Test Ns', psL: { dom: { t: 'victoire', lib: 'Victoire', ans: ['2026-27', '2025-26', '2024-25', '2023-24'], p: [0, 3, 4, 4], px: [16], ns: 4, nt: 5, tot: 4, at: Date.now() } } };
         const H = window._g45UlPsLHtml(u), T = H.replace(/<[^>]+>/g, ' ');
@@ -3427,6 +3435,7 @@ serveur.listen(0, async () => {
     ok('🏒 Séries carte joueur : matchs deux soirs de suite', r.serB2b === true, r.serB2b);
     ok('📉 Cotes basses (Calculatrice) : tableau + essai', r.cotesBasses === true, r.cotesBasses);
     ok('🧮 Calculatrice rangée (3 groupes, règle ×5,33)', r.calcRange === true, r.calcRange);
+    ok('⭐ Étoiles par lieu (🏠 / ✈️)', r.etLieu === true, r.etLieu);
     ok('🔟 Critères : ligne 10 derniers', r.cr10 === true, r.cr10);
     ok('🔎 Duo → ses critères (+ ↩️ retour)', r.duoCr === true, r.duoCr);
     ok('👤 Critères : joueurs en boutons (saison, anciens, toucher)', r.crJg === true, r.crJg);
