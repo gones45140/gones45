@@ -79106,7 +79106,14 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         if (FP.enCours) h += '<div style="font-size:14px;color:#f5c542;margin:4px 0;">⏳ Feuilles de match : ' + (FP.f || 0) + ' / ' + (FP.n || '…') + ' (la 1re fois seulement)</div>';
       }
     }
+    /* 20261215b (capture tél. Carolina : onglets Résultat / Buts / Tiers-temps / Coéquipiers / Contexte, « le mode joueur est parti où ? » ;
+       sur PC l'onglet 👤 Joueurs est là, sur le téléphone NON, tous les sports US) : l'onglet n'existe que si ce bloc écrit quelque chose. Une
+       ERREUR dans le bloc (données du téléphone) ou des saisons pas encore là le faisaient disparaître SANS RIEN DIRE → l'onglet reste
+       TOUJOURS pour un sport US / rugby, avec la raison écrite (⚠️ message d'erreur ou ⏳) au lieu de partir. */
+    var JCF0 = S.ctx && typeof _g45JouCfg === 'function' && _g45JouCfg(S.ctx.sp), hJ0 = h.length;
+    if (JCF0 && !(D && D.saisons)) { h += '<div style="font-size:15px;font-weight:800;margin:14px 0 2px;padding-top:8px;border-top:1px solid #2a3a63;">👤 Joueurs</div>' + '<div style="font-size:14px;color:#f5c542;margin:4px 0;">⏳ Matchs de l\'équipe en cours de lecture…</div>'; q4 = h.length; }
     if (S.ctx && typeof _g45JouCfg === 'function' && _g45JouCfg(S.ctx.sp) && D && D.saisons) {   /* 20261022i : 👤 Joueurs (sports US / rugby) */
+      try {
       var CF = _g45JouCfg(S.ctx.sp), RL = CF.roles;
       if (!RL.some(function (r) { return r.k === c.jm; })) c.jm = RL[0].k;
       if (!c.jmin) c.jmin = '1';
@@ -79193,6 +79200,9 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
           + ((c.jm === 'pts' || c.jtit) ? '<div style="font-size:13px;color:#c9d3ee;margin:2px 0 4px;">Points et titulaires : feuilles archivées seulement (Top 14, Champions Cup, Six Nations, NRL).</div>' : '');   /* 20261103k */
       } else if (!UU.enCours) h += '<div style="font-size:13px;color:#c9d3ee;margin:4px 0;">' + (rg() && !UU.ar ? '⏳ Feuilles de match archivées…' : 'Lis d\'abord les feuilles de match : la liste des joueurs vient de là.') + '</div>';
       q4 = h.length;
+      } catch (eJ) {   /* 20261215b : erreur → l'onglet reste, avec le message (à m'envoyer en capture) */
+        h = h.slice(0, hJ0) + '<div style="font-size:15px;font-weight:800;margin:14px 0 2px;padding-top:8px;border-top:1px solid #2a3a63;">👤 Joueurs</div>' + '<div style="font-size:14px;color:#ff9f43;margin:4px 0;">⚠️ Joueurs indisponibles sur cet appareil : ' + esc(String((eJ && eJ.message) || eJ)) + '</div>'; q4 = h.length;
+      }
     }
     var q5 = h.length; if (q4 == null) q4 = q5;
     h += '<div style="font-size:15px;font-weight:800;margin:14px 0 2px;padding-top:8px;border-top:1px solid #2a3a63;">🔁 Match précédent</div>'
