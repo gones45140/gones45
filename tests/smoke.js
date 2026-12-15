@@ -3725,7 +3725,7 @@ serveur.listen(0, async () => {
         window._g45AgAbs(el); await new Promise(r => setTimeout(r, 50));
         window._g45AbsLire = vrai;
         const t = el.textContent;
-        return (/Kirill Kaprizov absent ce soir/.test(t) && /Marcus Johansson incertain ce soir/.test(t) && !/Zuccarello/.test(t) && (t.match(/Kaprizov/g) || []).length === 1) || t;
+        return (/Kirill Kaprizov absent ce soirForfait · Bas du corps/.test(t) && /Marcus Johansson incertain ce soir/.test(t) && !/Zuccarello/.test(t) && (t.match(/Kaprizov/g) || []).length === 1) || t;
       } catch (e) { return e.message; }
     });
     ok('🚑 Agenda : joueur du pari absent', agAb === true, agAb);
