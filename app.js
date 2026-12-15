@@ -78944,9 +78944,11 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       if (!lg) { try { var uu = ((typeof state !== 'undefined' && state.u) || []).filter(function (x) { return x && x.n === nom; })[0]; lg = (uu && uu.logoUrl) || ''; } catch (e) {} }
       return { a: a, b: b, lg: lg };
     })();
-    var h = '<div id="g45cr" style="margin:12px 0;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(170deg,' + dc.a + '66 0%,rgba(20,28,48,.96) 340px);border:1px solid #2a3a63;border-radius:12px;padding:12px;color:#fff;">'
-      + (dc.lg ? '<img src="' + String(dc.lg).replace(/"/g, '&quot;') + '" alt="" onerror="this.remove()" style="position:absolute;right:-60px;top:70px;width:460px;max-width:80%;opacity:.10;z-index:-1;pointer-events:none;">' : '')
-      + '<div onclick="g45CrOuvrir()" style="cursor:pointer;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:-12px -12px 10px;padding:12px;background:linear-gradient(90deg,' + dc.a + ',' + dc.b + ');text-shadow:0 2px 6px rgba(0,0,0,.6);">'
+    var h = '<div id="g45cr" style="margin:12px 0;position:relative;isolation:isolate;background:linear-gradient(170deg,' + dc.a + '66 0%,rgba(20,28,48,.96) 340px);border:1px solid #2a3a63;border-radius:12px;padding:12px;color:#fff;">'
+      /* 20261214m (Antoine : « on voit rien et mal placé, un juste milieu, fais une vraie maquette » → maquette PSG « c'est déjà mieux ») :
+         blason CENTRÉ, opacité .26, dans un support position:sticky (hauteur 0) → il reste au milieu de l'écran quand on descend. */
+      + (dc.lg ? '<div style="position:sticky;top:90px;height:0;z-index:-1;display:flex;justify-content:center;align-items:flex-start;pointer-events:none;"><img src="' + String(dc.lg).replace(/"/g, '&quot;') + '" alt="" onerror="this.remove()" style="height:auto;width:min(520px,80%);margin-top:40px;opacity:.26;"></div>' : '')
+      + '<div onclick="g45CrOuvrir()" style="cursor:pointer;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:-12px -12px 10px;padding:12px;border-radius:11px 11px 0 0;background:linear-gradient(90deg,' + dc.a + ',' + dc.b + ');text-shadow:0 2px 6px rgba(0,0,0,.6);">'
       + '<span><b style="font-size:18px;font-weight:900;text-transform:uppercase;">' + String(nom || '').replace(/</g, '&lt;') + '</b> · 📊 Tes critères sur ' + nbS() + ' saisons</span><span style="font-size:14px;color:#fff;">' + (o ? '▾ Replier' : '▸ Ouvrir') + '</span></div>';
     if (!o) return h + '</div>';
     /* 20261021e (« cette sélection de critères doit passer en premium ») : même verrou que Tendances (_g45AccesPremium : compte de moins de
