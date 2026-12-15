@@ -78731,6 +78731,17 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   window._g45CrBest = function (D) { return bestCalc(D); };   /* tests */
   window._g45BestTous = function () { return bestCandsTous(); };   /* tests 20261123h */
   window._g45BestCands = function (c0) { return bestCands(c0); };   /* tests 20261127f */
+  /* ═══ 20261214o — 🗂️ CADRES DES RÉSULTATS (Antoine, capture Bayern sur téléphone : « et si on rajoute une bande pour séparer chaque
+     tableau car ça fait un peu fouillis » → maquette sep_tel.png « oui c'est plus propre, à faire sur tel et pc ») : chaque partie des
+     résultats dans son cadre sombre (rgba .62 : le blason reste visible derrière), bande titre aux couleurs du club (S.dcC, posé par html()),
+     espace entre les cadres. Saison par saison / Bilan des séries / Si tu l'avais joué en… / Calculatrice / Jouable en Cockpit ?. ═══ */
+  function crCarte(titre, corps) {
+    var dc = S.dcC || { a: '#3a4fa8', b: '#1c2650' };
+    return '<div style="margin:14px 0 0;background:rgba(11,16,29,.62);border:1px solid #2a3a63;border-radius:12px;overflow:hidden;">'
+      + (titre ? '<div style="padding:9px 12px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(90deg,' + dc.a + ',' + dc.b + ');text-shadow:0 2px 6px rgba(0,0,0,.6);">' + titre + '</div>'
+        : '<div style="height:6px;background:linear-gradient(90deg,' + dc.a + ',' + dc.b + ');"></div>')
+      + '<div style="padding:4px 12px 12px;">' + corps + '</div></div>';
+  }
   function tableau(c, D0) {
     var NSc = nsCr(D0), D = NSc < (D0.saisons || []).length ? Object.assign({}, D0, { saisons: D0.saisons.slice(0, NSc) }) : D0, DX = (D0.saisons || []).slice(NSc);
     if (c.jbk && bkOk() && !S.bkE[S.ctx.lg + '|' + S.ctx.id]) bkCharger();   /* 20261103h : lignes du book lues une fois par équipe */
@@ -78772,9 +78783,10 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       h += '<tr><td style="' + td + '">' + lib(D0.lg, s.an) + '</td>' + (CL ? '<td style="' + td + '">—</td>' : '') + (R && R.n ? '<td style="' + td + '">' + nbV(R.ok) + '/' + nbV(R.n) + ' · ' + Math.round(100 * R.ok / R.n) + ' %</td><td style="' + td + '">' + R.pire + '</td><td style="' + td + '">' + R.best + '</td>' : '<td colspan="3" style="' + td + '">—</td>') + '</tr>';
     });
     h += '</table>';
+    h = crCarte('📅 Saison par saison', h);   /* 20261214o */
     if (tous.length && calc(c, tous).n) {   /* 20261021f : rien compté → pas de total « NaN % » */
       var T = calc(c, tous);
-      h += '<div style="margin-top:10px;background:#0f1730;border-radius:10px;padding:10px;font-size:14px;line-height:1.6;color:#fff;">'
+      h += crCarte('🧮 Bilan des séries', '<div style="margin-top:8px;font-size:14px;line-height:1.6;color:#fff;">'
         + '🧮 <b>Total' + (DX.length ? ' (' + NSc + ' saisons)' : '') + ' : ' + nbV(T.ok) + '/' + nbV(T.n) + ' · ' + Math.round(100 * T.ok / T.n) + ' %</b><br>'
         + '🪜 Pire série : <b style="color:' + coul(T.pire) + ';">' + T.pire + ' défaite' + (T.pire > 1 ? 's' : '') + ' de suite</b>'
           + (T.pCours ? ' (toujours en cours)' : (function () { var d = String(T.pFin || '').slice(0, 10).split('-'); return d.length === 3 ? ' (finie le ' + d[2] + '/' + d[1] + '/' + d[0] + ')' : ''; })())   /* 20261201m */
@@ -78783,11 +78795,11 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         + '<br>'
         + '🏆 Meilleure série : <b style="color:#5aa9ff;">' + T.best + ' réussite' + (T.best > 1 ? 's' : '') + ' de suite</b>'
         + (function () { var B0 = brunoEtat(c, tous), N = S.a2n || B0.k; return apres2Html(apres2(c, tous, N), T, N, apres2Choix(N, B0.cr)); })()   /* 20261102f / k (les boutons sont un bloc : pas de <br>) */
-        + '📈 Série en cours : ' + enCours(c, tous) + (function () { try { return derOkHtml(c, D); } catch (e) { return ''; } })() + '</div>';   /* 20261117q */
-      try { h += simHtml(c, D); } catch (e) {}   /* 20261102m */
+        + '📈 Série en cours : ' + enCours(c, tous) + (function () { try { return derOkHtml(c, D); } catch (e) { return ''; } })() + '</div>');   /* 20261117q */
+      try { var sH = simHtml(c, D); if (sH) h += crCarte('💶 Si tu l\'avais joué en…', sH.replace('<div style="margin-top:10px;background:#0f1730;border-radius:10px;padding:10px;', '<div style="margin-top:6px;').replace('<div style="font-size:15px;font-weight:800;">💶 Si tu l\'avais joué en…</div>', '')); } catch (e) {}   /* 20261102m ; 20261214o : cadre */
       h += garderHtml(c, D, T);   /* 20261028e */
       h += ajoutHtml(c);   /* 20261101c */
-      try { h += cjHtml(c, D, tous); } catch (e) {}   /* 20261108f */
+      try { var cH = cjHtml(c, D, tous); if (cH) h += crCarte('🧮 Calculatrice', cH.replace('<div style="margin-top:10px;background:#0f1730;border-radius:10px;padding:10px;', '<div style="margin-top:8px;')); } catch (e) {}   /* 20261108f ; 20261214o : cadre */
     }
     return h;
   }
@@ -78946,6 +78958,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       if (!lg) { try { var uu = ((typeof state !== 'undefined' && state.u) || []).filter(function (x) { return x && x.n === nom; })[0]; lg = (uu && uu.logoUrl) || ''; } catch (e) {} }
       return { a: a, b: b, lg: lg };
     })();
+    S.dcC = dc;   /* 20261214o : couleurs pour les cadres des résultats (crCarte) */
     var h = '<div id="g45cr" style="margin:12px 0;position:relative;isolation:isolate;background:linear-gradient(170deg,' + dc.a + '66 0%,rgba(20,28,48,.96) 340px);border:1px solid #2a3a63;border-radius:12px;padding:12px;color:#fff;">'
       /* 20261214m (Antoine : « on voit rien et mal placé, un juste milieu, fais une vraie maquette » → maquette PSG « c'est déjà mieux ») :
          blason CENTRÉ, opacité .26, dans un support position:sticky (hauteur 0) → il reste au milieu de l'écran quand on descend. */
@@ -79272,7 +79285,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
           + (S.lieu === 'dom' ? '🏠 ' : S.lieu === 'ext' ? '✈️ ' : '') + esc(libCombo(cc)) + '</b></div>' + tableau(cc, D);
       });
       h += '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">Pire série : 🟢 0-2 · 🟠 3-4 · 🔴 5 et plus. Pas de cote : ESPN ne garde pas celles des matchs joués.</div>';
-      try { if (!(typeof window._g45CkActif === 'function' && !window._g45CkActif())) h += clsHtml(); } catch (e) {}   /* 20261027h : 🏁 Jouable en Cockpit ? ; 20261104l : seulement avec le Cockpit activé */
+      try { if (!(typeof window._g45CkActif === 'function' && !window._g45CkActif())) { var kH = clsHtml(); if (kH) h += crCarte('', kH.replace('<div style="margin-top:16px;padding-top:12px;border-top:1px solid #2a3a63;">', '<div style="margin-top:8px;">')); } } catch (e) {}   /* 20261214o : cadre */   /* 20261027h : 🏁 Jouable en Cockpit ? ; 20261104l : seulement avec le Cockpit activé */
       h += '</div>';   /* 20261108j : fin de .g45cr-det */
     }
     return h + '</div>';
