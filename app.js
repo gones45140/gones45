@@ -78931,9 +78931,23 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     preparer(nom);
     try { crPre(nom); } catch (eP) {}   /* 20261112n */
     var o = ouvert();
-    var h = '<div id="g45cr" style="margin:12px 0;background:rgba(20,28,48,.95);border:1px solid #2a3a63;border-radius:12px;padding:12px;color:#fff;">'
-      + '<div onclick="g45CrOuvrir()" style="cursor:pointer;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;">'
-      + '<span>📊 Tes critères sur ' + nbS() + ' saisons</span><span style="font-size:14px;color:#c9d3ee;">' + (o ? '▾ Replier' : '▸ Ouvrir') + '</span></div>';
+    /* 20261214l (Antoine, capture Real Madrid : « on pourrait décorer le fond ou pas » → maquette A / B → « b ») : bande aux couleurs du
+       club en haut (nom du club) + blason en grand, très léger (opacité .10), derrière tout le bloc (z-index −1 dans isolation:isolate,
+       le texte reste au-dessus) ; fond teinté de la couleur du club en haut. Couleur trop sombre / trop claire (Real = blanc) → bleu. */
+    var dc = (function () {
+      var hx = function (v) { v = String(v || '').replace('#', ''); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v : ''; };
+      var lu = function (x) { var n = parseInt(x.slice(1), 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+      var ok = function (x) { return x && lu(x) > 0.12 && lu(x) < 0.8; };
+      var cc = []; try { cc = (typeof g45CouleursDe === 'function' ? g45CouleursDe(nom) : []) || []; } catch (e) {}
+      var a = hx(cc[0]), b = hx(cc[1]); if (!ok(a)) { a = ok(b) ? b : '#3a4fa8'; b = ''; } if (!ok(b) || b === a) b = '#1c2650';
+      var lg = ''; try { lg = (typeof g45LogoUrlDe === 'function' ? g45LogoUrlDe(nom) : '') || ''; } catch (e) {}
+      if (!lg) { try { var uu = ((typeof state !== 'undefined' && state.u) || []).filter(function (x) { return x && x.n === nom; })[0]; lg = (uu && uu.logoUrl) || ''; } catch (e) {} }
+      return { a: a, b: b, lg: lg };
+    })();
+    var h = '<div id="g45cr" style="margin:12px 0;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(170deg,' + dc.a + '66 0%,rgba(20,28,48,.96) 340px);border:1px solid #2a3a63;border-radius:12px;padding:12px;color:#fff;">'
+      + (dc.lg ? '<img src="' + String(dc.lg).replace(/"/g, '&quot;') + '" alt="" onerror="this.remove()" style="position:absolute;right:-60px;top:70px;width:460px;max-width:80%;opacity:.10;z-index:-1;pointer-events:none;">' : '')
+      + '<div onclick="g45CrOuvrir()" style="cursor:pointer;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:-12px -12px 10px;padding:12px;background:linear-gradient(90deg,' + dc.a + ',' + dc.b + ');text-shadow:0 2px 6px rgba(0,0,0,.6);">'
+      + '<span><b style="font-size:18px;font-weight:900;text-transform:uppercase;">' + String(nom || '').replace(/</g, '&lt;') + '</b> · 📊 Tes critères sur ' + nbS() + ' saisons</span><span style="font-size:14px;color:#fff;">' + (o ? '▾ Replier' : '▸ Ouvrir') + '</span></div>';
     if (!o) return h + '</div>';
     /* 20261021e (« cette sélection de critères doit passer en premium ») : même verrou que Tendances (_g45AccesPremium : compte de moins de
        30 jours ou soutien ; gones45 sans compte = ouvert) ; rien n'est lu chez ESPN tant que c'est fermé. */
