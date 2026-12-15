@@ -77835,6 +77835,39 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var FT = ftTrDe(c, sa); if (FT && FT.length) return L.concat(FT).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });   /* 20261107o */
     var X = jAil(c, sa); return X && X.a.ms.length ? X.a.ms : L;
   }
+  /* ═══ 20261214j — 🪪 FICHE DU JOUEUR dans l'onglet Joueurs des critères (Antoine, capture Lyon / Tolisso, vide à droite entouré :
+     « peut on y mettre la fiche du joueur ici GENRE TOLISSO ? » → maquette = carte « ⭐ Meneurs de l'équipe » de la fiche d'équipe → « oui »).
+     Une carte par joueur choisi (1 à 3), à DROITE des choix sur PC, en dessous sur téléphone (flex-wrap). Chiffres = saison en cours
+     (archives joueurs.json [nom, club, matchs, {G, A}]) ; poste / n° / photo = effectif ESPN (roCharger), sinon photo _g45JoueurVisLire.
+     Sélections nationales : pas de fiche (pas d'effectif ESPN, compétitions mélangées). ═══ */
+  function g45CrFiches(c, D, RO) {
+    if (D.sel) return '';
+    var L = joueurs(c); if (!L.length) return '';
+    var sa = (D.saisons || [])[0]; if (!sa || !sa.an) return '';
+    var ch = 'foot/' + D.lg + '/' + aSa(D.lg, sa.an) + '/joueurs.json', FJ = S.fj || (S.fj = {});
+    if (!(ch in FJ)) { FJ[ch] = null; aLire(ch).then(function (x) { FJ[ch] = x || 0; try { redessiner(); } catch (e) {} }); }
+    var J = FJ[ch], POS = { G: 'Gardien', D: 'Défenseur', M: 'Milieu', F: 'Attaquant' };
+    var hx = function (v) { v = String(v || '').replace('#', ''); return /^[0-9a-f]{6}$/i.test(v) ? '#' + v : ''; };
+    var lum = function (h) { var n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+    var c1 = hx(RO.tc); if (!c1 || lum(c1) < 0.12 || lum(c1) > 0.8) c1 = '#1a3c8f';
+    var c2 = (function () { var n = parseInt(c1.slice(1), 16), a = [n >> 16 & 255, n >> 8 & 255, n & 255], d = [11, 16, 29]; return '#' + a.map(function (v, i) { return ('0' + Math.round(v * 0.45 + d[i] * 0.55).toString(16)).slice(-2); }).join(''); })();
+    var t = '<div style="display:flex;flex-wrap:wrap;gap:10px;">';
+    L.forEach(function (x) {
+      var r = null; (RO.l || []).forEach(function (y) { if (y.id === String(x.id)) r = y; });
+      var a = J && J[x.id], s = (a && a[3]) || {}, n = a ? +a[2] || 0 : null, G = +s.G || 0, A = +s.A || 0;
+      var nm = (r && r.nom) || (a && a[0]) || x.n || '?', ps = String(nm).split(' '), pre = ps.shift();
+      var ph = (r && r.ph) || ''; if (!ph) { try { var v = typeof _g45JoueurVisLire === 'function' ? _g45JoueurVisLire(nm) : null; if (v && (v.cut || v.thumb)) ph = v.cut || v.thumb; } catch (e) {} }
+      var pos = r ? ((POS[r.po] || '') + (r.nu ? ' #' + r.nu : '')).trim() : '';
+      var vv = function (k) { return J === null ? '…' : (a ? k : '–'); };
+      t += '<div style="flex:0 0 250px;max-width:100%;background:linear-gradient(160deg,' + c1 + ',' + c2 + ');border-radius:14px;overflow:hidden;position:relative;color:#fff;min-height:200px;">'
+        + (ph ? '<img src="' + esc(ph) + '" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;right:0;top:18px;height:120px;max-width:55%;object-fit:contain;object-position:bottom right;">' : '')
+        + '<div style="position:relative;padding:12px;font-size:21px;font-weight:900;font-style:italic;line-height:1.05;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,.6);">' + esc(pre) + '<br>' + esc(ps.join(' ')) + (pos ? '<span style="display:block;font-size:14px;opacity:.9;margin-top:4px;">' + esc(pos) + '</span>' : '') + '</div>'
+        + '<div style="position:relative;padding:0 12px 8px;font-size:14px;text-shadow:0 2px 6px rgba(0,0,0,.6);">Buts<b style="display:block;font-size:30px;font-style:italic;">' + vv(G) + '</b></div>'
+        + '<div style="position:relative;display:flex;background:rgba(0,0,0,.4);padding:8px 4px;">' + [['Passes D.', A], ['Matchs', n], ['Décisifs', G + A]].map(function (q) { return '<div style="flex:1;text-align:center;font-size:13px;">' + q[0] + '<b style="display:block;font-size:19px;">' + vv(q[1]) + '</b></div>'; }).join('') + '</div>'
+        + '<div style="position:relative;font-size:13px;color:#fff;padding:6px 12px 10px;">Saison ' + esc(aSa(D.lg, sa.an)) + '</div></div>';
+    });
+    return t + '</div>';
+  }
   function roCharger(nom, D) {
     if (S.ro[nom]) return;
     S.ro[nom] = { enCours: 1 };
@@ -77854,9 +77887,10 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var st = function (a, nm) { var v = 0; try { ((a.statistics && a.statistics.splits && a.statistics.splits.categories) || []).forEach(function (c) { (c.stats || []).forEach(function (x) { if (x.name === nm) v = +x.value || 0; }); }); } catch (e) {} return v; };
       var l = ((j && j.athletes) || []).reduce(function (acc, x) { return acc.concat(x && x.items ? x.items : [x]); }, [])
         .filter(function (a) { return a && a.id != null && !/^G/i.test(String((a.position && (a.position.abbreviation || a.position.name)) || '')); })
-        .map(function (a) { return { id: String(a.id), nom: a.displayName || a.fullName || '?', v: st(a, 'totalGoals') + st(a, 'goalAssists') }; })
+        .map(function (a) { return { id: String(a.id), nom: a.displayName || a.fullName || '?', v: st(a, 'totalGoals') + st(a, 'goalAssists'),
+          po: String((a.position && a.position.abbreviation) || ''), nu: a.jersey || '', ph: (a.headshot && a.headshot.href) || '' }; })   /* 20261214j : fiche du joueur (poste, n°, photo) */
         .sort(function (x, y) { return y.v - x.v || x.nom.localeCompare(y.nom); });
-      S.ro[nom] = { l: l };
+      S.ro[nom] = { l: l, tc: (j && j.team && (j.team.color || j.team.alternateColor)) || '' };
       try { redessiner(); } catch (e) {}
     }).catch(function () { S.ro[nom] = { l: [] }; });
   }
@@ -78994,12 +79028,14 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         return t + '</select>';
       };
       h += '<div style="font-size:15px;font-weight:800;margin:14px 0 2px;padding-top:8px;border-top:1px solid #2a3a63;">⚽ Joueurs</div>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;"><div style="flex:1 1 320px;min-width:0;">'   /* 20261214j : fiches à droite */
         + lab('Joueurs (1 à 3, matchs où ils ont TOUS joué)') + selJ(1, 'jo') + (c.jo ? selJ(2, 'jo2') : '') + (c.jo2 ? selJ(3, 'jo3') : '')
         + '<br>' + b(c.jm === 'but', '⚽ Buteur', "g45CrSet('jm','but')") + b(c.jm === 'dbl', '⚽⚽ Doublé', "g45CrSet('jm','dbl')") + b(c.jm === 'tri', '⚽⚽⚽ Triplé', "g45CrSet('jm','tri')")
         + b(c.jm === 'pas', '🅰️ Passeur', "g45CrSet('jm','pas')") + b(c.jm === 'dec', '⭐ Décisif', "g45CrSet('jm','dec')");
       if (c.jo2) h += lab('Avec ' + (c.jo3 ? '3' : '2') + ' joueurs') + b(c.jx === 'un', 'Au moins un (double chance)', "g45CrSet('jx','un')") + b(c.jx === 'cha', 'Chacun', "g45CrSet('jx','cha')")   /* 20261127n : double chance en 1er */
         + b(c.jx === 'c15', 'Buts cumulés +1,5', "g45CrSet('jx','c15')") + b(c.jx === 'c25', '+2,5', "g45CrSet('jx','c25')") + b(c.jx === 'c35', '+3,5', "g45CrSet('jx','c35')");
       joueurs(c).forEach(function (x) { jCharger(x.id, D); var JJ = S.jl[x.id] || {}; if (JJ.enCours) h += '<div style="font-size:13px;color:#c9d3ee;">⏳ Matchs de ' + esc(x.n) + '…</div>'; else if (!JJ.n) h += '<div style="font-size:13px;color:#ff9f43;">⚠️ Aucun match trouvé pour ' + esc(x.n) + ' dans ce championnat.</div>'; });
+      h += '</div>' + g45CrFiches(c, D, RO) + '</div>';   /* 20261214j */
       q4 = h.length;
       /* 20261021d : feuille de match (foot) */
       var selN = function (k, a, z) { var t = '<select onchange="g45CrSet(\'' + k + '\',this.value)" style="background:#16213f;color:#fff;border:1px solid #6d9dff;border-radius:8px;padding:7px 10px;font-size:14px;margin:0 6px 6px 0;">'; for (var x = a; x <= z; x += 0.5) t += '<option value="' + x + '"' + (c[k] === x ? ' selected' : '') + '>' + x + '</option>'; return t + '</select>'; };   /* 20261024c */
