@@ -27058,6 +27058,17 @@ async function loadCalendrier() {
             + '<div style="color:#8fb4ff;font-weight:700;">📌 ' + String(_C.txt).replace(/</g, '&lt;') + '</div><div id="g45agod-' + _iC + '"></div></div>';
         }
       } catch(e) {}
+      /* 20261215e (captures Minnesota : Coéquipiers « Kirill Kaprizov 🚑 absent ce soir » mais la carte Agenda « Au moins un de (Kirill Kaprizov,
+         Joel Eriksson Ek) buteur » ne disait rien → « Cela devrait être indiqué ? », maquette « oui c'est parfait ») : bande rouge 🚑 sous la
+         consigne quand un joueur NOMMÉ sur la carte (nom du joueur + consigne) est dans les absents du match. Même source que « Ton pari »
+         (20261120v : ESPN summary NHL / NBA / NFL, FPL pour la Premier League), lue au plus une fois / 30 min ; remplie après coup par
+         window._g45AgAbs (aussi après la remise en place depuis la mémoire de l'appareil). Rien trouvé / erreur = rien d'affiché. */
+      try {
+        if (/🏒|🏀|🏈|⚽/.test(_S.e || '')) {
+          var _uA = _agMur(m), _txA = ((m.joueur ? m.joueur.nom : '') + ' ' + ((_uA && _uA.note) || '')).trim(), _dA = new Date(m.date);
+          if (_txA && !isNaN(_dA)) html += '<div data-g45agab="' + encodeURIComponent(JSON.stringify({ sp: _S.e, nom: (m.joueur && m.joueur.club) || m.ourName || '', adv: m.adv || '', date: _dA.toISOString().slice(0, 10), tx: _txA })) + '"></div>';
+        }
+      } catch(e) {}
       html += '</div>';
       var _stm = (typeof g45StatsForEvent==='function') ? g45StatsForEvent({sport:'⚽',teams:[m.ourName,m.adv],comp:(m.comp||m.compSlug||''),place:m.venue||''}) : [];
       var _csId = 'calstat-'+(_csn++);
@@ -27083,10 +27094,42 @@ async function loadCalendrier() {
   el.innerHTML = '<style>@media(max-width:600px){.g45ag-vs{display:none!important}.g45ag-hr{display:block!important}.g45ag-col{width:auto!important}}</style>' + html;
   try { if (window._g45AgCotes) window._g45AgCotes(_agOd); } catch(e) {}
   try { if (window._g45AgJouCotes) window._g45AgJouCotes(_agJd); } catch(e) {}   /* 20261030o */
+
+  try { if (window._g45AgAbs) window._g45AgAbs(el); } catch(e) {}   /* 20261215e */
 }
 
 function g45CalTglStat(id){ var x=document.getElementById(id); if(x) x.style.display=(x.style.display==='none'?'block':'none'); }
 window.g45CalTglStat=g45CalTglStat;
+
+/* 20261215e — 🚑 absents sur les cartes de l'Agenda (voir le bloc data-g45agab dans loadCalendrier) : pour chaque case, absents du match
+   (window._g45AbsLire, cache 30 min) → les joueurs dont le nom complet, ou le nom de famille (tout sauf le prénom), est dans le texte de la
+   carte. Out / Injured Reserve / suspendu = rouge « absent ce soir » ; Day-To-Day / Questionable / incertain = orange « incertain ce soir ». */
+window._g45AgAbs = function (el) {
+  try {
+    if (!el || typeof window._g45AbsLire !== 'function') return;
+    var nz = function (t) { return ' ' + String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' '; };
+    var ec = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    Array.prototype.forEach.call(el.querySelectorAll('[data-g45agab]'), function (bx) {
+      var o; try { o = JSON.parse(decodeURIComponent(bx.getAttribute('data-g45agab'))); } catch (e) { return; }
+      window._g45AbsLire({ u: { sport: o.sp }, nom: o.nom, adv: o.adv, date: o.date }).then(function (R) {
+        if (!R || R.err || !R.T) { bx.innerHTML = ''; return; }
+        var tx = nz(o.tx), vus = {}, L = [];
+        R.T.forEach(function (t) { (t.L || []).forEach(function (x) {
+          var n = String(x.n || '').trim(); if (!n || vus[n]) return;
+          var w = n.split(/\s+/), fam = w.length > 1 ? w.slice(1).join(' ') : '';
+          if (tx.indexOf(nz(n)) >= 0 || (fam.length >= 4 && tx.indexOf(nz(fam)) >= 0)) { vus[n] = 1; L.push(x); }
+        }); });
+        bx.innerHTML = L.map(function (x) {
+          var inc = /day|question|doubt|probable/i.test(String(x.st || ''));
+          var det = [x.st, x.ty].filter(Boolean).join(' · ') + ' (' + (R.src || 'ESPN') + ')';
+          return '<div style="margin-top:6px;max-width:100%;box-sizing:border-box;background:' + (inc ? 'rgba(255,159,67,.22);border:1px solid #ff9f43' : 'rgba(255,69,69,.22);border:1px solid #ff5a5a')
+            + ';border-radius:8px;padding:6px 9px;font-size:15px;color:#fff;font-weight:800;line-height:1.4;">🚑 ' + ec(x.n) + (inc ? ' incertain ce soir' : ' absent ce soir')
+            + '<div style="font-size:13px;font-weight:600;color:' + (inc ? '#ffe2c4' : '#ffd0d0') + ';">' + ec(det) + '</div></div>';
+        }).join('');
+      }, function () {});
+    });
+  } catch (e) {}
+};
 
 // ── COMPARATEUR ──
 function initComparateur() {
@@ -83675,6 +83718,7 @@ window._g45UfDecoupe = function (note) {
       enCours = null;
       if (el && o && o.html && o.sig === s && o.j === jour()) {
         el.innerHTML = o.html;
+        try { if (window._g45AgAbs) window._g45AgAbs(el); } catch (e) {}   /* 20261215e : absents relus (cache 30 min) */
         if (purger(el) || o.n0 === 0) {
           C = { sig: s, t: o.t, j: o.j, n0: o.n0 }; el.setAttribute('data-g45agc', String(C.t));
           var b = document.getElementById('btn-refresh-cal'); if (b) b.onclick = function () { C = null; op('del'); env(); };
@@ -92820,6 +92864,15 @@ function _g45ScoreRedessiner() {
     var Ch = (((ev.competitions || [])[0] || {}).competitors || []).filter(function (c2) { return c2.homeAway === 'home'; })[0];
     return { sp: sp, T: T, der: der, eid: String(ev.id), hNom: Ch ? (Ch.team || {}).displayName || '' : '' };
   }
+  /* 20261215e : absents pour les cartes de l'Agenda (window._g45AgAbs) — même cache AB que « Ton pari » (30 min), une seule lecture à la fois. */
+  window._g45AbsLire = function (o) {
+    var k = absCle(o); if (!k) return Promise.resolve(null);
+    var A = AB[k]; if (A && A.R && !A.en && Date.now() - A.t < 30 * 60e3) return Promise.resolve(A.R);
+    if (A && A.p) return A.p;
+    var p = absCharger(o, k).then(function (R) { AB[k] = { t: Date.now(), R: R }; return R; }, function () { AB[k] = { t: Date.now(), R: { err: 'r' } }; return null; });
+    AB[k] = { t: Date.now(), en: 1, R: A && A.R, p: p };
+    return p;
+  };
   function absHtml(o) {
     var k = absCle(o); if (!k) return '';
     var A = AB[k];

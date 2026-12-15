@@ -3713,6 +3713,22 @@ serveur.listen(0, async () => {
     ok('Classements → Joueurs : catégories traduites', r.ldFr === true, r.ldFr);
     ok('Journées : blasons retrouvés par le nom', r.jrLogo === true, r.jrLogo);
     ok('Séries individuelles : seuil 2 ou plus', r.regs === true, r.regs);
+    /* 20261215e : 🚑 absents sur les cartes de l'Agenda (absents simulés) */
+    const agAb = await page.evaluate(async () => {
+      try {
+        if (typeof window._g45AbsLire !== 'function' || typeof window._g45AgAbs !== 'function') return 'fonctions absentes';
+        const vrai = window._g45AbsLire;
+        window._g45AbsLire = () => Promise.resolve({ sp: 'hockey', T: [{ nom: 'Minnesota Wild', L: [{ n: 'Kirill Kaprizov', st: 'Out', ty: 'Lower Body' }, { n: 'Marcus Johansson', st: 'Day-To-Day' }, { n: 'Mats Zuccarello', st: 'Out' }] }] });
+        const el = document.createElement('div');
+        const o = { sp: '🏒', nom: 'Minnesota Wild', adv: 'Toronto Maple Leafs', date: '2026-12-15', tx: 'Kirill Kaprizov Au moins un de (Kirill Kaprizov, Joel Eriksson Ek) buteur + Johansson passeur' };
+        el.innerHTML = '<div data-g45agab="' + encodeURIComponent(JSON.stringify(o)) + '"></div>';
+        window._g45AgAbs(el); await new Promise(r => setTimeout(r, 50));
+        window._g45AbsLire = vrai;
+        const t = el.textContent;
+        return (/Kirill Kaprizov absent ce soir/.test(t) && /Marcus Johansson incertain ce soir/.test(t) && !/Zuccarello/.test(t) && (t.match(/Kaprizov/g) || []).length === 1) || t;
+      } catch (e) { return e.message; }
+    });
+    ok('🚑 Agenda : joueur du pari absent', agAb === true, agAb);
     /* Chart.js vient d'un CDN, simulé ici : son absence n'est pas une erreur de l'appli. */
     const vraies = erreurs.filter(m => !/Chart is not defined/.test(m));
     ok('Aucune erreur JavaScript', vraies.length === 0, vraies.slice(0, 3).join(' | '));
