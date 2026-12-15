@@ -77849,9 +77849,11 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var liste = []; try { if (typeof _g45PhotosFoot === 'function') liste = (await (CRPHC[club] || (CRPHC[club] = _g45PhotosFoot(club)))) || []; } catch (e) {}
       for (var i = 0; i < E.length; i++) {
         var el = E[i], nm = el.getAttribute('data-g45crph'); el.removeAttribute('data-g45crph');
-        if (CRPH[nm] === undefined) { var u = ''; try { u = typeof _g45PhotoDe === 'function' ? _g45PhotoDe(liste, nm) : ''; } catch (e) {}
+        if (CRPH[nm] === null) continue;   /* 20261214n : recherche déjà en cours (plusieurs redessins) → pas de 2e appel TheSportsDB (429) */
+        if (CRPH[nm] === undefined) { CRPH[nm] = null; var u = ''; try { u = typeof _g45PhotoDe === 'function' ? _g45PhotoDe(liste, nm) : ''; } catch (e) {}
           if (!u && typeof _g45WkPhoto === 'function') { try { u = await _g45WkPhoto(nm); } catch (e) {} } CRPH[nm] = u || ''; }
-        if (!CRPH[nm] || !el.isConnected) continue;
+        if (!CRPH[nm]) continue;
+        if (!el.isConnected) { try { redessiner(); } catch (e) {} continue; }   /* 20261214n : carte redessinée pendant la recherche → la nouvelle prend la photo gardée */
         var im = document.createElement('img'); im.src = CRPH[nm]; im.alt = ''; im.onerror = function () { this.remove(); };
         im.style.cssText = 'position:absolute;right:8px;top:22px;width:110px;height:110px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid rgba(255,255,255,.8);';
         el.insertBefore(im, el.firstChild);
