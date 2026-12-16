@@ -351,7 +351,8 @@ serveur.listen(0, async () => {
         { const sv = [cb.jm, cb.jmin, cb.jsens]; cb.jm = 'pts'; cb.jmin = '19.5'; cb.jsens = 'ov'; C.mpm = '2025-26'; const H5 = window._g45CrHtml('Rockets T', ctx).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); C.mpm = '';
           const H6 = window._g45CrHtml('Rockets T', ctx).replace(/<[^>]+>/g, ' ');
           cb.jm = sv[0]; cb.jmin = sv[1]; cb.jsens = sv[2];
-          window.__crMpm = (/📋 Match par match/.test(H5) && /26\/10 🏠 [—…] · ✅ 120-101 · 31 pts/.test(H5) && /24\/10 ✈️ [—…] · ❌ 99-104 · 12 pts/.test(H5) && /P2 · mise 2 € · cote 1,70 → \+1,40 €/.test(H5) && /P2 · mise/.test(H5) && /Bilan de la saison/.test(H5) && !/Bilan de la saison/.test(H6)) || H5.slice(H5.indexOf('📋'), H5.indexOf('📋') + 600); }
+          var T5 = H5.replace(/<[^>]+>/g, '');   /* 20261216c : nouvel habillage (pastilles) → contrôle sur le texte */
+          window.__crMpm = (/📋 Match par match/.test(H5) && /26\/10\s*🏠\s*[—…]\s*120-101\s*✅\s*31 pts/.test(T5) && /24\/10\s*✈️\s*[—…]\s*99-104\s*❌\s*12 pts/.test(T5) && /P2\s*Mise 2 € · cote 1,70/.test(T5) && /\+1,40 €/.test(T5) && /🏁 Série gagnée : \+0,40 €/.test(T5) && /Bilan de la saison/.test(H5) && !/Bilan de la saison/.test(H6)) || H5.slice(H5.indexOf('📋'), H5.indexOf('📋') + 600); }
         /* 20261101c : ➕ ajouter le joueur au mur depuis les critères */
         { const u0 = state.u.slice(), lv = C.lieu; C.lieu = 'dom'; const hb = window._g45CrHtml('Rockets T', ctx); window.g45CrAjoutMur(C.a); const uK = state.u.filter((x) => x.n === 'Kevin Durant')[0];
           const hd = window._g45CrHtml('Rockets T', ctx); state.u = u0; C.lieu = lv;

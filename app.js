@@ -78309,14 +78309,24 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var m = o.x.m, d = o.d, b = mpmBases(m, o.x.an)[0], A = S.adv && S.adv[b + '#' + tid], a = A && (A[String(m[6] || '')] || A['d' + String(m[0] || '').slice(0, 10)]), lo = mpmLogo(a, b);
       var dt = String(m[0] || '').slice(0, 10).split('-'), dte = dt.length === 3 ? dt[2] + '/' + dt[1] : '';
       var ic = d.b ? '💥' : o.x.ok ? '✅' : '❌', st = mpmStat(c, m);   /* d.b 1 = plus de palier, 2 = bankroll (20261104b) */
-      h += '<div style="position:relative;overflow:hidden;border-radius:10px;margin:6px 0;background:#0b1226;border:1px solid #1c2747;">'
-        + (lo ? '<img src="' + lo + '" alt="" onerror="this.remove()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);height:44px;width:44px;object-fit:contain;z-index:2;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));">' : '')   /* 20261103p (capture : « fais-le ressortir comme le screen 2 », logos nets à droite des paris) : logo net, devant */
-        + '<div style="position:relative;background:rgba(5,10,25,.55);padding:7px ' + (lo ? '64px' : '9px') + ' 7px 9px;line-height:1.45;">'
-        + '<div style="font-size:14px;"><b>' + dte + '</b> ' + (m[1] ? '🏠' : '✈️') + ' ' + (a ? esc(a[0]) : (A && A._ === 1 ? '…' : '—')) + (SELN[m[7]] ? ' · <span style="color:#ffd34d;font-weight:700;">' + SELN[m[7]] + '</span>' : '') + ' · ' + ic + ' <b>' + m[2] + '-' + m[3] + '</b>' + (st ? ' · ' + st : '') + '</div>'
-        + '<div style="font-size:14px;">P' + d.p + ' · mise ' + d.m.toLocaleString('fr-FR') + ' € · cote ' + d.c.toFixed(2).replace('.', ',') + (o.x.c > 1 ? ' ✅' : '')
-        + ' → <b style="color:' + cl(d.g) + ';">' + (d.g > 0 ? '+' : d.g < 0 ? '−' : '') + Math.abs(d.g).toFixed(2).replace('.', ',') + ' €</b>'
+      /* 20261216c (capture simulation match par match : « on pourrait faire mieux en habillement ? », maquette 2 « oui ») : barre verte /
+         rouge à gauche, score + stat du joueur en pastilles, palier en pastille jaune, logo de l'adversaire NET et grand au milieu,
+         gain / perte en gros à droite dans un cadre sombre, « 🏁 Série gagnée » dans un cadre doré. Mêmes données qu'avant. */
+      var okM = !d.b && o.x.ok, cR = okM ? '#22c55e' : '#ef4444', gTx = (d.g > 0 ? '+' : d.g < 0 ? '−' : '') + Math.abs(d.g).toFixed(2).replace('.', ',') + ' €';
+      var pas = function (t, bg, co) { return '<span style="display:inline-block;border-radius:8px;padding:2px 9px;font-weight:800;background:' + bg + ';color:' + co + ';">' + t + '</span>'; };
+      h += '<div style="display:flex;align-items:center;gap:12px;border-radius:12px;margin:8px 0;padding:10px 12px 10px 14px;background:#0b1226;border:1px solid #2a3350;border-left:6px solid ' + cR + ';color:#fff;">'
+        + '<div style="flex:1 1 auto;min-width:0;line-height:1.5;">'
+        + '<div style="font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;"><span style="color:#c9d3ee;font-weight:700;">' + dte + '</span> ' + (m[1] ? '🏠' : '✈️') + ' <b style="font-size:16px;">' + (a ? esc(a[0]) : (A && A._ === 1 ? '…' : '—')) + '</b>' + (SELN[m[7]] ? ' <span style="color:#ffd34d;font-weight:700;">' + SELN[m[7]] + '</span>' : '')
+        + pas(m[2] + '-' + m[3], '#1b2440', '#fff')
+        + pas(ic + (st ? ' ' + st : ''), okM ? 'rgba(34,197,94,.18)' : 'rgba(239,68,68,.18)', okM ? '#4ade80' : '#f87171') + '</div>'
+        + '<div style="font-size:15px;font-weight:700;margin-top:6px;">' + pas('P' + d.p, '#f5c542', '#111') + ' Mise ' + d.m.toLocaleString('fr-FR') + ' € · cote ' + d.c.toFixed(2).replace('.', ',') + (o.x.c > 1 ? ' ✅' : '') + '</div>'
           /* 20261112e (Antoine : « ce qu'il manque c'est bénéfice : gain du match − les mises depuis P1 ») */
-          + (d.ser != null ? '<br>🏁 Bénéfice de la série : <b style="color:' + cl(d.ser) + ';">' + (d.ser > 0 ? '+' : d.ser < 0 ? '−' : '') + Math.abs(d.ser).toFixed(2).replace('.', ',') + ' €</b>' : '') + (d.b === 2 ? ' <span style="color:#ff5a5a;font-weight:800;">💥 bankroll trop petite pour le palier suivant</span>' : d.b ? ' <span style="color:#ff5a5a;font-weight:800;">tout perdu</span>' : '') + '</div></div></div>';
+        + (d.ser != null ? '<div style="margin-top:7px;"><span style="display:inline-block;border:1px solid #f5c542;background:rgba(245,197,66,.15);border-radius:8px;padding:2px 10px;font-weight:800;font-size:15px;">🏁 ' + (d.ser >= 0 ? 'Série gagnée' : 'Bénéfice de la série') + ' : <b style="color:' + cl(d.ser) + ';">' + (d.ser > 0 ? '+' : d.ser < 0 ? '−' : '') + Math.abs(d.ser).toFixed(2).replace('.', ',') + ' €</b></span></div>' : '')
+        + (d.b === 2 ? '<div style="color:#ff5a5a;font-weight:800;margin-top:4px;">💥 bankroll trop petite pour le palier suivant</div>' : d.b ? '<div style="color:#ff5a5a;font-weight:800;margin-top:4px;">tout perdu</div>' : '')
+        + '</div>'
+        + (lo ? '<img src="' + lo + '" alt="" onerror="this.remove()" style="flex:none;width:clamp(44px,11vw,84px);height:clamp(44px,11vw,84px);object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));">' : '')
+        + '<b style="flex:none;font-size:20px;font-weight:900;color:' + cl(d.g) + ';background:rgba(0,0,0,.35);border-radius:8px;padding:3px 10px;white-space:nowrap;">' + gTx + '</b>'
+        + '</div>';
     });
     return h + '</div><div style="margin-top:4px;">Bilan de la saison : <b style="color:' + cl(bil) + ';">' + eu(bil) + '</b> · plus grosse mise ' + mx.toLocaleString('fr-FR') + ' €</div>';
   }
