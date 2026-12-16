@@ -402,7 +402,7 @@ var ESPN_TEAM_LEAGUE = {
   // Autres
   'Benfica':'por.1','SL Benfica':'por.1','Porto':'por.1','FC Porto':'por.1',
   'Ajax':'ned.1','AFC Ajax':'ned.1','PSV':'ned.1','PSV Eindhoven':'ned.1',
-  'Boca Juniors':'arg.1','Boca':'arg.1','Feyenoord':'ned.1','Feyenoord Rotterdam':'ned.1','AZ Alkmaar':'ned.1','FC Twente':'ned.1','FC Utrecht':'ned.1','Palmeiras':'bra.1','SE Palmeiras':'bra.1'
+  'Boca Juniors':'arg.1','Boca':'arg.1','Mamelodi Sundowns':'rsa.1','Mamelodi':'rsa.1','Sundowns':'rsa.1','Feyenoord':'ned.1','Feyenoord Rotterdam':'ned.1','AZ Alkmaar':'ned.1','FC Twente':'ned.1','FC Utrecht':'ned.1','Palmeiras':'bra.1','SE Palmeiras':'bra.1'
 };
 
 // Cache des listes d'équipes par championnat (pour résoudre les IDs ESPN)
@@ -536,6 +536,12 @@ function _espnMatchTeam(nom, teams, league, mode) {
 var ESPN_TEAM_ID_FIX = {
   'boca juniors':  {id:'5',     league:'arg.1'},
   'boca':          {id:'5',     league:'arg.1'},
+  /* 16/12/2026 (20261216b) : Mamelodi Sundowns (Afrique du Sud) inconnu de l'appli
+     (pari PSG - Mamelodi : « M » sans logo). Id 7084 donné par Antoine
+     (espn.co.uk/football/club/_/id/7084). */
+  'mamelodi sundowns': {id:'7084', league:'rsa.1'},
+  'mamelodi':      {id:'7084', league:'rsa.1'},
+  'sundowns':      {id:'7084', league:'rsa.1'},
   /* Identifiants relevés le 06/08/2026 dans la réponse /pdebug du Worker, qui
      liste les équipes suivies avec leur id ESPN et leur ligue. Sans eux, vider
      les clés espn_teamid_any_* du localStorage suffit à rendre ces clubs
@@ -928,6 +934,7 @@ function bbadge(k){
 var LOGOS={
   "Bayern Munich":"https://media.api-sports.io/football/teams/157.png",
   "Boca Juniors": "https://media.api-sports.io/football/teams/405.png",
+  "Mamelodi Sundowns": "https://a.espncdn.com/i/teamlogos/soccer/500/7084.png", "Mamelodi": "https://a.espncdn.com/i/teamlogos/soccer/500/7084.png",
   "France":       "https://media.api-sports.io/football/teams/2.png",
   "Inter Milan":  "https://media.api-sports.io/football/teams/505.png",
   "Lyon":         "https://media.api-sports.io/football/teams/80.png",
@@ -9908,6 +9915,7 @@ function bbadge(k){
 var LOGOS={
   "Bayern Munich":"https://media.api-sports.io/football/teams/157.png",
   "Boca Juniors": "https://media.api-sports.io/football/teams/405.png",
+  "Mamelodi Sundowns": "https://a.espncdn.com/i/teamlogos/soccer/500/7084.png", "Mamelodi": "https://a.espncdn.com/i/teamlogos/soccer/500/7084.png",
   "France":       "https://media.api-sports.io/football/teams/2.png",
   "Inter Milan":  "https://media.api-sports.io/football/teams/505.png",
   "Lyon":         "https://media.api-sports.io/football/teams/80.png",
