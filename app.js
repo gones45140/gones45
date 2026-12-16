@@ -96242,7 +96242,15 @@ window._g45TicketRemplirCombi = function (o) {
   }
   async function jget(u) { try { var r = await fetch(u); return r.ok ? await r.json() : null; } catch (e) { return null; } }
   async function charger(nom, u) {
-    var res = typeof espnResolveTeam === 'function' ? await espnResolveTeam(nom) : null; if (!res || !res.id || !res.league) return null;
+    /* 20261216a (capture PC fiche « MINNESOTA TIMBERWOLVES » 🏀 : effectif = gardiens de Minnesota United, « équipe nba ? ») : espnResolveTeam
+       cherche par le NOM seul, foot d'abord → carte 🏀 / 🏒 / 🏈 / ⚾ = même repérage que l'onglet Saisons (_g45CompoCtx : sport + ligue + id) ;
+       foot seulement si la carte est ⚽ ou si ce repérage ne trouve rien. */
+    var res = null, spC = String((u && u.sport) || '');
+    if (/🏀|🏒|🏈|⚾/.test(spC) && typeof _g45CompoCtx === 'function') {
+      try { var cx = await _g45CompoCtx(nom); if (cx && cx.sp && cx.sp !== 'soccer' && cx.ref && SPP[String(cx.lg)]) res = { id: String(cx.ref), league: String(cx.lg) }; } catch (e) {}
+      if (!res) return null;
+    }
+    if (!res) res = typeof espnResolveTeam === 'function' ? await espnResolveTeam(nom) : null; if (!res || !res.id || !res.league) return null;
     var lg = String(res.league), sp = SPP[lg] || 'soccer', id = String(res.id), B = 'https://site.api.espn.com/apis/site/v2/sports/' + sp + '/' + lg + '/teams/' + id;
     var sa = saison(), ars = ARS[sp];
     var R = await Promise.all([jget(B + '/schedule'), sp === 'soccer' ? jget(B + '/schedule?fixture=true') : null, jget(B + '/roster'),
