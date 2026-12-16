@@ -77647,7 +77647,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     return J.d[a] || J.d[b2] || null;
   }
   function jValP(pid, m) { return jVal({ jo: pid }, m); }
-  function joueurs(c) { var r = []; [['jo', 'jn'], ['jo2', 'jn2'], ['jo3', 'jn3']].forEach(function (k) { if (c[k[0]]) r.push({ id: c[k[0]], n: c[k[1]] || '?' }); }); return r; }
+  function joueurs(c) { var r = []; [['jo', 'jn'], ['jo2', 'jn2'], ['jo3', 'jn3'], ['jo4', 'jn4'], ['jo5', 'jn5']].forEach(function (k) { if (c[k[0]]) r.push({ id: c[k[0]], n: c[k[1]] || '?' }); }); return r; }
   /* 20261021d : matchs NON COMPTÉS = un joueur choisi n'a pas joué (pari remboursé), pas de match précédent connu, feuille de match absente */
   /* ═══ 20261115l (Antoine, capture Cleveland 🏠 : « les critères Cockpit ne fonctionnent pas pour cotes basses, on ne joue pas en dessous de
      1,20 » → bouton « pour tous les sports ») : S.pl12 = matchs dont la VRAIE cote du pari (coteM : résultat, joueurs NHL) est sous 1,20
@@ -79235,10 +79235,10 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       };
       h += '<div style="font-size:15px;font-weight:800;margin:14px 0 2px;padding-top:8px;border-top:1px solid #2a3a63;">⚽ Joueurs</div>'
         + '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;"><div style="flex:1 1 320px;min-width:0;">'   /* 20261214j : fiches à droite */
-        + lab('Joueurs (1 à 3, matchs où ils ont TOUS joué)') + selJ(1, 'jo') + (c.jo ? selJ(2, 'jo2') : '') + (c.jo2 ? selJ(3, 'jo3') : '')
+        + lab('Joueurs (1 à 5, matchs où ils ont TOUS joué)') + selJ(1, 'jo') + (c.jo ? selJ(2, 'jo2') : '') + (c.jo2 ? selJ(3, 'jo3') : '') + (c.jo3 ? selJ(4, 'jo4') : '') + (c.jo4 ? selJ(5, 'jo5') : '')
         + '<br>' + b(c.jm === 'but', '⚽ Buteur', "g45CrSet('jm','but')") + b(c.jm === 'dbl', '⚽⚽ Doublé', "g45CrSet('jm','dbl')") + b(c.jm === 'tri', '⚽⚽⚽ Triplé', "g45CrSet('jm','tri')")
         + b(c.jm === 'pas', '🅰️ Passeur', "g45CrSet('jm','pas')") + b(c.jm === 'dec', '⭐ Décisif', "g45CrSet('jm','dec')");
-      if (c.jo2) h += lab('Avec ' + (c.jo3 ? '3' : '2') + ' joueurs') + b(c.jx === 'un', 'Au moins un (double chance)', "g45CrSet('jx','un')") + b(c.jx === 'cha', 'Chacun', "g45CrSet('jx','cha')")   /* 20261127n : double chance en 1er */
+      if (c.jo2) h += lab('Avec ' + joueurs(c).length + ' joueurs') + b(c.jx === 'un', 'Au moins un (double chance)', "g45CrSet('jx','un')") + b(c.jx === 'cha', 'Chacun', "g45CrSet('jx','cha')")   /* 20261127n : double chance en 1er */
         + b(c.jx === 'c15', 'Buts cumulés +1,5', "g45CrSet('jx','c15')") + b(c.jx === 'c25', '+2,5', "g45CrSet('jx','c25')") + b(c.jx === 'c35', '+3,5', "g45CrSet('jx','c35')");
       joueurs(c).forEach(function (x) { jCharger(x.id, D); var JJ = S.jl[x.id] || {}; if (JJ.enCours) h += '<div style="font-size:13px;color:#c9d3ee;">⏳ Matchs de ' + esc(x.n) + '…</div>'; else if (!JJ.n) h += '<div style="font-size:13px;color:#ff9f43;">⚠️ Aucun match trouvé pour ' + esc(x.n) + ' dans ce championnat.</div>'; });
       h += '</div>' + g45CrFiches(c, D, RO, nom) + '</div>';   /* 20261214j */
@@ -79280,7 +79280,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       S.uiI.forEach(function (ix) { if (!ix || !ix.joueurs) return; Object.keys(ix.joueurs).forEach(function (a) { var o = TOT[a] || (TOT[a] = { id: a, nom: ix.joueurs[a].nom || '?', v: 0 }); var tt = ix.joueurs[a].tot || {}; o.v += RJS.deduit ? RJS.deduit.reduce(function (t, k) { return t + (tt[k] || 0); }, 0) : (tt[c.jm] || 0); }); });   /* 20261030h : total d'un rôle déduit = somme (anciens index sans tot) */
       var LJ = Object.keys(TOT).map(function (a) { return TOT[a]; }).sort(function (x, y) { return y.v - x.v || String(x.nom).localeCompare(String(y.nom)); });
       if (c.jm === 'lp') LJ = LJ.filter(function (x) { return x.v > 0; });   /* 20261025m : lanceurs partants seulement */
-      if (c.jm === 'lp') [['jo', 'jn'], ['jo2', 'jn2'], ['jo3', 'jn3']].forEach(function (k) { if (c[k[0]] && !LJ.some(function (x) { return x.id === c[k[0]]; })) { delete c[k[0]]; delete c[k[1]]; } });   /* frappeur choisi avant : retiré */
+      if (c.jm === 'lp') [['jo', 'jn'], ['jo2', 'jn2'], ['jo3', 'jn3'], ['jo4', 'jn4'], ['jo5', 'jn5']].forEach(function (k) { if (c[k[0]] && !LJ.some(function (x) { return x.id === c[k[0]]; })) { delete c[k[0]]; delete c[k[1]]; } });   /* frappeur choisi avant : retiré */
       /* 20261123z (capture Trouver la meilleure stratégie Dallas : « au moins un de (Matt Duchene, Tyler Seguin) » → « duchene joue plus a dallas ») :
          joueurs de la saison EN COURS (index saisons[0]) notés cur → « tous les joueurs » ne garde qu'eux. La liste du formulaire reste entière. */
       var CUR0 = S.uiI && S.uiI[0] && S.uiI[0].joueurs ? S.uiI[0].joueurs : null;
@@ -79359,13 +79359,13 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       else if (man) h += b(false, '📥 Lire les feuilles de match des ' + nbS() + ' saisons (' + man + ' matchs, la 1re fois seulement)', 'g45CrUsLire()');
       if (window._g45JouMemSeule) h += '<div style="font-size:13px;color:#f5c542;margin:4px 0;">📱 Mémoire de l\'appareil pleine : les feuilles ne sont gardées que pour cette session (il faudra les relire à la prochaine ouverture).</div>';
       if (LJ.length) {
-        h += lab('Joueurs (1 à 3, matchs où ils ont TOUS joué)') + (PGJ ? grilleJ() : selU(1, 'jo') + (c.jo ? selU(2, 'jo2') : '') + (c.jo2 ? selU(3, 'jo3') : ''))
+        h += lab('Joueurs (1 à 5, matchs où ils ont TOUS joué)') + (PGJ ? grilleJ() : selU(1, 'jo') + (c.jo ? selU(2, 'jo2') : '') + (c.jo2 ? selU(3, 'jo3') : '') + (c.jo3 ? selU(4, 'jo4') : '') + (c.jo4 ? selU(5, 'jo5') : ''))
           + lab('Ce qu\'il doit faire') + RL.map(function (r) { return b(c.jm === r.k, (r.ico || '') + ' ' + r.lab, "g45CrSet('jm','" + r.k + "')"); }).join('')
           + (c.jm === 'lp' ? '<div style="font-size:14px;color:#fff;margin:6px 0;">⚾ Seuls les matchs où il a été lanceur partant sont comptés.</div>' : (RJS.seuils ? lab('Ligne') + (bkOk() ? b(!!c.jbk, '🎯 Ligne du book', 'g45CrBk()') : '') + b(c.jsens !== 'un', 'Plus de', "g45CrSet('jsens','ov')") + b(c.jsens === 'un', 'Moins de', "g45CrSet('jsens','un')")   /* 20261030e : ligne X,5 comme le book */
             + '<select onchange="g45CrSet(\'jmin\',this.value)" style="background:#16213f;color:#fff;border:1px solid #6d9dff;border-radius:8px;padding:7px 10px;font-size:15px;font-weight:700;margin:0 6px 6px 0;">' + SEU.map(function (n) { return '<option value="' + n + '"' + (String(c.jmin) === n ? ' selected' : '') + '>' + n.replace('.', ',') + '</option>'; }).join('') + '</select>'
             : lab('Combien') + SEU.map(function (n) { return b(String(c.jmin) === n, n + ' ou +', "g45CrSet('jmin','" + n + "')"); }).join(''))
             );   /* 20261025m */
-        if (c.jo2) h += lab('Avec ' + (c.jo3 ? '3' : '2') + ' joueurs') + b(c.jx === 'un', 'Au moins un (double chance)', "g45CrSet('jx','un')") + b(c.jx !== 'un', 'Chacun', "g45CrSet('jx','cha')");   /* 20261127n : double chance en 1er */
+        if (c.jo2) h += lab('Avec ' + joueurs(c).length + ' joueurs') + b(c.jx === 'un', 'Au moins un (double chance)', "g45CrSet('jx','un')") + b(c.jx !== 'un', 'Chacun', "g45CrSet('jx','cha')");   /* 20261127n : double chance en 1er */
         if (rg()) h += lab('Compter') + b(!c.jtit, 'Tous ses matchs', "g45CrSet('jtit','')") + b(!!c.jtit, 'Titulaire seulement', "g45CrSet('jtit','1')")
           + ((c.jm === 'pts' || c.jtit) ? '<div style="font-size:13px;color:#c9d3ee;margin:2px 0 4px;">Points et titulaires : feuilles archivées seulement (Top 14, Champions Cup, Six Nations, NRL).</div>' : '');   /* 20261103k */
       } else if (!UU.enCours) h += '<div style="font-size:13px;color:#c9d3ee;margin:4px 0;">' + (rg() && !UU.ar ? '⏳ Feuilles de match archivées…' : 'Lis d\'abord les feuilles de match : la liste des joueurs vient de là.') + '</div>';
@@ -79482,7 +79482,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
      Foot : championnat seul. Sports : foot, NHL, NFL, NBA, MLB (pas le rugby : scoreboards trop lourds). Rien ne part sans le bouton ;
      3 équipes à la fois ; saisons passées dans les MÊMES caches que le bloc (g45cr1_<lg>_<id>_<an>, g45cr1u_…) → déjà lues = gratuites. ═══ */
   S.cls = S.cls || {};
-  var CLS_SANS = ['jo', 'jn', 'jo2', 'jn2', 'jo3', 'jn3', 'fs', 'ts', 'as', 'cad', 'mt', 'mh', 'mp', 'bo', 'm1', 'm2'];
+  var CLS_SANS = ['jo', 'jn', 'jo2', 'jn2', 'jo3', 'jn3', 'jo4', 'jn4', 'jo5', 'jn5', 'fs', 'ts', 'as', 'cad', 'mt', 'mh', 'mp', 'bo', 'm1', 'm2'];
   function clsCtx() {
     var D = S.data[S.nom];
     if (S.ctx && rgArchOk(S.ctx.sp, S.ctx.lg)) return { sp: S.ctx.sp, lg: String(S.ctx.lg), id: String(S.ctx.id) };   /* 20261103k : 🏉 archives */
@@ -79958,7 +79958,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var D = DUOF[f], d = D && D.L && D.L[i], c0 = S.combos[S.a]; if (!d || !c0 || !S.nom) return;
     if (!S.duoRet) S.duoRet = { nom: S.nom, ctx: S.ctx, lgF: S.lgForce, a: S.a, combos: JSON.parse(JSON.stringify(S.combos)) };
     var c = JSON.parse(JSON.stringify(c0));
-    c.jo = String(d[1]); c.jn = d[0]; c.jo2 = String(d[3]); c.jn2 = d[2]; c.jo3 = ''; c.jn3 = ''; c.jx = 'un';
+    c.jo = String(d[1]); c.jn = d[0]; c.jo2 = String(d[3]); c.jn2 = d[2]; c.jo3 = ''; c.jn3 = ''; c.jo4 = c.jn4 = c.jo5 = c.jn5 = ''; c.jx = 'un';
     if (duoMemeEq(d)) { S.combos[S.a] = c; }
     else {
       var LG = { nhl: ['hockey', 'nhl'], nba: ['basketball', 'nba'], nfl: ['football', 'nfl'], mlb: ['baseball', 'mlb'] }[f];
@@ -80040,17 +80040,18 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   /* 20261127p : grille de boutons joueurs (critères) — toucher = ajouter (1re case libre ; 3 pris → le 3e remplacé), re-toucher = retirer */
   window.g45CrJTap = function (id) {
     var c = S.combos[S.a]; if (!c || !id) return; id = String(id);
-    var sl = c.jo === id ? 1 : c.jo2 === id ? 2 : c.jo3 === id ? 3 : 0;
+    /* 20261216f (MyMatch Winamax « Buteur : Nelson ou Lehkonen ou Makar ou Toews » : « mon critère est bloqué à 3 joueurs ») : jusqu'à 5 */
+    var sl = c.jo === id ? 1 : c.jo2 === id ? 2 : c.jo3 === id ? 3 : c.jo4 === id ? 4 : c.jo5 === id ? 5 : 0;
     if (sl) return window.g45CrJoueur('', sl);
-    window.g45CrJoueur(id, !c.jo ? 1 : !c.jo2 ? 2 : 3);
+    window.g45CrJoueur(id, !c.jo ? 1 : !c.jo2 ? 2 : !c.jo3 ? 3 : !c.jo4 ? 4 : 5);
   };
   window.g45CrJVoir = function (k) { S[k] = !S[k]; try { redessiner(); } catch (e) {} };
   window.g45CrJoueur = function (id, slot) {   /* 20261021d : slot 1 / 2 / 3 ; retirer un joueur fait remonter les suivants */
-    var c = S.combos[S.a], k = slot === 3 ? '3' : slot === 2 ? '2' : '', nm = '';
+    var c = S.combos[S.a], k = slot >= 2 && slot <= 5 ? String(slot) : '', nm = '';   /* 20261216f : jusqu'à 5 */
     var RO = S.ro[S.nom] || {}; (RO.l || []).forEach(function (x) { if (x.id === id) nm = x.nom; });
     var had2 = !!c.jo2;   /* 20261127n */
     c['jo' + k] = id || ''; c['jn' + k] = nm;
-    var P = joueurs(c); c.jo = c.jo2 = c.jo3 = ''; c.jn = c.jn2 = c.jn3 = '';
+    var P = joueurs(c); c.jo = c.jo2 = c.jo3 = c.jo4 = c.jo5 = ''; c.jn = c.jn2 = c.jn3 = c.jn4 = c.jn5 = '';
     P.forEach(function (x, i) { var q = i ? String(i + 1) : ''; c['jo' + q] = x.id; c['jn' + q] = x.n; });
     /* 20261127n (Antoine : « mets en 1er double chance buteur prioritaire et Chacun 2e ») : un 2e joueur AJOUTÉ → « Au moins un » choisi d'office. */
     if (!had2 && c.jo2) c.jx = 'un';
