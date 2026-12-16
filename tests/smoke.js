@@ -353,6 +353,10 @@ serveur.listen(0, async () => {
           cb.jm = sv[0]; cb.jmin = sv[1]; cb.jsens = sv[2];
           var T5 = H5.replace(/<[^>]+>/g, '');   /* 20261216c : nouvel habillage (pastilles) → contrôle sur le texte */
           window.__crMpm = (/📋 Match par match/.test(H5) && /26\/10\s*🏠\s*[—…]\s*120-101\s*✅\s*31 pts/.test(T5) && /24\/10\s*✈️\s*[—…]\s*99-104\s*❌\s*12 pts/.test(T5) && /P2\s*Mise 2 € · cote 1,70/.test(T5) && /\+1,40 €/.test(T5) && /🏁 Série gagnée : \+0,40 €/.test(T5) && /Bilan de la saison/.test(H5) && !/Bilan de la saison/.test(H6)) || H5.slice(H5.indexOf('📋'), H5.indexOf('📋') + 600); }
+        /* 20261216d : ⚖️ Plus ou moins ? (ligne + 2 cotes + mise → tableau + verdict) */
+        { const sv = [cb.jm, cb.jmin, cb.jsens]; cb.jm = 'pts'; cb.jmin = '19.5'; cb.jsens = 'ov'; C.pm = C.pm || {}; C.pm[cb.jo + '|pts'] = { l: 19.5, cp: 2, cm: 1.5, mi: 10 };
+          const H7 = window._g45CrHtml('Rockets T', ctx).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); cb.jm = sv[0]; cb.jmin = sv[1]; cb.jsens = sv[2];
+          window.__crPm = (H7.indexOf('Forme') < 0 && H7.indexOf('trop cher') < 0) ? H7.slice(H7.indexOf('⚖️ Plus ou moins'), H7.indexOf('⚖️ Plus ou moins') + 900) : (/⚖️ Plus ou moins \?/.test(H7) && /Plus de 19,5 Moins de 19,5/.test(H7) && /Il faut au moins 50 % \(cote 2,00\) 67 % \(cote 1,50\)/.test(H7) && /(✅|❌) (PLUS|MOINS) à (2,00|1,50)/.test(H7) && /🔟 \d+ derniers \d+\/\d+ · \d+ %/.test(H7.slice(H7.indexOf('⚖️ Plus ou moins')))) || H7.slice(H7.indexOf('⚖️ Plus ou moins'), H7.indexOf('⚖️ Plus ou moins') + 700); }
         /* 20261101c : ➕ ajouter le joueur au mur depuis les critères */
         { const u0 = state.u.slice(), lv = C.lieu; C.lieu = 'dom'; const hb = window._g45CrHtml('Rockets T', ctx); window.g45CrAjoutMur(C.a); const uK = state.u.filter((x) => x.n === 'Kevin Durant')[0];
           const hd = window._g45CrHtml('Rockets T', ctx); state.u = u0; C.lieu = lv;
@@ -379,7 +383,7 @@ serveur.listen(0, async () => {
             && /choix du coach/.test(L("D:DNP-COACH'S DECISION")) && /SUR LE BANC/.test(h) && /Giroud/.test(h)) || JSON.stringify([g && g.tags, g && g.gameLog.length, L('A:O Knee Surgery'), h.slice(0, 200)]); } catch (e) { o.absTag = 'erreur : ' + e.message; }
         try { const T = window._g45CrClsJT(), SC = window._g45CrS.ctx; window._g45CrS.ctx = null; o.clsJ = (T.ok('but', { G: 1 }) && !T.ok('dbl', { G: 1 }) && T.ok('pas', { A: 1 }) && T.ok('dec', { A: 1 }) && !T.ok('tri', { G: 2 })
           && T.mode({ jo: '9', jn: 'X', jm: 'but' }) === true && T.mode({ jo: '9', jn: 'X', res: 'vqr', ou: 'un', L: 4.5 }) === false && T.mode({ jo: '9', jo2: '8' }) === false) || JSON.stringify([T.ok('but', { G: 1 }), T.ok('dbl', { G: 1 }), T.ok('pas', { A: 1 }), T.ok('dec', { A: 1 }), T.ok('tri', { G: 2 }), T.mode({ jo: '9', jn: 'X', jm: 'but' }), T.mode({ jo: '9', jn: 'X', res: 'vqr', ou: 'un', L: 4.5 }), T.mode({ jo: '9', jo2: '8' })]); window._g45CrS.ctx = SC; } catch (e) { o.clsJ = 'erreur : ' + e.message; }
-        o.crAjout = window.__crAjout; o.crMpm = window.__crMpm; o.crBk = (/Kevin Durant points plus de 19,5/.test(H1) && /Plus de/.test(H1) && /2\/3/.test(H1) && /Kevin Durant pts \+ reb \+ passes plus de 29,5/.test(H2) && /2\/3/.test(H2) && /Kevin Durant points moins de 19,5/.test(H3) && /1\/3/.test(H3) && /Kevin Durant reb \+ passes plus de 9,5/.test(H4) && /1\/3/.test(H4)) || (H1.slice(-700) + ' ||| ' + H2.slice(-700)); } catch (e) { o.crBk = 'erreur : ' + e.message; }
+        o.crPm = window.__crPm; o.crAjout = window.__crAjout; o.crMpm = window.__crMpm; o.crBk = (/Kevin Durant points plus de 19,5/.test(H1) && /Plus de/.test(H1) && /2\/3/.test(H1) && /Kevin Durant pts \+ reb \+ passes plus de 29,5/.test(H2) && /2\/3/.test(H2) && /Kevin Durant points moins de 19,5/.test(H3) && /1\/3/.test(H3) && /Kevin Durant reb \+ passes plus de 9,5/.test(H4) && /1\/3/.test(H4)) || (H1.slice(-700) + ' ||| ' + H2.slice(-700)); } catch (e) { o.crBk = 'erreur : ' + e.message; }
       /* 20261022r : curseurs sports US — onglets ⏱️ Quart-temps et 🔁 Contexte */
       try { const P = (a, b, c, d) => [{ p: 1, v: a }, { p: 2, v: b }, { p: 3, v: c }, { p: 4, v: d }], n = Date.now();
         const L = [{ t: n - 20 * 864e5, dom: true, pour: 24, contre: 10, lp: P(7, 7, 3, 7), lc: P(0, 3, 7, 0) }, { t: n - 13 * 864e5, dom: false, pour: 17, contre: 20, lp: P(0, 10, 0, 7), lc: P(7, 3, 7, 3) },
@@ -3447,6 +3451,7 @@ serveur.listen(0, async () => {
     ok('💰 En cours : misé + gain possible', r.ecTot === true, r.ecTot);
     ok('⭐ Étoiles par lieu (🏠 / ✈️)', r.etLieu === true, r.etLieu);
     ok('🔟 Critères : ligne 10 derniers', r.cr10 === true, r.cr10);
+    ok('⚖️ Critères : Plus ou moins ? (verdict)', r.crPm === true, r.crPm);
     ok('🔎 Duo → ses critères (+ ↩️ retour)', r.duoCr === true, r.duoCr);
     ok('👤 Critères : joueurs en boutons (saison, anciens, toucher)', r.crJg === true, r.crJg);
     ok('👥 Fenêtre du match : joueurs des 2 équipes', r.jds === true, r.jds);

@@ -77503,6 +77503,53 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
      de TD, NHL buteur / passeur / pointeur, MLB home run / run, rugby marqueur) ; « combien » = 1 / 2 / 3 ou + (c.jmin). Joueur absent de la
      feuille (idx.pres) ou match sans feuille = NON COMPTÉ (comme au foot). */
   S.ui = S.ui || {};
+  /* ═══ 20261216d — ⚖️ PLUS OU MOINS ? (Antoine, Wemby pts+reb+passes 48,5 plus 2,00 / moins 1,50 : « on pourrait pas brancher une IA qui
+     puisse directement me dire c'est quoi le mieux » → maquette pm.png « oui », SANS IA : simple calcul sur les archives déjà lues).
+     Joueur seul + stat chiffrée (sports US) : on tape la ligne, la cote du PLUS, la cote du MOINS (+ mise facultative). Pour 10 derniers /
+     saison en cours / toutes les saisons gardées (mêmes filtres que le tableau : lieu, cote mini, joueur présent), on compte combien de fois
+     la stat est passée au-dessus / en dessous de la ligne (égalité sur ligne ronde = remboursé, non compté). Rentable si % ≥ 1 / cote.
+     Verdict : ✅ si la forme (10 derniers) ET la saison sont au-dessus, ✅ « petite mise » si une seule, ❌ trop cher sinon. S.pm gardé par
+     joueur + stat le temps de la session. ═══ */
+  S.pm = S.pm || {};
+  window.g45CrPm = function (k, v) { var c = S.combos[S.a]; if (!c) return; var K = (c.jo || '') + '|' + (c.jm || ''), o = S.pm[K] = S.pm[K] || {}; v = parseFloat(String(v).replace(',', '.')); o[k] = v > 0 ? v : null; redessiner(); };
+  function pmHtml(c, D, tous) {
+    if (!S.ctx) return ''; var P = joueurs(c); if (P.length !== 1 || !c.jm || /^(lp|g|a|dec|dbl|tri|pas)$/.test(c.jm)) return '';
+    var pid = P[0].id, K = (c.jo || '') + '|' + c.jm, o = S.pm[K] = S.pm[K] || {};
+    if (!(o.l > 0)) o.l = jMinDe(c);
+    var L = o.l, fr = function (x, d) { return (+x).toFixed(d == null ? 2 : d).replace('.', ','); };
+    var cpt = function (ms) { var n = 0, pl = 0, mo = 0; jFiltre(c, ms).forEach(function (m) { var v = jValP(pid, m); if (!v) return; var x = +v[c.jm] || 0; if (x === L) return; n++; if (x > L) pl++; else mo++; }); return { n: n, pl: pl, mo: mo }; };
+    var d10 = jFiltre(c, tous).filter(function (m) { var v = jValP(pid, m); return v && (+v[c.jm] || 0) !== L; }).slice(-10);
+    var s0 = (D.saisons || [])[0], ms0 = s0 && msS(c, s0) ? filtrer(msS(c, s0)) : [];
+    var Lg = [['🔟 ' + d10.length + ' derniers', cpt(d10)], [s0 ? lib(D.lg, s0.an) : 'Saison', cpt(ms0)], (function () { var k = (D.saisons || []).filter(Boolean).length; return ['Toutes (' + k + ' saison' + (k > 1 ? 's' : '') + ')', cpt(tous)]; })()];
+    var lab = (JLAB[c.jm] || c.jm), inp = function (k, t, v) { return '<label style="display:flex;flex-direction:column;gap:3px;font-size:14px;font-weight:700;color:#c9d3ee;">' + t + '<input inputmode="decimal" value="' + (v != null ? fr(v, k === 'l' ? 1 : 2) : '') + '" onchange="g45CrPm(\'' + k + '\',this.value)" style="width:86px;border-radius:10px;border:1px solid #3a4a7a;background:#0b1226;color:#fff;font-size:18px;font-weight:800;padding:7px 10px;"></label>'; };
+    var h = '<div style="margin-top:8px;font-size:15px;color:#fff;"><b>' + esc(P[0].n) + '</b> · ' + esc(lab) + '</div>'
+      + '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px;">' + inp('l', 'Ligne', L) + inp('cp', 'Cote PLUS', o.cp) + inp('cm', 'Cote MOINS', o.cm) + inp('mi', 'Mise € (facultatif)', o.mi)
+      + '<button onclick="g45CrPm(\'l\',' + L + ')" style="border:none;border-radius:10px;padding:10px 16px;background:#3b6fe0;color:#fff;font-size:16px;font-weight:800;cursor:pointer;">⚖️ Calculer</button></div>';
+    var pc = function (a, n) { return n ? Math.round(100 * a / n) : 0; }, need = function (q) { return q > 1 ? Math.round(100 / q) : null; };
+    var nP = need(o.cp), nM = need(o.cm), td = 'padding:8px 4px;border-top:1px solid #1c2747;font-weight:700;';
+    var cell = function (a, n, nd) { var p = pc(a, n); return '<td style="' + td + (nd != null && n ? 'color:' + (p >= nd ? '#4ade80' : '#f87171') + ';' : '') + '">' + (n ? a + '/' + n + ' · ' + p + ' %' : '—') + '</td>'; };
+    h += '<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:15px;color:#fff;"><tr><th style="text-align:left;color:#c9d3ee;font-size:14px;padding:6px 4px;">Période</th><th style="text-align:left;color:#c9d3ee;font-size:14px;padding:6px 4px;">Plus de ' + fr(L, 1) + '</th><th style="text-align:left;color:#c9d3ee;font-size:14px;padding:6px 4px;">Moins de ' + fr(L, 1) + '</th></tr>';
+    Lg.forEach(function (r) { h += '<tr><td style="' + td + '">' + r[0] + '</td>' + cell(r[1].pl, r[1].n, nP) + cell(r[1].mo, r[1].n, nM) + '</tr>'; });
+    h += '<tr><td style="' + td + '">Il faut au moins</td><td style="' + td + '">' + (nP != null ? nP + ' % (cote ' + fr(o.cp) + ')' : 'tape la cote') + '</td><td style="' + td + '">' + (nM != null ? nM + ' % (cote ' + fr(o.cm) + ')' : 'tape la cote') + '</td></tr></table>';
+    if (nP == null && nM == null) return h + '<div style="margin-top:10px;font-size:15px;color:#c9d3ee;">Tape les cotes du book pour avoir le verdict.</div>';
+    var R10 = Lg[0][1], RS = Lg[1][1].n >= 5 ? Lg[1][1] : Lg[2][1];
+    var verd = function (cote, nd, k, nom) {
+      if (nd == null) return null;
+      var f = R10.n ? pc(R10[k], R10.n) : null, sa = RS.n ? pc(RS[k], RS.n) : null, okF = f != null && f >= nd, okS = sa != null && sa >= nd;
+      var marge = Math.max(f == null ? -99 : f - nd, sa == null ? -99 : sa - nd);
+      if (okF && okS) return { o: 2, m: marge, t: '✅ ' + nom + ' à ' + fr(cote) + ' : intéressant', d: 'Forme ' + f + ' % et saison ' + sa + ' % au-dessus des ' + nd + ' % nécessaires' };
+      if (okF || okS) return { o: 1, m: marge, t: '✅ ' + nom + ' à ' + fr(cote) + ' : jouable, petite mise', d: (okF ? 'Forme du moment ' + f + ' % au-dessus des ' + nd + ' % nécessaires · saison plus faible (' + sa + ' %)' : 'Saison ' + sa + ' % au-dessus des ' + nd + ' % nécessaires · forme du moment plus faible (' + f + ' %)') };
+      return { o: 0, m: marge, t: '❌ ' + nom + ' à ' + fr(cote) + ' : trop cher', d: 'Il faut ' + nd + ' % · forme ' + (f == null ? '—' : f + ' %') + ' · saison ' + (sa == null ? '—' : sa + ' %') };
+    };
+    var V = [verd(o.cp, nP, 'pl', 'PLUS'), verd(o.cm, nM, 'mo', 'MOINS')].filter(Boolean).sort(function (a, b) { return b.o - a.o || b.m - a.m; });
+    V.forEach(function (v, i) {
+      var vert = v.o > 0 && i === 0;
+      h += '<div style="margin-top:' + (i ? 8 : 12) + 'px;border-radius:12px;padding:' + (i ? '9px 13px' : '12px 14px') + ';background:' + (vert ? 'rgba(34,197,94,.15)' : v.o > 0 ? 'rgba(245,197,66,.12)' : 'rgba(239,68,68,.12)') + ';border:' + (i ? 1 : 2) + 'px solid ' + (vert ? '#22c55e' : v.o > 0 ? '#f5c542' : '#ef4444') + ';font-size:' + (i ? 17 : 20) + 'px;font-weight:900;color:#fff;">' + v.t + '<div style="font-size:15px;font-weight:700;margin-top:4px;">' + v.d + '</div></div>';
+    });
+    if (!V.some(function (v) { return v.o > 0; })) h += '<div style="margin-top:8px;font-size:17px;font-weight:900;color:#fff;">⏸️ Passe ton tour</div>';
+    else if (o.mi > 0) { var B = V[0], q = B.t.indexOf('PLUS') >= 0 ? o.cp : o.cm; h += '<div style="margin-top:8px;font-size:16px;font-weight:800;color:#fff;">💰 Mise ' + fr(o.mi) + ' € → gain possible <b style="color:#4ade80;">+' + fr(o.mi * (q - 1)) + ' €</b></div>'; }
+    return h;
+  }
   function jMinDe(c) {   /* 20261030e : « Combien » ramené aux seuils du rôle (NBA 10 / 15 / 20…) même avant le 1er dessin de l'onglet */
     var CF = S.ctx && typeof _g45JouCfg === 'function' ? _g45JouCfg(S.ctx.sp) : null, R = CF ? (CF.roles.filter(function (r) { return r.k === c.jm; })[0] || CF.roles[0]) : null;
     var SE = R && R.seuils; if (SE && SE.indexOf(String(c.jmin)) < 0) return +(R.def || SE[0]); return +c.jmin || 1;
@@ -78904,6 +78951,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         + '🏆 Meilleure série : <b style="color:#5aa9ff;">' + T.best + ' réussite' + (T.best > 1 ? 's' : '') + ' de suite</b>'
         + (function () { var B0 = brunoEtat(c, tous), N = S.a2n || B0.k; return apres2Html(apres2(c, tous, N), T, N, apres2Choix(N, B0.cr)); })()   /* 20261102f / k (les boutons sont un bloc : pas de <br>) */
         + '📈 Série en cours : ' + enCours(c, tous) + (function () { try { return derOkHtml(c, D); } catch (e) { return ''; } })() + '</div>');   /* 20261117q */
+      try { var pmH = pmHtml(c, D, tous); if (pmH) h += crCarte('⚖️ Plus ou moins ?', pmH); } catch (e) {}   /* 20261216d */
       try { var sH = simHtml(c, D); if (sH) h += crCarte('💶 Si tu l\'avais joué en…', sH.replace('<div style="margin-top:10px;background:#0f1730;border-radius:10px;padding:10px;', '<div style="margin-top:6px;').replace('<div style="font-size:15px;font-weight:800;">💶 Si tu l\'avais joué en…</div>', '')); } catch (e) {}   /* 20261102m ; 20261214o : cadre */
       h += garderHtml(c, D, T);   /* 20261028e */
       h += ajoutHtml(c);   /* 20261101c */
