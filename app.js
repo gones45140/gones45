@@ -79336,6 +79336,8 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
             + (ph ? '<img src="' + esc(ph) + '" alt="" onerror="this.replaceWith(document.createTextNode(\'' + esc(ini) + '\'))" style="width:100%;height:100%;object-fit:cover;object-position:top;">' : esc(ini)) + '</span>'
             + '<span style="display:block;font-size:14px;font-weight:900;font-style:italic;text-transform:uppercase;line-height:1.1;text-shadow:0 2px 6px rgba(0,0,0,.6);">' + (on ? '✓ ' : '') + (pre ? esc(pre) + '<br>' : '') + esc(ps.join(' ')) + '</span>'
             + (x.v ? '<span style="display:block;font-size:13px;margin-top:3px;opacity:.9;">(' + x.v + ') sur ' + NSj + ' saisons</span>' : '')
+            /* 20261216g : ＋ jaune = 📜 Carrière (ne choisit PAS le joueur : stopPropagation) */
+            + '<span role="button" aria-label="Carrière" data-car="' + esc(String(x.id)) + '" onclick="event.stopPropagation();g45CrCar(this.getAttribute(\'data-car\'))" style="position:absolute;right:8px;bottom:36px;width:34px;height:34px;border-radius:50%;background:#f5c542;color:#111;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;line-height:1;z-index:2;">+</span>'
             + '<span style="position:absolute;left:0;right:0;bottom:0;display:flex;background:rgba(0,0,0,.4);font-size:13px;">' + bas.map(function (z) { var m = String(z).match(/^([\d,.]+) (.*)$/); return '<span style="flex:1;text-align:center;padding:5px 0;white-space:nowrap;">' + (m ? '<b style="font-size:16px;">' + esc(m[1]) + '</b> ' + esc(m[2]) : esc(z)) + '</span>'; }).join('') + '</span></button>';
         };
         var G = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:4px 0 6px;';   /* 20261215d : fiches, 2 par ligne sur tél. */
@@ -79344,14 +79346,14 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         var AN = LJ.filter(function (x) { return !CUR0[x.id]; });
         var SAi = ((S.data[nom] || {}).saisons || []), parti = function (a) { for (var q = 1; q < S.uiI.length; q++) { if (S.uiI[q] && S.uiI[q].joueurs && S.uiI[q].joueurs[a]) return SAi[q] && SAi[q].an ? 'parti en ' + (SAi[q].an + 1) : 'ancien'; } return 'ancien'; };
         var VJ = S.jgTout ? CU : CU.slice(0, 8); CU.forEach(function (x) { if (VJ.indexOf(x) < 0 && pris.indexOf(String(x.id)) >= 0) VJ.push(x); });
-        var t = '<div style="font-size:14px;color:#c9d3ee;margin:6px 0 2px;">' + esc(nom) + ' · en bas : saison en cours · entre parenthèses : total « ' + esc(RJS.lab || '') + ' » sur les ' + (S.uiI || []).length + ' saisons — touche jusqu\'à 3 joueurs</div><div style="' + G + '">' + VJ.map(function (x) { return bt(x); }).join('') + '</div>';
+        var t = '<div style="font-size:14px;color:#c9d3ee;margin:6px 0 2px;">' + esc(nom) + ' · en bas : saison en cours · entre parenthèses : total « ' + esc(RJS.lab || '') + ' » sur les ' + (S.uiI || []).length + ' saisons — touche jusqu\'à 5 joueurs</div><div style="' + G + '">' + VJ.map(function (x) { return bt(x); }).join('') + '</div>';
         if (CU.length > 8) t += '<button type="button" onclick="g45CrJVoir(\'jgTout\')" style="width:100%;padding:9px;border-radius:9px;border:1px dashed #3c5596;background:transparent;color:#8fb0ff;font-weight:700;font-size:15px;cursor:pointer;margin-bottom:6px;">' + (S.jgTout ? '▲ Moins' : '▼ Voir les ' + CU.length + ' joueurs') + '</button>';
         if (AN.length) {
           var VA = S.jgAnc ? AN : AN.filter(function (x) { return pris.indexOf(String(x.id)) >= 0; });
           t += '<div style="font-size:14px;color:#c9d3ee;margin:8px 0 2px;">↩️ Anciens joueurs (plus au club)</div>' + (VA.length ? '<div style="' + G + '">' + VA.map(function (x) { return bt(x, parti(x.id)); }).join('') + '</div>' : '')
             + '<button type="button" onclick="g45CrJVoir(\'jgAnc\')" style="width:100%;padding:9px;border-radius:9px;border:1px dashed #2a3350;background:transparent;color:#8a93a8;font-weight:700;font-size:15px;cursor:pointer;margin-bottom:6px;">' + (S.jgAnc ? '▲ Cacher les anciens' : (AN.length > 1 ? '▼ Voir les ' + AN.length + ' anciens' : '▼ Voir l\'ancien joueur')) + '</button>';
         }
-        return t;
+        return t + carHtml();   /* 20261216g : 📜 Carrière sous la grille */
       };
       var PGJ = !!(CUR0 && Object.keys(CUR0).length >= 8);
       h += '<div style="font-size:15px;font-weight:800;margin:14px 0 2px;padding-top:8px;border-top:1px solid #2a3a63;">👤 Joueurs</div>';
@@ -80046,6 +80048,75 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     window.g45CrJoueur(id, !c.jo ? 1 : !c.jo2 ? 2 : !c.jo3 ? 3 : !c.jo4 ? 4 : 5);
   };
   window.g45CrJVoir = function (k) { S[k] = !S[k]; try { redessiner(); } catch (e) {} };
+  /* ═══ 20261216g — 📜 CARRIÈRE D'UN JOUEUR (capture Flashscore « Carrière » de Quinten Timber : « je pensais possible de mettre un petit + à
+     chaque joueur ce qui donnerait sa carrière » → maquette car.png « oui »). Flashscore = INTERDIT (CGU) → seulement NOS archives
+     gones45-archives : cotes/<sport>/joueurs/<id>.json (c[] = [ligue, saison, n° club, nom du club, matchs, t0, t1], sélections comprises,
+     ex. Lehkonen Finland 47838 « 4 Nations » rangée en nhl 2024-25) puis, pour chaque saison, cotes/<sport>/<ligue>/<saison>/joueurs/<id>.json
+     (m[] : [t, mois, match, n° club, stats, …]) → stats additionnées PAR CLUB (un transfert = une ligne par club). MJ = matchs avec une feuille
+     (stats non vides). NBA = MOYENNES par match (un total de points sur 80 matchs ne parle pas). ≈ 5 saisons (ce que les archives ont). ═══ */
+  var CARD = { hockey: 'hockey', basketball: 'basket', football: 'football-us', baseball: 'baseball', rugby: 'rugby', 'rugby-league': 'rugby-xiii' };
+  var CARC = {
+    hockey: [['🥅 Buts', function (x) { return +x.G || 0; }], ['🎯 Passes', function (x) { return +x.A || 0; }], ['Points', function (x) { return (+x.G || 0) + (+x.A || 0); }]],
+    basketball: [['🏀 Pts', function (x) { return +x.PTS || 0; }, 1], ['🔄 Reb', function (x) { return +x.REB || 0; }, 1], ['🎯 Pas', function (x) { return +x.AST || 0; }, 1]],
+    football: [['🏈 TD', function (x) { return (+x.rTD || 0) + (+x.reTD || 0); }], ['🎯 TD passe', function (x) { return +x.pTD || 0; }], ['📏 Yards', function (x) { return (+x.rY || 0) + (+x.reY || 0) + (+x.pY || 0); }]],
+    baseball: [['💣 HR', function (x) { return +x.HR || 0; }], ['Coups sûrs', function (x) { return +x.H || 0; }], ['🔥 K lanceur', function (x) { return +x.pK || 0; }]]
+  };
+  var CARP = { Finland: ['🇫🇮', 'Finlande'], Sweden: ['🇸🇪', 'Suède'], Canada: ['🇨🇦', 'Canada'], 'United States': ['🇺🇸', 'États-Unis'], USA: ['🇺🇸', 'États-Unis'],
+    'Team USA': ['🇺🇸', 'États-Unis'], 'Czech Republic': ['🇨🇿', 'Tchéquie'], Czechia: ['🇨🇿', 'Tchéquie'], Switzerland: ['🇨🇭', 'Suisse'], Germany: ['🇩🇪', 'Allemagne'],
+    Slovakia: ['🇸🇰', 'Slovaquie'], Latvia: ['🇱🇻', 'Lettonie'], Denmark: ['🇩🇰', 'Danemark'], France: ['🇫🇷', 'France'] };
+  var carSa = function (sa) { var m = String(sa).match(/^\d\d(\d\d)-(\d\d)$/); return m ? m[1] + '/' + m[2] : String(sa); };
+  async function carCalc(sp, id) {
+    var dir = CARD[sp], CO = CARC[sp] || []; if (!dir) return { err: 'Pas de carrière gardée pour ce sport.' };
+    var car = await aLire(dir + '/joueurs/' + id + '.json'); if (car === null) return { err: 'Lecture des archives ratée, réessaie.' };
+    var E = (car && car.c) || []; if (!E.length) return { err: 'Ce joueur n\'est pas encore dans nos archives.' };
+    var cles = {}; E.forEach(function (e) { cles[e[0] + '|' + e[1]] = 1; });
+    var F = {}; await Promise.all(Object.keys(cles).map(function (k) { var p = k.split('|'); return aLire(dir + '/' + p[0] + '/' + p[1] + '/joueurs/' + id + '.json').then(function (q) { F[k] = q; }); }));
+    var L = E.map(function (e) {
+      var q = F[e[0] + '|' + e[1]], mj = 0, v = CO.map(function () { return 0; });
+      ((q && q.m) || []).forEach(function (m) { if (!m || String(m[3]) !== String(e[2]) || !m[4] || !Object.keys(m[4]).length) return; mj++; CO.forEach(function (c2, i) { v[i] += c2[1](m[4]); }); });
+      if (!q || !q.m) mj = +e[4] || 0;   /* saison sans fichier : le nombre de matchs de la fiche carrière, stats inconnues */
+      return { lg: e[0], sa: String(e[1]), tid: String(e[2]), eq: String(e[3] || ''), mj: mj, v: v, ok: !!(q && q.m), t: +e[5] || 0 };
+    }).sort(function (a, b) { return a.sa < b.sa ? 1 : a.sa > b.sa ? -1 : b.mj - a.mj; });
+    return { n: car.n || '', L: L, sp: sp };
+  }
+  window._g45CrCarCalc = carCalc;   /* tests */
+  window.g45CrCar = function (id) {
+    id = String(id || ''); var sp = S.ctx && S.ctx.sp;
+    if (S.car && S.car.id === id) { S.car = null; return redessiner(); }   /* re-toucher le ＋ = fermer */
+    S.car = { id: id, sp: sp, en: 1 }; redessiner();
+    carCalc(sp, id).then(function (r) { if (!S.car || S.car.id !== id) return; S.car = { id: id, sp: sp, r: r }; redessiner(); })
+      .catch(function () { if (S.car && S.car.id === id) { S.car = { id: id, sp: sp, r: { err: 'Lecture des archives ratée, réessaie.' } }; redessiner(); } });
+  };
+  window.g45CrCarFermer = function () { S.car = null; redessiner(); };
+  function carHtml() {
+    var K = S.car; if (!K || !K.id || !S.ctx || K.sp !== S.ctx.sp) return '';
+    var r = K.r || {}, CO = CARC[K.sp] || [], nm = r.n || '';
+    var td = 'padding:9px 8px;border-bottom:1px solid #26304a;font-size:15px;color:#fff;font-weight:700;white-space:nowrap;';
+    var th = 'padding:7px 8px;border-bottom:1px solid #3a4560;font-size:14px;color:#c9d3ee;font-weight:700;text-align:left;white-space:nowrap;';
+    var t = '<div id="g45cr-car" style="margin:10px 0;border:3px solid #f5c542;border-radius:14px;background:#0b1020;padding:12px;color:#fff;">'
+      + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div style="flex:1;font-size:18px;font-weight:900;">📜 Carrière' + (nm ? ' — ' + esc(nm) : '') + '</div>'
+      + '<button type="button" onclick="g45CrCarFermer()" aria-label="Fermer" style="background:transparent;border:0;color:#fff;font-size:24px;font-weight:900;cursor:pointer;padding:0 6px;">✖</button></div>';
+    if (K.en) return t + '<div style="font-size:15px;color:#f5c542;">⏳ Lecture des archives…</div></div>';
+    if (r.err) return t + '<div style="font-size:15px;color:#fca5a5;">' + esc(r.err) + '</div></div>';
+    var moy = function (x, n, c2) { return c2[2] ? (n ? (Math.round(x / n * 10) / 10).toString().replace('.', ',') : '–') : String(x); };
+    t += '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;"><tr><th style="' + th + '">Saison</th><th style="' + th + '">Club</th><th style="' + th + '">MJ</th>'
+      + CO.map(function (c2) { return '<th style="' + th + '">' + esc(c2[0]) + (c2[2] ? ' <span style="font-size:12px;">/ m.</span>' : '') + '</th>'; }).join('') + '</tr>';
+    var T = { mj: 0, v: CO.map(function () { return 0; }) }, SAS = {};
+    r.L.forEach(function (l) {
+      SAS[l.sa] = 1; T.mj += l.ok ? l.mj : 0; l.v.forEach(function (x, i) { T.v[i] += x; });
+      var P = CARP[l.eq], lg = String(l.lg || ''), logo = '';
+      if (!P) { try { logo = typeof g45LogoUrlDe === 'function' ? g45LogoUrlDe(l.eq) : ''; } catch (e) {} if (!logo && /^\d+$/.test(l.tid) && /^(nhl|nba|nfl|mlb)$/.test(lg)) logo = 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/' + lg + '/500/' + l.tid + '.png&w=80&h=80'; }
+      var club = P ? '<span style="font-size:20px;">' + P[0] + '</span> ' + esc(P[1]) + (lg === 'nhl' && /^2024-25$/.test(l.sa) ? ' (4 Nations)' : '')
+        : (logo ? '<img src="' + esc(logo) + '" alt="" loading="lazy" onerror="this.remove()" style="width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-right:6px;">' : '') + esc(l.eq);
+      t += '<tr><td style="' + td + '">' + esc(carSa(l.sa)) + '</td><td style="' + td + 'white-space:normal;">' + club + '</td><td style="' + td + '">' + l.mj + '</td>'
+        + CO.map(function (c2, i) { return '<td style="' + td + '">' + (l.ok ? moy(l.v[i], l.mj, c2) : '–') + '</td>'; }).join('') + '</tr>';
+    });
+    var ns = Object.keys(SAS).length;
+    t += '<tr style="background:#24262b;"><td style="' + td + '">Total</td><td style="' + td + '">' + ns + ' saison' + (ns > 1 ? 's' : '') + '</td><td style="' + td + '">' + T.mj + '</td>'
+      + CO.map(function (c2, i) { return '<td style="' + td + '">' + moy(T.v[i], T.mj, c2) + '</td>'; }).join('') + '</tr></table></div>'
+      + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">Matchs gardés dans nos archives (saison + playoffs) · un transfert = une ligne par club' + (CO.some(function (c2) { return c2[2]; }) ? ' · « / m. » = moyenne par match' : '') + '</div></div>';
+    return t;
+  }
   window.g45CrJoueur = function (id, slot) {   /* 20261021d : slot 1 / 2 / 3 ; retirer un joueur fait remonter les suivants */
     var c = S.combos[S.a], k = slot >= 2 && slot <= 5 ? String(slot) : '', nm = '';   /* 20261216f : jusqu'à 5 */
     var RO = S.ro[S.nom] || {}; (RO.l || []).forEach(function (x) { if (x.id === id) nm = x.nom; });
