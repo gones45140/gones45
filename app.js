@@ -80091,8 +80091,8 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   function carHtml() {
     var K = S.car; if (!K || !K.id || !S.ctx || K.sp !== S.ctx.sp) return '';
     var r = K.r || {}, CO = CARC[K.sp] || [], nm = r.n || '';
-    var td = 'padding:9px 8px;border-bottom:1px solid #26304a;font-size:15px;color:#fff;font-weight:700;white-space:nowrap;';
-    var th = 'padding:7px 8px;border-bottom:1px solid #3a4560;font-size:14px;color:#c9d3ee;font-weight:700;text-align:left;white-space:nowrap;';
+    var td = 'padding:8px 5px;border-bottom:1px solid #26304a;font-size:15px;color:#fff;font-weight:700;white-space:nowrap;';   /* 20261216h : plus serré (tél.) */
+    var th = 'padding:7px 5px;border-bottom:1px solid #3a4560;font-size:14px;color:#c9d3ee;font-weight:700;text-align:left;white-space:nowrap;';
     var t = '<div id="g45cr-car" style="margin:10px 0;border:3px solid #f5c542;border-radius:14px;background:#0b1020;padding:12px;color:#fff;">'
       + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div style="flex:1;font-size:18px;font-weight:900;">📜 Carrière' + (nm ? ' — ' + esc(nm) : '') + '</div>'
       + '<button type="button" onclick="g45CrCarFermer()" aria-label="Fermer" style="background:transparent;border:0;color:#fff;font-size:24px;font-weight:900;cursor:pointer;padding:0 6px;">✖</button></div>';
@@ -80100,21 +80100,27 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (r.err) return t + '<div style="font-size:15px;color:#fca5a5;">' + esc(r.err) + '</div></div>';
     var moy = function (x, n, c2) { return c2[2] ? (n ? (Math.round(x / n * 10) / 10).toString().replace('.', ',') : '–') : String(x); };
     t += '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;"><tr><th style="' + th + '">Saison</th><th style="' + th + '">Club</th><th style="' + th + '">MJ</th>'
-      + CO.map(function (c2) { return '<th style="' + th + '">' + esc(c2[0]) + (c2[2] ? ' <span style="font-size:12px;">/ m.</span>' : '') + '</th>'; }).join('') + '</tr>';
+      + CO.map(function (c2) { return '<th style="' + th + 'white-space:normal;">' + esc(c2[0]) + '</th>'; }).join('') + '</tr>';
     var T = { mj: 0, v: CO.map(function () { return 0; }) }, SAS = {};
     r.L.forEach(function (l) {
       SAS[l.sa] = 1; T.mj += l.ok ? l.mj : 0; l.v.forEach(function (x, i) { T.v[i] += x; });
       var P = CARP[l.eq], lg = String(l.lg || ''), logo = '';
       if (!P) { try { logo = typeof g45LogoUrlDe === 'function' ? g45LogoUrlDe(l.eq) : ''; } catch (e) {} if (!logo && /^\d+$/.test(l.tid) && /^(nhl|nba|nfl|mlb)$/.test(lg)) logo = 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/' + lg + '/500/' + l.tid + '.png&w=80&h=80'; }
-      var club = P ? '<span style="font-size:20px;">' + P[0] + '</span> ' + esc(P[1]) + (lg === 'nhl' && /^2024-25$/.test(l.sa) ? ' (4 Nations)' : '')
-        : (logo ? '<img src="' + esc(logo) + '" alt="" loading="lazy" onerror="this.remove()" style="width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-right:6px;">' : '') + esc(l.eq);
-      t += '<tr><td style="' + td + '">' + esc(carSa(l.sa)) + '</td><td style="' + td + 'white-space:normal;">' + club + '</td><td style="' + td + '">' + l.mj + '</td>'
+      /* 20261216h (capture Wemby « Team Chuck 🤔 ») : équipes du match des ÉTOILES (archives : Team Chuck / Shaq / Kenny / Candace / Stars / Stripes,
+         World, Team LeBron, Eastern / Western Conf All-Stars, NHL Atlantic / Metro / Central / Pacific, Team McDavid…, MLB National / American
+         All-Stars) → « ⭐ All-Star (nom) » au lieu d'un faux club. Club = logo AU-DESSUS + nom plus petit dessous (tél. : les 3 stats tiennent). */
+      var AS = !P && (/^team |all-?stars?$|^world$|^(afc|nfc)$/i.test(l.eq) || (lg === 'nhl' && /^(atlantic|metro|central|pacific)$/i.test(l.eq)));
+      var nmC = 'display:block;font-size:13px;line-height:1.2;margin-top:2px;';
+      var club = P ? '<span style="font-size:22px;">' + P[0] + '</span><span style="' + nmC + '">' + esc(P[1]) + (lg === 'nhl' && /^2024-25$/.test(l.sa) ? ' (4 Nations)' : '') + '</span>'
+        : AS ? '<span style="font-size:22px;">⭐</span><span style="' + nmC + '">All-Star<br>(' + esc(l.eq) + ')</span>'
+        : (logo ? '<img src="' + esc(logo) + '" alt="" loading="lazy" onerror="this.remove()" style="display:block;width:30px;height:30px;object-fit:contain;">' : '') + '<span style="' + nmC + '">' + esc(l.eq) + '</span>';
+      t += '<tr><td style="' + td + '">' + esc(carSa(l.sa)) + '</td><td style="' + td + 'white-space:normal;max-width:96px;word-break:break-word;">' + club + '</td><td style="' + td + '">' + l.mj + '</td>'
         + CO.map(function (c2, i) { return '<td style="' + td + '">' + (l.ok ? moy(l.v[i], l.mj, c2) : '–') + '</td>'; }).join('') + '</tr>';
     });
     var ns = Object.keys(SAS).length;
     t += '<tr style="background:#24262b;"><td style="' + td + '">Total</td><td style="' + td + '">' + ns + ' saison' + (ns > 1 ? 's' : '') + '</td><td style="' + td + '">' + T.mj + '</td>'
       + CO.map(function (c2, i) { return '<td style="' + td + '">' + moy(T.v[i], T.mj, c2) + '</td>'; }).join('') + '</tr></table></div>'
-      + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">Matchs gardés dans nos archives (saison + playoffs) · un transfert = une ligne par club' + (CO.some(function (c2) { return c2[2]; }) ? ' · « / m. » = moyenne par match' : '') + '</div></div>';
+      + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">Matchs gardés dans nos archives (saison + playoffs) · un transfert = une ligne par club' + (CO.some(function (c2) { return c2[2]; }) ? ' · stats = MOYENNE par match' : '') + '</div></div>';
     return t;
   }
   window.g45CrJoueur = function (id, slot) {   /* 20261021d : slot 1 / 2 / 3 ; retirer un joueur fait remonter les suivants */

@@ -108,9 +108,9 @@ serveur.listen(0, async () => {
         H2: { f: { h: 5, a: 1 }, ty: 2, v2: 1, h: { id: '6' }, a: { id: '5' }, st: { p1: { n: 'Joueur A', k: 'a', s: { A: 1, J: 1 } } } } };
       AF['hockey/zzi/2025-26/equipes/5.json'] = { m: [[Date.parse('2025-10-10T23:00:00Z'), '2025-10', 'H1', 'h', [3, 2]]] };
       /* 20261216g : 📜 Carrière (fiche carrière + 2 saisons, sélection Finlande) */
-      AF['hockey/joueurs/k7.json'] = { n: 'Joueur 7', c: [['nhl', '2024-25', '30', 'Minnesota Wild', 2, 0, 0], ['nhl', '2024-25', '47838', 'Finland', 1, 0, 0], ['nhl', '2025-26', '30', 'Minnesota Wild', 3, 0, 0]] };
+      AF['hockey/joueurs/k7.json'] = { n: 'Joueur 7', c: [['nhl', '2024-25', '30', 'Minnesota Wild', 2, 0, 0], ['nhl', '2024-25', '47838', 'Finland', 1, 0, 0], ['nhl', '2024-25', '110063', 'Metro', 1, 0, 0], ['nhl', '2025-26', '30', 'Minnesota Wild', 3, 0, 0]] };
       AF['hockey/nhl/2025-26/joueurs/k7.json'] = { m: [[1, '2025-10', 'a1', '30', { J: 1, G: 2, A: 1 }], [2, '2025-10', 'a2', '30', { J: 1, G: 1 }], [3, '2025-10', 'a3', '30', { J: 1, A: 1 }], [4, '2025-10', 'a4', '30', null]] };
-      AF['hockey/nhl/2024-25/joueurs/k7.json'] = { m: [[1, '2024-10', 'b1', '30', { J: 1, G: 1 }], [2, '2024-10', 'b2', '30', { J: 1, G: 1 }], [3, '2025-02', 'b3', '47838', { J: 1, G: 1, A: 1 }]] };
+      AF['hockey/nhl/2024-25/joueurs/k7.json'] = { m: [[1, '2024-10', 'b1', '30', { J: 1, G: 1 }], [2, '2024-10', 'b2', '30', { J: 1, G: 1 }], [3, '2025-02', 'b3', '47838', { J: 1, G: 1, A: 1 }], [4, '2025-02', 'b4', '110063', { J: 1, G: 1 }]] };
       const k = Object.keys(AF).find((x) => u.indexOf('/cotes/' + x + '?') >= 0);
       return k ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(AF[k]) }) : r.fulfill({ status: 404, body: '' });
     }
@@ -206,7 +206,7 @@ serveur.listen(0, async () => {
         const Tk = window._g45CrHtml('Wild T', ctx).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
         window.g45CrCar('k7'); const Tk2 = window._g45CrHtml('Wild T', ctx);
         o.crCar = (/g45CrCar\(/.test(Hg) && /📜 Carrière — Joueur 7/.test(Tk) && /25\/26 Minnesota Wild 3 3 2 5/.test(Tk) && /24\/25 Minnesota Wild 2 2 0 2/.test(Tk)
-          && /24\/25 🇫🇮 Finlande \(4 Nations\) 1 1 1 2/.test(Tk) && /Total 2 saisons 6 6 3 9/.test(Tk) && Tk2.indexOf('📜 Carrière') < 0) || Tk.slice(Tk.indexOf('📜'), Tk.indexOf('📜') + 500);
+          && /24\/25 🇫🇮 Finlande \(4 Nations\) 1 1 1 2/.test(Tk) && /24\/25 ⭐ All-Star \(Metro\) 1 1 0 1/.test(Tk) && /Total 2 saisons 7 7 3 10/.test(Tk) && Tk2.indexOf('📜 Carrière') < 0) || Tk.slice(Tk.indexOf('📜'), Tk.indexOf('📜') + 500);
         localStorage.removeItem('g45_jou_v2_hockey_nhl_30_2027'); localStorage.removeItem('g45_jou_v2_hockey_nhl_30_2026'); delete C.data['Wild T']; C.nom = '';
         o.crJg = (/g45CrJTap/.test(Hg) && !/<select onchange="g45CrJoueur/.test(Hg) && /Joueur 9 \(9\) sur \d+ saisons (?:\+ )?9 🥅 1 🎯/.test(Tg) && /Voir les 9 joueurs/.test(Tg) && /Voir l'ancien joueur/.test(Tg) && !/Vieux Partant/.test(Tg)
           && Tg.indexOf('Joueur 9') < Tg.indexOf('Joueur 8') && !/Joueur 1 /.test(Tg) && t1 && t2 && t5 && t6) || JSON.stringify({ t1, t2, t5, t6, T: Tg.slice(Tg.indexOf('Joueurs'), Tg.indexOf('Joueurs') + 500) }); } catch (e) { o.crJg = 'erreur : ' + e.message; }
