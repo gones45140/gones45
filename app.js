@@ -92829,6 +92829,13 @@ function _g45ScoreRedessiner() {
   function saisonsNhl() { var d = new Date(), y = d.getMonth() + 1 >= 7 ? d.getFullYear() : d.getFullYear() - 1, L = []; for (var a = y; a > y - 5; a--) L.push(a + '-' + String(a + 1).slice(2)); return L; }
   /* 20261120f (« ok go les autres sports ») : pari lu selon le sport → { f(stats) = valeur, n seuil, sup (over x,5 : >) , l libellé } */
   function jPari(lab, sp) {
+    /* 20261216e (capture Avalanche – Islanders « Over 4.5 + Buteur : Lehkonen ou Nelson ou Makar » → « ton pari : Buteur over 4,5 · 0 / 10 »,
+       0 % partout) : le « over 4,5 » est l'AUTRE jambe du combiné (total de buts du match), pas le seuil du buteur. Hockey / foot : texte
+       coupé sur « + » entouré d'espaces (pas « + de 46,5 » Winamax) → on garde la jambe qui parle du joueur (buteur, passeur, point…). */
+    if (sp === 'hockey' || sp === 'soccer' || !sp) {
+      var JB = String(lab || '').split(/\s\+\s(?!de\s)/);
+      if (JB.length > 1) { var JK = JB.filter(function (x) { return /buteur|passeur|passe d|point|d[ée]cisif|marqu|assist/i.test(x); }); if (JK.length === 1) lab = JK[0]; }
+    }
     var t = String(lab || '').toLowerCase(), mo = t.match(/(over|plus de)\s*(\d+(?:[.,]\d+)?)/), mn = t.match(/(\d+)\s*(ou plus|\+|et plus)/), sup = !!mo;
     var n = mo ? parseFloat(mo[2].replace(',', '.')) : mn ? parseInt(mn[1], 10) : 1, S = function (L) { return function (st) { return L.reduce(function (a, k) { return a + (+st[k] || 0); }, 0); }; };
     var lib = function (x) { return x + (sup ? ' over ' + String(n).replace('.', ',') : n > 1 ? ' ' + n + ' ou +' : ''); };
