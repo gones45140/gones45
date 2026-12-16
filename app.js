@@ -77537,17 +77537,22 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       if (nd == null) return null;
       var f = R10.n ? pc(R10[k], R10.n) : null, sa = RS.n ? pc(RS[k], RS.n) : null, okF = f != null && f >= nd, okS = sa != null && sa >= nd;
       var marge = Math.max(f == null ? -99 : f - nd, sa == null ? -99 : sa - nd);
-      if (okF && okS) return { o: 2, m: marge, t: '✅ ' + nom + ' à ' + fr(cote) + ' : intéressant', d: 'Forme ' + f + ' % et saison ' + sa + ' % au-dessus des ' + nd + ' % nécessaires' };
-      if (okF || okS) return { o: 1, m: marge, t: '✅ ' + nom + ' à ' + fr(cote) + ' : jouable, petite mise', d: (okF ? 'Forme du moment ' + f + ' % au-dessus des ' + nd + ' % nécessaires · saison plus faible (' + sa + ' %)' : 'Saison ' + sa + ' % au-dessus des ' + nd + ' % nécessaires · forme du moment plus faible (' + f + ' %)') };
-      return { o: 0, m: marge, t: '❌ ' + nom + ' à ' + fr(cote) + ' : trop cher', d: 'Il faut ' + nd + ' % · forme ' + (f == null ? '—' : f + ' %') + ' · saison ' + (sa == null ? '—' : sa + ' %') };
+      /* 20261216i (Wemby rebonds 11,5 : « que ça dise lequel est mieux à prendre » → maquette vgo.png « oui ») : 🟡 or = 💎 VALUE (forme ou saison
+         au-dessus du % nécessaire), 🟢 vert = le MEILLEUR côté sans value (il lui manque le moins de points), 🔴 rouge = le mauvais côté. */
+      var manque = function () { return ' → il manque ' + Math.max(1, Math.round(-marge)) + ' point' + (Math.round(-marge) > 1 ? 's' : ''); };
+      if (okF && okS) return { o: 2, m: marge, t: '💎 ' + nom + ' à ' + fr(cote) + ' : VALUE', d: 'Forme ' + f + ' % et saison ' + sa + ' % au-dessus des ' + nd + ' % nécessaires' };
+      if (okF || okS) return { o: 1, m: marge, t: '💎 ' + nom + ' à ' + fr(cote) + ' : VALUE (petite mise)', d: (okF ? 'Forme du moment ' + f + ' % au-dessus des ' + nd + ' % nécessaires · saison plus faible (' + sa + ' %)' : 'Saison ' + sa + ' % au-dessus des ' + nd + ' % nécessaires · forme du moment plus faible (' + f + ' %)') };
+      return { o: 0, m: marge, nom: nom, cote: cote, d: 'Il faut ' + nd + ' % · forme ' + (f == null ? '—' : f + ' %') + ' · saison ' + (sa == null ? '—' : sa + ' %') + (marge > -99 ? manque() : '') };
     };
     var V = [verd(o.cp, nP, 'pl', 'PLUS'), verd(o.cm, nM, 'mo', 'MOINS')].filter(Boolean).sort(function (a, b) { return b.o - a.o || b.m - a.m; });
+    var aVal = V.some(function (v) { return v.o > 0; });
     V.forEach(function (v, i) {
-      var vert = v.o > 0 && i === 0;
-      h += '<div style="margin-top:' + (i ? 8 : 12) + 'px;border-radius:12px;padding:' + (i ? '9px 13px' : '12px 14px') + ';background:' + (vert ? 'rgba(34,197,94,.15)' : v.o > 0 ? 'rgba(245,197,66,.12)' : 'rgba(239,68,68,.12)') + ';border:' + (i ? 1 : 2) + 'px solid ' + (vert ? '#22c55e' : v.o > 0 ? '#f5c542' : '#ef4444') + ';font-size:' + (i ? 17 : 20) + 'px;font-weight:900;color:#fff;">' + v.t + '<div style="font-size:15px;font-weight:700;margin-top:4px;">' + v.d + '</div></div>';
+      var coul = v.o > 0 ? 'or' : (!aVal && i === 0 && V.length > 1 ? 'vert' : 'rouge');
+      if (!v.t) v.t = (coul === 'vert' ? '👍 ' : '👎 ') + v.nom + ' à ' + fr(v.cote) + (coul === 'vert' ? ' : le meilleur côté' : ' : mauvais côté');
+      h += '<div style="margin-top:' + (i ? 8 : 12) + 'px;border-radius:12px;padding:' + (i ? '9px 13px' : '12px 14px') + ';background:' + (coul === 'vert' ? 'rgba(34,197,94,.15)' : coul === 'or' ? 'rgba(245,197,66,.16)' : 'rgba(239,68,68,.12)') + ';border:' + (i ? 1 : 2) + 'px solid ' + (coul === 'vert' ? '#22c55e' : coul === 'or' ? '#f5c542' : '#ef4444') + ';font-size:' + (i ? 17 : 20) + 'px;font-weight:900;color:#fff;">' + v.t + '<div style="font-size:15px;font-weight:700;margin-top:4px;">' + v.d + '</div></div>';
     });
-    if (!V.some(function (v) { return v.o > 0; })) h += '<div style="margin-top:8px;font-size:17px;font-weight:900;color:#fff;">⏸️ Passe ton tour</div>';
-    else if (o.mi > 0) { var B = V[0], q = B.t.indexOf('PLUS') >= 0 ? o.cp : o.cm; h += '<div style="margin-top:8px;font-size:16px;font-weight:800;color:#fff;">💰 Mise ' + fr(o.mi) + ' € → gain possible <b style="color:#4ade80;">+' + fr(o.mi * (q - 1)) + ' €</b></div>'; }
+    if (!aVal) h += '<div style="margin-top:8px;font-size:16px;font-weight:800;color:#fff;">⏸️ Pas de value : petite mise seulement, ou passe ton tour</div>';
+    if (o.mi > 0 && V.length) { var B = V[0], q = B.t.indexOf('PLUS') >= 0 ? o.cp : o.cm; h += '<div style="margin-top:8px;font-size:16px;font-weight:800;color:#fff;">💰 Mise ' + fr(o.mi) + ' € sur ' + (B.t.indexOf('PLUS') >= 0 ? 'PLUS' : 'MOINS') + ' → gain possible <b style="color:#4ade80;">+' + fr(o.mi * (q - 1)) + ' €</b></div>'; }
     return h;
   }
   function jMinDe(c) {   /* 20261030e : « Combien » ramené aux seuils du rôle (NBA 10 / 15 / 20…) même avant le 1er dessin de l'onglet */

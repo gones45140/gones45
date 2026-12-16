@@ -368,7 +368,7 @@ serveur.listen(0, async () => {
         /* 20261216d : ⚖️ Plus ou moins ? (ligne + 2 cotes + mise → tableau + verdict) */
         { const sv = [cb.jm, cb.jmin, cb.jsens]; cb.jm = 'pts'; cb.jmin = '19.5'; cb.jsens = 'ov'; C.pm = C.pm || {}; C.pm[cb.jo + '|pts'] = { l: 19.5, cp: 2, cm: 1.5, mi: 10 };
           const H7 = window._g45CrHtml('Rockets T', ctx).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); cb.jm = sv[0]; cb.jmin = sv[1]; cb.jsens = sv[2];
-          window.__crPm = (H7.indexOf('Forme') < 0 && H7.indexOf('trop cher') < 0) ? H7.slice(H7.indexOf('⚖️ Plus ou moins'), H7.indexOf('⚖️ Plus ou moins') + 900) : (/⚖️ Plus ou moins \?/.test(H7) && /Plus de 19,5 Moins de 19,5/.test(H7) && /Il faut au moins 50 % \(cote 2,00\) 67 % \(cote 1,50\)/.test(H7) && /(✅|❌) (PLUS|MOINS) à (2,00|1,50)/.test(H7) && /🔟 \d+ derniers \d+\/\d+ · \d+ %/.test(H7.slice(H7.indexOf('⚖️ Plus ou moins')))) || H7.slice(H7.indexOf('⚖️ Plus ou moins'), H7.indexOf('⚖️ Plus ou moins') + 700); }
+          window.__crPm = (H7.indexOf('Forme') < 0 && H7.indexOf('côté') < 0 && H7.indexOf('VALUE') < 0) ? H7.slice(H7.indexOf('⚖️ Plus ou moins'), H7.indexOf('⚖️ Plus ou moins') + 900) : (/⚖️ Plus ou moins \?/.test(H7) && /Plus de 19,5 Moins de 19,5/.test(H7) && /Il faut au moins 50 % \(cote 2,00\) 67 % \(cote 1,50\)/.test(H7) && /(💎|👍|👎) (PLUS|MOINS) à (2,00|1,50)/.test(H7) && /👎 (PLUS|MOINS) à .{4} : mauvais côté/.test(H7) && /🔟 \d+ derniers \d+\/\d+ · \d+ %/.test(H7.slice(H7.indexOf('⚖️ Plus ou moins')))) || H7.slice(H7.indexOf('⚖️ Plus ou moins'), H7.indexOf('⚖️ Plus ou moins') + 700); }
         /* 20261101c : ➕ ajouter le joueur au mur depuis les critères */
         { const u0 = state.u.slice(), lv = C.lieu; C.lieu = 'dom'; const hb = window._g45CrHtml('Rockets T', ctx); window.g45CrAjoutMur(C.a); const uK = state.u.filter((x) => x.n === 'Kevin Durant')[0];
           const hd = window._g45CrHtml('Rockets T', ctx); state.u = u0; C.lieu = lv;
@@ -2599,8 +2599,8 @@ serveur.listen(0, async () => {
       } catch (e) { o.tnRobot = 'erreur : ' + e.message; }
       /* 20261020o — « Analyser les matchs » tennis : 250 compris, 8 au plus sur BET45 (sans limite sur gones), gros tournois d'abord */
       try {
-        const sf = window.fetch, sv = window._g45TnSaison, sa = window._g45SanteActive, t0 = Date.now() + 5 * 60e3;
-        const comp = (id, k) => ({ id, date: new Date(t0 + k * 60e3).toISOString(), status: { type: { state: 'pre' } }, competitors: [
+        const sf = window.fetch, sv = window._g45TnSaison, sa = window._g45SanteActive, t0 = Date.now() + 2 * 60e3;   /* 20261216i : matchs à quelques secondes d'écart (avant : 1 min → vers minuit, un match passait au lendemain) */
+        const comp = (id, k) => ({ id, date: new Date(t0 + k * 1000).toISOString(), status: { type: { state: 'pre' } }, competitors: [
           { id: id + 'h', homeAway: 'home', curatedRank: { current: 5 }, athlete: { displayName: 'Fort ' + id } }, { id: id + 'a', homeAway: 'away', curatedRank: { current: 120 }, athlete: { displayName: 'Faible ' + id } }] });
         const ev = (nom, ids) => ({ id: nom, name: nom, groupings: [{ grouping: { displayName: "Men's Singles" }, competitions: ids.map((x, k) => comp(x, k)) }] });
         const SB = { events: [ev('Almaty Open', ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8']), ev('Swiss Indoors Basel', ['b1', 'b2']), ev('Davis Cup', ['d1'])] };
