@@ -91410,13 +91410,21 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     if (!M.j) M.j = (J[0] && J[0].j) || L[0].j;
     h += '<div style="display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px;"><button onclick="g45LoiBilMois(-1)" style="font-size:20px;background:#0b1226;border:1px solid #2a3a63;border-radius:8px;color:#fff;padding:2px 12px;cursor:pointer;">◀</button>'
       + '<span style="font-size:17px;font-weight:900;">📅 ' + MOIS[mo] + ' ' + an + '</span><button onclick="g45LoiBilMois(1)" style="font-size:20px;background:#0b1226;border:1px solid #2a3a63;border-radius:8px;color:#fff;padding:2px 12px;cursor:pointer;">▶</button></div>';
+    /* 20261217d (capture calendrier : « couleur verte ou rouge dictée par le 10 € à chaque pépite, mais si je veux les couleurs par rapport au mode
+       montante ? » → « OUI ») : choix « Couleur des jours » 💶 10 € par pépite / 🚀 Montante (localStorage g45_loi_coul = 'm'). */
+    var COULM = false; try { COULM = localStorage.getItem('g45_loi_coul') === 'm'; } catch (e) {}
+    var DTc = window._g45LoiDet || {};
+    h += '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;"><span style="font-size:14px;font-weight:800;">Couleur des jours :</span>'
+      + [['', '💶 10 € par pépite'], ['m', '🚀 Montante']].map(function (k) { var on = (k[0] === 'm') === COULM; return '<button onclick="g45LoiCoul(\'' + k[0] + '\')" style="font-size:14px;font-weight:800;border-radius:8px;padding:6px 12px;cursor:pointer;color:#fff;background:' + (on ? '#3b6fe0' : '#0b1226') + ';border:1px solid ' + (on ? '#6d9dff' : '#2a3a63') + ';">' + k[1] + '</button>'; }).join('') + '</div>';
     h += '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (x) { return '<div style="text-align:center;font-size:13px;color:#c9d3ee;">' + x + '</div>'; }).join('');
     var dec = (new Date(an, mo, 1).getDay() + 6) % 7, nb = new Date(an, mo + 1, 0).getDate();
     for (var i = 0; i < dec; i++) h += '<div></div>';
     for (var d = 1; d <= nb; d++) {
       var X = PJ[jj(d)] || [], jo = X.filter(function (x) { return !x.nc && (x.r === 1 || x.r === 0); }), g = jo.filter(function (x) { return x.r === 1; }).length, bg = '#0b1226', bd = '#2a3a63', t = '';
       if (X.length) { if (!jo.length) t = '⏳ ' + X.length; else { t = g + '/' + jo.length; /* 20261124k (capture calendrier : 21/11 9/20 rouge à +37 € → « je comprends pas les fonds de couleur » → « oui » au gain) : couleur = GAIN DU JOUR à 10 € (pépites avec cote), sinon % gagnées */
-          var g10c = 0, n10c = 0; jo.forEach(function (x) { var g1 = gainDe(x); if (g1 != null) { g10c += g1; n10c++; } }); var vv = n10c ? (Math.abs(g10c) < 0.5 ? 0 : g10c) : g * 2 - jo.length; bg = vv > 0 ? 'rgba(30,215,96,.18)' : vv === 0 ? 'rgba(245,197,66,.15)' : 'rgba(255,69,69,.18)'; bd = vv > 0 ? '#1ed760' : vv === 0 ? '#f5c542' : '#ff4545'; } }
+          var g10c = 0, n10c = 0; jo.forEach(function (x) { var g1 = gainDe(x); if (g1 != null) { g10c += g1; n10c++; } }); var vv = n10c ? (Math.abs(g10c) < 0.5 ? 0 : g10c) : g * 2 - jo.length;
+          if (COULM) { var gmc = 0, nmc = 0; X.forEach(function (x) { var q = DTc[x.id + '|' + x.k + '|' + (x.lieu || '') + '|' + x.t]; if (q && q.g != null && !q.dup) { gmc += q.g; nmc++; } }); if (nmc) vv = Math.abs(gmc) < 0.5 ? 0 : gmc; }   /* 20261217d : 🚀 */
+          bg = vv > 0 ? 'rgba(30,215,96,.18)' : vv === 0 ? 'rgba(245,197,66,.15)' : 'rgba(255,69,69,.18)'; bd = vv > 0 ? '#1ed760' : vv === 0 ? '#f5c542' : '#ff4545'; } }
       var on = jj(d) === M.j;
       h += '<div ' + (X.length ? 'onclick="g45LoiBilJour(\'' + jj(d) + '\')" ' : '') + 'style="background:' + bg + ';border:' + (on ? '2px solid #6d9dff' : '1px solid ' + bd) + ';border-radius:8px;min-height:46px;padding:3px 1px;text-align:center;' + (X.length ? 'cursor:pointer;' : '') + '"><div style="font-size:13px;font-weight:800;">' + d + '</div><div style="font-size:12px;font-weight:700;">' + t + '</div>'
         /* 20261113e (Antoine : « mettre dans les cases journalières le bilan positif ou négatif de la journée ») : gain du jour de la 🚀 montante
@@ -91427,7 +91435,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
               + (nj ? '<div style="font-size:12px;font-weight:900;color:#f5c542;">🚀 ' + f2(gj) + '</div>' : ''); })()
         + '</div>';
     }
-    h += '</div><div style="font-size:13px;color:#c9d3ee;margin:8px 0;">Chaque jour : ✅ gagnées / pépites jouées, puis le gain du jour 💶 à 10 € et 🚀 en montante. Vert = jour gagnant (gain 💶 positif), rouge = jour perdant, jaune = 0 €, ⏳ = pas encore joué. Touche un jour pour voir ses pépites.</div>';
+    h += '</div><div style="font-size:13px;color:#c9d3ee;margin:8px 0;">Chaque jour : ✅ gagnées / pépites jouées, puis le gain du jour 💶 à 10 € et 🚀 en montante. Vert = jour gagnant (gain ' + (COULM ? '🚀 en montante' : '💶') + ' positif), rouge = jour perdant, jaune = 0 €, ⏳ = pas encore joué. Touche un jour pour voir ses pépites.</div>';
     var XJ = (PJ[M.j] || []).slice().sort(function (a, b) { return a.t - b.t; });   /* 20261107u (« c'est le désordre niveau horaire ») : du plus tôt au plus tard */
     if (XJ.length && !M.tout) { var dj = new Date(M.j + 'T12:00:00')   /* 20261107x (« doublon ? ») : historique ouvert → la liste du jour n'est pas répétée au-dessus */, gj = XJ.filter(function (x) { return !x.nc && x.r === 1; }).length, nj = XJ.filter(function (x) { return !x.nc && (x.r === 1 || x.r === 0); }).length;
       h += '<div style="font-size:15px;font-weight:800;margin:6px 0 4px;">' + dj.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + (nj ? ' · ' + gj + '/' + nj + ' ✅' : '') + '</div><div class="g45lb-g">' + grouper(XJ).map(function (g) { return ligne(g, false); }).join('') + '</div>'; }   /* 20261107s : 2 colonnes sur PC */
@@ -91440,6 +91448,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
   window._g45LoiBilHtml = html;
   window._g45LoiBilT = M;   /* tests */
   window.g45LoiBilMois = function (k) { M.mois += k; redessiner(); };
+  window.g45LoiCoul = function (v) { try { localStorage.setItem('g45_loi_coul', v || ''); } catch (e) {} redessiner(); };   /* 20261217d */
   window.g45LoiBilJour = function (j) { M.j = j; redessiner(); };
   window._g45LoiTypeComp = function (x) { var lg = String((x && x.lg) || '');   /* 20261118b */
     if (x && x.sel || /^(fifa\.|uefa\.(nations|euroq?)(\.|$)|concacaf|conmebol|caf\.|afc\.)/.test(lg)) return 'sel';
