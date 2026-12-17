@@ -1,7 +1,7 @@
 # CLAUDE.md — GONES45 / BET45
 
 Lis ce fichier EN ENTIER avant toute action (il est court exprès). Le détail de tout l'historique est dans HISTORIQUE.md
-(à chercher avec grep, jamais à lire en entier). Mis à jour le 31/10/2026 (version déployée : 20261217a, même app.js sur gones45 et fenotte45).
+(à chercher avec grep, jamais à lire en entier). Mis à jour le 31/10/2026 (version déployée : 20261217b, même app.js sur gones45 et fenotte45).
 
 ## 1. Le projet
 
@@ -97,7 +97,7 @@ AVANT de toucher une zone : `grep -n "<fonction ou mot-clé>" HISTORIQUE.md` pui
 Index des zones (fonction d'entrée → mot à chercher dans HISTORIQUE.md) :
 - Saisons hors foot `_g45SaisonsGen` (l'ancien loadNbaSaisons n'est plus affiché) · foot `loadTeamSaisons` · critères 4 saisons `_g45CrHtml`
 - Séries individuelles `_g45RegBloc` / `g45RegOuvrir` / `_g45RegCalc` / `_g45RegHtml` / `_g45RegPhotos`
-- Compétitions `loadCompetTab`, `_g45CompetMatchs`, `_g45CompetEquipes`, classements `g45ClsRender` / `_g45ClsRenderUS`
+- Compétitions `loadCompetTab`, `_g45CompetMatchs`, `_g45CompetEquipes`, classements `g45ClsRender` / `_g45ClsRenderUS` (stats d'équipe NBA prises / subies des feuilles archivées `_g45BxLire` / `_g45BxClasser`, aussi 🛡️ Adversaire de ⚖️ Plus ou moins ?)
 - Fenêtre de match `_renderGenericDetail` (hors foot), `_renderSaisonDetail` (foot), NHL avant match `_g45NhlAvPoser`
 - Agenda (dans le monde du Cockpit depuis 20261104m, #ck-ag) `loadCalendrier` (`_agSuivis`, `_agJou`, `_agPalier`, cache 'ag1'), cotes `_g45AgCotes`
 - Ticket `_g45TicketIa` / `_g45TicketRemplir` / `_g45TicketRemplirCockpit` / `_g45TkRacines`

@@ -376,6 +376,16 @@ serveur.listen(0, async () => {
         { const sv = [cb.jm, cb.jmin, cb.jsens]; cb.jm = 'pts'; cb.jmin = '19.5'; cb.jsens = 'ov'; C.pm = C.pm || {}; C.pm[cb.jo + '|pts'] = { l: 19.5, cp: 2, cm: 1.5, mi: 10 };
           const H7 = window._g45CrHtml('Rockets T', ctx).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); cb.jm = sv[0]; cb.jmin = sv[1]; cb.jsens = sv[2];
           window.__crPm = (H7.indexOf('Forme') < 0 && H7.indexOf('côté') < 0 && H7.indexOf('VALUE') < 0) ? H7.slice(H7.indexOf('⚖️ Plus ou moins'), H7.indexOf('⚖️ Plus ou moins') + 900) : (/⚖️ Plus ou moins \?/.test(H7) && /Plus de 19,5 Moins de 19,5/.test(H7) && /Il faut au moins 50 % \(cote 2,00\) 67 % \(cote 1,50\)/.test(H7) && /(💎|👍|👎) (PLUS|MOINS) à (2,00|1,50)/.test(H7) && /👎 (PLUS|MOINS) à .{4} : mauvais côté/.test(H7) && /🔟 \d+ derniers \d+\/\d+ · \d+ %/.test(H7.slice(H7.indexOf('⚖️ Plus ou moins')))) || H7.slice(H7.indexOf('⚖️ Plus ou moins'), H7.indexOf('⚖️ Plus ou moins') + 700); }
+        /* 20261217b : 🛡️ Adversaire dans ⚖️ Plus ou moins ? (feuilles de match des archives, prochain match ESPN) — 12 équipes, T5 encaisse le plus */
+        await new Promise((z) => setTimeout(z, 400));   /* lecture des archives lancée par les dessins précédents : attendue, sinon elle écrase la fausse */
+          { const sv = [cb.jm, cb.jmin, cb.jsens], b0 = window._g45BxLire, p0 = window._g45BxProchain; cb.jm = 'reb'; cb.jmin = '9.5'; cb.jsens = 'ov'; C.pm[cb.jo + '|reb'] = { l: 9.5, cp: 1.9, cm: 1.9 }; C.bxD = {};
+          const ms = []; for (let i = 0; i < 12; i++) for (let k = 0; k < 4; k++) { const h = 'T' + i, a = 'T' + ((i + 1 + k) % 12), b = {}; b[h] = { REB: 40 + k, PTS: 100 }; b[a] = { REB: 30 + i, PTS: 100 }; ms.push({ id: 'x' + i + k, t: 1e12 + i * 10 + k, h, a, hn: 'Eq' + i, an: 'Eq' + ((i + 1 + k) % 12), b }); }
+          window._g45BxLire = () => Promise.resolve({ ms, av: [] }); window._g45BxProchain = (id) => Promise.resolve(id === '10' ? { adv: 'T5', dom: false } : null);
+          const B0 = window._g45BxClasser({ ms }, ['REB'], 'all').sort((x, y) => y.s - x.s);
+          window._g45CrHtml('Rockets T', ctx); await new Promise((z) => setTimeout(z, 80)); window._g45CrHtml('Rockets T', ctx); await new Promise((z) => setTimeout(z, 80));
+          const H8 = window._g45CrHtml('Rockets T', ctx).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), r5 = B0.findIndex((e) => e.id === 'T5') + 1;
+          window._g45BxLire = b0; window._g45BxProchain = p0; cb.jm = sv[0]; cb.jmin = sv[1]; cb.jsens = sv[2]; C.bxD = {};
+          window.__crAdv = (B0.length === 12 && r5 > 0 && new RegExp('🛡️ Adversaire .*Eq5 encaisse [\\d,]+ reb / match \\( ' + r5 + 'e? sur 12 , 1er = encaisse le plus\\)').test(H8) && /ses 10 derniers/.test(H8) && /→ (👍 plutôt facile|➖ dans la moyenne|👎 plutôt dur)/.test(H8) && /prochain match \(✈️\)/.test(H8)) || (H8.indexOf('🛡️') >= 0 ? H8.slice(H8.indexOf('🛡️'), H8.indexOf('🛡️') + 500) : 'pas de 🛡️ : ' + H8.slice(H8.indexOf('⚖️ Plus'), H8.indexOf('⚖️ Plus') + 300)); }
         /* 20261101c : ➕ ajouter le joueur au mur depuis les critères */
         { const u0 = state.u.slice(), lv = C.lieu; C.lieu = 'dom'; const hb = window._g45CrHtml('Rockets T', ctx); window.g45CrAjoutMur(C.a); const uK = state.u.filter((x) => x.n === 'Kevin Durant')[0];
           const hd = window._g45CrHtml('Rockets T', ctx); state.u = u0; C.lieu = lv;
@@ -402,7 +412,7 @@ serveur.listen(0, async () => {
             && /choix du coach/.test(L("D:DNP-COACH'S DECISION")) && /SUR LE BANC/.test(h) && /Giroud/.test(h)) || JSON.stringify([g && g.tags, g && g.gameLog.length, L('A:O Knee Surgery'), h.slice(0, 200)]); } catch (e) { o.absTag = 'erreur : ' + e.message; }
         try { const T = window._g45CrClsJT(), SC = window._g45CrS.ctx; window._g45CrS.ctx = null; o.clsJ = (T.ok('but', { G: 1 }) && !T.ok('dbl', { G: 1 }) && T.ok('pas', { A: 1 }) && T.ok('dec', { A: 1 }) && !T.ok('tri', { G: 2 })
           && T.mode({ jo: '9', jn: 'X', jm: 'but' }) === true && T.mode({ jo: '9', jn: 'X', res: 'vqr', ou: 'un', L: 4.5 }) === false && T.mode({ jo: '9', jo2: '8' }) === false) || JSON.stringify([T.ok('but', { G: 1 }), T.ok('dbl', { G: 1 }), T.ok('pas', { A: 1 }), T.ok('dec', { A: 1 }), T.ok('tri', { G: 2 }), T.mode({ jo: '9', jn: 'X', jm: 'but' }), T.mode({ jo: '9', jn: 'X', res: 'vqr', ou: 'un', L: 4.5 }), T.mode({ jo: '9', jo2: '8' })]); window._g45CrS.ctx = SC; } catch (e) { o.clsJ = 'erreur : ' + e.message; }
-        o.crPm = window.__crPm; o.crAjout = window.__crAjout; o.crMpm = window.__crMpm; o.crBk = (/Kevin Durant points plus de 19,5/.test(H1) && /Plus de/.test(H1) && /2\/3/.test(H1) && /Kevin Durant pts \+ reb \+ passes plus de 29,5/.test(H2) && /2\/3/.test(H2) && /Kevin Durant points moins de 19,5/.test(H3) && /1\/3/.test(H3) && /Kevin Durant reb \+ passes plus de 9,5/.test(H4) && /1\/3/.test(H4)) || (H1.slice(-700) + ' ||| ' + H2.slice(-700)); } catch (e) { o.crBk = 'erreur : ' + e.message; }
+        o.crPm = window.__crPm; o.crAdv = window.__crAdv; o.crAjout = window.__crAjout; o.crMpm = window.__crMpm; o.crBk = (/Kevin Durant points plus de 19,5/.test(H1) && /Plus de/.test(H1) && /2\/3/.test(H1) && /Kevin Durant pts \+ reb \+ passes plus de 29,5/.test(H2) && /2\/3/.test(H2) && /Kevin Durant points moins de 19,5/.test(H3) && /1\/3/.test(H3) && /Kevin Durant reb \+ passes plus de 9,5/.test(H4) && /1\/3/.test(H4)) || (H1.slice(-700) + ' ||| ' + H2.slice(-700)); } catch (e) { o.crBk = 'erreur : ' + e.message; }
       /* 20261022r : curseurs sports US — onglets ⏱️ Quart-temps et 🔁 Contexte */
       try { const P = (a, b, c, d) => [{ p: 1, v: a }, { p: 2, v: b }, { p: 3, v: c }, { p: 4, v: d }], n = Date.now();
         const L = [{ t: n - 20 * 864e5, dom: true, pour: 24, contre: 10, lp: P(7, 7, 3, 7), lc: P(0, 3, 7, 0) }, { t: n - 13 * 864e5, dom: false, pour: 17, contre: 20, lp: P(0, 10, 0, 7), lc: P(7, 3, 7, 3) },
@@ -3471,6 +3481,7 @@ serveur.listen(0, async () => {
     ok('⭐ Étoiles par lieu (🏠 / ✈️)', r.etLieu === true, r.etLieu);
     ok('🔟 Critères : ligne 10 derniers', r.cr10 === true, r.cr10);
     ok('⚖️ Critères : Plus ou moins ? (verdict)', r.crPm === true, r.crPm);
+    ok('🛡️ Plus ou moins ? : adversaire (rebonds encaissés, rang, prochain match)', r.crAdv === true, r.crAdv);
     ok('🔎 Duo → ses critères (+ ↩️ retour)', r.duoCr === true, r.duoCr);
     ok('👤 Critères : joueurs en boutons (saison, anciens, toucher)', r.crJg === true, r.crJg);
     ok('📜 Critères : ＋ Carrière d\'un joueur (archives, une ligne par club)', r.crCar === true, r.crCar);

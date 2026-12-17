@@ -49774,6 +49774,75 @@ window.g45ClsSet = function (k, v) {
 window.g45ClsRender = g45ClsRender; window._g45ClsLireMatch = _g45ClsLireMatch;
 window._g45ClsValEq = _g45ClsValEq; window._g45ClsJoueursButs = _g45ClsJoueursButs; window._g45ClsParEquipe = _g45ClsParEquipe;
 
+/* ═══ 20261217b — 🏀 STATS D'ÉQUIPE NBA PRISES / SUBIES (Antoine : « un classement par équipe sur les rebonds eus et subis, pareil pour les passes /
+   contres » → maquette reb.png ; puis « pari joueur, comme hier pour Wemby : Toronto, j'avais lu, une des pires en rebonds encaissés » → ligne
+   🛡️ Adversaire dans ⚖️ Plus ou moins ?, « oui vas y »). SOURCE = nos archives gones45-archives (cotes/basket/nba/<saison>/matchs/AAAA-MM.json,
+   st = feuille de match joueur par joueur) : équipe = SOMME de ses joueurs, subi = somme des joueurs adverses (vérifié le 17/12 : points ainsi
+   additionnés = score final sur 462 matchs / 463). Les rebonds « d'équipe » (sans joueur) ne sont pas dans st → total un peu bas, pareil pour tous.
+   Pas de requête ESPN en plus. ═══ */
+var _G45_BX_K = ['REB', 'AST', 'CTR', 'INT', 'BP', '3PT', 'PTS'];
+var _g45BxMemo = {};
+function _g45BxSaison(t) { var d = new Date(+t || Date.now()), y = d.getFullYear(); if (d.getMonth() < 6) y--; return y + '-' + String(y + 1).slice(2); }
+/* → { ms: [{ id, t, h, a, b: { idEquipe: {REB…} } }], av: [{ id, t, h, a, hn, an }] } pour une saison NBA ('2026-27') ; mémoire 10 min */
+function _g45BxLire(sa) {
+  var k = sa + '|' + Math.floor(Date.now() / 600000);
+  if (_g45BxMemo[k]) return _g45BxMemo[k];
+  return (_g45BxMemo[k] = (async function () {
+    var y = +sa.slice(0, 4), mois = [], now = Date.now() + 40 * 864e5;
+    for (var i = 0; i < 10; i++) { var yy = y + Math.floor((8 + i) / 12), mm = (8 + i) % 12; if (Date.UTC(yy, mm, 1) > now) break; mois.push(yy + '-' + String(mm + 1).padStart(2, '0')); }
+    var F = await Promise.all(mois.map(function (mo) { return typeof _g45ArchLire === 'function' ? _g45ArchLire('basket/nba/' + sa + '/matchs/' + mo + '.json') : null; }));
+    var ms = [], av = [];
+    F.forEach(function (D) { Object.keys(D || {}).forEach(function (eid) {
+      var x = D[eid]; if (!x || !x.h || !x.a || x.ty === 1) return;
+      if (!x.f) { av.push({ id: eid, t: +x.t, h: String(x.h.id), a: String(x.a.id), hn: x.h.nom, an: x.a.nom }); return; }
+      if (!x.st) return;
+      var b = {}; b[x.h.id] = {}; b[x.a.id] = {};
+      _G45_BX_K.forEach(function (q) { b[x.h.id][q] = 0; b[x.a.id][q] = 0; });
+      Object.keys(x.st).forEach(function (pid) { var j = x.st[pid], o = j && b[j.k === 'h' ? x.h.id : x.a.id]; if (!o || !j.s) return; _G45_BX_K.forEach(function (q) { o[q] += +j.s[q] || 0; }); });
+      ms.push({ id: eid, t: +x.t, h: String(x.h.id), a: String(x.a.id), hn: x.h.nom, an: x.a.nom, b: b });
+    }); });
+    ms.sort(function (p, q) { return p.t - q.t; }); av.sort(function (p, q) { return p.t - q.t; });
+    if (!ms.length && !av.length) delete _g45BxMemo[k];
+    return { ms: ms, av: av };
+  })());
+}
+/* Classement d'une stat (clés _G45_BX_K, ou plusieurs additionnées) : → [{ id, nom, n, p (pris / match), s (subi / match), s10 }] */
+function _g45BxClasser(B, cles, lieu) {
+  var E = {}, v = function (o) { var t = 0; cles.forEach(function (q) { t += +o[q] || 0; }); return t; };
+  (B.ms || []).forEach(function (m) { [[m.h, m.a, m.hn, 1], [m.a, m.h, m.an, 0]].forEach(function (z) {
+    if (lieu === 'dom' && !z[3]) return; if (lieu === 'ext' && z[3]) return;
+    var e = E[z[0]] = E[z[0]] || { id: z[0], nom: z[2], l: [] }; e.l.push([v(m.b[z[0]]), v(m.b[z[1]])]); }); });
+  return Object.keys(E).map(function (id) { var e = E[id], n = e.l.length, sp = 0, ss = 0, d = e.l.slice(-10), s10 = 0;
+    e.l.forEach(function (x) { sp += x[0]; ss += x[1]; }); d.forEach(function (x) { s10 += x[1]; });
+    return { id: id, nom: e.nom, n: n, p: sp / n, s: ss / n, s10: d.length ? s10 / d.length : null, n10: d.length }; }).filter(function (e) { return e.n >= 3; });
+}
+/* Prochain match NBA d'une équipe (les archives ne gardent un match qu'à partir d'environ 1 h avant) : scoreboard ESPN aujourd'hui → + 3 jours
+   (même lecture que _g45ClsProchains du foot) ; → { adv, dom } ou null ; mémoire 1 h. */
+var _g45BxProchMemo = null;
+function _g45BxProchain(id) {
+  if (!_g45BxProchMemo || Date.now() - _g45BxProchMemo.t > 36e5) {
+    var ymd = function (d) { return d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0'); };
+    /* un jour par requête (dates=AAAAMMJJ, la forme sûre : les plages AAAAMMJJ-AAAAMMJJ répondent 400 depuis le 16/09) ; aujourd'hui → + 3 jours */
+    _g45BxProchMemo = { t: Date.now(), p: Promise.all([0, 1, 2, 3].map(function (k) { return fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=' + ymd(new Date(Date.now() + k * 864e5)))
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); })).then(function (L) { var ev = []; L.forEach(function (j) { ev = ev.concat((j && j.events) || []); }); return { events: ev }; }) };
+  }
+  return _g45BxProchMemo.p.then(function (j) {
+    var R = null;
+    ((j && j.events) || []).slice().sort(function (x, y) { return Date.parse(x.date) - Date.parse(y.date); }).some(function (e) {
+      var co = (e.competitions && e.competitions[0]) || {}, st = (co.status && co.status.type) || {};
+      if (st.state === 'post') return false;
+      var cs = co.competitors || [], H = cs.filter(function (x) { return x.homeAway === 'home'; })[0], A = cs.filter(function (x) { return x.homeAway === 'away'; })[0];
+      if (!H || !A || !H.team || !A.team) return false;
+      if (String(H.team.id) === String(id)) R = { adv: String(A.team.id), dom: true };
+      else if (String(A.team.id) === String(id)) R = { adv: String(H.team.id), dom: false };
+      return !!R;
+    });
+    return R;
+  });
+}
+window._g45BxProchain = _g45BxProchain;
+window._g45BxLire = _g45BxLire; window._g45BxClasser = _g45BxClasser; window._g45BxSaison = _g45BxSaison;
+
 /* ═══ CLASSEMENTS — SPORTS US (25/09/2026, maquette validée) ═══
    Mêmes matchs que la vue Forme (_g45CompetMatchs : un calendrier par équipe,
    cache 12 h), avec les scores PAR PÉRIODE déjà téléchargés. Découpage donné
@@ -49793,7 +49862,10 @@ var _G45_CLS_US = {
     ['t5', 'Total 5 premières', 'moy', 1], ['xi', 'Manches supplémentaires', 'pct', 1]],
   basketball: [['bm', 'Points', 'moy', 1], ['be', 'Encaissés', 'moy', -1], ['tot', 'Total/match', 'moy', 1], ['ec', 'Écart moyen', 'moy', 1],
     ['vic', '% victoires', 'pct', 1], ['g1q', 'Gagne le 1er QT', 'pct', 1], ['g1mt', 'Gagne la 1re MT', 'pct', 1], ['t1mt', 'Total 1re MT', 'moy', 1],
-    ['g2mt', 'Gagne la 2e MT', 'pct', 1], ['prol', 'Prolongation', 'pct', 1], ['b2b', 'Victoires en back-to-back', 'pct', 1]],
+    ['g2mt', 'Gagne la 2e MT', 'pct', 1], ['prol', 'Prolongation', 'pct', 1], ['b2b', 'Victoires en back-to-back', 'pct', 1],
+    /* 20261217b : stats d'équipe prises / subies (feuilles de match de nos archives, NBA seulement : _g45BxLire) */
+    ['xREB', '🏀 Rebonds', 'moy', 1], ['xAST', '🎯 Passes', 'moy', 1], ['xCTR', '🛡️ Contres', 'moy', 1], ['xINT', '✋ Interceptions', 'moy', 1],
+    ['xBP', '💨 Balles perdues', 'moy', 1], ['x3PT', '3️⃣ Paniers à 3 pts', 'moy', 1]],
   football: [['bm', 'Points', 'moy', 1], ['be', 'Encaissés', 'moy', -1], ['tot', 'Total/match', 'moy', 1], ['ec', 'Écart moyen', 'moy', 1],
     ['vic', '% victoires', 'pct', 1], ['g1q', 'Gagne le 1er QT', 'pct', 1], ['g1mt', 'Gagne la 1re MT', 'pct', 1], ['t1mt', 'Total 1re MT', 'moy', 1],
     ['g2mt', 'Gagne la 2e MT', 'pct', 1], ['prol', 'Prolongation', 'pct', 1]]
@@ -49820,6 +49892,9 @@ function _g45ClsValUS(sp, cat, id, liste, repos) {
     var r;
     switch (cat) {
       case 'bm': n++; k += p; break;
+      case 'xREB': case 'xAST': case 'xCTR': case 'xINT': case 'xBP': case 'x3PT':   /* 20261217b : m.bx posé par _g45ClsAfficherUS ; match sans feuille = non compté */
+        if (!m.bx || !m.bx[id]) break; var bxA = m.bx[dom ? m.a : m.h]; if (!bxA) break;
+        n++; k += (_g45ClsCtx.ps === 's' ? bxA : m.bx[id])[cat.slice(1)] || 0; break;
       case 'be': n++; k += c; break;
       case 'tot': n++; k += p + c; break;
       case 'ec': n++; k += p - c; break;
@@ -49906,7 +49981,19 @@ async function _g45ClsAfficherUS(c, body, sp, D, clic, joueurs) {
   var cle = _g45ClsCatUS[sp] || 'bm';
   var def = cats.filter(function (k) { return k[0] === cle; })[0] || cats[0];
   h += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">';
-  cats.forEach(function (k) { h += _g45ClsBtn(k[0] === def[0], k[1], "g45ClsCatUS('" + sp + "','" + k[0] + "')", /^(nrfi|b2b)$/.test(k[0]) ? '#f0b020' : ''); });
+  var BX = def[0].charAt(0) === 'x' && c.s === 'nba';   /* 20261217b : stats d'équipe prises / subies (archives) */
+  if (def[0].charAt(0) === 'x' && !BX) { def = cats[0]; }
+  cats.forEach(function (k) { if (k[0].charAt(0) === 'x' && c.s !== 'nba') return; h += _g45ClsBtn(k[0] === def[0], k[1], "g45ClsCatUS('" + sp + "','" + k[0] + "')", /^(nrfi|b2b)$/.test(k[0]) ? '#f0b020' : (k[0].charAt(0) === 'x' ? '#f5c542' : '')); });
+  if (BX) {
+    if (_g45ClsCtx.ps !== 's') _g45ClsCtx.ps = 'p';
+    h += '</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px;">' + _g45ClsBtn(_g45ClsCtx.ps === 'p', '💪 Pris', "g45ClsSet('ps','p')") + _g45ClsBtn(_g45ClsCtx.ps === 's', '🕳️ Subis', "g45ClsSet('ps','s')");
+    try {
+      var bxT = 0; ms.forEach(function (m) { if (+m.t > bxT) bxT = +m.t; });
+      var BXD = await _g45BxLire(_g45BxSaison(bxT)), bxM = {};
+      (BXD.ms || []).forEach(function (m) { bxM[m.id] = m.b; });
+      D.ms.forEach(function (m) { m.bx = bxM[String(m.id)] || null; });
+    } catch (e) {}
+  }
   h += '</div>' + _ph.html + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px;">'
     + _g45ClsBtn(X.lieu === 'all', 'Global', "g45ClsSet('lieu','all')") + _g45ClsBtn(X.lieu === 'dom', 'Dom', "g45ClsSet('lieu','dom')") + _g45ClsBtn(X.lieu === 'ext', 'Ext', "g45ClsSet('lieu','ext')") + '</div>'
     + '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px;">'
@@ -49959,10 +50046,14 @@ async function _g45ClsAfficherUS(c, body, sp, D, clic, joueurs) {
   var sous = (grpLib ? 'Moyenne ' + (X.grp === 'c' ? 'de la conférence' : 'de la division') + ' : ' : 'Moyenne du championnat : ') + (pct ? _g45ClsFr(moyC) + ' %' : _g45ClsFr(moyC, 1));
   if (/^g\d|^f5/.test(def[0])) sous += ' · période à égalité : ni gagnée ni perdue';
   if (def[0] === 'b2b') sous += ' · seuls les matchs joués au lendemain d\'un autre comptent';
+  if (BX) sous += ' · somme des joueurs (feuilles de match de nos archives) · tri : ' + (_g45ClsCtx.ps === 's' ? 'subis' : 'pris');
   if (def[0] === 'g2mt') sous += ' · prolongation exclue';
   if (/^(mtr|t1r|g2r)$/.test(def[0]) && window._g45ClsRgSansMt) sous += ' · ' + window._g45ClsRgSansMt + ' match(s) sans mi-temps connue écarté(s)';
   if (!pct) sous = sous.replace(/(\d)( ·|$)/, '$1 par match$2');
-  h += (pct ? '' : _g45ClsBtnTot()) + _g45ClsEnTete(def[1] + (pct ? '' : (T ? ' (total)' : ' par match')) + ' · ' + c.n + ' ' + D.lbl + ' · ' + lieuTxt, sous);
+  if (BX) { var ps0 = _g45ClsCtx.ps; _g45ClsCtx.ps = ps0 === 's' ? 'p' : 's';   /* 20261217b : l'autre côté, affiché sous la valeur */
+    rows.forEach(function (r) { var l = (tous[r.id] || []).filter(function (m) { return X.lieu === 'all' || (X.lieu === 'dom') === (m.h === r.id); }); if (X.n) l = l.slice(0, X.n); r.o = _g45ClsValUS(sp, def[0], r.id, l, null); });
+    _g45ClsCtx.ps = ps0; }
+  h += (pct ? '' : _g45ClsBtnTot()) + _g45ClsEnTete(def[1].replace(/^\S+ /, '') + (BX ? (_g45ClsCtx.ps === 's' ? ' subis' : ' pris') : '') + (pct ? '' : (T ? ' (total)' : ' par match')) + ' · ' + c.n + ' ' + D.lbl + ' · ' + lieuTxt, sous);
   var i0 = h.length;
   h += '<div style="background:rgba(11,16,29,.50);border-radius:8px;overflow:hidden;max-width:820px;margin:0 auto;">'   /* 20261201f : resserré sur PC */
     + '<div style="display:grid;grid-template-columns:' + GC + ';gap:6px;padding:8px 10px;font-size:12px;color:#c9d3ee;font-weight:700;">'
@@ -49981,6 +50072,7 @@ async function _g45ClsAfficherUS(c, body, sp, D, clic, joueurs) {
       + '<span style="display:flex;align-items:center;gap:7px;min-width:0;">' + (r.logo ? '<img src="' + r.logo + '" alt="" loading="lazy" style="width:20px;height:20px;object-fit:contain;flex:none;" onerror="this.style.display=\'none\'">' : '')
       + '<span style="font-size:14px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (moi ? '⭐ ' : '') + r.nom + '</span></span>'
       + (pct ? '<span style="text-align:right;font-size:14px;font-weight:900;color:' + coul + ';">' + val + '<div style="font-size:11px;color:#c9d3ee;font-weight:700;">' + r.v.k + '/' + r.v.n + '</div></span>'
+            : BX ? '<span style="text-align:right;font-size:14px;font-weight:900;color:' + coul + ';">' + (T ? r.v.k : _g45ClsFr(r.v.v, 1)) + '<div style="font-size:11px;color:#c9d3ee;font-weight:700;">' + (_g45ClsCtx.ps === 's' ? 'pris ' : 'subis ') + (r.o && r.o.n ? (T ? r.o.k : _g45ClsFr(r.o.v, 1)) : '—') + '</div></span>'   /* 20261217b */
             : _g45ClsCelMoy(r.v, 1, _g45ClsUnite(sp, def[0]), def[0] === 'ec', coul))
       + (PC && r.x ? r.x.map(function (v) { return '<span style="text-align:right;font-size:14px;font-weight:800;color:#fff;">' + xf(v) + '</span>'; }).join('') : '')
       + '<span style="text-align:right;font-size:13px;color:#c9d3ee;">' + r.v.n + '</span></div>';
@@ -77522,7 +77614,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var s0 = (D.saisons || [])[0], ms0 = s0 && msS(c, s0) ? filtrer(msS(c, s0)) : [];
     var Lg = [['🔟 ' + d10.length + ' derniers', cpt(d10)], [s0 ? lib(D.lg, s0.an) : 'Saison', cpt(ms0)], (function () { var k = (D.saisons || []).filter(Boolean).length; return ['Toutes (' + k + ' saison' + (k > 1 ? 's' : '') + ')', cpt(tous)]; })()];
     var lab = (JLAB[c.jm] || c.jm), inp = function (k, t, v) { return '<label style="display:flex;flex-direction:column;gap:3px;font-size:14px;font-weight:700;color:#c9d3ee;">' + t + '<input inputmode="decimal" value="' + (v != null ? fr(v, k === 'l' ? 1 : 2) : '') + '" onchange="g45CrPm(\'' + k + '\',this.value)" style="width:86px;border-radius:10px;border:1px solid #3a4a7a;background:#0b1226;color:#fff;font-size:18px;font-weight:800;padding:7px 10px;"></label>'; };
-    var h = '<div style="margin-top:8px;font-size:15px;color:#fff;"><b>' + esc(P[0].n) + '</b> · ' + esc(lab) + '</div>'
+    var h = '<div style="margin-top:8px;font-size:15px;color:#fff;"><b>' + esc(P[0].n) + '</b> · ' + esc(lab) + '</div>' + pmAdvHtml(c, o)
       + '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px;">' + inp('l', 'Ligne', L) + inp('cp', 'Cote PLUS', o.cp) + inp('cm', 'Cote MOINS', o.cm) + inp('mi', 'Mise € (facultatif)', o.mi)
       + '<button onclick="g45CrPm(\'l\',' + L + ')" style="border:none;border-radius:10px;padding:10px 16px;background:#3b6fe0;color:#fff;font-size:16px;font-weight:800;cursor:pointer;">⚖️ Calculer</button></div>';
     var pc = function (a, n) { return n ? Math.round(100 * a / n) : 0; }, need = function (q) { return q > 1 ? Math.round(100 / q) : null; };
@@ -77553,6 +77645,40 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     });
     if (!aVal) h += '<div style="margin-top:8px;font-size:16px;font-weight:800;color:#fff;">⏸️ Pas de value : petite mise seulement, ou passe ton tour</div>';
     if (o.mi > 0 && V.length) { var B = V[0], q = B.t.indexOf('PLUS') >= 0 ? o.cp : o.cm; h += '<div style="margin-top:8px;font-size:16px;font-weight:800;color:#fff;">💰 Mise ' + fr(o.mi) + ' € sur ' + (B.t.indexOf('PLUS') >= 0 ? 'PLUS' : 'MOINS') + ' → gain possible <b style="color:#4ade80;">+' + fr(o.mi * (q - 1)) + ' €</b></div>'; }
+    return h;
+  }
+  /* 20261217b — 🛡️ ADVERSAIRE dans ⚖️ Plus ou moins ? (Antoine, Wemby rebonds contre Toronto : « j'avais lu une des pires en rebonds encaissés »
+     → vérifié dans nos archives : 25e / 30, faux → « oui vas y ») : ce que l'adversaire ENCAISSE par match sur la stat du pari (somme des joueurs
+     adverses, _g45BxLire / _g45BxClasser), son rang (1 = encaisse le plus = le plus facile) et ses 10 derniers. NBA seulement. Adversaire = prochain
+     match de l'équipe dans nos archives (le robot y range les matchs à venir avec leurs cotes), modifiable par la liste. */
+  var BXJ = { pts: ['PTS'], reb: ['REB'], ast: ['AST'], tp: ['3PT'], pa: ['PTS', 'AST'], pr: ['PTS', 'REB'], ra: ['REB', 'AST'], pra: ['PTS', 'REB', 'AST'] };
+  S.bxD = S.bxD || {};
+  window.g45CrPmAdv = function (v) { var c = S.combos[S.a]; if (!c) return; var o = S.pm[(c.jo || '') + '|' + (c.jm || '')]; if (o) o.adv = String(v || ''); redessiner(); };
+  function pmAdvHtml(c, o) {
+    var C = S.ctx; if (!C || C.lg !== 'nba' || !BXJ[c.jm] || typeof _g45BxLire !== 'function') return '';
+    var sa = _g45BxSaison(Date.now()), B = S.bxD[sa];
+    if (!B) { S.bxD[sa] = 'lec'; _g45BxLire(sa).then(function (x) { S.bxD[sa] = x || { ms: [], av: [] }; try { redessiner(); } catch (e) {} }, function () { S.bxD[sa] = { ms: [], av: [] }; }); B = 'lec'; }
+    var bx = 'margin-top:8px;border-radius:10px;padding:10px 12px;background:#0f1730;border:1px solid #2a3a66;font-size:15px;line-height:1.5;color:#fff;';
+    if (B === 'lec') return '<div style="' + bx + '">🛡️ Adversaire : ⏳ lecture des feuilles de match…</div>';
+    var L = _g45BxClasser(B, BXJ[c.jm], 'all').sort(function (a, b) { return b.s - a.s; });
+    if (L.length < 10) return '';
+    var id = String(C.id), adv = o.adv;
+    if (!adv) { var pr = (B.av || []).filter(function (m) { return m.t > Date.now() - 4 * 36e5 && (m.h === id || m.a === id); })[0]; if (pr) { adv = pr.h === id ? pr.a : pr.h; o.advAuto = adv; o.advDom = pr.h === id; } }
+    if (!adv && o.advAuto) adv = o.advAuto;
+    if (!adv && !o.advLu) { o.advLu = 1; _g45BxProchain(id).then(function (R) { if (R) { o.advAuto = R.adv; o.advDom = R.dom; try { redessiner(); } catch (e) {} } }); }
+    var sel = '<select onchange="g45CrPmAdv(this.value)" style="margin-left:6px;padding:6px 8px;border-radius:8px;background:#151d30;color:#fff;border:1px solid #3b5bdb;font-size:15px;font-weight:700;">'
+      + '<option value="">— choisir —</option>' + L.slice().sort(function (a, b) { return String(a.nom).localeCompare(b.nom); }).filter(function (e) { return e.id !== id; })
+        .map(function (e) { return '<option value="' + e.id + '"' + (e.id === adv ? ' selected' : '') + '>' + esc(e.nom) + '</option>'; }).join('') + '</select>';
+    var i = -1; L.forEach(function (e, k) { if (e.id === adv) i = k; });
+    var h = '<div style="' + bx + '">🛡️ <b>Adversaire</b>' + sel;
+    if (i < 0) return h + '<div style="margin-top:6px;color:#c9d3ee;">' + (adv ? 'Pas assez de matchs gardés pour cette équipe.' : 'Prochain match pas encore dans nos archives : choisis l\'adversaire.') + '</div></div>';
+    var e = L[i], N = L.length, r = i + 1, f1 = function (x) { return x == null ? '—' : (+x).toFixed(1).replace('.', ','); };
+    var moy = 0; L.forEach(function (x) { moy += x.s; }); moy /= N;
+    var vd = r <= 10 ? ['👍 plutôt facile', '#4ade80'] : r > N - 10 ? ['👎 plutôt dur', '#f87171'] : ['➖ dans la moyenne', '#f5c542'];
+    h += '<div style="margin-top:6px;"><b>' + esc(e.nom) + '</b> encaisse <b>' + f1(e.s) + ' ' + esc(JLAB[c.jm] || c.jm) + ' / match</b> (<b>' + r + (r === 1 ? 'er' : 'e') + ' sur ' + N + '</b>, 1er = encaisse le plus)'
+      + ' · ses 10 derniers : <b>' + f1(e.s10) + '</b> · moyenne NBA ' + f1(moy) + '</div>'
+      + '<div style="margin-top:4px;font-size:16px;font-weight:900;color:' + vd[1] + ';">→ ' + vd[0] + '</div>'
+      + '<div style="margin-top:4px;font-size:13px;color:#c9d3ee;">Saison ' + sa + ' · somme des joueurs adverses (feuilles de match de nos archives)' + (o.advAuto && adv === o.advAuto ? ' · prochain match' + (o.advDom ? ' (🏠)' : ' (✈️)') : '') + '</div></div>';
     return h;
   }
   function jMinDe(c) {   /* 20261030e : « Combien » ramené aux seuils du rôle (NBA 10 / 15 / 20…) même avant le 1er dessin de l'onglet */
