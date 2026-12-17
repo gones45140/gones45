@@ -412,6 +412,13 @@ serveur.listen(0, async () => {
             && /choix du coach/.test(L("D:DNP-COACH'S DECISION")) && /SUR LE BANC/.test(h) && /Giroud/.test(h)) || JSON.stringify([g && g.tags, g && g.gameLog.length, L('A:O Knee Surgery'), h.slice(0, 200)]); } catch (e) { o.absTag = 'erreur : ' + e.message; }
         try { const T = window._g45CrClsJT(), SC = window._g45CrS.ctx; window._g45CrS.ctx = null; o.clsJ = (T.ok('but', { G: 1 }) && !T.ok('dbl', { G: 1 }) && T.ok('pas', { A: 1 }) && T.ok('dec', { A: 1 }) && !T.ok('tri', { G: 2 })
           && T.mode({ jo: '9', jn: 'X', jm: 'but' }) === true && T.mode({ jo: '9', jn: 'X', res: 'vqr', ou: 'un', L: 4.5 }) === false && T.mode({ jo: '9', jo2: '8' }) === false) || JSON.stringify([T.ok('but', { G: 1 }), T.ok('dbl', { G: 1 }), T.ok('pas', { A: 1 }), T.ok('dec', { A: 1 }), T.ok('tri', { G: 2 }), T.mode({ jo: '9', jn: 'X', jm: 'but' }), T.mode({ jo: '9', jn: 'X', res: 'vqr', ou: 'un', L: 4.5 }), T.mode({ jo: '9', jo2: '8' })]); window._g45CrS.ctx = SC; } catch (e) { o.clsJ = 'erreur : ' + e.message; }
+        try { const pm0 = localStorage.getItem('g45_loi_pmax'), sp0 = window._g45LoiBilSansPm; localStorage.setItem('g45_loi_pmax', '6');   /* 20261217c : chaîne de montante vue malgré le filtre 6 max */
+          const A = { sp: 'basketball', lg: 'nba', id: 'zz9', eq: 'Test', k: 'vq', lieu: 'tout', t: Date.parse('2026-12-03'), j: '2026-12-03', r: 0, fut: 200000, pire: 7, pa: 7, cours: 7, eid: 'e1' },
+            B = { sp: 'basketball', lg: 'nba', id: 'zz9', eq: 'Test', k: 'vq', lieu: 'tout', t: Date.parse('2026-12-07'), j: '2026-12-07', r: 0, mo: 1, fut: 200000, pire: 7, pa: 7, cours: 1, eid: 'e2' };
+          window._g45LoiBilSansPm = [B, A]; const L1 = [B]; window._g45LoiExclure(L1); const nc6 = B.nc;
+          B.nc = 0; B.nf = 0; B.mo = 1; window._g45LoiBilSansPm = [B, A]; const A2 = Object.assign({}, A); const L0 = [B, A2]; localStorage.setItem('g45_loi_pmax', '0'); window._g45LoiExclure(L0);
+          o.loiPm = (nc6 === 1 && B.nc === 1 && !('nc' in A && A.nc)) || JSON.stringify({ nc6, nc0: B.nc, A: A.nc });
+          if (pm0 == null) localStorage.removeItem('g45_loi_pmax'); else localStorage.setItem('g45_loi_pmax', pm0); window._g45LoiBilSansPm = sp0; } catch (e) { o.loiPm = 'erreur : ' + e.message; }
         o.crPm = window.__crPm; o.crAdv = window.__crAdv; o.crAjout = window.__crAjout; o.crMpm = window.__crMpm; o.crBk = (/Kevin Durant points plus de 19,5/.test(H1) && /Plus de/.test(H1) && /2\/3/.test(H1) && /Kevin Durant pts \+ reb \+ passes plus de 29,5/.test(H2) && /2\/3/.test(H2) && /Kevin Durant points moins de 19,5/.test(H3) && /1\/3/.test(H3) && /Kevin Durant reb \+ passes plus de 9,5/.test(H4) && /1\/3/.test(H4)) || (H1.slice(-700) + ' ||| ' + H2.slice(-700)); } catch (e) { o.crBk = 'erreur : ' + e.message; }
       /* 20261022r : curseurs sports US — onglets ⏱️ Quart-temps et 🔁 Contexte */
       try { const P = (a, b, c, d) => [{ p: 1, v: a }, { p: 2, v: b }, { p: 3, v: c }, { p: 4, v: d }], n = Date.now();
@@ -3482,6 +3489,7 @@ serveur.listen(0, async () => {
     ok('🔟 Critères : ligne 10 derniers', r.cr10 === true, r.cr10);
     ok('⚖️ Critères : Plus ou moins ? (verdict)', r.crPm === true, r.crPm);
     ok('🛡️ Plus ou moins ? : adversaire (rebonds encaissés, rang, prochain match)', r.crAdv === true, r.crAdv);
+    ok('📊 Loi des séries : montante ouverte par une pépite non comptée, écartée aussi avec « 6 max »', r.loiPm === true, r.loiPm);
     ok('🔎 Duo → ses critères (+ ↩️ retour)', r.duoCr === true, r.duoCr);
     ok('👤 Critères : joueurs en boutons (saison, anciens, toucher)', r.crJg === true, r.crJg);
     ok('📜 Critères : ＋ Carrière d\'un joueur (archives, une ligne par club)', r.crCar === true, r.crCar);

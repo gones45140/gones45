@@ -91266,7 +91266,9 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     /* 20261113g (Antoine : « rajouter comme screen 3 » = 1J / 1S / 1M / 1A / Tout du Bilan paris) : période (M.per), mêmes durées que le Bilan */
     h += '<div style="font-size:14px;font-weight:800;margin:0 0 4px;">Période</div><div style="display:flex;gap:6px;margin-bottom:10px;">' + [['1j', '1J'], ['1s', '1S'], ['1m', '1M'], ['1a', '1A'], ['all', 'Tout']].map(function (d) { var on = (M.per || 'all') === d[0]; return '<button onclick="g45LoiBilF(\'p\',\'' + d[0] + '\')" style="flex:1;border:2px solid ' + (on ? '#1ed760' : '#6d9dff') + ';border-radius:8px;padding:8px 4px;font-size:14px;font-weight:900;cursor:pointer;background:' + (on ? '#1ed760' : '#16213f') + ';color:' + (on ? '#0b1a10' : '#fff') + ';">' + d[1] + '</button>'; }).join('') + '</div>';
     if (M.fc === 3) M.fc = 0;
-    var L = (M.d.L || []).filter(function (x) { return (x.mo || x.sv || x.cours >= (M.fc ? Math.min(M.fc, window._g45LoiSeuil(x)) : window._g45LoiSeuil(x))) /* 20261119j : « 4 et + » montre aussi les séries de 4 */ /* 20261119e ; 20261118f / g : à partir de 5 ratés ; le bouton « 4 » garde l'historique des séries de 4 */ && x.lg !== 'fifa.friendly' /* 20261114h : amicaux retirés */ && (M.fs === 'tous' || x.sp === M.fs || (M.fs === 'rugby' && x.sp === 'rugby-league')) && (!M.fc || x.cours >= M.fc) /* 20261119h : cumulé */ && (!M.fco || window._g45LoiTypeComp(x) === M.fco) && (x.mo || x.sv || !window._g45LoiPmaxOk || window._g45LoiPmaxOk(x)) /* 20261118d / e */ && window._g45LoiJoOk(x) /* 20261118j */; }).sort(function (a, b) { return b.t - a.t; });
+    var L = (M.d.L || []).filter(function (x) { return (x.mo || x.sv || x.cours >= (M.fc ? Math.min(M.fc, window._g45LoiSeuil(x)) : window._g45LoiSeuil(x))) /* 20261119j : « 4 et + » montre aussi les séries de 4 */ /* 20261119e ; 20261118f / g : à partir de 5 ratés ; le bouton « 4 » garde l'historique des séries de 4 */ && x.lg !== 'fifa.friendly' /* 20261114h : amicaux retirés */ && (M.fs === 'tous' || x.sp === M.fs || (M.fs === 'rugby' && x.sp === 'rugby-league')) && (!M.fc || x.cours >= M.fc) /* 20261119h : cumulé */ && (!M.fco || window._g45LoiTypeComp(x) === M.fco) && window._g45LoiJoOk(x) /* 20261118j */; }).sort(function (a, b) { return b.t - a.t; });
+    window._g45LoiBilSansPm = L;   /* 20261217c : mêmes filtres SANS « Pire série » → chaînes de montantes jugées pareil quel que soit ce filtre */
+    L = L.filter(function (x) { return x.mo || x.sv || !window._g45LoiPmaxOk || window._g45LoiPmaxOk(x); });   /* 20261118d / e */
     chargerCotes(L);
     TLG = {}; (M.d.L || []).forEach(function (y) { var ok = function (u) { return /^https:\/\//.test(u || '') && /teamlogos/.test(u); };   /* 20261119l */
       if (!y.jo && ok(y.logo)) TLG[y.sp + '|' + y.id] = TLG[y.sp + '|' + y.id] || y.logo; else if (y.jo && ok(y.tlogo)) TLG[y.sp + '|' + y.tid] = TLG[y.sp + '|' + y.tid] || y.tlogo; });
@@ -96308,7 +96310,19 @@ window._g45TicketRemplirCombi = function (o) {
       var hist = L.some(function (x) { return x.r === 0 || x.r === 1; });
       if (hist) {
         var der = {}, KO = {};
-        L.slice().sort(function (a, b) { return (+a.t || 0) - (+b.t || 0); }).forEach(function (x) {
+        /* 20261217c (Clippers vainqueur ✈️ 17/12, P5 −675 € avec le filtre « Pire série 6 max », absent avec « Toutes » : « c'est anormal ») :
+           le filtre 6 max retirait de L la pépite PRÉCÉDENTE de la chaîne (03/12, non comptée car + 50 contre 1, pire série 7)
+           → la montante mo ouverte derrière ne voyait plus d'où elle venait et restait comptée. Les pépites de l'historique COMPLET qui manquent
+           à L À CAUSE DE CE SEUL FILTRE (_g45LoiBilSansPm, posé par le bilan ; essai sur l'historique complet : 205 → 166 pépites, trop large), de même
+           clé qu'une montante mo de L, sont ajoutées EN COPIE (jugées par les mêmes règles, jamais affichées ni comptées) pour
+           retrouver la chaîne → même résultat quel que soit le filtre. */
+        var CH = L, FULL = window._g45LoiBilSansPm;
+        if (FULL && FULL !== L && FULL.length > L.length) {
+          var dans = new Set(L), cles = {}; L.forEach(function (x) { if (x.mo && !x.sv) cles[cle(x)] = 1; });
+          var X = FULL.filter(function (y) { return !dans.has(y) && window._g45LoiPmaxOk && !window._g45LoiPmaxOk(y) && cles[cle(y)] && (y.r === 0 || y.r === 1); }).map(function (y) { var z = Object.assign({}, y); z.nc = 0; z.nf = 0; z.av = null; return z; });
+          if (X.length) { try { ex0(X); pj(X); } catch (e) {} CH = L.concat(X); }
+        }
+        CH.slice().sort(function (a, b) { return (+a.t || 0) - (+b.t || 0); }).forEach(function (x) {
           var k = cle(x);
           if (x.mo && !x.sv && !x.nc) { var p = der[k]; if (p && p.nc) reev(x); }   /* 20261127t : précédente ABSENTE (historique coupé, ~ 60 cas) → on garde l'exemption du robot (« gros tri ») */
           if (x.r === 0 || x.r === 1) der[k] = x;
