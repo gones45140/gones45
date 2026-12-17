@@ -90854,7 +90854,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
   function charger() {
     if (M.en || (M.d && Date.now() - M.t < 30 * 60e3)) return; M.en = 1;
     fetch(URL + '?t=' + Math.floor(Date.now() / 600000), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : (r.status === 404 ? { L: [] } : null); })   /* 20261118r : no-store (le navigateur gardait l'ancien historique) */
-      .then(function (j) { M.en = 0; if (j) { M.d = j; M.t = Date.now(); } else if (!M.d) M.err = 1; redessiner(); }).catch(function () { M.en = 0; if (!M.d) M.err = 1; redessiner(); });
+      .then(function (j) { M.en = 0; if (j) { M.d = j; M.t = Date.now(); try { window._g45LoiFut0Poser && window._g45LoiFut0Poser(j.L); window._g45LoiT && window._g45LoiT.dessiner && window._g45LoiT.dessiner(); } catch (e) {} } else if (!M.d) M.err = 1; redessiner(); })   /* 20261217a : cotes titre de début de saison */.catch(function () { M.en = 0; if (!M.d) M.err = 1; redessiner(); });
   }
   var lieuI = function (x) { return x.lieu === 'dom' ? ' 🏠' : x.lieu === 'ext' ? ' ✈️' : ' 🌍'; };   /* 20261116d (capture annotée : « on sait pas si c'est global ou domicile ») : série GLOBALE (lieu « tout ») = 🌍 */
   /* ═══ 20261108m — 💶 COTES DES PÉPITES (Antoine : « y a moyen d'avoir les cotes, car c'est plutôt joli en réussite » → « oui ») : cote
@@ -90980,12 +90980,20 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
      bilan ET par la liste des pépites du jour (loiHtml) : x.nc = 1 + x.nf (1 niveau trop faible, 2 équipe trop faible pour le book,
      3 pépite opposée, 4 cote au-dessus de 4). Ne touche pas aux pépites déjà marquées (1 seul pari par équipe). */
   window._G45_SEL_TOP = ['Spain', 'France', 'Argentina', 'England', 'Brazil', 'Portugal', 'Netherlands', 'Belgium', 'Germany', 'Croatia', 'Italy', 'Morocco', 'Colombia', 'Uruguay', 'Mexico', 'USA', 'United States', 'Switzerland', 'Japan', 'Senegal', 'Denmark'];   /* 20261119g : top 20 FIFA (nov. 2026) */
+  /* ═══ 20261217a — 🏆 COTE TITRE DE DÉBUT DE SAISON (Antoine, 17/12 : règle « plus de 50 contre 1 pour le titre » (20261119c) → « 50 contre 1
+     en début de saison, car sinon on va vite finir avec 1 équipe ») : la cote du JOUR monte en cours de saison pour toute équipe moyenne →
+     on prend la PREMIÈRE cote gardée de la saison pour l'équipe : x.fut0 (instantané d'avant reprise, robot loi_series → loi/fut0.json, à partir
+     de la saison prochaine) sinon x.fut, de la pépite LA PLUS ANCIENNE de la même ligue / équipe / saison dans loi/historique.json (cette saison :
+     début novembre, l'historique commence le 06/11). Saison : NBA / NHL / NFL d'août à juillet, MLB année civile. Rang « 6 dernières » (fr) inchangé. ═══ */
+  var F0 = {}, f0Cle = function (x) { var d = new Date(+x.t || 0), y = d.getFullYear(), s = x.lg === 'mlb' ? y : (d.getMonth() >= 7 ? y + 1 : y); return x.lg + '|' + s + '|' + String(x.jo ? x.tid : x.id); };
+  window._g45LoiFut0Poser = function (L) { F0 = {}; (L || []).slice().sort(function (a, b) { return (+a.t || 0) - (+b.t || 0); }).forEach(function (x) { var v = x.fut0 != null ? x.fut0 : x.fut; if (v == null) return; var k = f0Cle(x); if (F0[k] == null) F0[k] = +v; }); };
+  window._g45LoiFut0 = function (x) { var k = f0Cle(x); return F0[k] != null ? F0[k] : x.fut0 != null ? +x.fut0 : x.fut; };
   window._g45LoiExclure = function (L) {
     L.forEach(function (x) { if ((x.lg === 'concacaf.nations.league' && x.stg && !/quarter|semi|final|third/i.test(x.stg))
       || (x.lg === 'uefa.nations' && /^D/i.test(String(x.grp || '')))) { x.nc = 1; x.nf = 1; }
       /* 20261116h (« comment éviter les pièges des équipes faibles dès P1 ? » → « les 6 dernières, que l'on ne joue pas ») : NBA / NHL / NFL / MLB,
          équipe parmi les 6 MOINS cotées de sa ligue pour le titre (x.fr, rang gardé par le robot chaque matin) → non comptée */
-      else if (!x.sv && !x.mo && ((x.fut != null && +x.fut > 5000) || (x.fut == null && x.fr != null && +x.fr <= 6))) { x.nc = 1; x.nf = 2; }   /* 20261119c (« Detroit ça joue le titre ? » → « ok pour 50 ») : équipe (et ses joueurs) cotée à plus de 50 contre 1 pour le titre (x.fut, cote US > +5000 ≈ la moitié basse de chaque ligue) ; sans cote titre gardée : les 6 moins cotées comme avant */   /* 20261118s retiré le 19/11 (« hier j'ai fait une erreur… en fait si, on enlève les joueurs des équipes faibles, j'assume ce choix ») : équipes ET joueurs */
+      else if (!x.sv && !x.mo && (function () { var fu = window._g45LoiFut0 ? window._g45LoiFut0(x) : x.fut; return (fu != null && +fu > 5000) || (fu == null && x.fr != null && +x.fr <= 6); })()) { x.nc = 1; x.nf = 2; }   /* 20261217a : cote titre de DÉBUT de saison (voir _g45LoiFut0) */   /* 20261119c (« Detroit ça joue le titre ? » → « ok pour 50 ») : équipe (et ses joueurs) cotée à plus de 50 contre 1 pour le titre (x.fut, cote US > +5000 ≈ la moitié basse de chaque ligue) ; sans cote titre gardée : les 6 moins cotées comme avant */   /* 20261118s retiré le 19/11 (« hier j'ai fait une erreur… en fait si, on enlève les joueurs des équipes faibles, j'assume ce choix ») : équipes ET joueurs */
       /* 20261116j (capture Turquie en France, Victoire 12,00 ≈ 11,28 FR, 0 point, aucun enjeu : « j'aime pas du tout » → cote max « 6 ») :
          cote FR estimée au-dessus de 6,00 → non comptée */
       else if (!x.sv && !x.mo && (function () { var q = coteDe(x); return q && coteFr(q.c, x) > 4; })()) { x.nc = 1; x.nf = 4; }   /* 20261119d (« cote FR estimée à plus de 4 on saute ») : limite 6 → 4 */

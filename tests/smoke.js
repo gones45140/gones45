@@ -188,6 +188,13 @@ serveur.listen(0, async () => {
         const H1 = window._g45CrHtml('Rams T', ctx).replace(/<[^>]+>/g, ' ');
         localStorage.removeItem('g45_jou_v2_football_nfl_14_2025'); delete C.data['Rams T']; C.nom = '';
         o.crUs = (/Puka Nacua touchdown/.test(H1) && /Combien/.test(H1) && /1\/2/.test(H1)) || H1.slice(0, 600); } catch (e) { o.crUs = 'erreur : ' + e.message; }
+      /* 20261217a : règle « plus de 50 contre 1 pour le titre » jugée sur la 1re cote de la saison (pépite la plus ancienne), pas celle du jour */
+      try { const d0 = Date.parse('2026-11-08T12:00:00Z'), d1 = Date.parse('2026-12-16T12:00:00Z'), d9 = Date.parse('2026-03-01T12:00:00Z');
+        window._g45LoiFut0Poser([{ lg: 'nba', id: '7', t: d1, fut: 9000 }, { lg: 'nba', id: '7', t: d0, fut: 3000 }, { lg: 'nba', id: '7', t: d9, fut: 99999 }, { lg: 'nba', id: '8', t: d0, fut: 8000 }, { lg: 'nba', jo: 1, tid: '9', id: 'p', t: d0, fut: 6000, fut0: 2500 }]);
+        const a = { lg: 'nba', id: '7', t: d1, fut: 9000, k: 'v', sp: 'basketball' }, b = { lg: 'nba', id: '8', t: d1, fut: 4000, k: 'v', sp: 'basketball' }, c = { lg: 'nba', jo: 1, tid: '9', t: d1, fut: 7000 }, e = { lg: 'nba', id: '55', t: d1, fut: 7000 };
+        window._g45LoiExclure([a, b]);
+        o.loiF0 = (window._g45LoiFut0(a) === 3000 && window._g45LoiFut0(b) === 8000 && window._g45LoiFut0(c) === 2500 && window._g45LoiFut0(e) === 7000 && !a.nc && b.nc === 1 && b.nf === 2) || JSON.stringify({ a: [window._g45LoiFut0(a), a.nc, a.nf], b: [window._g45LoiFut0(b), b.nc, b.nf], c: window._g45LoiFut0(c), e: window._g45LoiFut0(e) });
+        window._g45LoiFut0Poser([]); } catch (e) { o.loiF0 = 'erreur : ' + e.message; }
       /* 20261127p : critères 👤 Joueurs en BOUTONS (saison en cours + stats, anciens gris repliés, toucher = ajouter / retirer) */
       try { const C = window._g45Cr, ctx = { sp: 'hockey', lg: 'nhl', id: '30' };
         C.data['Wild T'] = { t: Date.now(), lg: 'nhl', ligue: 'NHL', saisons: [{ an: 2027, ms: [['2026-10-07', 1, 3, 1, 0, 0, 'e1']] }, { an: 2026, ms: [['2025-10-07', 1, 3, 1, 0, 0, 'f1']] }] };
@@ -3467,6 +3474,7 @@ serveur.listen(0, async () => {
     ok('🔎 Duo → ses critères (+ ↩️ retour)', r.duoCr === true, r.duoCr);
     ok('👤 Critères : joueurs en boutons (saison, anciens, toucher)', r.crJg === true, r.crJg);
     ok('📜 Critères : ＋ Carrière d\'un joueur (archives, une ligne par club)', r.crCar === true, r.crCar);
+    ok('🏆 Loi des séries : cote titre de DÉBUT de saison (règle 50 contre 1)', r.loiF0 === true, r.loiF0);
     ok('👥 Fenêtre du match : joueurs des 2 équipes', r.jds === true, r.jds);
     ok('🎫 Ticket combiné → lignes du combiné', r.tkCombi === true, r.tkCombi);
     ok('🪜 Montante ouverte par une pépite non comptée → non comptée', r.loiMo === true, r.loiMo);
