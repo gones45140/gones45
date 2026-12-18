@@ -2069,11 +2069,13 @@ serveur.listen(0, async () => {
         S.nom = 'Test Best'; S.ctx = { sp: 'hockey', lg: 'nhl', id: '1' }; S.combos = [{ res: 'vqr' }]; S.a = 0; S.lieu = 'tout'; S.data['Test Best'] = D; S.best = { on: 1, nom: 'Test Best', lieu: 'tout', cm: 1.5, tri: 'pire', R: null };
         const R = window._g45CrBest(D), H = _g45CrHtml('Test Best', S.ctx);
         const okR = R.length > 0 && R.every((x) => x.cj >= 1.5 && x.n >= 15) && R.every((x, i) => !i || R[i - 1].pire <= x.pire) && /Chercher \(\d+ paris testés\)/.test(H);
+        S.best.pm = 55; const Rp = window._g45CrBest(D); S.best.pm = 0; window.__pmDbg = { n0: R.length, n: Rp.length, ok: Rp.every((x) => 100 / x.cj >= 55 - 1e-9 && x.cj >= 1.5) && Rp.length <= R.length, h: /% de réussite mini/.test(H) };   /* 20261218h */
         S.best.lieu = 'dom'; const zz = document.createElement('div'); zz.innerHTML = H; document.body.appendChild(zz); window.g45CrBest('go'); const Rd = S.best.R || []; window.g45CrBest('use', 0); const lieuUse = S.lieu; const H2 = (document.querySelector('[id="g45cr"]') || {}).innerHTML || ''; zz.remove();
         window.__lieuDbg = { lieuUse, n: Rd.length, h: /Ton combiné : <\/span><b>🏠/.test(H2) };
         delete S.data['Test Best']; Object.assign(S, sv);
         o.crBest = (okR && window.__lieuDbg.lieuUse === 'dom' && window.__lieuDbg.h) || JSON.stringify({ dbg: window.__lieuDbg }) + JSON.stringify({ n: R.length, R: R.slice(0, 3).map((x) => [x.lib, x.pire, x.cj, x.n]), h: /Trouver la meilleure/.test(H) });
       } catch (e) { o.crBest = 'erreur : ' + e.message; }
+      o.pmDbg = window.__pmDbg || null;
       /* 20261028e — 📌 Garder sur la carte */
       try {
         const H = _g45UlPsHtml({ ps: { sig: 'dom|Passeur', lib: 'Jack Eichel passeur', k: 'dom', ans: ['2026-27', '2025-26', '2024-25', '2023-24'], p: [2, 3, 4, 3], tot: 4, at: Date.now() } });
@@ -3508,6 +3510,7 @@ serveur.listen(0, async () => {
     ok('🛡️ Plus ou moins ? : adversaire (rebonds encaissés, rang, prochain match)', r.crAdv === true, r.crAdv);
     ok('📊 Loi des séries : montante ouverte par une pépite non comptée, écartée aussi avec « 6 max »', r.loiPm === true, r.loiPm);
     ok('⚽ Ton pari : « Mi-temps - Résultat » lu comme « mène à la pause »', r.serMt === true, r.serMt);
+    ok('🔍 Meilleure stratégie : % de réussite mini', !!(r.pmDbg && r.pmDbg.ok && r.pmDbg.h), JSON.stringify(r.pmDbg));
     { const _src = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.js'), 'utf8'); ok('🔟 Ton pari : ligne « 10 derniers » (équipe + joueur)', /d10: \(function \(L\)/.test(_src) && /d10: cal\(all\.slice\(-10\)\)/.test(_src) && /🔟 10 derniers<\/td>/.test(_src), 'd10 absent'); }
     ok('🎯 Objectif bankroll atteint : séries remises à P1, pari en cours perdu → reste à P1', r.objRaz === true, r.objRaz);
     ok('🔎 Duo → ses critères (+ ↩️ retour)', r.duoCr === true, r.duoCr);

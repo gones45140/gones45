@@ -78947,7 +78947,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       bestCandsDe(S.combos[S.a] || combo0()).forEach(function (c) {
         var tous = []; SA.slice().reverse().forEach(function (s) { var L0 = s && msS(c, s); if (L0) tous = tous.concat(filtrer(L0)); });
         if (!tous.length) return; var T = calc(c, tous); if (!(T.n >= 15)) return;
-        var p = T.ok / T.n; if (!(p > 0)) return; var cj = 1 / p, bc = c.jbk ? bestBkCote(c) : null; if ((bc || cj) < B.cm) return;   /* 20261215j : ligne du book → la cote mini se compare à la VRAIE cote du book (moyenne DraftKings) */   /* 20261116x (« j'ai pas les cotes en dessous de 1,5 ? ») : + boutons 1,20 et 1,30 (paris très réguliers, cotes basses) */
+        var p = T.ok / T.n; if (!(p > 0)) return; var cj = 1 / p, bc = c.jbk ? bestBkCote(c) : null; if ((bc || cj) < B.cm) return; if (B.pm && p * 100 < B.pm) return;   /* 20261218h : % de réussite mini */   /* 20261215j : ligne du book → la cote mini se compare à la VRAIE cote du book (moyenne DraftKings) */   /* 20261116x (« j'ai pas les cotes en dessous de 1,5 ? ») : + boutons 1,20 et 1,30 (paris très réguliers, cotes basses) */
         R.push({ c: c, lib: libCombo(c), pire: T.pire, p: p, cj: cj, n: T.n, bc: bc });
       });
     } catch (e) {}
@@ -78967,6 +78967,9 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       /* 20261112h (Antoine : « pouvoir choisir sur 2 / 3 / 4 / 5 ans ») : même choix que le 📅 des critères (g45cr_ns, nsCr) */
       + ((D && (D.saisons || []).length > 2) ? '<div style="font-size:14px;font-weight:800;margin-top:4px;">📅 Saisons</div>' + (function () { var o = '', nM = D.saisons.length, nC = nsCr(D); for (var q = 2; q <= nM; q++) o += bt(nC === q, q + ' saisons', 'g45CrBest(\'ns\',' + q + ')'); return o; })() : '')
       + '<div style="font-size:14px;font-weight:800;margin-top:4px;">Cote mini (cote juste)</div>' + [1.2, 1.3, 1.5, 1.7, 1.8, 2].map(function (v) { return bt(B.cm === v, String(v.toFixed(2)).replace('.', ','), 'g45CrBest(\'cm\',' + v + ')'); }).join('')
+      /* 20261218h (capture Internazionale ✈️ 5 saisons : « Il manque le % de chance mini ? » → maquette « Oui ») : % de réussite mini (B.pm, 0 = aucun),
+         en plus de la cote mini (cote mini 1,50 + 60 % → paris entre 60 et 67 %) */
+      + '<div style="font-size:14px;font-weight:800;margin-top:4px;">% de réussite mini</div>' + [0, 50, 55, 60, 65, 70].map(function (v) { return bt((B.pm || 0) === v, v ? v + ' %' : 'Aucun', 'g45CrBest(\'pm\',' + v + ')'); }).join('')
       + '<div style="font-size:14px;font-weight:800;margin-top:4px;">Trier par</div>' + bt(B.tri === 'pire', '🪜 Pire série', 'g45CrBest(\'tri\',\'pire\')') + bt(B.tri === 'p', '📊 Réussite', 'g45CrBest(\'tri\',\'p\')')
       + (((S.ro[S.nom] || {}).l || []).length > 1 ? '<div style="font-size:14px;font-weight:800;margin-top:4px;">Joueurs testés</div>'   /* 20261123h */
         + bt(!B.tous, '👤 Mes joueurs' + (joueurs(S.combos[S.a] || {}).length ? ' (' + esc(joueurs(S.combos[S.a]).map(function (x) { return String(x.n).split(' ').slice(-1)[0]; }).join(', ')) + ')' : ''), 'g45CrBest(\'tous\',0)')
@@ -78977,7 +78980,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (B.bkAtt) h += '<div style="font-size:14px;color:#f5c542;margin-top:8px;">⏳ Lecture des lignes du book…</div>';   /* 20261215j */
     if (B.R) {
       h += '<div style="font-size:16px;font-weight:900;margin-top:12px;">🏆 Top stratégies</div>';
-      if (!B.R.length) h += '<div style="font-size:14px;color:#c9d3ee;padding:6px 0;">Aucun pari à cette cote mini avec au moins 15 matchs. Baisse la cote mini ou change de lieu.</div>';
+      if (!B.R.length) h += '<div style="font-size:14px;color:#c9d3ee;padding:6px 0;">Aucun pari à cette cote mini' + (B.pm ? ' et ' + B.pm + ' % de réussite mini' : '') + ' avec au moins 15 matchs. ' + (B.pm ? 'Baisse le % mini, la cote mini ou change de lieu.' : 'Baisse la cote mini ou change de lieu.') + '</div>';
       B.R.forEach(function (x, i) {
         var col = x.pire <= 2 ? '#1ed760' : x.pire <= 4 ? '#ff9f43' : '#ff5a5a', pal = x.pire + 1;
         h += '<div style="background:#0b1226;border:1px solid #2a3a63;border-radius:12px;padding:10px;margin-top:8px;font-size:15px;line-height:1.5;">'
@@ -78995,6 +78998,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     else if (k === 'off') { B.on = 0; B.R = null; }
     else if (k === 'lieu') { B.lieu = v; B.R = null; }
     else if (k === 'cm') { B.cm = +v; B.R = null; }
+    else if (k === 'pm') { B.pm = +v || 0; B.R = null; }   /* 20261218h */
     else if (k === 'ns') { try { localStorage.setItem('g45cr_ns', String(v)); } catch (e) {} if (B.R) B.R = D ? bestCalc(D) : null; }   /* 20261112h */
     else if (k === 'tri') { B.tri = v; if (B.R) B.R = D ? bestCalc(D) : null; }
     else if (k === 'tous') { B.tous = +v ? 1 : 0; B.R = null; B.att = 0; }   /* 20261123h */
