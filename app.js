@@ -77446,7 +77446,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (c.ts) p.push('Tirs équipe ' + (c.ts === 'ov' ? 'Over ' : 'Under ') + c.TSL);
     if (c.as) p.push('Tirs adversaire ' + (c.as === 'ov' ? 'Over ' : 'Under ') + c.ASL);
     if (c.cad) p.push('Tirs cadrés ' + (c.cad === 'eq' ? 'équipe' : 'match') + ' Over ' + c.CL);
-    if (c.mt) p.push({ mene: 'Mène à la pause', nul: 'Nul à la pause', but: 'But en 1re mi-temps' }[c.mt]);
+    if (c.mt) p.push({ mene: 'Mène à la pause', nul: 'Nul à la pause', but: 'But en 1re mi-temps', perd: 'Mené à la pause' }[c.mt]);
     if (c.mh) p.push({ '1': '1re mi-temps avec le plus de buts', e: 'Autant de buts dans les 2 mi-temps', '2': '2de mi-temps avec le plus de buts' }[c.mh]);   /* 20261109e */
     if (c.m1) p.push('Buts 1re MT ' + (c.m1 === 'ov' ? 'Over ' : 'Under ') + String(c.M1L).replace('.', ','));   /* 20261024b */
     if (c.m2) p.push('Buts 2e MT ' + (c.m2 === 'ov' ? 'Over ' : 'Under ') + String(c.M2L).replace('.', ','));
@@ -77569,6 +77569,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       if (c.cad === 'ma' && !okOU('ov', F.ch + F.ca, c.CL)) return false;
       if (c.mt === 'mene' && !(F.hh > F.ha)) return false;
       if (c.mt === 'nul' && F.hh !== F.ha) return false;
+      if (c.mt === 'perd' && !(F.hh < F.ha)) return false;   /* 20261218d : mené à la pause (pari vu du côté de l'adversaire) */
       if (c.mt === 'but' && !(F.hh + F.ha > 0)) return false;
       if (c.mh) {   /* 20261109e (capture Winamax « Mi-temps avec le plus de buts : 1re 3,05 · Égalité 5,60 · 2de 2,20 ») : buts 1re MT = score à la pause, 2de = final − pause */
         var h1 = F.hh + F.ha, h2 = m[2] + m[3] - h1, gm = h1 > h2 ? '1' : h1 < h2 ? '2' : 'e';
@@ -80357,14 +80358,16 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
        pause » = critère mt 'mene' (score à la pause : feuilles des archives, chargées par _g45FichePari). */
     tx = tx.replace(/^\s*my\s*match\s*:?/i, ' ');
     var mtv = '';
-    if ((mq = tx.match(/(?:1re\s+)?mi[- ]temps\s*[-–:]\s*r[ée]sultat/i))) { mtv = 'mene'; tx = tx.replace(mq[0], ' '); }
+    /* 20261218d (capture Werder ✈️ « Mi-temps - Résultat : Victoire + Défaite » → 2/74) : « Mi-temps - Résultat : Victoire / Défaite / Nul »
+       = résultat de la 1re mi-temps (le « : Victoire » était lu comme une 2e victoire) ; Défaite = mené à la pause (mt 'perd'). */
+    if ((mq = tx.match(/(?:1re\s+)?mi[- ]temps\s*[-–:]\s*r[ée]sultat(?:\s*:\s*(victoire|vainqueur|d[ée]faite|nul))?/i))) { var mr = String(mq[1] || 'v').toLowerCase(); mtv = /^d/.test(mr) ? 'perd' : /^n/.test(mr) ? 'nul' : 'mene'; tx = tx.replace(mq[0], ' '); }
     /* 20261218c (capture fiche « Bayern Munich mène à la mi-temps + Victoire » : 3/4, 12/14… ≠ critères 4/6, 12/17 = archives) : le texte des
        boutons du formulaire « <équipe> mène à la mi-temps » / « Nul à la mi-temps » n'était pas lu (seulement « mène à la pause ») → le nom
        de l'équipe est pris AVEC la jambe ; une AUTRE équipe nommée (l'adversaire mène) → pas calculable (rien d'inventé). */
     else if ((mq = tx.match(/(^|\+|·)\s*([^+·]*?)\s*m[èe]ne\s+[àa]\s+la\s+(?:pause|mi[- ]temps)/i))) {
       var qui = serNz(mq[2]), nn = serNz(nom || '');
-      if (qui && !(nn && (qui === nn || (' ' + nn + ' ').indexOf(' ' + qui + ' ') >= 0 || (' ' + qui + ' ').indexOf(' ' + nn + ' ') >= 0))) return null;
-      mtv = 'mene'; tx = tx.replace(mq[0], mq[1] ? ' + ' : ' ');
+      /* 20261218d : une AUTRE équipe nommée mène (pari vu du côté de l'adversaire) → mené à la pause */
+      mtv = (qui && !(nn && (qui === nn || (' ' + nn + ' ').indexOf(' ' + qui + ' ') >= 0 || (' ' + qui + ' ').indexOf(' ' + nn + ' ') >= 0))) ? 'perd' : 'mene'; tx = tx.replace(mq[0], mq[1] ? ' + ' : ' ');
     }
     else if ((mq = tx.match(/nul\s+[àa]\s+la\s+(?:pause|mi[- ]temps)/i))) { mtv = 'nul'; tx = tx.replace(mq[0], ' '); }
     if (mtv) {
@@ -93274,7 +93277,11 @@ function _g45ScoreRedessiner() {
      (Victoire ↔ Défaite, Vainqueur → Défaite ; BTS / Over / Under / Nul inchangés). Adversaire vide ou illisible → l'équipe seule. */
   function advDe(o) {
     var a = String(o.adv || '').trim(); if (!a || !o.lab || (o.u && o.u.type === 'joueur') || estNhlJ(o)) return null;   /* 20261122p : joueur écrit → pas d'adversaire « vu de son côté » */   /* 20261120c : joueur → face-à-face seulement (R.hJ) */
-    var lab = String(o.lab).split(/\s*\+\s*/).map(function (t) { return /^\s*(victoire|vainqueur)\b/i.test(t) ? t.replace(/victoire|vainqueur/i, 'Défaite') : /^\s*d[ée]faite\b/i.test(t) ? t.replace(/d[ée]faite/i, 'Victoire') : t; }).join(' + ');
+    /* 20261218d : « Mi-temps - Résultat [: Victoire] » vu de l'adversaire = « … : Défaite » (et l'inverse) ; « <équipe> mène à la mi-temps »
+       reste tel quel (serCombo : une autre équipe nommée = mené à la pause). */
+    var lab = String(o.lab).split(/\s*\+\s*/).map(function (t) { var mt = t.match(/^(\s*(?:my\s*match\s*:\s*)?(?:1re\s+)?mi[- ]temps\s*[-–:]\s*r[ée]sultat)(?:\s*:\s*(\S+))?\s*$/i);
+      if (mt) { var w = String(mt[2] || 'victoire').toLowerCase(); return mt[1] + ' : ' + (/^d/.test(w) ? 'Victoire' : /^n/.test(w) ? 'Nul' : 'Défaite'); }
+      return /^\s*(victoire|vainqueur)\b/i.test(t) ? t.replace(/victoire|vainqueur/i, 'Défaite') : /^\s*d[ée]faite\b/i.test(t) ? t.replace(/d[ée]faite/i, 'Victoire') : t; }).join(' + ');
     return { f: o.f, nom: a, u: carte(a), ft: o.ft, lieu: o.lieu === 'dom' ? 'ext' : o.lieu === 'ext' ? 'dom' : o.lieu, lab: lab, meth: o.meth };
   }
   /* ═══ 20261120v — 🚑 ABSENTS (Carolina – Montréal : BET45 43 % / book 1,52 → capture d'Antoine des absents de Montréal, « avec les blessés
