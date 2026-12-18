@@ -80357,7 +80357,16 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
        pause » = critère mt 'mene' (score à la pause : feuilles des archives, chargées par _g45FichePari). */
     tx = tx.replace(/^\s*my\s*match\s*:?/i, ' ');
     var mtv = '';
-    if ((mq = tx.match(/(?:1re\s+)?mi[- ]temps\s*[-–:]\s*r[ée]sultat|m[èe]ne\s+[àa]\s+la\s+pause/i))) { mtv = 'mene'; tx = tx.replace(mq[0], ' '); }
+    if ((mq = tx.match(/(?:1re\s+)?mi[- ]temps\s*[-–:]\s*r[ée]sultat/i))) { mtv = 'mene'; tx = tx.replace(mq[0], ' '); }
+    /* 20261218c (capture fiche « Bayern Munich mène à la mi-temps + Victoire » : 3/4, 12/14… ≠ critères 4/6, 12/17 = archives) : le texte des
+       boutons du formulaire « <équipe> mène à la mi-temps » / « Nul à la mi-temps » n'était pas lu (seulement « mène à la pause ») → le nom
+       de l'équipe est pris AVEC la jambe ; une AUTRE équipe nommée (l'adversaire mène) → pas calculable (rien d'inventé). */
+    else if ((mq = tx.match(/(^|\+|·)\s*([^+·]*?)\s*m[èe]ne\s+[àa]\s+la\s+(?:pause|mi[- ]temps)/i))) {
+      var qui = serNz(mq[2]), nn = serNz(nom || '');
+      if (qui && !(nn && (qui === nn || (' ' + nn + ' ').indexOf(' ' + qui + ' ') >= 0 || (' ' + qui + ' ').indexOf(' ' + nn + ' ') >= 0))) return null;
+      mtv = 'mene'; tx = tx.replace(mq[0], mq[1] ? ' + ' : ' ');
+    }
+    else if ((mq = tx.match(/nul\s+[àa]\s+la\s+(?:pause|mi[- ]temps)/i))) { mtv = 'nul'; tx = tx.replace(mq[0], ' '); }
     if (mtv) {
       var rmt = tx.replace(/[+·,;&\/|📌-]|\bet\b/gi, ' ').trim(), cm;
       if (!rmt) { cm = combo0(); cm.res = ''; } else { cm = serCombo(rmt, nom); if (!cm) return null; }

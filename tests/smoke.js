@@ -421,7 +421,8 @@ serveur.listen(0, async () => {
           if (pm0 == null) localStorage.removeItem('g45_loi_pmax'); else localStorage.setItem('g45_loi_pmax', pm0); window._g45LoiBilSansPm = sp0; } catch (e) { o.loiPm = 'erreur : ' + e.message; }
       /* 20261218b : « MyMatch : Victoire + Mi-temps - Résultat » → victoire + mène à la pause */
       try { const c1 = window._g45SerCombo('MyMatch : Victoire + Mi-temps - Résultat', null, 'Bayern Munich'), c2 = window._g45SerCombo('Mène à la pause', null, 'Bayern Munich');
-        o.serMt = (c1 === 'Victoire + Mène à la pause' && c2 === 'Mène à la pause') || JSON.stringify([c1, c2]); } catch (e) { o.serMt = 'erreur : ' + e.message; }
+        const c3 = window._g45SerCombo('Bayern Munich mène à la mi-temps + Victoire', null, 'Bayern Munich'), c4 = window._g45SerCombo('Werder mène à la mi-temps', null, 'Bayern Munich'), c5 = window._g45SerCombo('Nul à la mi-temps', null, 'Bayern Munich');
+        o.serMt = (c1 === 'Victoire + Mène à la pause' && c2 === 'Mène à la pause' && c3 === 'Victoire + Mène à la pause' && !c4 && c5 === 'Nul à la pause') || JSON.stringify([c1, c2, c3, c4, c5]); } catch (e) { o.serMt = 'erreur : ' + e.message; }
       /* 20261218a : 🎯 objectif bankroll atteint → séries à P1 ; pari en cours (rz) perdu → la série reste à P1 */
       { const K = ['u', 'h', 'a', 'b', 'goal', 'objRz'], SV = {}; K.forEach(k => { SV[k] = state[k]; }); const cf = window.confirm, pr = window.prompt;
         const ch0 = window.Chart; if (!ch0) window.Chart = function () { return { destroy() {}, update() {}, data: {}, options: {} }; };
