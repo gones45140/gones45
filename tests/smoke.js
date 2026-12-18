@@ -3507,6 +3507,7 @@ serveur.listen(0, async () => {
     ok('🛡️ Plus ou moins ? : adversaire (rebonds encaissés, rang, prochain match)', r.crAdv === true, r.crAdv);
     ok('📊 Loi des séries : montante ouverte par une pépite non comptée, écartée aussi avec « 6 max »', r.loiPm === true, r.loiPm);
     ok('⚽ Ton pari : « Mi-temps - Résultat » lu comme « mène à la pause »', r.serMt === true, r.serMt);
+    { const _src = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.js'), 'utf8'); ok('🔟 Ton pari : ligne « 10 derniers » (équipe + joueur)', /d10: \(function \(L\)/.test(_src) && /d10: cal\(all\.slice\(-10\)\)/.test(_src) && /🔟 10 derniers<\/td>/.test(_src), 'd10 absent'); }
     ok('🎯 Objectif bankroll atteint : séries remises à P1, pari en cours perdu → reste à P1', r.objRaz === true, r.objRaz);
     ok('🔎 Duo → ses critères (+ ↩️ retour)', r.duoCr === true, r.duoCr);
     ok('👤 Critères : joueurs en boutons (saison, anciens, toucher)', r.crJg === true, r.crJg);
