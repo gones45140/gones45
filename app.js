@@ -77419,7 +77419,13 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   function lib(lg, an) { if (lg === 'rsel') return String(an);   /* 20261113k */ if (rg() && typeof _g45SgLabel === 'function') return _g45SgLabel(lg, an); if (lg === 'nfl' || lg === 'mlb') return String(an); if (S.ctx) return (an - 1) + '-' + String(an).slice(2); return CAL.indexOf(lg) >= 0 ? String(an) : an + '-' + String(an + 1).slice(2); }
   function libCombo(c) {
     var p = [];
-    if (c.res === 'vic') p.push(hk() ? 'Victoire (temps régl.)' : 'Victoire'); else if (c.res === 'vqr') p.push(hk() || us() ? 'Vainqueur (prolong. comprise)' : 'Vainqueur'); else if (c.res === 'nul') p.push('Nul'); else if (c.res === 'def') p.push(hk() ? 'Défaite (temps régl.)' : 'Défaite'); else if (c.res === 'per') p.push('Perdant (prolong. comprise)');   /* 20261031m */
+    /* 20261218g (Antoine : « MT/FM = BAYERN/BAYERN SERAIT PLUS JUSTE EN ECRITURE » → « OUI ») : résultat mi-temps + fin de match écrit comme
+       chez les bookmakers « MT/FM : Bayern Munich / Bayern Munich » (Nul / Adversaire) ; nom = c.mtn (texte du pari) sinon l'équipe des
+       critères (S.nom), sinon « Équipe ». Calcul inchangé (mt + res). */
+    var mfQ = c.mtn || (S.nom && String(S.nom).charAt(0) !== '\u0001' ? S.nom : '') || 'Équipe', mfL = function (k) { return k === 'nul' ? 'Nul' : k === 'own' ? mfQ : 'Adversaire'; };
+    var mfOk = /^(mene|nul|perd)$/.test(c.mt || '') && /^(vic|nul|def)$/.test(c.res || '');
+    if (mfOk) p.push('MT/FM : ' + mfL({ mene: 'own', nul: 'nul', perd: 'adv' }[c.mt]) + ' / ' + mfL({ vic: 'own', nul: 'nul', def: 'adv' }[c.res]));
+    else if (c.res === 'vic') p.push(hk() ? 'Victoire (temps régl.)' : 'Victoire'); else if (c.res === 'vqr') p.push(hk() || us() ? 'Vainqueur (prolong. comprise)' : 'Vainqueur'); else if (c.res === 'nul') p.push('Nul'); else if (c.res === 'def') p.push(hk() ? 'Défaite (temps régl.)' : 'Défaite'); else if (c.res === 'per') p.push('Perdant (prolong. comprise)');   /* 20261031m */
     if (c.ou) p.push((c.ou === 'ov' ? 'Over ' : 'Under ') + c.L + (hk() && c.otp ? ' (prol. + TAB)' : ''));   /* 20261111c */
     if (c.bts) p.push('Les deux marquent : ' + (c.bts === 'oui' ? 'oui' : 'non'));
     if (c.te) p.push(motUnite() + ' équipe ' + (c.te === 'ov' ? 'Over ' : 'Under ') + c.TL);
@@ -77446,7 +77452,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (c.ts) p.push('Tirs équipe ' + (c.ts === 'ov' ? 'Over ' : 'Under ') + c.TSL);
     if (c.as) p.push('Tirs adversaire ' + (c.as === 'ov' ? 'Over ' : 'Under ') + c.ASL);
     if (c.cad) p.push('Tirs cadrés ' + (c.cad === 'eq' ? 'équipe' : 'match') + ' Over ' + c.CL);
-    if (c.mt) p.push({ mene: 'Mène à la pause', nul: 'Nul à la pause', but: 'But en 1re mi-temps', perd: 'Mené à la pause' }[c.mt]);
+    if (c.mt && !mfOk) p.push({ mene: 'Mène à la pause', nul: 'Nul à la pause', but: 'But en 1re mi-temps', perd: 'Mené à la pause' }[c.mt]);
     if (c.mh) p.push({ '1': '1re mi-temps avec le plus de buts', e: 'Autant de buts dans les 2 mi-temps', '2': '2de mi-temps avec le plus de buts' }[c.mh]);   /* 20261109e */
     if (c.m1) p.push('Buts 1re MT ' + (c.m1 === 'ov' ? 'Over ' : 'Under ') + String(c.M1L).replace('.', ','));   /* 20261024b */
     if (c.m2) p.push('Buts 2e MT ' + (c.m2 === 'ov' ? 'Over ' : 'Under ') + String(c.M2L).replace('.', ','));
@@ -80357,7 +80363,16 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
        « MyMatch : » (Winamax) retiré ; « Mi-temps - Résultat » (sans autre équipe nommée = l'équipe du pari gagne la 1re mi-temps) et « mène à la
        pause » = critère mt 'mene' (score à la pause : feuilles des archives, chargées par _g45FichePari). */
     tx = tx.replace(/^\s*my\s*match\s*:?/i, ' ');
-    var mtv = '';
+    var mtv = '', mfRes = '';
+    /* 20261218g : « MT/FM : Bayern / Bayern », « Nul / Bayern », « Werder / Werder »… (écriture bookmaker) → 1er = mi-temps, 2e = fin de match ;
+       nom du pari (ou « équipe ») = l'équipe, « nul » / « n » / « x » = nul, autre nom = l'adversaire. */
+    if ((mq = tx.match(/\b(?:mt\s*\/\s*fm|mi[- ]?temps\s*\/\s*fin\s+de\s+match)\s*[:=]?\s*([^\/+·]+?)\s*\/\s*([^+·]+?)\s*(?=$|\+|·)/i))) {
+      var mfK = function (t) { var q = serNz(t), nn = serNz(nom || ''); if (/^(nul|n|x|match nul)$/.test(q)) return 'n';
+        if (/^(equipe|mon equipe|1)$/.test(q) || (q && nn && (q === nn || (' ' + nn + ' ').indexOf(' ' + q + ' ') >= 0 || (' ' + q + ' ').indexOf(' ' + nn + ' ') >= 0))) return 'e'; return 'a'; };
+      var k1 = mfK(mq[1]), k2 = mfK(mq[2]);
+      mtv = { e: 'mene', n: 'nul', a: 'perd' }[k1]; mfRes = { e: 'vic', n: 'nul', a: 'def' }[k2]; tx = tx.replace(mq[0], ' ');
+    }
+    else
     /* 20261218d (capture Werder ✈️ « Mi-temps - Résultat : Victoire + Défaite » → 2/74) : « Mi-temps - Résultat : Victoire / Défaite / Nul »
        = résultat de la 1re mi-temps (le « : Victoire » était lu comme une 2e victoire) ; Défaite = mené à la pause (mt 'perd'). */
     if ((mq = tx.match(/(?:1re\s+)?mi[- ]temps\s*[-–:]\s*r[ée]sultat(?:\s*:\s*(victoire|vainqueur|d[ée]faite|nul))?/i))) { var mr = String(mq[1] || 'v').toLowerCase(); mtv = /^d/.test(mr) ? 'perd' : /^n/.test(mr) ? 'nul' : 'mene'; tx = tx.replace(mq[0], ' '); }
@@ -80373,6 +80388,8 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (mtv) {
       var rmt = tx.replace(/[+·,;&\/|📌-]|\bet\b/gi, ' ').replace(/\bgagne\s+(?:le\s+)?match\b/i, 'Victoire').trim(), cm;   /* 20261218e : « … et gagne le match » */
       if (!rmt) { cm = combo0(); cm.res = ''; } else { cm = serCombo(rmt, nom); if (!cm) return null; }
+      if (mfRes) cm.res = mfRes;
+      if (nom) cm.mtn = String(nom).trim();   /* 20261218g : nom écrit dans « MT/FM : … » */
       cm.mt = mtv; return cm;
     }
     /* 20261129i (ticket Winamax « 2e quart-temps - Écart de points (handicap) Cleveland Cavaliers +1.5 ») : « 2e quart-temps : <équipe> +1,5 »
@@ -80471,7 +80488,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var JQ = [];
     /* 20261218e (carte Bayern « 🏠 bayern gagne a la mi temps et gagne le match » → « pari pas calculable (texte…) ») : pari à la pause →
        feuilles des archives (comme Ton pari), posées dans S.fid[S.nom] le temps du calcul. */
-    var FIu = null; if (!C && P.some(function (q) { return /mi[- ]?temps|pause/i.test(String(q.t || '')); })) { try { FIu = await fidArch(Object.assign({ lg: X.lg, tid: String(X.id) }, D)); } catch (e) {} }
+    var FIu = null; if (!C && P.some(function (q) { return /mi[- ]?temps|pause|mt\s*\/\s*fm/i.test(String(q.t || '')); })) { try { FIu = await fidArch(Object.assign({ lg: X.lg, tid: String(X.id) }, D)); } catch (e) {} }
     var oFu = S.fid[S.nom]; if (FIu) S.fid[S.nom] = FIu;
     try {
     P.forEach(function (q) {
@@ -80564,7 +80581,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     /* 20261218b : pari « à la pause » (mène à la pause / Mi-temps - Résultat) en FOOT → score à la mi-temps = feuilles des ARCHIVES (fiche.cf,
        [4] / [5] = buts à la pause, robot ; vérifié = buts des buteurs avant la 46e sur 5 saisons de Bundesliga), chargées une fois par équipe
        (aEquipe → n° de match par date, aFeuilles → S.fa) ; jamais les 150 feuilles ESPN une par une ici. Posé dans S.fid le temps du calcul. */
-    if (!B.C && !B.fid && /mi[- ]?temps|pause/i.test(String(texte || '')) && B.D && B.D.lg && B.D.tid) { try { B.fid = await fidArch(B.D); } catch (e) {} }
+    if (!B.C && !B.fid && /mi[- ]?temps|pause|mt\s*\/\s*fm/i.test(String(texte || '')) && B.D && B.D.lg && B.D.tid) { try { B.fid = await fidArch(B.D); } catch (e) {} }
     var lk = lieu === 'dom' || lieu === 'ext' ? lieu : 'tout';
     /* 20261119r (capture critères Lyon ✈️ Victoire : « faudrait limite mettre ces infos » → maquette « oui ») : + tableau par saison (réussite,
        pire, meilleure), total, paliers, meilleure série, dernières réussites (derOkHtml, adversaires lus après coup → R.der() redemandé au
