@@ -80352,6 +80352,17 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     else if (/couvre\s+le\s+handicap\s+du\s+book/i.test(tx)) { hb = 'c'; tx = tx.replace(/couvre\s+le\s+handicap\s+du\s+book/ig, ' '); }
     if ((mq = tx.match(/(over|under)\s+du\s+total\s+[ée]quipe\s+du\s+book/i))) { qb = /over/i.test(mq[1]) ? 'ov' : 'un'; tx = tx.replace(mq[0], ' '); }
     if ((mq = tx.match(/(over|under)\s+du\s+total\s+du\s+book/i))) { tb = /over/i.test(mq[1]) ? 'ov' : 'un'; tx = tx.replace(mq[0], ' '); }
+    /* 20261218b (capture Ton pari Bayern 🏠 « MyMatch : Victoire + Mi-temps - Résultat » → « pas de données (pari pas calculable) ») : préfixe
+       « MyMatch : » (Winamax) retiré ; « Mi-temps - Résultat » (sans autre équipe nommée = l'équipe du pari gagne la 1re mi-temps) et « mène à la
+       pause » = critère mt 'mene' (score à la pause : feuilles des archives, chargées par _g45FichePari). */
+    tx = tx.replace(/^\s*my\s*match\s*:?/i, ' ');
+    var mtv = '';
+    if ((mq = tx.match(/(?:1re\s+)?mi[- ]temps\s*[-–:]\s*r[ée]sultat|m[èe]ne\s+[àa]\s+la\s+pause/i))) { mtv = 'mene'; tx = tx.replace(mq[0], ' '); }
+    if (mtv) {
+      var rmt = tx.replace(/[+·,;&\/|📌-]|\bet\b/gi, ' ').trim(), cm;
+      if (!rmt) { cm = combo0(); cm.res = ''; } else { cm = serCombo(rmt, nom); if (!cm) return null; }
+      cm.mt = mtv; return cm;
+    }
     /* 20261129i (ticket Winamax « 2e quart-temps - Écart de points (handicap) Cleveland Cavaliers +1.5 ») : « 2e quart-temps : <équipe> +1,5 »
        (texte du pari écrit par Ton pari / la lecture du ticket) → quart-temps gagné qgq / qgs / QGH ; le reste du texte passe comme avant. */
     var qg = null;
@@ -80524,14 +80535,27 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       })() };
     }
     var B = await E.p; if (B.err) { if (/réseau/.test(B.err)) delete FP[k]; return { err: B.err }; }
+    /* 20261218b : pari « à la pause » (mène à la pause / Mi-temps - Résultat) en FOOT → score à la mi-temps = feuilles des ARCHIVES (fiche.cf,
+       [4] / [5] = buts à la pause, robot ; vérifié = buts des buteurs avant la 46e sur 5 saisons de Bundesliga), chargées une fois par équipe
+       (aEquipe → n° de match par date, aFeuilles → S.fa) ; jamais les 150 feuilles ESPN une par une ici. Posé dans S.fid le temps du calcul. */
+    if (!B.C && !B.fid && /mi[- ]temps|pause/i.test(String(texte || '')) && B.D && B.D.lg && B.D.tid) {
+      try {
+        var FI = {};
+        for (var fi = 0; fi < (B.D.saisons || []).length; fi++) { var fsa = B.D.saisons[fi]; if (!fsa || !fsa.ms) continue;
+          var AF = null; try { AF = await aEquipe(B.D.lg, B.D.tid, fsa.an); } catch (e) {}
+          if (!AF) continue; AF.forEach(function (m) { FI[m.d] = m.id; }); try { await aFeuilles(B.D.lg, B.D.tid, fsa.an); } catch (e) {} }
+        B.fid = FI;
+      } catch (e) {}
+    }
     var lk = lieu === 'dom' || lieu === 'ext' ? lieu : 'tout';
     /* 20261119r (capture critères Lyon ✈️ Victoire : « faudrait limite mettre ces infos » → maquette « oui ») : + tableau par saison (réussite,
        pire, meilleure), total, paliers, meilleure série, dernières réussites (derOkHtml, adversaires lus après coup → R.der() redemandé au
        dessin) ; 📉 Cotes basses → matchs à cote gardée sous 1,20 retirés (S.pl12 forcé le temps du calcul, comme le bouton des critères). */
     var p12 = meth === 'cb', run = function (fn, lieuX) {   /* 20261119s : mpmBases lit S.data[S.nom].lg (foot) → équipe du panneau posée le temps du calcul */
+      var oF = S.fid['\u0001tk']; if (B.fid) S.fid['\u0001tk'] = B.fid;   /* 20261218b : feuilles des archives (score à la pause) */
       var o12 = S.pl12, oPS = S.plS, oN = S.nom, oD = S.data['\u0001tk'], oA = S.adv; S.pl12 = p12 || o12; if (p12) S.plS = 1.2;   /* 20261201l : 📉 Cotes basses = 1,20 fixe */ S.data['\u0001tk'] = B.D; S.nom = '\u0001tk';
       S.adv = B.adv = B.adv || {};   /* 20261119u : adversaires PAR ÉQUIPE (clé = championnat + saison seulement : Lyon et Lille se mélangeaient) */
-      try { return avec(B.C, lieuX || lk, fn); } finally { S.pl12 = o12; S.plS = oPS; S.nom = oN; S.adv = oA; if (oD === undefined) delete S.data['\u0001tk']; else S.data['\u0001tk'] = oD; } };
+      try { return avec(B.C, lieuX || lk, fn); } finally { if (oF === undefined) delete S.fid['\u0001tk']; else S.fid['\u0001tk'] = oF; S.pl12 = o12; S.plS = oPS; S.nom = oN; S.adv = oA; if (oD === undefined) delete S.data['\u0001tk']; else S.data['\u0001tk'] = oD; } };
     return run(function () {
       var c = serCombo(texte, nom); if (!c) return { err: 'pari pas calculable', ligue: B.D.ligue || '' };
       var SA = (B.D.saisons || []).filter(function (s) { return s && s.ms; }).slice(0, Math.max(1, +ns || 5)), cur = B.D.saisons[0] && B.D.saisons[0].ms ? B.D.saisons[0] : null;   /* 20261122s : 📅 nombre de saisons choisi dans « Ton pari » */

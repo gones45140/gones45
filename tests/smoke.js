@@ -419,6 +419,9 @@ serveur.listen(0, async () => {
           B.nc = 0; B.nf = 0; B.mo = 1; window._g45LoiBilSansPm = [B, A]; const A2 = Object.assign({}, A); const L0 = [B, A2]; localStorage.setItem('g45_loi_pmax', '0'); window._g45LoiExclure(L0);
           o.loiPm = (nc6 === 1 && B.nc === 1 && !('nc' in A && A.nc)) || JSON.stringify({ nc6, nc0: B.nc, A: A.nc });
           if (pm0 == null) localStorage.removeItem('g45_loi_pmax'); else localStorage.setItem('g45_loi_pmax', pm0); window._g45LoiBilSansPm = sp0; } catch (e) { o.loiPm = 'erreur : ' + e.message; }
+      /* 20261218b : « MyMatch : Victoire + Mi-temps - Résultat » → victoire + mène à la pause */
+      try { const c1 = window._g45SerCombo('MyMatch : Victoire + Mi-temps - Résultat', null, 'Bayern Munich'), c2 = window._g45SerCombo('Mène à la pause', null, 'Bayern Munich');
+        o.serMt = (c1 === 'Victoire + Mène à la pause' && c2 === 'Mène à la pause') || JSON.stringify([c1, c2]); } catch (e) { o.serMt = 'erreur : ' + e.message; }
       /* 20261218a : 🎯 objectif bankroll atteint → séries à P1 ; pari en cours (rz) perdu → la série reste à P1 */
       { const K = ['u', 'h', 'a', 'b', 'goal', 'objRz'], SV = {}; K.forEach(k => { SV[k] = state[k]; }); const cf = window.confirm, pr = window.prompt;
         const ch0 = window.Chart; if (!ch0) window.Chart = function () { return { destroy() {}, update() {}, data: {}, options: {} }; };
@@ -3502,6 +3505,7 @@ serveur.listen(0, async () => {
     ok('⚖️ Critères : Plus ou moins ? (verdict)', r.crPm === true, r.crPm);
     ok('🛡️ Plus ou moins ? : adversaire (rebonds encaissés, rang, prochain match)', r.crAdv === true, r.crAdv);
     ok('📊 Loi des séries : montante ouverte par une pépite non comptée, écartée aussi avec « 6 max »', r.loiPm === true, r.loiPm);
+    ok('⚽ Ton pari : « Mi-temps - Résultat » lu comme « mène à la pause »', r.serMt === true, r.serMt);
     ok('🎯 Objectif bankroll atteint : séries remises à P1, pari en cours perdu → reste à P1', r.objRaz === true, r.objRaz);
     ok('🔎 Duo → ses critères (+ ↩️ retour)', r.duoCr === true, r.duoCr);
     ok('👤 Critères : joueurs en boutons (saison, anciens, toucher)', r.crJg === true, r.crJg);
