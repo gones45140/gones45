@@ -80364,14 +80364,14 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     /* 20261218c (capture fiche « Bayern Munich mène à la mi-temps + Victoire » : 3/4, 12/14… ≠ critères 4/6, 12/17 = archives) : le texte des
        boutons du formulaire « <équipe> mène à la mi-temps » / « Nul à la mi-temps » n'était pas lu (seulement « mène à la pause ») → le nom
        de l'équipe est pris AVEC la jambe ; une AUTRE équipe nommée (l'adversaire mène) → pas calculable (rien d'inventé). */
-    else if ((mq = tx.match(/(^|\+|·)\s*([^+·]*?)\s*m[èe]ne\s+[àa]\s+la\s+(?:pause|mi[- ]temps)/i))) {
+    else if ((mq = tx.match(/(^|\+|·)\s*([^+·]*?)\s*(?:m[èe]ne|gagne)\s+(?:[àa]\s+)?la\s+(?:pause|mi[- ]?temps)/i))) {   /* 20261218e : + « gagne à la mi-temps » (note de carte) */
       var qui = serNz(mq[2]), nn = serNz(nom || '');
       /* 20261218d : une AUTRE équipe nommée mène (pari vu du côté de l'adversaire) → mené à la pause */
       mtv = (qui && !(nn && (qui === nn || (' ' + nn + ' ').indexOf(' ' + qui + ' ') >= 0 || (' ' + qui + ' ').indexOf(' ' + nn + ' ') >= 0))) ? 'perd' : 'mene'; tx = tx.replace(mq[0], mq[1] ? ' + ' : ' ');
     }
     else if ((mq = tx.match(/nul\s+[àa]\s+la\s+(?:pause|mi[- ]temps)/i))) { mtv = 'nul'; tx = tx.replace(mq[0], ' '); }
     if (mtv) {
-      var rmt = tx.replace(/[+·,;&\/|📌-]|\bet\b/gi, ' ').trim(), cm;
+      var rmt = tx.replace(/[+·,;&\/|📌-]|\bet\b/gi, ' ').replace(/\bgagne\s+(?:le\s+)?match\b/i, 'Victoire').trim(), cm;   /* 20261218e : « … et gagne le match » */
       if (!rmt) { cm = combo0(); cm.res = ''; } else { cm = serCombo(rmt, nom); if (!cm) return null; }
       cm.mt = mtv; return cm;
     }
@@ -80469,6 +80469,11 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var nsU = parseInt(u.psN, 10) || 0;   /* 20261110b : 📅 nombre de saisons de la carte (2 à toutes) */
     if (nsU >= 2 && nsU < D.saisons.length) D = Object.assign({}, D, { saisons: D.saisons.slice(0, nsU), _px: D.saisons.slice(nsU), _ns: nsU });
     var JQ = [];
+    /* 20261218e (carte Bayern « 🏠 bayern gagne a la mi temps et gagne le match » → « pari pas calculable (texte…) ») : pari à la pause →
+       feuilles des archives (comme Ton pari), posées dans S.fid[S.nom] le temps du calcul. */
+    var FIu = null; if (!C && P.some(function (q) { return /mi[- ]?temps|pause/i.test(String(q.t || '')); })) { try { FIu = await fidArch(Object.assign({ lg: X.lg, tid: String(X.id) }, D)); } catch (e) {} }
+    var oFu = S.fid[S.nom]; if (FIu) S.fid[S.nom] = FIu;
+    try {
     P.forEach(function (q) {
       avec(C, q.k === 'glob' ? 'tout' : q.k, function () {
         var c = serCombo(q.t, u.n);
@@ -80476,6 +80481,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         var R = serStat(D, c); R.t = q.t; R.at = now; out[q.k] = R;
       });
     });
+    } finally { if (FIu) { if (oFu === undefined) delete S.fid[S.nom]; else S.fid[S.nom] = oFu; } }
     /* 20261028m (carte Bayern « 🏠 Victoire + Over 2.5 + Harry Kane buteur » → « pas calculable ») : un JOUEUR nommé dans un pari d'équipe →
        journal du joueur (même lecture que les cartes joueurs) croisé par date avec les matchs du club ; matchs où il n'a pas joué : non comptés
        (comme « Joueurs : matchs où ils ont TOUS joué » des critères). NHL et foot. */
@@ -80534,6 +80540,14 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     })());
   };
   function X0lg(B) { return String((B && B.D && (B.D.lg || B.D.ligueCode)) || ''); }
+  /* 20261218b/e : n° de match par date + feuilles (fiche.cf : buts à la pause) des ARCHIVES pour les saisons de D (foot) → { date: idMatch } */
+  async function fidArch(D) {
+    var FI = {};
+    for (var fi = 0; fi < (D.saisons || []).length; fi++) { var fsa = D.saisons[fi]; if (!fsa || !fsa.ms) continue;
+      var AF = null; try { AF = await aEquipe(D.lg, D.tid, fsa.an); } catch (e) {}
+      if (!AF) continue; AF.forEach(function (m) { FI[m.d] = m.id; }); try { await aFeuilles(D.lg, D.tid, fsa.an); } catch (e) {} }
+    return FI;
+  }
   window._g45FichePari = async function (nom, ft, lieu, texte, meth, ns) {
     var k = nom + '|' + (ft ? 1 : 0), E = FP[k];
     if (!E || Date.now() - E.t > 3600e3) {
@@ -80550,15 +80564,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     /* 20261218b : pari « à la pause » (mène à la pause / Mi-temps - Résultat) en FOOT → score à la mi-temps = feuilles des ARCHIVES (fiche.cf,
        [4] / [5] = buts à la pause, robot ; vérifié = buts des buteurs avant la 46e sur 5 saisons de Bundesliga), chargées une fois par équipe
        (aEquipe → n° de match par date, aFeuilles → S.fa) ; jamais les 150 feuilles ESPN une par une ici. Posé dans S.fid le temps du calcul. */
-    if (!B.C && !B.fid && /mi[- ]temps|pause/i.test(String(texte || '')) && B.D && B.D.lg && B.D.tid) {
-      try {
-        var FI = {};
-        for (var fi = 0; fi < (B.D.saisons || []).length; fi++) { var fsa = B.D.saisons[fi]; if (!fsa || !fsa.ms) continue;
-          var AF = null; try { AF = await aEquipe(B.D.lg, B.D.tid, fsa.an); } catch (e) {}
-          if (!AF) continue; AF.forEach(function (m) { FI[m.d] = m.id; }); try { await aFeuilles(B.D.lg, B.D.tid, fsa.an); } catch (e) {} }
-        B.fid = FI;
-      } catch (e) {}
-    }
+    if (!B.C && !B.fid && /mi[- ]?temps|pause/i.test(String(texte || '')) && B.D && B.D.lg && B.D.tid) { try { B.fid = await fidArch(B.D); } catch (e) {} }
     var lk = lieu === 'dom' || lieu === 'ext' ? lieu : 'tout';
     /* 20261119r (capture critères Lyon ✈️ Victoire : « faudrait limite mettre ces infos » → maquette « oui ») : + tableau par saison (réussite,
        pire, meilleure), total, paliers, meilleure série, dernières réussites (derOkHtml, adversaires lus après coup → R.der() redemandé au
