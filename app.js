@@ -89767,6 +89767,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
   function tableau() {
     var c = cap(), S = series(), B = bilanMois(), eng = S.reduce(function (a, x) { return a + x.perdu; }, 0), pe = c > 0 ? 100 * eng / c : 0;
     var h = '';   /* 20261104i : titre + onglets dans entete() (l'onglet 🚀 Engager garde le formulaire de montante déplacé, jamais redessiné) */
+    try { if (typeof window._g45ObjHtml === 'function') h += window._g45ObjHtml(c, CARTE); } catch (e) {}   /* 20261218a : 🎯 objectif bankroll (Cockpit seulement) */
     var kp = function (v, l, col) { return '<div style="background:#0f1730;border-radius:10px;padding:8px;text-align:center;"><b style="display:block;font-size:19px;color:' + (col || '#fff') + ';">' + v + '</b><span style="font-size:13px;color:#c9d3ee;">' + l + '</span></div>'; };
     h += '<div style="' + CARTE + '"><div style="font-size:16px;font-weight:800;margin-bottom:6px;">🏦 Ma bankroll</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">'
       + kp(eu(c), 'bankroll') + kp((B.s > 0 ? '+' : '') + eu(B.s), 'montante ce mois (' + B.n + ')', B.s > 0.5 ? '#1ed760' : B.s < -0.5 ? '#ff5a5a' : '#fff')
@@ -90620,6 +90621,15 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     });
     try { if (typeof save === 'function') save(); } catch (e) {}
     try { if (typeof render === 'function') render(); } catch (e) {} try { dessiner(); } catch (e) {}
+  };
+  /* 20261218a (🎯 objectif bankroll atteint → tout à P1) : remise au 1er palier SANS confirmation (la confirmation est faite une seule fois
+     pour toutes les séries par g45ObjRaz) ; renvoie les pertes de la série (alerte u.abd comme g45MethAbandon). */
+  window._g45MethRaz = function (u, m, k) {
+    if (!u || !SEQ[m] && m !== 'cb') return 0;
+    var p = m === 'cb' ? cbSt(u, k).p : palM(u, m, k); if (p <= 1) return 0;
+    var perdu = 0; if (m === 'cb') perdu = +cbSt(u, k).per || 0; else { for (var i = 1; i < p; i++) perdu += miseDe(u, m, i); }
+    if (m === 'cb') { if (u.lcb) delete u.lcb[k]; } else setM(u, m, k, 1);
+    return { p: p, perdu: Math.round(perdu * 100) / 100 };
   };
   function dessiner() {
     var ce = $('ck-eng'); if (!ce) return;
@@ -97658,5 +97668,115 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
       }
     } catch (e) {}
     return b0.apply(this, arguments);
+  };
+})();
+
+/* ═══ 20261218a — 🎯 OBJECTIF BANKROLL → TOUT À P1 (Antoine : « l'objectif serait de l'atteindre et une fois atteint de remettre tous mes
+   paliers niveau 1 … serait-ce moins risqué ? » → « l'objectif c'est quand je suis à une certaine hauteur de bk » → maquette obj.png « oui,
+   que visible dans Cockpit par contre »). En haut du Tableau de bord du Cockpit (seulement là ; l'ancien « Objectif bankroll » de l'accueil
+   ne change pas, même valeur state.goal) : barre capital / objectif. Capital = somme des soldes (state.b), mises des paris EN COURS déjà
+   retirées (_g45BetEffetTotal) → c'est un MINIMUM : objectif touché = vraiment atteint, les paris en cours ne peuvent que l'augmenter.
+   Atteint → cadre vert, liste des séries au-dessus de P1 (montante 🚀 : chaque échelle u.lc / u.l ; 📉 / 🐚 / 🪜 : _g45MethSeries) avec leurs
+   pertes (déjà dans la bankroll), bouton « 🔁 Remettre mes N séries à P1 » (UNE confirmation) → comme 🏳️ Abandonner (alerte u.abd, ob =
+   objectif) ; bouton « 🎯 Nouvel objectif ». Paris EN COURS de ces séries : marqués b.rz → s'ils perdent, la série reste à P1 (sans ça,
+   result() la passait à P2). Rien n'est fait tout seul. ═══ */
+(function () {
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var eu = function (v) { return (Math.round(v * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
+  var eu0 = function (v) { return Math.round(v).toLocaleString('fr-FR') + ' €'; };
+  var LIEU = function (k) { return /\|dom$/.test(k || '') ? ' 🏠' : /\|ext$/.test(k || '') ? ' ✈️' : ''; };
+  /* séries au-dessus de P1 : [{ u, k, p, perdu, meth }] (montante = toutes les échelles, pas seulement la plus haute) */
+  function enSerie() {
+    var L = [];
+    (((typeof state !== 'undefined') && state.u) || []).forEach(function (u) {
+      if (!u || !u.n) return;
+      var ks = Object.keys(u.lc || {}), E = ks.length ? ks.map(function (k) { return { k: k, p: parseInt(u.lc[k], 10) || 1 }; }) : [{ k: '', p: parseInt(u.l, 10) || 1 }];
+      E.forEach(function (e) {
+        if (e.p <= 1) return;
+        var G = (typeof _g45Grille === 'function' && (_g45Grille(u, e.k) || _g45Grille(u))) || [], perdu = 0;
+        for (var i = 0; i < Math.min(e.p - 1, G.length); i++) perdu += +G[i] || 0;
+        L.push({ u: u, k: e.k, p: e.p, perdu: perdu, meth: '' });
+      });
+    });
+    try { (window._g45MethSeries ? window._g45MethSeries() : []).forEach(function (x) {
+      L.push({ u: x.u, k: x.k, p: x.p, perdu: x.per != null ? +x.per || 0 : 0, meth: x.meth });   /* 🐚 / 🪜 : pertes non affichées (≈) */
+    }); } catch (e) {}
+    return L;
+  }
+  window._g45ObjSeries = enSerie;   /* tests */
+  var LET = { cb: '📉 C', fib: '🐚 F', dal: '🪜 D' };
+  window._g45ObjHtml = function (cap, CARTE) {
+    var goal = parseFloat((typeof state !== 'undefined' && state.goal) || 0) || 0, c = +cap || 0;
+    var B = 'display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:11px;border-radius:10px;font-size:16px;font-weight:800;color:#fff;cursor:pointer;';
+    var box = CARTE || 'background:rgba(11,16,29,.92);border:1px solid #2a3a63;border-radius:12px;padding:12px;color:#fff;margin-bottom:10px;';
+    if (!goal) return '<div style="' + box + '"><div style="font-size:16px;font-weight:800;">🎯 Objectif bankroll</div><div style="font-size:14px;color:#c9d3ee;margin:4px 0;">Fixe une hauteur de bankroll : une fois atteinte, tu pourras remettre toutes tes séries à P1 (petites mises).</div>'
+      + '<button onclick="g45ObjFixer()" style="' + B + 'background:#1b2440;border:1px solid #2a3a63;">🎯 Fixer mon objectif</button></div>';
+    var pct = Math.max(0, Math.min(100, c / goal * 100)), ok = c >= goal, rz = state.objRz;
+    var h = '<div style="' + box + (ok ? 'border:2px solid #1ed760;background:rgba(20,83,45,.55);' : '') + '">'
+      + '<div style="font-size:17px;font-weight:800;">' + (ok ? '🎉 Objectif atteint : ' : '🎯 Objectif bankroll : ') + eu0(goal) + (ok ? ' !' : '') + '</div>'
+      + '<div style="height:14px;background:#1b2440;border-radius:8px;overflow:hidden;margin:10px 0 6px;"><div style="height:100%;width:' + pct.toFixed(1) + '%;background:' + (ok ? '#1ed760' : '#2f6bff') + ';border-radius:8px;"></div></div>'
+      + '<div style="display:flex;justify-content:space-between;font-size:15px;"><span>💰 Capital : <b>' + eu(c) + '</b></span><b>' + Math.floor(pct) + ' %</b></div>';
+    if (!ok) {
+      h += '<div style="display:flex;justify-content:space-between;font-size:14px;color:#c9d3ee;margin-top:4px;"><span>Reste <b style="color:#fff;">' + eu(goal - c) + '</b></span><span onclick="g45ObjFixer()" style="cursor:pointer;color:#fff;">✏️ Changer</span></div>'
+        + '<div style="font-size:14px;color:#c9d3ee;margin-top:8px;">🔁 Objectif atteint → toutes tes séries repartent à P1 (petites mises).</div>';
+    } else {
+      var L = enSerie();
+      if (L.length) {
+        h += '<div style="font-size:14px;font-weight:700;margin:10px 0 4px;">Séries au-dessus de P1 :</div>'
+          + L.map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:5px 0;border-bottom:1px solid #22304f;"><span>' + esc((x.u.sport ? x.u.sport + ' ' : '') + x.u.n) + LIEU(x.k) + '</span><span style="white-space:nowrap;">' + (x.meth ? LET[x.meth] || 'P' : 'P') + x.p + (x.perdu > 0 ? ' · perdu ' + eu(x.perdu) : '') + '</span></div>'; }).join('')
+          + '<div style="font-size:14px;color:#c9d3ee;margin-top:8px;">Ta bankroll ne change pas : ces pertes sont <b style="color:#fff;">déjà retirées</b> du capital.</div>'
+          + '<button onclick="g45ObjRaz()" style="' + B + 'background:#1a8f47;border:1px solid #1ed760;">🔁 Remettre ' + (L.length > 1 ? 'mes ' + L.length + ' séries' : 'ma série') + ' à P1</button>';
+      } else h += '<div style="font-size:15px;color:#1ed760;margin-top:8px;">✅ Toutes tes séries sont à P1.</div>';
+      if (rz && rz.ob === goal) h += '<div style="font-size:14px;color:#c9d3ee;margin-top:8px;">✅ ' + rz.n + ' série' + (rz.n > 1 ? 's remises' : ' remise') + ' à P1 le ' + esc(rz.d) + (rz.ec ? ' · ' + rz.ec + ' pari' + (rz.ec > 1 ? 's' : '') + ' en cours : leur série reste à P1 après le résultat' : '') + '.</div>';
+      h += '<button onclick="g45ObjFixer(1)" style="' + B + 'background:#1b2440;border:1px solid #2a3a63;font-size:15px;">🎯 Nouvel objectif</button>';
+    }
+    return h + '</div>';
+  };
+  function redessiner() { try { if (typeof save === 'function') save(); } catch (e) {} try { if (typeof window.g45CkAbMode === 'function') window.g45CkAbMode(0); } catch (e) {} try { if (typeof render === 'function') render(); } catch (e) {} }
+  window.g45ObjFixer = function (nouv) {
+    var g = parseFloat(state.goal) || 0, pr = g;
+    if (nouv || !g) { var c = 0; try { c = Object.keys(state.b || {}).reduce(function (a, k) { return a + (parseFloat(state.b[k]) || 0); }, 0); } catch (e) {} pr = Math.ceil(Math.max(c, g) * 1.1 / 500) * 500; }
+    var v = prompt('🎯 Objectif bankroll (€) :', String(pr || ''));
+    if (v == null) return; var n = parseFloat(String(v).replace(/\s/g, '').replace(',', '.'));
+    if (!(n > 0)) return; state.goal = n; redessiner();
+  };
+  window.g45ObjRaz = function () {
+    var L = enSerie(); if (!L.length) return;
+    var tot = L.reduce(function (a, x) { return a + (+x.perdu || 0); }, 0);
+    if (!confirm('🔁 Remettre ' + L.length + ' série' + (L.length > 1 ? 's' : '') + ' à P1 ?\n\n' + L.map(function (x) { return '• ' + x.u.n + LIEU(x.k) + ' : ' + (x.meth ? (LET[x.meth] || 'P').replace(/^\S+ /, '') : 'P') + x.p; }).join('\n')
+      + (tot > 0 ? '\n\nPertes de ces séries (déjà dans ta bankroll) : ' + eu(tot) + '.' : '') + '\nTes paris et ta bankroll ne changent pas.')) return;
+    var d = new Date(), dd = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'), goal = parseFloat(state.goal) || 0, n = 0, ec = 0;
+    L.forEach(function (x) {
+      var u = x.u, l = /\|dom$/.test(x.k || '') ? 'dom' : /\|ext$/.test(x.k || '') ? 'ext' : '';
+      if (x.meth) { var r = window._g45MethRaz ? window._g45MethRaz(u, x.meth, x.k) : 0; if (!r) return; (u.abd = u.abd || []).push({ d: dd, p: r.p, perdu: r.perdu, l: l, mt: x.meth, ob: goal }); }
+      else { if (x.k && u.lc) u.lc[x.k] = 1; if (!x.k || !Object.keys(u.lc || {}).some(function (k) { return (parseInt(u.lc[k], 10) || 1) > 1; })) u.l = 1;
+        (u.abd = u.abd || []).push({ d: dd, p: x.p, perdu: Math.round((+x.perdu || 0) * 100) / 100, l: l, ob: goal }); }
+      n++;
+    });
+    /* paris en cours de ces cartes (montante ou méthode) : la série reste à P1 s'ils perdent */
+    var noms = {}; L.forEach(function (x) { noms[x.u.n] = 1; });
+    (state.h || []).forEach(function (b) { if (b && noms[b.n] && (b.isS || b.meth)) { b.rz = 1; ec++; } });
+    state.objRz = { d: dd, n: n, ob: goal, ec: ec };
+    try { if (typeof window._g45CkAbMode !== 'undefined') window._g45CkAbMode = false; } catch (e) {}
+    redessiner();
+  };
+  /* pari en cours marqué b.rz qui PERD → la série ne monte pas (result() / g45BetRegler l'auraient passée de P1 à P2) : on remet les
+     paliers de la carte comme AVANT ce résultat (u.l, u.lc, u.lm, u.lcb) → une nouvelle série commencée depuis n'est pas effacée. */
+  var CH = ['l', 'lc', 'lm', 'lcb'];
+  function photo(b) { var u = b && (state.u || []).filter(function (x) { return x.n === b.n; })[0]; if (!u) return null; var o = { u: u }; CH.forEach(function (k) { o[k] = u[k] === undefined ? undefined : JSON.parse(JSON.stringify(u[k])); }); return o; }
+  function remettre(P) { if (!P) return; CH.forEach(function (k) { if (P[k] === undefined) delete P.u[k]; else P.u[k] = P[k]; }); }
+  var re0 = window.result;
+  if (typeof re0 === 'function') window.result = result = function (id, win) {
+    var b = (state.h || []).filter(function (x) { return x.id === id; })[0], P = b && b.rz && !win ? photo(b) : null;
+    var r = re0.apply(this, arguments);
+    try { if (b && b.rz && !(state.h || []).some(function (x) { return x.id === id; })) { if (P) remettre(P); (state.a || []).forEach(function (x) { if (x.id === id) delete x.rz; }); save(); try { (window.updMise || updMise)(); } catch (e) {} } } catch (e) {}
+    return r;
+  };
+  var rg0 = window.g45BetRegler;
+  if (typeof rg0 === 'function') window.g45BetRegler = function (id, ar) {
+    var b = (state.h || []).filter(function (x) { return x.id === id; })[0], P = b && b.rz && ar === 'hl' ? photo(b) : null;
+    var r = rg0.apply(this, arguments);
+    try { if (r && b && b.rz) { if (P) remettre(P); (state.a || []).forEach(function (x) { if (x.id === id) delete x.rz; }); save(); } } catch (e) {}
+    return r;
   };
 })();

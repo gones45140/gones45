@@ -419,6 +419,18 @@ serveur.listen(0, async () => {
           B.nc = 0; B.nf = 0; B.mo = 1; window._g45LoiBilSansPm = [B, A]; const A2 = Object.assign({}, A); const L0 = [B, A2]; localStorage.setItem('g45_loi_pmax', '0'); window._g45LoiExclure(L0);
           o.loiPm = (nc6 === 1 && B.nc === 1 && !('nc' in A && A.nc)) || JSON.stringify({ nc6, nc0: B.nc, A: A.nc });
           if (pm0 == null) localStorage.removeItem('g45_loi_pmax'); else localStorage.setItem('g45_loi_pmax', pm0); window._g45LoiBilSansPm = sp0; } catch (e) { o.loiPm = 'erreur : ' + e.message; }
+      /* 20261218a : 🎯 objectif bankroll atteint → séries à P1 ; pari en cours (rz) perdu → la série reste à P1 */
+      { const K = ['u', 'h', 'a', 'b', 'goal', 'objRz'], SV = {}; K.forEach(k => { SV[k] = state[k]; }); const cf = window.confirm, pr = window.prompt;
+        const ch0 = window.Chart; if (!ch0) window.Chart = function () { return { destroy() {}, update() {}, data: {}, options: {} }; };
+        try { window.confirm = () => true; window.prompt = () => '';
+          state.u = [{ n: 'ZZ Test', s: 1, l: 3, sport: '🏒' }, { n: 'ZZ Deux', s: 1, l: 1 }]; state.h = [{ id: 'zzb1', n: 'ZZ Test', isS: true, m: 5, cote: 1.8, b: 'zz' }]; state.a = []; state.b = { zz: '1000' }; state.goal = 900; delete state.objRz;
+          const H0 = window._g45ObjHtml(1000).replace(/<[^>]+>/g, ' '), H1 = window._g45ObjHtml(800).replace(/<[^>]+>/g, ' ');
+          window.g45ObjRaz(); const l1 = state.u[0].l, rz = state.h[0].rz;
+          window.result('zzb1', false); const l2 = state.u[0].l;
+          o.objRaz = (/Objectif atteint/.test(H0) && /ZZ Test/.test(H0) && !/ZZ Deux/.test(H0) && /Remettre ma série à P1/.test(H0) && /Reste\s+100,00/.test(H1) && l1 === 1 && rz === 1 && l2 === 1 && state.objRz && state.objRz.n === 1)
+            || JSON.stringify({ l1, rz, l2, H0: H0.slice(0, 300), H1: H1.slice(0, 200) });
+        } catch (e) { o.objRaz = 'erreur : ' + e.message; }
+        if (!ch0) delete window.Chart; window.confirm = cf; window.prompt = pr; K.forEach(k => { if (SV[k] === undefined) delete state[k]; else state[k] = SV[k]; }); }
         o.crPm = window.__crPm; o.crAdv = window.__crAdv; o.crAjout = window.__crAjout; o.crMpm = window.__crMpm; o.crBk = (/Kevin Durant points plus de 19,5/.test(H1) && /Plus de/.test(H1) && /2\/3/.test(H1) && /Kevin Durant pts \+ reb \+ passes plus de 29,5/.test(H2) && /2\/3/.test(H2) && /Kevin Durant points moins de 19,5/.test(H3) && /1\/3/.test(H3) && /Kevin Durant reb \+ passes plus de 9,5/.test(H4) && /1\/3/.test(H4)) || (H1.slice(-700) + ' ||| ' + H2.slice(-700)); } catch (e) { o.crBk = 'erreur : ' + e.message; }
       /* 20261022r : curseurs sports US — onglets ⏱️ Quart-temps et 🔁 Contexte */
       try { const P = (a, b, c, d) => [{ p: 1, v: a }, { p: 2, v: b }, { p: 3, v: c }, { p: 4, v: d }], n = Date.now();
@@ -3490,6 +3502,7 @@ serveur.listen(0, async () => {
     ok('⚖️ Critères : Plus ou moins ? (verdict)', r.crPm === true, r.crPm);
     ok('🛡️ Plus ou moins ? : adversaire (rebonds encaissés, rang, prochain match)', r.crAdv === true, r.crAdv);
     ok('📊 Loi des séries : montante ouverte par une pépite non comptée, écartée aussi avec « 6 max »', r.loiPm === true, r.loiPm);
+    ok('🎯 Objectif bankroll atteint : séries remises à P1, pari en cours perdu → reste à P1', r.objRaz === true, r.objRaz);
     ok('🔎 Duo → ses critères (+ ↩️ retour)', r.duoCr === true, r.duoCr);
     ok('👤 Critères : joueurs en boutons (saison, anciens, toucher)', r.crJg === true, r.crJg);
     ok('📜 Critères : ＋ Carrière d\'un joueur (archives, une ligne par club)', r.crCar === true, r.crCar);
