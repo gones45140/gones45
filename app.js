@@ -94160,7 +94160,8 @@ function _g45ScoreRedessiner() {
     };
     /* 20261119u (capture : « METTRE À LA MÊME HAUTEUR ») : grille 2 colonnes, une ligne par bloc → 📋 fiche face à 📋 fiche, match par match face à
        match par match (fiche() marque ses blocs : \u0002 avant la fiche, \u0003 avant le match par match) */
-    var P1 = (ticket(o) + absHtml(o) + avHtml(o) + fafHtml(o, f) + fiche(o)).split(/[\u0002\u0003]/), sep = function (x) { return String(x || '').replace(/[\u0002\u0003]/g, ''); };
+    var hT0 = ticket(o), hAb0 = absHtml(o), hAv0 = avHtml(o), hFa0 = fafHtml(o, f), hFi0 = fiche(o);   /* 20261219e : morceaux gardés (2 colonnes sans adversaire) */
+    var P1 = (hT0 + hAb0 + hAv0 + hFa0 + hFi0).split(/[\u0002\u0003]/), sep = function (x) { return String(x || '').replace(/[\u0002\u0003]/g, ''); };
     if (!zi) return;
     var Rj = RES[k];
     if (mob && !(oA || (Rj && Rj.jo && Rj.hJ && Rj.hJ.aid))) { sortie(P1, []); return; }
@@ -94177,6 +94178,11 @@ function _g45ScoreRedessiner() {
       zi.innerHTML = celJ(P1[0]) + celJ(bJ) + celJ(P1[1]) + celJ('') + celJ(P1[2]) + celJ('') + (P1.length > 3 ? celJ(P1.slice(3).join('')) + celJ('') : '');
       return;
     }
+    /* 20261219e (capture PC : « j'ai la place à côté en plus sur PC », place vide à droite → maquette « oui ») : pas d'adversaire mais la place
+       d'une 2e colonne → colonne 1 = ticket + cote estimée + fiche 5 saisons ; colonne 2 = 🚑 absents + 👥 avec / sans un coéquipier (11 type,
+       10 derniers). Le panneau est 2 fois moins haut et ne déborde plus. Avec un adversaire : rangement d'avant (fiche face à fiche). */
+    if (col2 && !oA && (hAb0 || hAv0)) { zi.style.display = 'grid'; zi.style.gridTemplateColumns = '360px ' + w2 + 'px'; zi.style.columnGap = '12px'; zi.style.alignItems = 'start';
+      zi.innerHTML = '<div style="min-width:0;">' + sep(hT0 + hFa0 + hFi0) + '</div><div style="min-width:0;">' + sep(hAb0 + hAv0) + '</div>'; return; }
     if (!(col2 && oA)) { zi.style.display = 'block'; zi.innerHTML = '<div style="width:360px;">' + P1.join('') + '</div>'; return; }
     var hA = '<div style="' + BOX + 'font-size:14px;font-weight:800;color:#ffd34d;">🆚 ADVERSAIRE · ' + esc(oA.nom) + (oA.lieu === 'dom' ? ' 🏠' : oA.lieu === 'ext' ? ' ✈️' : '') + '<div style="font-weight:400;color:#dfe6f7;margin-top:3px;">Pari vu de son côté : ' + esc(oA.lab) + '</div></div>';
     var P2 = RES[kA] ? (RES[kA].err ? ['', '<div style="' + BOX + 'font-size:14px;">📋 Pas de données (' + esc(RES[kA].err) + ').</div>', ''] : fiche(oA, true).split(/[\u0002\u0003]/)) : ['', '<div style="' + BOX + 'font-size:14px;">⏳ Calcul sur les archives…</div>', ''];
