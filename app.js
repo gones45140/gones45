@@ -76917,6 +76917,14 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (h.isS || h.meth) { var t = String(h.target || '').replace(/^\s*vs\s+/i, '').trim(); return ((h.eq && String(h.eq).trim()) || h.n) + (t && t !== '-' ? ' – ' + t : ''); }
     return String(h.isCombi ? h.n : (h.target || h.n || '')).replace(/\s+vs\s+/ig, ' – ');
   }
+  /* 20261219h (capture carte Cockpit « Erling Haaland buteur », City 2-1 Hull, ni vert ni rouge : « quand c'est gagné le fond doit être vert,
+     perdu en rouge, on l'avait réglé ») : un pari de montante sur une carte JOUEUR n'a pas h.joueur(s) → le verdict joueur ne se lançait pas.
+     Seulement pour le verdict (pas l'affichage) : la carte du mur du même nom est un joueur → c'est lui. */
+  function joueursV(h) {
+    var j = joueurs(h); if (j) return j;
+    try { var u = ((typeof state !== 'undefined' && state.u) || []).filter(function (x) { return x && x.n === h.n; })[0]; if (u && u.type === 'joueur') return String(h.n); } catch (e) {}
+    return '';
+  }
   function joueurs(h) {
     var L = Array.isArray(h.joueurs) ? h.joueurs.map(function (x) { return x && x.nom; }).filter(Boolean) : [];
     if (!L.length && h.joueur) L = [h.joueur];
@@ -77137,6 +77145,31 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var moiDom = h.domicile === 'dom' ? true : (h.domicile === 'ext' ? false : (meta.moiDom != null ? !!meta.moiDom : null));
       var v = null;
       try { if (!h.isLay && typeof _g45AvPari === 'function') v = _g45AvPari((typeof g45TypeSansCote === 'function' ? g45TypeSansCote(h.type) : h.type) || '', moiDom, hs, as); } catch (e) {}
+      /* 20261219h (capture « Victoire + Under 4.5 buts + Manchester City mène à la mi-temps », City 2-1 Hull, carte restée noire) : le verdict
+         par le score final ne sait pas lire la mi-temps → null. Foot, match fini : jambes « mi-temps / pause » lues au score de la 1re
+         mi-temps (summary ESPN header…competitors[].linescores[0], même lecture que les feuilles des critères _g45CrFeuille), le reste au
+         score final. « mène » = devant, « mené / perd » = derrière, « nul / égalité » ; l'adversaire nommé → inversé ; autre jambe → pas de verdict. */
+      try {
+        if (v === null && !h.isLay && meta.sp === 'soccer' && moiDom != null && st.state === 'post' && typeof _G45_AV_SEP !== 'undefined') {
+          var tyH = (typeof g45TypeSansCote === 'function' ? g45TypeSansCote(h.type) : h.type) || '', reH = /mi[- ]?temps|pause/i;
+          var jbH = String(tyH).split(_G45_AV_SEP).filter(function (x) { return x.trim(); }), mtJ = jbH.filter(function (x) { return reH.test(x); }), autJ = jbH.filter(function (x) { return !reH.test(x); });
+          var vA = mtJ.length ? (autJ.length ? _g45AvPari(autJ.join(' + '), moiDom, hs, as) : true) : null;
+          if (vA !== null) {
+            var suH = await sumJ('soccer', meta.lg, meta.eid), csH = (suH && suH.header && suH.header.competitions && suH.header.competitions[0] && suH.header.competitions[0].competitors) || [];
+            var l1 = function (x) { var l = (x && x.linescores) || []; return l.length ? parseInt(l[0].displayValue != null ? l[0].displayValue : l[0].value, 10) : NaN; };
+            var hH = l1(csH.filter(function (x) { return x.homeAway === 'home'; })[0]), aH = l1(csH.filter(function (x) { return x.homeAway === 'away'; })[0]);
+            if (!isNaN(hH) && !isNaN(aH)) {
+              var moH = moiDom ? hH : aH, adH = moiDom ? aH : hH, nnH = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); };
+              var advH = nnH(h.target), monH = nnH(h.n), okH = true;
+              mtJ.forEach(function (x) { if (okH === null) return; var t = x.toLowerCase(), tn = nnH(x), inv = advH.length > 3 && tn.indexOf(advH) >= 0 && !(monH.length > 3 && tn.indexOf(monH) >= 0);
+                var a = inv ? adH : moH, b = inv ? moH : adH, r = null;
+                if (/\bnul\b|[ée]galit[ée]/.test(t)) r = a === b; else if (/(^|[^a-zà-ÿ])men[ée]e?s?([^a-zà-ÿ]|$)|perd/.test(t)) r = a < b; else if (/m[èe]ne|en t[êe]te|devant|gagne/.test(t)) r = a > b;
+                if (r === null) okH = null; else if (!r) okH = false; });
+              if (okH !== null) v = vA && okH;
+            }
+          }
+        }
+      } catch (e) {}
       var enCours = st.state === 'in', clk = enCours ? String((cp.status && cp.status.displayClock) || st.shortDetail || '').replace(/\s/g, '') : '';
       var col = enCours ? '#ff4545' : '#c9d3ee';
       /* 20261116z (capture Dallas – Florida en direct, pari « Passeur (1 ou plus) : Jason Robertson » : « ça ne dit pas si c'est bien parti
@@ -77144,7 +77177,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
          PTS / REB / AST pour la NBA, format déjà lu par le robot d'archives) : « 🎯 Robertson : 1 passe ✅ » ; match fini → gagné / perdu. */
       var pj = '';
       try {
-        var jn = joueurs(h), ty = String(h.type || '').toLowerCase();
+        var jn = joueursV(h), ty = String(h.type || '').toLowerCase();
         if (jn && jn.indexOf(',') < 0 && !/\s(ou|et)\s/.test(jn) && (meta.sp === 'hockey' || meta.sp === 'basketball')) {   /* 20261202b : « A ou B » → bloc 2 joueurs plus bas */
           var su = await sumJ(meta.sp, meta.lg, meta.eid), nn = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); };
           var cib = nn(jn), St = null;
@@ -77186,7 +77219,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
          (scoringPlay, participants[0] = buteur, [1] = passeur, csc exclu : même lecture que la fenêtre de match « Buteurs / Passeurs ») →
          « 🎯 Raphinha : 1 but ✅ / ⏳ », fini → gagné / perdu (donc carte verte / rouge). Un ou plusieurs joueurs (« A ou B » = au moins un). */
       try {
-        var jF = joueurs(h), tF = String(h.type || '').toLowerCase();
+        var jF = joueursV(h), tF = String(h.type || '').toLowerCase();
         if (!pj && jF && meta.sp === 'soccer' && /buteur|marqueur|passeur|passe d|\bbuts?\b/.test(tF)) {
           var LF = String(jF).split(/\s+(?:ou|et)\s+|,\s*/).map(function (x) { return x.trim(); }).filter(Boolean), tousF = /\set\s/.test(jF);
           var suF = await sumJ('soccer', meta.lg, meta.eid), nF = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); };
