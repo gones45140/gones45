@@ -2061,6 +2061,13 @@ serveur.listen(0, async () => {
         const ms = [['2026-11-01', 1, 3, 1, 0, 0, 'a', -1.5], ['2026-11-02', 1, 2, 1, 0, 0, 'b', -1.5], ['2026-11-03', 1, 1, 4, 0, 0, 'c', 1.5], ['2026-11-04', 1, 2, 3, 0, 0, 'd', 1.5]];
         const r = [C({ hb: 'n' }, ms), C({ hb: 'n', hf: 'f' }, ms), C({ hb: 'n', hf: 'o' }, ms)]; S.ctx = sc0;
         o.crHf = (r[0].n === 4 && r[0].ok === 2 && r[1].n === 2 && r[1].ok === 1 && r[2].n === 2 && r[2].ok === 1) || JSON.stringify(r); } catch (e) { o.crHf = 'erreur : ' + e.message; }
+      /* 20261218i — double chance + « Entre » */
+      try { const S = window._g45CrS, sc0 = S.ctx; S.ctx = null; const C = window._g45CrCalc;
+        const ms = [['2026-11-01', 1, 2, 0], ['2026-11-02', 1, 1, 1], ['2026-11-03', 1, 0, 3], ['2026-11-04', 1, 3, 2], ['2026-11-05', 1, 4, 2], ['2026-11-06', 1, 0, 0]];
+        const r = [C({ res: 'vn' }, ms).ok, C({ res: 'nd' }, ms).ok, C({ res: 'pn' }, ms).ok, C({ ou: 'en', L: 2.5, LH: 5.5 }, ms).ok, C({ te: 'en', TL: 0.5, TLH: 2.5 }, ms).ok, C({ ad: 'en', AL: 0.5, ALH: 2.5 }, ms).ok]; S.ctx = sc0;
+        const sc = (t, n) => window._g45SerCombo(t, null, n || 'Inter Milan');
+        const L = [sc('Victoire ou nul'), sc('Inter ou nul'), sc('Lecce ou nul'), sc('Nul ou défaite'), sc('Pas de nul'), sc('Over 2.5 + Under 5.5'), sc('entre 3 et 5 buts'), sc('Buts équipe Over 0.5 et Under 2.5'), sc('Victoire ou nul + Over 1.5'), sc('Over 2.5 et Under 5.5')];
+        o.dcEn = (JSON.stringify(r) === JSON.stringify([5, 3, 4, 2, 2, 3]) && L[0] === 'Victoire ou nul' && L[1] === 'Victoire ou nul' && L[2] === 'Nul ou défaite' && L[3] === 'Nul ou défaite' && L[4] === 'Pas de nul' && L[5] === 'Over 2.5 et Under 5.5' && L[6] === 'Over 2.5 et Under 5.5' && L[7] === 'Buts équipe Over 0.5 et Under 2.5' && L[8] === 'Victoire ou nul + Over 1.5' && L[9] === 'Over 2.5 et Under 5.5') || JSON.stringify({ r, L }); } catch (e) { o.dcEn = 'erreur : ' + e.message; }
       /* 20261110g — 🔍 Trouver la meilleure stratégie */
       try {
         const S = window._g45CrS, sv = { nom: S.nom, ctx: S.ctx, combos: S.combos, a: S.a, lieu: S.lieu, best: S.best };
@@ -2098,7 +2105,7 @@ serveur.listen(0, async () => {
         Object.keys(localStorage).filter(k => /T99/.test(k)).forEach(k => localStorage.removeItem(k));
         const L = u.psL || {}, H = _g45UlPsLHtml(u), bar = !!document.getElementById('g45-ser-bar');
         o.serie = (P === 'glob,dom,ext' && L.glob && L.glob.p.join() === '3,3,3,3' && L.glob.tot === 3 && L.dom.p.join() === '2,2,2,2' && /club NHL introuvable/.test(L.ext.err)
-          && /🏠 pire série/.test(H) && /g45SerUne\('Test Avs'/.test(H) && typeof g45SerUne === 'function' && /4 paliers/.test(H) && /3 paliers/.test(H) && bar && _g45SerCombo('victoire ou nul') === 'Victoire' && _g45SerCombo('buteur') === null && /Vainqueur.*équipe Over 2\.5/.test(_g45SerCombo('vainqueur + buts de Dallas plus de 2,5', { sp: 'hockey', lg: 'nhl', id: '1' }, 'Dallas Stars'))
+          && /🏠 pire série/.test(H) && /g45SerUne\('Test Avs'/.test(H) && typeof g45SerUne === 'function' && /4 paliers/.test(H) && /3 paliers/.test(H) && bar && _g45SerCombo('victoire ou nul') === 'Victoire ou nul' && _g45SerCombo('buteur') === null && /Vainqueur.*équipe Over 2\.5/.test(_g45SerCombo('vainqueur + buts de Dallas plus de 2,5', { sp: 'hockey', lg: 'nhl', id: '1' }, 'Dallas Stars'))
           && /adversaire Under 3\.5/.test(_g45SerCombo('buts de Chicago moins de 3,5', { sp: 'hockey', lg: 'nhl', id: '1' }, 'Dallas Stars'))) || JSON.stringify({ P, L, bar, H: H.replace(/<[^>]+>/g, ' '), d: _g45SerCombo('vainqueur + buts de Dallas plus de 2,5', { sp: 'hockey', lg: 'nhl', id: '1' }, 'Dallas Stars') });
       } catch (e) { o.serie = 'erreur : ' + e.message; }
       /* 20261201b — 🏆 meilleure série + 📍 en ce moment sur la carte */
@@ -3510,6 +3517,7 @@ serveur.listen(0, async () => {
     ok('🛡️ Plus ou moins ? : adversaire (rebonds encaissés, rang, prochain match)', r.crAdv === true, r.crAdv);
     ok('📊 Loi des séries : montante ouverte par une pépite non comptée, écartée aussi avec « 6 max »', r.loiPm === true, r.loiPm);
     ok('⚽ Ton pari : « Mi-temps - Résultat » lu comme « mène à la pause »', r.serMt === true, r.serMt);
+    ok('⚖️ Critères : double chance + « Entre » (buts)', r.dcEn === true, r.dcEn);
     ok('🔍 Meilleure stratégie : % de réussite mini', !!(r.pmDbg && r.pmDbg.ok && r.pmDbg.h), JSON.stringify(r.pmDbg));
     { const _src = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.js'), 'utf8'); ok('🔟 Ton pari : ligne « 10 derniers » (équipe + joueur)', /d10: \(function \(L\)/.test(_src) && /d10: cal\(all\.slice\(-10\)\)/.test(_src) && /🔟 10 derniers<\/td>/.test(_src), 'd10 absent'); }
     ok('🎯 Objectif bankroll atteint : séries remises à P1, pari en cours perdu → reste à P1', r.objRaz === true, r.objRaz);
