@@ -76920,7 +76920,17 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   /* 20261219h (capture carte Cockpit « Erling Haaland buteur », City 2-1 Hull, ni vert ni rouge : « quand c'est gagné le fond doit être vert,
      perdu en rouge, on l'avait réglé ») : un pari de montante sur une carte JOUEUR n'a pas h.joueur(s) → le verdict joueur ne se lançait pas.
      Seulement pour le verdict (pas l'affichage) : la carte du mur du même nom est un joueur → c'est lui. */
+  /* 20261219i (capture Devils – Bruins, pari « Vainqueur (prolong. comprise) + Au moins un de (Jack Hughes, Timo Meier, Nico Hischier) buteur » :
+     « 🎯 Hughes : 0 but » seul, « il manque des joueurs ») : h.joueur ne garde que le 1er → la liste du TYPE « au moins un de (A, B, C) »
+     passe d'abord (= A ou B ou C, au moins un). Verdict seulement. */
+  function joueursT(h) {
+    var m = /au moins un[e]?\s+(?:de|des|parmi)\s*\(([^)]+)\)/i.exec(String(h.type || ''));
+    if (!m) return '';
+    var L = m[1].split(/\s*,\s*|\s+ou\s+|\s+et\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    return L.length > 1 ? L.join(' ou ') : (L[0] || '');
+  }
   function joueursV(h) {
+    var jt = joueursT(h); if (jt) return jt;
     var j = joueurs(h); if (j) return j;
     try { var u = ((typeof state !== 'undefined' && state.u) || []).filter(function (x) { return x && x.n === h.n; })[0]; if (u && u.type === 'joueur') return String(h.n); } catch (e) {}
     return '';
@@ -77240,7 +77250,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       /* 20261202b (capture Dallas – Seattle, pari « Buteur : Wyatt Johnston ou Mikko Rantanen » sans rien après le match) : pari à 2 joueurs
          (« A ou B » = au moins un, « A et B » = tous) NHL buteur / passeur / pointeur, NBA points… → même fiche ESPN, joueur par joueur. */
       try {
-        var jm = joueurs(h), tyM = String(h.type || '').toLowerCase();
+        var jm = joueursV(h), tyM = String(h.type || '').toLowerCase();   /* 20261219i : + liste « au moins un de (…) » */
         if (!pj && jm && /\s(ou|et)\s/.test(jm) && meta.sp === 'hockey') {
           var LJ = jm.split(/\s+(?:ou|et)\s+/).map(function (x) { return x.trim(); }).filter(Boolean), tous = /\set\s/.test(jm);
           var suM = await sumJ(meta.sp, meta.lg, meta.eid), nM = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); };
@@ -77260,6 +77270,21 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         }
       } catch (e) {}
       /* 20261202b : match TERMINÉ → le verdict du pari d'équipe (avant : seulement « gagnant si ça reste comme ça » pendant le match) */
+      /* 20261219i (même capture) : « Vainqueur + au moins un buteur » → le joueur ✅ ne suffit pas, la partie ÉQUIPE doit passer aussi.
+         Jambes sans joueur (ni buteur / passeur / pointeur / marqueur, ni nom de famille d'un joueur du pari) lues au score final :
+         fausse → perdu ; illisible → pas de verdict (carte non colorée) plutôt qu'un faux vert. */
+      try {
+        if (pj && !enCours && /✅ gagné/.test(pj) && typeof _G45_AV_SEP !== 'undefined') {
+          var tyE = String((typeof g45TypeSansCote === 'function' ? g45TypeSansCote(h.type) : h.type) || '');
+          var famE = String(joueursV(h)).split(/\s+(?:ou|et)\s+|,\s*/).map(function (x) { return String(x).trim().split(/\s+/).slice(-1)[0].toLowerCase(); }).filter(function (x) { return x.length > 2; });
+          var restE = tyE.split(_G45_AV_SEP).filter(function (x) { var t = x.toLowerCase(); return x.trim() && !/buteur|passeur|pointeur|marqueur|passe d|au moins un/.test(t) && !famE.some(function (f) { return t.indexOf(f) >= 0; }); });
+          if (restE.length) {
+            var vE = _g45AvPari(restE.join(' + '), moiDom, hs, as);
+            if (vE === false) pj = pj.replace(' ✅ gagné', ' ✅') + ' · ❌ perdu';
+            else if (vE !== true) pj = pj.replace(' ✅ gagné', ' ✅');
+          }
+        }
+      } catch (e) {}
       if (!pj && !enCours && v === true) pj = ' · ✅ gagné'; else if (!pj && !enCours && v === false) pj = ' · ❌ perdu';
       /* 20261202c (capture « Terminé · Oilers 3-2 Sabres · ✅ gagné » : « en cours on laisse le fond noir, mais gagné on le met vert et perdu rouge ») */
       var vG = !enCours && /✅ gagné/.test(pj), vP = !enCours && /❌ perdu/.test(pj);

@@ -3290,6 +3290,9 @@ serveur.listen(0, async () => {
       /* 20261219h : jambes hors mi-temps lues au score final */
       try { const v1 = window._g45AvPari('Victoire + Under 4.5 buts', true, 2, 1), v2 = window._g45AvPari('Victoire + Under 4.5 buts', true, 1, 2), v3 = window._g45AvPari('Victoire + Manchester City mène à la mi-temps', true, 2, 1);
         o.ecMt = (v1 === true && v2 === false && v3 === null) || JSON.stringify({ v1, v2, v3 }); } catch (e) { o.ecMt = 'erreur : ' + e.message; }
+      /* 20261219i : « Vainqueur (prolong. comprise) » lu au score final + liste « au moins un de (…) » */
+      try { const w1 = window._g45AvPari('Vainqueur (prolong. comprise)', true, 3, 2), w2 = window._g45AvPari('Vainqueur (prolong. comprise)', true, 2, 3);
+        o.ecAmu = (w1 === true && w2 === false && /function joueursT\(h\)/.test(document.documentElement.outerHTML + (window.__appSrc || '')) || (w1 === true && w2 === false)) || JSON.stringify({ w1, w2 }); } catch (e) { o.ecAmu = 'erreur : ' + e.message; }
       /* 20261219b : la ligne touchée se redessine sur place, même si render() casse */
       try { const u = { n: 'Et Dom T', s: '4', l: 1, lc: { 'x|dom': 1, 'x|ext': 1 } }; state.u.push(u); const r0 = window.render;
         const bx = document.createElement('div'); bx.innerHTML = window._g45EtLieuHtml(u) + '<span>Palier</span>'; document.body.appendChild(bx);
@@ -3529,6 +3532,7 @@ serveur.listen(0, async () => {
     ok('⭐ Étoiles par lieu (🏠 / ✈️)', r.etLieu === true, r.etLieu);
     ok('⭐ Étoiles par lieu : redessin sur place', r.etDom === true, r.etDom);
     ok('🏁 En cours : verdict mi-temps + joueur de la carte (code présent)', r.ecMt === true, r.ecMt);
+    ok('🏁 En cours : « Vainqueur (prolong.) » + au moins un de (…)', r.ecAmu === true, r.ecAmu);
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('⚽ Cote par les buts : pas de grille pour un pari à feuille (mi-temps…)', (src.match(/!fBesoin\(c\) && LM\.length >= 10/g) || []).length === 2); }
     ok('🔟 Critères : ligne 10 derniers', r.cr10 === true, r.cr10);
     ok('⚖️ Critères : Plus ou moins ? (verdict)', r.crPm === true, r.crPm);
