@@ -81976,19 +81976,30 @@ window._G45_PAL_COUL = ['#1ed760', '#8fdc4a', '#f5c542', '#ffa53a', '#ff7a3a', '
     var nj = JSON.stringify(String(u.n)).replace(/"/g, '&quot;');
     return LX.map(function (l) {
       var k = parseInt((u.sL && u.sL[l]) || u.s, 10) || 1, at = u.sLa && u.sLa[l];
-      var st = [1, 2, 3, 4, 5].map(function (i) { return '<span onclick="event.stopPropagation();g45EtLieu(' + nj + ',\'' + l + '\',' + i + ')" style="cursor:pointer;padding:2px 1px;' + (i <= k ? '' : 'opacity:.25;filter:grayscale(1);') + '">⭐</span>'; }).join('');
+      /* 20261219b : zone de toucher plus haute + touch-action (pas de double-toucher / zoom qui avale le 1er toucher sur téléphone) */
+      var st = [1, 2, 3, 4, 5].map(function (i) { return '<span onclick="event.stopPropagation();g45EtLieu(' + nj + ',\'' + l + '\',' + i + ',this)" style="cursor:pointer;display:inline-block;padding:6px 2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;' + (i <= k ? '' : 'opacity:.25;filter:grayscale(1);') + '">⭐</span>'; }).join('');
       return '<span style="display:inline-block;margin:0 12px 2px 0;font-size:17px;color:#fff;white-space:nowrap;">' + (l === 'dom' ? '🏠' : '✈️') + ' ' + st
         + (at ? ' <span style="font-size:13px;color:#ffd34d;">⏳ ' + '⭐'.repeat(+at) + ' au retour à P1</span>' : '') + '</span>';
     }).join('') + '<br>';
   };
-  window.g45EtLieu = function (n, l, k) {
+  /* 20261219b (Antoine, téléphone : « j'appuie sur les étoiles, elle s'enlève pas ») : le choix était bien gardé mais l'affichage ne venait
+     que du grand render() du mur ; s'il s'arrête en route (ou si la carte est déplacée dans 🃏 Mes cartes), les étoiles restaient comme avant.
+     Maintenant la ligne touchée (this) est redessinée tout de suite, sur place, avant le render(). */
+  window.g45EtLieu = function (n, l, k, el) {
     var u = (state.u || []).filter(function (x) { return x.n === n; })[0]; if (!u || (l !== 'dom' && l !== 'ext')) return;
     k = String(Math.max(1, Math.min(5, +k || 1))); if (typeof STRATS !== 'undefined' && !STRATS[k]) return;
     var cur = String((u.sL && u.sL[l]) || u.s || '1'), p = 1; try { p = _g45PalLieu(u, l); } catch (e) {}
     if (k === cur) { if (u.sLa) delete u.sLa[l]; }
     else if (p > 1) { u.sLa = u.sLa || {}; u.sLa[l] = k; }
     else { u.sL = u.sL || {}; u.sL[l] = k; if (u.sLa) delete u.sLa[l]; }
-    try { save(); } catch (e) {} try { render(); } catch (e) {}
+    try { save(); } catch (e) {}
+    try {
+      var bx = el && el.parentNode && el.parentNode.parentNode;   /* étoile → ligne 🏠 / ✈️ → bloc des lignes (info de la carte) */
+      if (bx && bx.isConnected) { var tmp = document.createElement('div'); tmp.innerHTML = window._g45EtLieuHtml(u);
+        var old = [].filter.call(bx.childNodes, function (x) { return (x.nodeType === 1 && x.tagName === 'SPAN' && /g45EtLieu\(/.test(x.innerHTML || '')) || (x.nodeType === 1 && x.tagName === 'BR' && x.previousSibling && /g45EtLieu\(/.test(x.previousSibling.innerHTML || '')); });
+        if (old.length) { var ref = old[0]; while (tmp.firstChild) bx.insertBefore(tmp.firstChild, ref); old.forEach(function (x) { x.remove(); }); } }
+    } catch (e) {}
+    try { render(); } catch (e) {}
   };
   /* 20261028q (« mets les mêmes mises que moi » + capture Outils → Mises par palier : « actuellement 5 étoiles équipe, 4 étoiles joueur ») : la mise
      affichée après une pire série d'une CARTE suit les ⭐ de la carte (_g45Grille(u), grille modifiée comprise), plus l'échelle ⭐ choisie dans les

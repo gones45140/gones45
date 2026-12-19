@@ -3287,6 +3287,15 @@ serveur.listen(0, async () => {
         const g1 = _g45Grille({ n: 'z', s: '4' }, 'dom') === STRATS['4'] && !/🏠/.test(window._g45EtLieuHtml({ n: 'z', s: '4' }));
         state.u = state.u.filter((x) => x.n !== 'Et Lieu T'); save();
         o.etLieu = (/🏠/.test(H) && /✈️/.test(H) && e1 && d1 && d2 && g1) || JSON.stringify({ e1, d1, d2, g1, H: H.slice(0, 120) }); } catch (e) { o.etLieu = 'erreur : ' + e.message; }
+      /* 20261219b : la ligne touchée se redessine sur place, même si render() casse */
+      try { const u = { n: 'Et Dom T', s: '4', l: 1, lc: { 'x|dom': 1, 'x|ext': 1 } }; state.u.push(u); const r0 = window.render;
+        const bx = document.createElement('div'); bx.innerHTML = window._g45EtLieuHtml(u) + '<span>Palier</span>'; document.body.appendChild(bx);
+        window.render = render = function () { throw new Error('casse'); };
+        try { bx.querySelectorAll('span[onclick*="g45EtLieu"]')[9].click(); } finally { window.render = render = r0; }
+        const on = [...bx.querySelectorAll('span[onclick*="g45EtLieu"]')].map((x) => /opacity/.test(x.getAttribute('style')) ? 0 : 1).join('');
+        const okD = u.sL && u.sL.ext === '5' && on === '1111011111' && bx.querySelectorAll('br').length === 1 && /Palier/.test(bx.textContent);
+        bx.remove(); state.u = state.u.filter((x) => x.n !== 'Et Dom T'); save();
+        o.etDom = okD || on; } catch (e) { o.etDom = 'erreur : ' + e.message; }
       /* 20261110b : 📅 nombre de saisons — carte (barrée + boutons) et critères */
       try { const u = { n: 'Test Ns', psL: { dom: { t: 'victoire', lib: 'Victoire', ans: ['2026-27', '2025-26', '2024-25', '2023-24'], p: [0, 3, 4, 4], px: [16], ns: 4, nt: 5, tot: 4, at: Date.now() } } };
         const H = window._g45UlPsLHtml(u), T = H.replace(/<[^>]+>/g, ' ');
@@ -3512,6 +3521,7 @@ serveur.listen(0, async () => {
     ok('🧮 Calculatrice rangée (3 groupes, règle ×5,33)', r.calcRange === true, r.calcRange);
     ok('💰 En cours : misé + gain possible', r.ecTot === true, r.ecTot);
     ok('⭐ Étoiles par lieu (🏠 / ✈️)', r.etLieu === true, r.etLieu);
+    ok('⭐ Étoiles par lieu : redessin sur place', r.etDom === true, r.etDom);
     ok('🔟 Critères : ligne 10 derniers', r.cr10 === true, r.cr10);
     ok('⚖️ Critères : Plus ou moins ? (verdict)', r.crPm === true, r.crPm);
     ok('🛡️ Plus ou moins ? : adversaire (rebonds encaissés, rang, prochain match)', r.crAdv === true, r.crAdv);
