@@ -3525,6 +3525,7 @@ serveur.listen(0, async () => {
     ok('💰 En cours : misé + gain possible', r.ecTot === true, r.ecTot);
     ok('⭐ Étoiles par lieu (🏠 / ✈️)', r.etLieu === true, r.etLieu);
     ok('⭐ Étoiles par lieu : redessin sur place', r.etDom === true, r.etDom);
+    { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('⚽ Cote par les buts : pas de grille pour un pari à feuille (mi-temps…)', (src.match(/!fBesoin\(c\) && LM\.length >= 10/g) || []).length === 2); }
     ok('🔟 Critères : ligne 10 derniers', r.cr10 === true, r.cr10);
     ok('⚖️ Critères : Plus ou moins ? (verdict)', r.crPm === true, r.crPm);
     ok('🛡️ Plus ou moins ? : adversaire (rebonds encaissés, rang, prochain match)', r.crAdv === true, r.crAdv);

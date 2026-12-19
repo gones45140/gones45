@@ -79121,7 +79121,8 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
        dépend que du score : même contrôle et mêmes poids que « Ton pari » 20261122m) → envoyé avec les % (po) ; G = grille 0-10 en texte « 0101… ». */
     var po = null; try { if (!S.ctx && !c.jo) {
       var LM = []; (D.saisons || []).slice().reverse().forEach(function (sa) { if (!sa || !sa.ms) return; var ag = (D.saisons || []).indexOf(sa); filtrer(msS(c, sa) || sa.ms).forEach(function (m) { if (m && m[2] != null && m[3] != null) LM.push({ m: m, ag: ag }); }); });
-      if (LM.length >= 10 && LM.every(function (x) { var m = x.m; try { return !!passe(c, m) === !!passe(c, [m[0], m[1], m[2], m[3]]); } catch (e) { return false; } })) {
+      if (!fBesoin(c) && LM.length >= 10 && LM.every(function (x) { var m = x.m; try { return !!passe(c, m) === !!passe(c, [m[0], m[1], m[2], m[3]]); }   /* 20261219f : pari à feuille (mi-temps…) = pas de grille */
+         catch (e) { return false; } })) {
         var sw = 0, sf = 0, sg = 0, sp = 0; LM.forEach(function (x, i) { var w = (x.ag <= 0 ? 1 : x.ag === 1 ? 0.7 : 0.35) * (i >= LM.length - 10 ? 1.5 : 1); sw += w; sf += w * x.m[2]; sg += w * x.m[3]; sp += w * (passe(c, x.m) ? 1 : 0); });
         var G = []; for (var gi = 0; gi <= 10; gi++) { var ln = ''; for (var gj = 0; gj <= 10; gj++) { var ok = false; try { ok = !!passe(c, [LM[0].m[0], LM[0].m[1], gi, gj]); } catch (e) {} ln += ok ? '1' : '0'; } G.push(ln); }
         po = { gf: sf / sw, ga: sg / sw, own: sp / sw, G: G, lg: String(D.lg || '') };
@@ -80677,7 +80678,10 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
          tests), % récent pondéré de l'équipe, et résultat du pari pour chaque score 0-0 … 10-10 (grille utilisée par fiche()). */
       var PO = null; try { if (!B.C && !c.jo) {
         var LM = []; SA.slice().reverse().forEach(function (sa) { var ag = (B.D.saisons || []).indexOf(sa); filtrer(sa.ms).forEach(function (m) { if (m && m[2] != null && m[3] != null) LM.push({ m: m, ag: ag }); }); });
-        var so = LM.length >= 10 && LM.every(function (x) { var m = x.m, a1, a2; try { a1 = !!passe(c, m); a2 = !!passe(c, [m[0], m[1], m[2], m[3]]); } catch (e) { return false; } return a1 === a2; });
+        /* 20261219f (capture « Côte 33 😂 » : Manchester City Victoire + Under 4,5 + mène à la mi-temps → BET45 33,33, book 2,10) : la mi-temps
+           (comme tirs, corners, cartons, 1er but) se lit dans la FEUILLE du match (fVal par son id) ; le test « ne dépend que du score » gardait
+           l'id du match → passait, puis la grille 0-0…10-10 était faite avec la feuille du 1er match seulement → ~3 %. Pari à feuille = pas de grille. */
+        var so = !fBesoin(c) && LM.length >= 10 && LM.every(function (x) { var m = x.m, a1, a2; try { a1 = !!passe(c, m); a2 = !!passe(c, [m[0], m[1], m[2], m[3]]); } catch (e) { return false; } return a1 === a2; });
         if (so) {
           var sw = 0, sf = 0, sg = 0, sp = 0; LM.forEach(function (x, i) { var w = (x.ag <= 0 ? 1 : x.ag === 1 ? 0.7 : 0.35) * (i >= LM.length - 10 ? 1.5 : 1); sw += w; sf += w * x.m[2]; sg += w * x.m[3]; sp += w * (passe(c, x.m) ? 1 : 0); });
           var GR = []; for (var gi = 0; gi <= 10; gi++) { GR.push([]); for (var gj = 0; gj <= 10; gj++) { var okG = false; try { okG = !!passe(c, [LM[0].m[0], LM[0].m[1], gi, gj]); } catch (e) {} GR[gi].push(okG); } }
