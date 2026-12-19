@@ -3294,8 +3294,11 @@ serveur.listen(0, async () => {
         try { bx.querySelectorAll('span[onclick*="g45EtLieu"]')[9].click(); } finally { window.render = render = r0; }
         const on = [...bx.querySelectorAll('span[onclick*="g45EtLieu"]')].map((x) => /opacity/.test(x.getAttribute('style')) ? 0 : 1).join('');
         const okD = u.sL && u.sL.ext === '5' && on === '1111011111' && bx.querySelectorAll('br').length === 1 && /Palier/.test(bx.textContent);
+        bx.querySelectorAll('span[onclick*="g45EtLieu"]')[9].click(); const ok4 = u.sL.ext === '4';   /* 20261219c : dernière étoile touchée → éteinte */
+        bx.querySelectorAll('span[onclick*="g45EtLieu"]')[0].click(); bx.querySelectorAll('span[onclick*="g45EtLieu"]')[0].click(); const ok1 = u.sL.dom === '1';
+        const on2 = [...bx.querySelectorAll('span[onclick*="g45EtLieu"]')].map((x) => /opacity/.test(x.getAttribute('style')) ? 0 : 1).join('');
         bx.remove(); state.u = state.u.filter((x) => x.n !== 'Et Dom T'); save();
-        o.etDom = okD || on; } catch (e) { o.etDom = 'erreur : ' + e.message; }
+        o.etDom = (okD && ok4 && ok1 && on2 === '1000011110') || JSON.stringify({ on, ok4, ok1, on2, sL: u.sL }); } catch (e) { o.etDom = 'erreur : ' + e.message; }
       /* 20261110b : 📅 nombre de saisons — carte (barrée + boutons) et critères */
       try { const u = { n: 'Test Ns', psL: { dom: { t: 'victoire', lib: 'Victoire', ans: ['2026-27', '2025-26', '2024-25', '2023-24'], p: [0, 3, 4, 4], px: [16], ns: 4, nt: 5, tot: 4, at: Date.now() } } };
         const H = window._g45UlPsLHtml(u), T = H.replace(/<[^>]+>/g, ' ');

@@ -81989,8 +81989,11 @@ window._G45_PAL_COUL = ['#1ed760', '#8fdc4a', '#f5c542', '#ffa53a', '#ff7a3a', '
     var u = (state.u || []).filter(function (x) { return x.n === n; })[0]; if (!u || (l !== 'dom' && l !== 'ext')) return;
     k = String(Math.max(1, Math.min(5, +k || 1))); if (typeof STRATS !== 'undefined' && !STRATS[k]) return;
     var cur = String((u.sL && u.sL[l]) || u.s || '1'), p = 1; try { p = _g45PalLieu(u, l); } catch (e) {}
-    if (k === cur) { if (u.sLa) delete u.sLa[l]; }
-    else if (p > 1) { u.sLa = u.sLa || {}; u.sLa[l] = k; }
+    /* 20261219c (Antoine : « j'ai pu rajouter une 5e étoile mais impossible d'en enlever ») : toucher la DERNIÈRE étoile allumée l'éteint
+       (5 → 4…, jamais sous 1), comme partout ailleurs ; avant, ce toucher ne faisait rien (même valeur). Changement en attente → toucher l'annule. */
+    if (k === cur && u.sLa && u.sLa[l]) delete u.sLa[l];
+    else if (k === cur && +k <= 1) {}
+    else if ((k === cur ? (k = String(+k - 1)) : k) && p > 1) { u.sLa = u.sLa || {}; u.sLa[l] = k; }
     else { u.sL = u.sL || {}; u.sL[l] = k; if (u.sLa) delete u.sLa[l]; }
     try { save(); } catch (e) {}
     try {
