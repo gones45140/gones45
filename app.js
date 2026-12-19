@@ -95270,7 +95270,13 @@ window._g45FaF = (function () {
     var pref = function (L) { return L.filter(function (x) { return x[1] === lgPref; })[0] || L[0] || null; };
     var x = pref(C.filter(function (x) { return ljNz(x[4]) === n; }))
       || pref(C.filter(function (x) { return typeof _g45BandMeme === 'function' && _g45BandMeme(nom, x[4]); }))
-      || pref(C.filter(function (x) { var m = ljNz(x[4]); return m.length >= 4 && n.length >= 4 && (n.indexOf(m) >= 0 || m.indexOf(n) >= 0); }));
+      || pref(C.filter(function (x) { var m = ljNz(x[4]); return m.length >= 4 && n.length >= 4 && (n.indexOf(m) >= 0 || m.indexOf(n) >= 0); }))
+      /* 20261219j (capture FC Barcelone – Real Sociedad : liste des joueurs avec Real Sociedad SEULE, « pourquoi il trouve pas les joueurs du
+         FC Barcelone ? ») : nom français du formulaire (« FC Barcelone ») ≠ nom de l'index (« Barcelona ») et le secours ESPN ne le trouvait
+         pas → mêmes RACINES que le ticket (_g45TkRacines : barcelone → barcelona, mots génériques retirés, 5 premières lettres). */
+      || (function () { var R = window._g45TkRacines; if (typeof R !== 'function') return null;
+        var rz = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }, r0 = R(rz(nom));
+        return r0 ? pref(C.filter(function (x) { return R(rz(x[4])) === r0; })) : null; })();
     if (x) return (LJ.eq[k] = { id: String(x[3]), lg: x[1] });
     if (spE === 'soccer' && typeof espnResolveTeam === 'function') {
       LJ.eq[k] = 0;
