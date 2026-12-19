@@ -96543,6 +96543,13 @@ window._g45TicketRemplirCombi = function (o) {
     return r;
   };
   Object.keys(p0).forEach(function (k) { f[k] = p0[k]; }); f._g45Ce = 1; window.pari = f; try { pari = f; } catch (e) {}
+  /* 20261219g (capture carte « En cours » City – Hull : « pas modifié », cote estimée 33,33 restée) : la cote estimée est GELÉE au clic « Valider »
+     → un pari validé avant la correction 20261219f la gardait. Nettoyage : pari en cours à feuille (mi-temps, pause, corners, cartons, tirs,
+     1er but) avec une cote estimée ≥ 15 → cote estimée et détail retirés (la carte n'affiche plus rien de faux). */
+  setTimeout(function () { try { var ch = 0;
+    (state.h || []).forEach(function (b) { if (!b || b.ce == null) return; var v = parseFloat(String(b.ce).replace(',', '.'));
+      if (v >= 15 && /mi[- ]?temps|pause|corner|carton|\btirs?\b|1er but|premier but/i.test(String(b.type || '') + ' ' + String(b.n || ''))) { delete b.ce; try { localStorage.removeItem('g45ce_' + b.id); } catch (e) {} ch++; } });
+    if (ch) { try { save(); } catch (e) {} try { render(); } catch (e) {} } } catch (e) {} }, 3000);
   window.g45EcCe = function (btn) {
     var z = btn && btn.parentNode && btn.parentNode.nextElementSibling; if (!z) return;
     var on = z.style.display === 'none'; z.style.display = on ? '' : 'none'; btn.textContent = on ? '➖ Fermer' : '➕ Détail';
