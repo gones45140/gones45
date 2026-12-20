@@ -1,7 +1,7 @@
 # CLAUDE.md — GONES45 / BET45
 
 Lis ce fichier EN ENTIER avant toute action (il est court exprès). Le détail de tout l'historique est dans HISTORIQUE.md
-(à chercher avec grep, jamais à lire en entier). Mis à jour le 31/10/2026 (version déployée : 20261220i, même app.js sur gones45 et fenotte45).
+(à chercher avec grep, jamais à lire en entier). Mis à jour le 31/10/2026 (version déployée : 20261220j, même app.js sur gones45 et fenotte45).
 
 ## 1. Le projet
 
@@ -107,7 +107,7 @@ Index des zones (fonction d'entrée → mot à chercher dans HISTORIQUE.md) :
 - Tennis (analyse ESPN) `g45TnAnalyser` / `_g45TnSaison` / `_g45TnCalc` / `_g45TnSurf`, bouton Tendances perso `_g45TnPerso`, Elo `_g45TnEloDe`, recherche joueur `searchTennisPlayer` / `_g45TjCalc`, classement par surface `_g45TcListe` (robot .github/scripts/elo.mjs)
 - Marqueurs `g45ButeursView`, `g45MarqueursUS`, `g45NbaMq` · CLV `g45ClvView` · quota cotes `_g45QtHtml`
 - IA du match `_g45MultiAI` · articles `_g45ArticleBloc` · santé `g45SanteTester` (gones seulement : `_g45SanteActive`)
-- 🎿 Biathlon (IBU biathlonresults.com) `g45BiaOpen` / `g45BiaCourse` → `_g45BiaCourseV2` (photos, tirs en ronds, ski, 20261220i)
+- 🎿 Biathlon (IBU biathlonresults.com) `g45BiaOpen` / `g45BiaCourse` → `_g45BiaCourseV2` (photos, tirs en ronds, ski, 20261220j)
 - KHL `g45KhlDetailMatch`, Euroleague / Pro A `_g45ElRendre`, Top 14 / Pro D2 `g45LnrRender` / `_g45Pd2Rendre`, NRL `g45NrlStatsRender`, KBO `_g45KboRendre`, F1 `g45F1Detail` / `_g45F1Off…` (rappel 🔔 15 min avant : worker `f1Rappel` ; tracés à l'avance : robot gones45-archives f1-traces, 20261121a)
 - Stockage `_G45_CACHE_PREFIXES` / `_G45_CACHE_MORTS` (nouvelle version de clé = ancienne dans MORTS), nettoyage ?menage=1, diagnostic ?diag=1
 - 🏉 Pro D2 historique LOCAL (CGU LNR : jamais dans gones45-archives) : IndexedDB g45pd2h, `_g45Pd2Hist` / `_g45Pd2Arch` (archives virtuelles rugby/prod2/… lues par aLire), worker host=lnr &ex=lite / &ex=st (20261127h)

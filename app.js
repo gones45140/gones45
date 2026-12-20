@@ -37479,9 +37479,13 @@ async function _g45BiaCourseV2(raceId, j, lignes, back){
   var fautes = function(r){ var f = parseInt(r.ShootingTotal, 10); if (isNaN(f)) f = String(r.Shootings || '').split(/[\s+]+/).reduce(function(a, x){ return a + (parseInt(x, 10) || 0); }, 0); return f; };
   var clic = function(r){ return r.IBUId ? ' onclick="g45BiaAthlete(\'' + r.IBUId + '\',\'' + String(r.ShortName || r.Name || '').replace(/'/g, "\\'") + '\')"' : ''; };
   var chip = function(x){ return '<span style="display:inline-block;background:rgba(0,0,0,.4);border-radius:8px;padding:5px 10px;margin:8px 6px 0 0;font-size:14px;font-weight:700;color:#fff;">' + x + '</span>'; };
+  /* 20261220i — capture d'Antoine : chaque ligne etait sa propre grille avec une
+     colonne de tirs « auto » -> ronds decales d'une ligne a l'autre. Largeur FIXE
+     selon le nombre de tirs (2 ou 4 x 5 ronds) : tout s'aligne. */
+  var tirW = (quatre ? 4 : 2) * 83 + 24;
   var h = back
-    + '<style>.g45bv-r{display:grid;grid-template-columns:40px minmax(0,1fr) auto 70px 84px;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;margin:5px 0;font-size:16px;color:#fff;background:#111a33;cursor:pointer;}'
-    + '.g45bv-h{display:grid;grid-template-columns:40px minmax(0,1fr) auto 70px 84px;gap:8px;padding:6px 12px;font-size:13px;font-weight:800;color:#c9d3ee;}'
+    + '<style>.g45bv-r{display:grid;grid-template-columns:40px minmax(0,1fr) ' + tirW + 'px 70px 84px;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;margin:5px 0;font-size:16px;color:#fff;background:#111a33;cursor:pointer;}'
+    + '.g45bv-h{display:grid;grid-template-columns:40px minmax(0,1fr) ' + tirW + 'px 70px 84px;gap:8px;padding:6px 12px;font-size:13px;font-weight:800;color:#c9d3ee;}'
     + '@media (max-width:640px){.g45bv-r{grid-template-columns:34px minmax(0,1fr) 76px;}.g45bv-r .g45bv-t{grid-column:2/4;grid-row:2;}.g45bv-r .g45bv-s{grid-column:2;grid-row:3;}.g45bv-r .g45bv-e{grid-row:1;grid-column:3;}.g45bv-h{display:none;}}</style>'
     + '<div style="border-radius:14px;padding:14px 16px;margin-bottom:12px;background:' + _g45BiaFondPanneau(_g45BiaPays) + ';border:1px solid rgba(255,255,255,.12);">'
     + '<div style="font-size:22px;font-weight:900;color:#fff;' + _G45_BIA_OMBRE + '">' + _g45BiaCourseFr(desc || 'R\u00e9sultats') + '</div>'
@@ -37495,7 +37499,7 @@ async function _g45BiaCourseV2(raceId, j, lignes, back){
     h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">';
     P.forEach(function(r){ var k = String(r.Rank), c = k === '1' ? '#f5c542' : k === '2' ? '#dfe6f5' : '#e2a06a', md = k === '1' ? '\ud83e\udd47' : k === '2' ? '\ud83e\udd48' : '\ud83e\udd49', f = fautes(r);
       h += '<div' + clic(r) + ' style="flex:1 1 200px;min-width:0;border:2px solid ' + c + ';border-radius:14px;background:#111a33;overflow:hidden;cursor:pointer;color:#fff;">'
-        + (r.IBUId ? '<div style="height:150px;background:linear-gradient(#26345e,#111a33);"><img src="https://ibu.blob.core.windows.net/docs/athletes/' + r.IBUId + '.png" alt="" loading="lazy" onerror="this.remove()" style="width:100%;height:150px;object-fit:cover;object-position:top;"></div>' : '')
+        + (r.IBUId ? '<div style="height:185px;background:linear-gradient(#26345e,#111a33);"><img src="https://ibu.blob.core.windows.net/docs/athletes/' + r.IBUId + '.png" alt="" loading="lazy" onerror="this.remove()" style="display:block;margin:0 auto;width:100%;height:185px;object-fit:contain;object-position:center bottom;"></div>' : '')
         + '<div style="padding:10px 12px;"><div style="font-size:22px;">' + md + '</div><div style="font-size:19px;font-weight:900;">' + _g45BiaNomJoli(r) + '</div>'
         + '<div style="font-size:14px;margin-top:3px;color:#c9d3ee;display:flex;align-items:center;gap:6px;">' + _g45BiaDrap2(r.Nat, 14) + (r.Nat || '') + '</div>'
         + '<div style="font-size:22px;font-weight:900;margin-top:6px;">' + ecart(r) + '</div>'
@@ -37511,7 +37515,7 @@ async function _g45BiaCourseV2(raceId, j, lignes, back){
     h += '<div class="g45bv-r"' + clic(r) + ' style="' + (i >= 9 ? 'display:none;' : '') + (fr ? 'border-left:5px solid #3b82f6;background:#14234a;' : '') + '"' + (i >= 9 ? ' data-g45bvx="1"' : '') + '>'
       + '<span style="font-weight:900;color:#c9d3ee;">' + (r.IRM || r.Rank || '\u2013') + '</span>'
       + '<span style="font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + _g45BiaNomJoli(r) + ' <span style="font-size:13px;color:#c9d3ee;font-weight:700;">' + _g45BiaDrap2(r.Nat, 12) + ' ' + (r.Nat || '') + '</span></span>'
-      + '<span class="g45bv-t" style="white-space:nowrap;">' + _g45BiaRonds(r.Shootings) + (r.Shootings ? ' <b style="color:' + col + ';">' + f + '</b>' : '') + '</span>'
+      + '<span class="g45bv-t" style="white-space:nowrap;">' + _g45BiaRonds(r.Shootings) + (r.Shootings ? '<b style="display:inline-block;min-width:16px;text-align:right;color:' + col + ';">' + f + '</b>' : '') + '</span>'
       + '<span class="g45bv-s" style="color:#c9d3ee;font-size:15px;">' + (ski[r.IBUId] ? '\u26f7\ufe0f ' + e1(ski[r.IBUId]) : '') + '</span>'
       + '<span class="g45bv-e" style="text-align:right;font-weight:800;">' + (r.IRM ? '' : ecart(r)) + '</span></div>';
   });
