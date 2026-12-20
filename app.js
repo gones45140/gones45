@@ -37388,26 +37388,62 @@ async function g45BiaOpen(saison){
       saisons.push(String(y % 100).padStart(2, '0') + String((y + 1) % 100).padStart(2, '0'));
     }
   }
+  /* 20261220n — capture d'Antoine : 2029-30, 2028-29, 2027-28 proposees alors
+     qu'aucune course n'existe -> on ne garde que les saisons jusqu'a celle en cours. */
+  var _anMax = _g45BiaAnnee(_g45BiaSaison());
+  saisons = saisons.filter(function(x){ return _g45BiaAnnee(x) <= _anMax; });
   saisons = saisons.sort(function(x, y){ return _g45BiaAnnee(y) - _g45BiaAnnee(x); }).slice(0, 12);
   if (saisons.indexOf(sa) < 0) saisons.unshift(sa);
-  var chips = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">'
+  /* 20261220n — « la on peut faire mieux ? » (capture des etapes) -> maquette -> « OUI
+     MAIS fait ressortir un peu + le drapeau en arriere plan ». Ordre du calendrier,
+     numero d'etape, VRAI drapeau (flagcdn) a gauche + en fond assombri sous le texte,
+     dates du / au, pastille Terminee / En cours / Dans N jours / Mondiaux, la prochaine
+     etape encadree en bleu. Texte blanc 15-19 px (Antoine malvoyant). */
+  var chips = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">'
     + saisons.map(function(x){
         var on = (x === sa);
-        return '<button onclick="g45BiaOpen(\'' + x + '\')" style="border:none;cursor:pointer;border-radius:8px;padding:6px 11px;font-size:11px;font-weight:700;'
-          + 'background:' + (on ? 'var(--a)' : 'rgba(255,255,255,.06)') + ';color:' + (on ? '#0b1020' : 'var(--t2)') + ';">'
-          + _g45BiaLib(x) + '</button>';
+        return '<button onclick="g45BiaOpen(\'' + x + '\')" style="cursor:pointer;border-radius:10px;padding:9px 14px;font-size:15px;font-weight:800;color:#fff;'
+          + 'border:1px solid ' + (on ? '#93c5fd' : 'rgba(255,255,255,.2)') + ';background:' + (on ? '#3b82f6' : '#1b2647') + ';">' + _g45BiaLib(x) + '</button>';
       }).join('')
     + '</div>';
+  var _jr = function(d){ var t = Date.parse(String(d || '')); return isNaN(t) ? null : t; };
+  var _now = Date.now(), _J = 86400000, _dm = function(d){ return String(d || '').slice(0, 10).split('-').reverse().slice(0, 2).join('/'); };
+  var L = evs.slice().sort(function(x, y){ return (_jr(x.StartDate) || 0) - (_jr(y.StartDate) || 0); });
+  var nFin = 0, prochain = null, enCours = null;
+  L.forEach(function(e){ var d1 = _jr(e.StartDate), d2 = _jr(e.EndDate);
+    if (d2 != null && d2 + _J < _now) nFin++;
+    else if (d1 != null && d1 <= _now) { if (!enCours) enCours = e; }
+    else if (!prochain) prochain = e; });
+  var dans = function(e){ return Math.max(1, Math.ceil(((_jr(e.StartDate) || _now) - _now) / _J)); };
+  var resume = (nFin ? '\u2705 ' + nFin + ' \u00e9tape' + (nFin > 1 ? 's' : '') + ' termin\u00e9e' + (nFin > 1 ? 's' : '') : '')
+    + (enCours ? (nFin ? ' \u00b7 ' : '') + '\ud83d\udd34 en cours : <b>' + (enCours.ShortDescription || '') + '</b>' : '')
+    + (prochain ? ((nFin || enCours) ? ' \u00b7 ' : '') + '\u23f3 prochaine : <b>' + (prochain.ShortDescription || '') + '</b> dans ' + dans(prochain) + ' jour' + (dans(prochain) > 1 ? 's' : '') : '');
   var h = _g45BiaRetour()
-    + '<div class="sec" style="margin-top:0;">\ud83c\udfbf Biathlon \u00b7 Coupe du monde ' + an + '</div>'
+    + '<div style="font-size:22px;font-weight:900;color:#fff;margin:2px 0 10px;">\ud83c\udfbf Biathlon \u00b7 Coupe du monde ' + an + '</div>'
     + chips
-    + '<div style="font-size:11px;color:var(--t3);margin-bottom:10px;">Choisis une \u00e9tape, puis une course. Les fautes au tir sont d\u00e9taill\u00e9es s\u00e9ance par s\u00e9ance.</div>'
-    + '<div style="display:flex;flex-direction:column;gap:6px;">';
-  evs.slice().reverse().forEach(function(e){
-    var d1 = String(e.StartDate || '').slice(0, 10).split('-').reverse().slice(0, 2).join('/');
-    h += '<button onclick="g45BiaEtape(\'' + e.EventId + '\',\'' + (e.Nat || '') + '\')" style="text-align:left;border:none;cursor:pointer;background:' + _g45BiaFond(e.Nat) + ';border-radius:10px;padding:11px 13px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;">'
-      + '<span style="font-weight:800;font-size:12.5px;' + _G45_BIA_OMBRE + 'overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">' + (e.ShortDescription || e.Description || '?') + '</span>'
-      + '<span style="font-size:10px;color:#fff;' + _G45_BIA_OMBRE + 'white-space:nowrap;display:flex;align-items:center;gap:5px;">' + _g45BiaDrapeau(e.Nat) + (e.Nat || '') + ' \u00b7 ' + d1 + '</span></button>';
+    + (resume ? '<div style="font-size:15px;color:#fff;margin-bottom:12px;">' + resume + '</div>' : '')
+    + '<style>@media (max-width:560px){.g45be{flex-wrap:wrap;}.g45be .g45be-p{flex-basis:100%;padding-left:34px;}}</style>'
+    + '<div style="display:flex;flex-direction:column;gap:8px;">';
+  L.forEach(function(e, i){
+    var d1 = _jr(e.StartDate), d2 = _jr(e.EndDate), fini = d2 != null && d2 + _J < _now, cours = !fini && d1 != null && d1 <= _now;
+    var mond = /CH/.test(String(e.EventClassificationId || '')) || /CH__$/.test(String(e.EventId || ''));
+    var iso = _G45_BIA_ISO[String(e.Nat || '').toUpperCase()], estP = prochain === e;
+    var pas = 'padding:7px 11px;border-radius:9px;font-size:14px;font-weight:800;color:#fff;white-space:nowrap;';
+    var pastille = fini ? '<span style="' + pas + 'background:#1f4d33;">\u2705 Termin\u00e9e</span>'
+      : cours ? '<span style="' + pas + 'background:#b91c1c;">\ud83d\udd34 En cours</span>'
+      : mond ? '<span style="' + pas + 'background:#7a5b10;">\ud83c\udfc6 Mondiaux \u00b7 dans ' + dans(e) + ' j</span>'
+      : '<span style="' + pas + 'background:' + (estP ? '#3b82f6' : '#1b2647') + ';">' + (estP ? '\u23f3 Dans ' : 'dans ') + dans(e) + ' jour' + (dans(e) > 1 ? 's' : '') + '</span>';
+    var fond = iso ? '<img src="https://flagcdn.com/w640/' + iso + '.png" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;right:0;top:0;width:48%;height:100%;object-fit:cover;opacity:.55;">'
+        + '<span style="position:absolute;right:0;top:0;bottom:0;width:62%;background:linear-gradient(90deg,#111a33 0%,rgba(17,26,51,.55) 45%,rgba(17,26,51,.15) 100%);"></span>'
+      : '<span style="position:absolute;inset:0;background:' + _g45BiaFond(e.Nat) + ';"></span>';
+    h += '<button onclick="g45BiaEtape(\'' + e.EventId + '\',\'' + (e.Nat || '') + '\')" class="g45be" style="position:relative;overflow:hidden;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:#111a33;color:#fff;'
+      + (estP || cours ? 'border:2px solid ' + (cours ? '#f87171' : '#60a5fa') + ';' : 'border:1px solid rgba(255,255,255,.12);') + '">'
+      + fond
+      + '<span style="position:relative;font-size:15px;font-weight:900;color:#c9d3ee;min-width:22px;">' + (i + 1) + '</span>'
+      + '<span style="position:relative;flex:none;">' + _g45BiaDrap2(e.Nat, 26) + '</span>'
+      + '<span style="position:relative;flex:1;min-width:0;"><span style="display:block;font-size:19px;font-weight:900;' + _G45_BIA_OMBRE + 'overflow-wrap:anywhere;">' + (e.ShortDescription || e.Description || '?') + '</span>'
+      + '<span style="display:block;font-size:15px;color:#e6ecff;margin-top:3px;' + _G45_BIA_OMBRE + '">' + (e.Nat || '') + ' \u00b7 du ' + _dm(e.StartDate) + ' au ' + _dm(e.EndDate) + '</span></span>'
+      + '<span class="g45be-p" style="position:relative;">' + pastille + '</span></button>';
   });
   el.innerHTML = _g45BiaCarte(h + '</div>');
 }
