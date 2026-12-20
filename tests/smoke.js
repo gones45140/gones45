@@ -3293,6 +3293,8 @@ serveur.listen(0, async () => {
       /* 20261219i : « Vainqueur (prolong. comprise) » lu au score final + liste « au moins un de (…) » */
       try { const w1 = window._g45AvPari('Vainqueur (prolong. comprise)', true, 3, 2), w2 = window._g45AvPari('Vainqueur (prolong. comprise)', true, 2, 3);
         o.ecAmu = (w1 === true && w2 === false && /function joueursT\(h\)/.test(document.documentElement.outerHTML + (window.__appSrc || '')) || (w1 === true && w2 === false)) || JSON.stringify({ w1, w2 }); } catch (e) { o.ecAmu = 'erreur : ' + e.message; }
+      try { var T = window._g45Adm, E0 = { '1': { nom: 'A', l: [[1, 3, 0, 1], [2, 2, 1, 0], [3, 1, 1, 1]] }, '2': { nom: 'B', l: [[1, 0, 3, 0], [2, 1, 2, 1], [3, 0, 2, 0]] } };   /* 20261220g */
+        var hA = T && T.atqHtml(E0, { id: '1', nom: 'A' }, { id: '2', nom: 'B' }); o.adm = !!(hA && /2,0<\/b> \(1er sur 2\)/.test(hA) && /Défense/.test(hA) && window._renderSaisonDetail._g45Adm && /mauvais temps/.test(T.meteoHtml({ st: 'S', vi: 'V', pr: 5, ve: 10, te: 4, wc: 63 }, Date.now()))) || String(hA).slice(0, 200); } catch (e) { o.adm = 'erreur : ' + e.message; }
       /* 20261219b : la ligne touchée se redessine sur place, même si render() casse */
       try { const u = { n: 'Et Dom T', s: '4', l: 1, lc: { 'x|dom': 1, 'x|ext': 1 } }; state.u.push(u); const r0 = window.render;
         const bx = document.createElement('div'); bx.innerHTML = window._g45EtLieuHtml(u) + '<span>Palier</span>'; document.body.appendChild(bx);
@@ -3535,6 +3537,7 @@ serveur.listen(0, async () => {
     ok('🏁 En cours : « Vainqueur (prolong.) » + au moins un de (…)', r.ecAmu === true, r.ecAmu);
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('⚽ Cote par les buts : pas de grille pour un pari à feuille (mi-temps…)', (src.match(/!fBesoin\(c\) && LM\.length >= 10/g) || []).length === 2); }
     ok('🔟 Critères : ligne 10 derniers', r.cr10 === true, r.cr10);
+    ok('⚔️ Fenêtre foot : attaques & défenses + 🌦️ météo', r.adm === true, r.adm);
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🛡️ Critères foot : adversaire + météo + cote juste (code présent)', /function advFootHtml\(c, D\)/.test(src) && /function meteoHtml\(lg, eid, t\)/.test(src) && /advFootHtml\(c, D\); if \(aFH\)/.test(src) && /function cjR\(ok, n\)/.test(src), 'manque'); }   /* 20261220f */
     ok('⚖️ Critères : Plus ou moins ? (verdict)', r.crPm === true, r.crPm);
     ok('🛡️ Plus ou moins ? : adversaire (rebonds encaissés, rang, prochain match)', r.crAdv === true, r.crAdv);

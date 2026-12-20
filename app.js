@@ -98118,3 +98118,120 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     return r;
   };
 })();
+
+/* ═══ 20261220g — ⚔️ ATTAQUES & DÉFENSES + 🌦️ MÉTÉO DU MATCH dans la fenêtre de match FOOT (groupe 📊 Avant-match) — suite de 20261220f
+   (critères) : Antoine « oui fais maquette » → « vraie maquette » → « faut séparer la météo et la défense / attaque » → maquette 2
+   (maquette_defenses2.png) « oui ». DEUX lignes séparées, sur le modèle de « 👥 Joueurs des 2 équipes » (bouton data-g45plb + contenu caché,
+   avant 🏠 Domicile / 🚌 Extérieur). Match À VENIR seulement (summary ESPN status pre).
+   ⚔️ SOURCE = nos archives, fichiers équipes de la saison (cotes/foot/<lg>/<saison>/equipes/<id>.json : m[4] score [dom, ext], null = à venir,
+   m[3] 'h' / 'a') : buts marqués et encaissés par match, rang sur la ligue (1er = marque / encaisse le plus), 🏠 du club qui reçoit / ✈️ de
+   l'autre, 10 derniers, verdict « pour les buteurs d'en face » (35 % les plus perméables 👍, 35 % les plus solides 👎, sinon ➖). Saison :
+   juillet → juin ('2026-27') sauf ligues civiles (_G45_ARCH_CIVIL : '2026').
+   🌦️ SONDÉ 20/12 : summary gameInfo.venue { fullName, address { city, country } } → geocoding Open-Meteo (language=en ; country ou admin1 =
+   pays ESPN, ex. « England ») → forecast hourly UTC (pluie, vent, température, weather_code) à l'heure du coup d'envoi ; < 15 jours ;
+   cadre jaune « ⚠️ mauvais temps annoncé » si pluie ≥ 2 mm, vent ≥ 40 km/h, neige, orage. Open-Meteo = usage NON commercial. ═══ */
+(function () {
+  var OUV = {}, MEM = {};
+  function sa(lg, t) { if ((window._G45_ARCH_CIVIL || []).indexOf(lg) >= 0) return String(new Date(t).getUTCFullYear()); var d = new Date(t), y = d.getUTCFullYear(); if (d.getUTCMonth() < 6) y--; return y + '-' + String(y + 1).slice(2); }
+  function f1(x) { return x == null ? '—' : (+x).toFixed(1).replace('.', ','); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  async function ligue(lg, s) {   /* → { id: { nom, l: [[t, marqués, encaissés, 1 si domicile]] } } ; null = pas archivée */
+    var k = lg + '|' + s; if (MEM[k]) return MEM[k];
+    return (MEM[k] = (async function () {
+      if (typeof _g45ArchLire !== 'function') return null;
+      var ix = await _g45ArchLire('foot/' + lg + '/' + s + '/equipes.json'); if (!ix) return null;
+      var ids = Object.keys(ix), F = await Promise.all(ids.map(function (id) { return _g45ArchLire('foot/' + lg + '/' + s + '/equipes/' + id + '.json'); }));
+      var E = {};
+      ids.forEach(function (id, i) { var l = [];
+        (((F[i] || {}).m) || []).forEach(function (m) { if (!m[4] || m[4][0] == null) return; var h = m[3] === 'h'; l.push([+m[0], h ? +m[4][0] : +m[4][1], h ? +m[4][1] : +m[4][0], h ? 1 : 0]); });
+        l.sort(function (a, b) { return a[0] - b[0]; }); E[id] = { nom: (ix[id] && ix[id][0]) || id, l: l }; });
+      return E;
+    })().then(function (x) { if (!x) delete MEM[k]; return x; }));
+  }
+  function stat(E, id, q, lieu) {   /* q 1 marqués / 2 encaissés ; → { v, r (rang), N, v10, vl (🏠 / ✈️) } */
+    var L = Object.keys(E).map(function (k) { var l = E[k].l; if (l.length < 3) return null; var t = 0; l.forEach(function (x) { t += x[q]; }); return { id: k, v: t / l.length }; }).filter(Boolean).sort(function (a, b) { return b.v - a.v; });
+    var e = E[id]; if (!e || e.l.length < 3) return null;
+    var r = 0; L.forEach(function (x, i) { if (x.id === id) r = i + 1; });
+    var moy = function (l) { if (!l.length) return null; var t = 0; l.forEach(function (x) { t += x[q]; }); return t / l.length; };
+    return { v: moy(e.l), r: r, N: L.length, v10: moy(e.l.slice(-10)), vl: moy(e.l.filter(function (x) { return x[3] === (lieu === 'h' ? 1 : 0); })) };
+  }
+  function atqHtml(E, H, A) {
+    var cH = String(H.id), cA = String(A.id), td = 'padding:9px 6px;border-bottom:1px solid #1c2747;', lb = td + 'color:#c9d3ee;';
+    var aH = stat(E, cH, 1, 'h'), aA = stat(E, cA, 1, 'a'), dH = stat(E, cH, 2, 'h'), dA = stat(E, cA, 2, 'a');
+    if (!aH || !aA || !dH || !dA) return '<div style="padding:10px;font-size:15px;color:#c9d3ee;">Pas assez de matchs gardés cette saison pour ces deux équipes.</div>';
+    var rg = function (o) { return '<b>' + f1(o.v) + '</b> (' + o.r + (o.r === 1 ? 'er' : 'e') + ' sur ' + o.N + ')'; };
+    var vd = function (o) { var k = Math.round(o.N * 0.35), x = o.r <= k ? ['👍 plutôt facile', '#4ade80'] : o.r > o.N - k ? ['👎 plutôt dur', '#f87171'] : ['➖ dans la moyenne', '#f5c542']; return '<td style="' + td + 'font-size:16px;font-weight:900;color:' + x[1] + ';">' + x[0] + '</td>'; };
+    var tr = function (l, a, b) { return '<tr><td style="' + lb + '">' + l + '</td><td style="' + td + '">' + a + '</td><td style="' + td + '">' + b + '</td></tr>'; };
+    var sec = function (t) { return '<tr><td colspan="3" style="padding:12px 6px 6px;font-size:16px;font-weight:900;color:#fff;border-bottom:1px solid #1c2747;">' + t + '</td></tr>'; };
+    return '<div style="background:#0f1730;border:1px solid #2a3a66;border-radius:12px;padding:10px 12px;color:#fff;">'
+      + '<table style="width:100%;border-collapse:collapse;font-size:15px;color:#fff;"><tr><th style="text-align:left;padding:6px;border-bottom:1px solid #2a3a63;"></th>'
+      + '<th style="text-align:left;padding:6px;font-size:15px;color:#c9d3ee;border-bottom:1px solid #2a3a63;">🏠 ' + esc(H.nom) + '</th><th style="text-align:left;padding:6px;font-size:15px;color:#c9d3ee;border-bottom:1px solid #2a3a63;">✈️ ' + esc(A.nom) + '</th></tr>'
+      + sec('⚔️ Attaque') + tr('Buts marqués / match', rg(aH), rg(aA)) + tr('À domicile / à l\'extérieur', '🏠 <b>' + f1(aH.vl) + '</b>', '✈️ <b>' + f1(aA.vl) + '</b>') + tr('Ses 10 derniers', '<b>' + f1(aH.v10) + '</b>', '<b>' + f1(aA.v10) + '</b>')
+      + sec('🛡️ Défense') + tr('Buts encaissés / match', rg(dH), rg(dA)) + tr('À domicile / à l\'extérieur', '🏠 <b>' + f1(dH.vl) + '</b>', '✈️ <b>' + f1(dA.vl) + '</b>') + tr('Ses 10 derniers', '<b>' + f1(dH.v10) + '</b>', '<b>' + f1(dA.v10) + '</b>')
+      + '<tr><td style="' + lb + '">Pour les buteurs d\'en face</td>' + vd(dH) + vd(dA) + '</tr></table>'
+      + '<div style="margin-top:8px;font-size:13px;color:#c9d3ee;">Rang : 1er = marque le plus / encaisse le plus · championnat, nos archives</div></div>';
+  }
+  async function meteo(v, t) {   /* → { st, vi, pr, ve, te, wc } ou null */
+    var ad = (v && v.address) || {}; if (!ad.city) return null;
+    var g = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name=' + encodeURIComponent(ad.city)).then(function (r) { return r.ok ? r.json() : null; });
+    var R = (g && g.results) || [], co = String(ad.country || '').toLowerCase(), p = R.filter(function (x) { return String(x.country || '').toLowerCase() === co || String(x.admin1 || '').toLowerCase() === co; })[0] || R[0]; if (!p) return null;
+    var dj = new Date(t).toISOString().slice(0, 10);
+    var f = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p.latitude + '&longitude=' + p.longitude + '&hourly=precipitation,wind_speed_10m,temperature_2m,weather_code&timezone=UTC&start_date=' + dj + '&end_date=' + dj).then(function (r) { return r.ok ? r.json() : null; });
+    var Hh = f && f.hourly, hh = new Date(t).toISOString().slice(0, 13), i = Hh && Hh.time ? Hh.time.map(function (x) { return String(x).slice(0, 13); }).indexOf(hh) : -1; if (i < 0) return null;
+    return { st: v.fullName || '', vi: ad.city, pr: +Hh.precipitation[i] || 0, ve: +Hh.wind_speed_10m[i] || 0, te: Hh.temperature_2m[i], wc: +Hh.weather_code[i] || 0 };
+  }
+  function meteoHtml(M, t) {
+    if (!M) return '<div style="padding:10px;font-size:15px;color:#c9d3ee;">Météo indisponible pour ce match.</div>';
+    var w = M.wc, ic = w >= 95 ? '⛈️ orage' : (w >= 71 && w <= 77) || w === 85 || w === 86 ? '❄️ neige' : (w >= 51 && w <= 67) || (w >= 80 && w <= 82) ? '🌧️ pluie' : w === 45 || w === 48 ? '🌫️ brouillard' : w >= 1 ? '⛅ nuageux' : '☀️ dégagé';
+    var mv = M.pr >= 2 || M.ve >= 40 || w >= 95 || ic.indexOf('neige') >= 0, d = new Date(t);
+    var q = d.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
+    return '<div style="background:#0f1730;border:1px solid #2a3a66;border-radius:12px;padding:10px 12px;color:#fff;">'
+      + '<div style="font-size:16px;line-height:1.5;' + (mv ? 'border:2px solid #f5c542;background:rgba(245,197,66,.14);border-radius:10px;padding:8px 10px;' : '') + '">🌦️ <b>' + esc(M.st || M.vi) + '</b>' + (M.st && M.vi ? ' (' + esc(M.vi) + ')' : '') + ', ' + q + ' : <b>' + ic + '</b>'
+      + (M.pr > 0 ? ' ' + String(Math.round(M.pr * 10) / 10).replace('.', ',') + ' mm' : '') + ' · 💨 vent <b>' + Math.round(M.ve) + ' km/h</b>' + (M.te != null ? ' · <b>' + Math.round(M.te) + ' °C</b>' : '')
+      + (mv ? '<div style="font-weight:900;color:#ffd34d;">⚠️ mauvais temps annoncé</div>' : '') + '</div>'
+      + '<div style="margin-top:8px;font-size:13px;color:#c9d3ee;">Open-Meteo · prévision à l\'heure du match</div></div>';
+  }
+  window.g45AdmOuvrir = function (b) {
+    var u = b.closest('[data-g45adm]'), c = u && u.querySelector('[data-g45admc]'); if (!c) return;
+    var k = u.getAttribute('data-g45adm') + '|' + u.getAttribute('data-eid'), on = c.style.display === 'none';
+    OUV[k] = on; c.style.display = on ? '' : 'none'; b.querySelector('[data-fl]').textContent = on ? '▼' : '▸';
+    if (on && !c.getAttribute('data-ok')) { c.setAttribute('data-ok', '1'); c.innerHTML = '<div style="padding:10px;font-size:15px;color:#c9d3ee;">⏳ lecture…</div>';
+      (u._g45f ? u._g45f() : Promise.resolve('')).then(function (h) { c.innerHTML = h || '<div style="padding:10px;font-size:15px;color:#c9d3ee;">Indisponible.</div>'; }, function () { c.innerHTML = '<div style="padding:10px;font-size:15px;color:#c9d3ee;">Indisponible.</div>'; }); }
+  };
+  function unite(type, eid, lab, cb, f) {
+    var u = document.createElement('div'); u.setAttribute('data-g45adm', type); u.setAttribute('data-eid', eid); u._g45f = f;
+    u.innerHTML = '<button type="button" data-g45plb="1" onclick="g45AdmOuvrir(this)" style="display:flex;justify-content:space-between;align-items:center;width:100%;box-sizing:border-box;text-align:left;margin:6px 0;padding:11px 12px;border-radius:10px;font-size:15px;font-weight:800;color:#fff;line-height:1.3;cursor:pointer;'
+      + 'background:linear-gradient(rgba(' + cb + ',.16),rgba(' + cb + ',.16)),rgba(11,16,29,.94);border:1.5px solid rgba(' + cb + ',.55);border-left:5px solid rgb(' + cb + ');"><span>' + lab + '</span><span data-fl="1">▸</span></button>'
+      + '<div data-g45admc="1" style="display:none;margin:4px 0 8px;"></div>';
+    return u;
+  }
+  var SUM = {};
+  async function poser(el, lg, eid, essai) {
+    if (!el || !el.isConnected || !lg || !eid) return;
+    if ((window._G45_ARCH_LG || []).indexOf(lg) < 0) return;
+    var am = el.querySelector('[data-g45grp="am"]');
+    if (!am) { if ((essai || 0) < 12) setTimeout(function () { poser(el, lg, eid, (essai || 0) + 1); }, 500); return; }
+    if (am.querySelector('[data-g45adm]') || am._g45adm) return;
+    am._g45adm = 1;
+    var sm = SUM[eid] || (SUM[eid] = fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + lg + '/summary?event=' + eid).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }));
+    var j = await sm; if (!j) { delete SUM[eid]; am._g45adm = 0; return; }
+    var cp = ((((j.header || {}).competitions) || [])[0]) || {}, st = ((cp.status || {}).type || {}).state, t = Date.parse(cp.date || '');
+    if (st !== 'pre' || !t || !el.isConnected) return;
+    var cs = cp.competitors || [], Hc = cs.filter(function (x) { return x.homeAway === 'home'; })[0], Ac = cs.filter(function (x) { return x.homeAway === 'away'; })[0];
+    if (!Hc || !Ac || !Hc.team || !Ac.team) return;
+    var H = { id: Hc.team.id, nom: Hc.team.shortDisplayName || Hc.team.displayName }, A = { id: Ac.team.id, nom: Ac.team.shortDisplayName || Ac.team.displayName };
+    var U = [unite('atq', eid, '⚔️ Attaques & défenses', '45,212,191', async function () { var E = await ligue(lg, sa(lg, t)); return E ? atqHtml(E, H, A) : ''; })];
+    var v = (j.gameInfo || {}).venue;
+    if (v && t < Date.now() + 15 * 864e5) U.push(unite('met', eid, '🌦️ Météo du match', '90,169,255', async function () { var M = null; try { M = await meteo(v, t); } catch (e) {} return meteoHtml(M, t); }));
+    var dx = null;
+    Array.prototype.forEach.call(am.children, function (x) { var b = x.firstElementChild; if (b && b.tagName === 'BUTTON' && /domicile/i.test(b.textContent) && /ext[ée]rieur/i.test(b.textContent)) dx = x; });
+    U.forEach(function (u) { if (dx) am.insertBefore(u, dx); else am.appendChild(u); if (OUV[u.getAttribute('data-g45adm') + '|' + eid]) { OUV[u.getAttribute('data-g45adm') + '|' + eid] = false; window.g45AdmOuvrir(u.firstElementChild); } });
+  }
+  var r0 = window._renderSaisonDetail;
+  if (typeof r0 === 'function' && !r0._g45Adm) {
+    var g = async function (el, eventId, league) { var r = await r0.apply(this, arguments); try { poser(el, String(league || '').toLowerCase(), String(eventId || '')); } catch (e) {} return r; };
+    Object.keys(r0).forEach(function (k) { g[k] = r0[k]; }); g._g45Adm = 1; window._renderSaisonDetail = g;
+    try { _renderSaisonDetail = window._renderSaisonDetail; } catch (e) {}
+  }
+  window._g45Adm = { ligue: ligue, stat: stat, atqHtml: atqHtml, meteoHtml: meteoHtml, poser: poser };   /* tests */
+})();
