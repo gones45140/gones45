@@ -37474,7 +37474,10 @@ async function _g45BiaCourseV2(raceId, j, lignes, back){
   /* 20261220k — Antoine : « le temps au ski on les a pour voir les ecarts ? » -> OK.
      CRST (sonde 20/12) : TotalTime = temps de ski seul, Behind = ecart au meilleur
      skieur (« 0.0 » pour le 1er, « +1.4 »…). Affiche « 5e · +12.3 ». */
-  var skiE = {}; ((A[0] && A[0].Results) || []).forEach(function(r){ var b = String(r.Behind || '').trim(); if (r.IBUId && b && !/^0(\.0+)?$/.test(b)) skiE[r.IBUId] = b.charAt(0) === '+' ? b : '+' + b; });
+  var skiE = {}; ((A[0] && A[0].Results) || []).forEach(function(r){ var b = String(r.Behind || '').trim(); if (r.IBUId && b && !/^0(\.0+)?$/.test(b)) skiE[r.IBUId] = b.charAt(0) === '+' ? b : '+' + b;
+    /* 20261220l — capture d'Antoine : « 1re » seul = « on a pas le temps ». Le
+       meilleur skieur n'a pas d'ecart -> on montre SON temps de ski (TotalTime). */
+    else if (r.IBUId && r.TotalTime) skiE[r.IBUId] = String(r.TotalTime); });
   var ski = rg[0], tir = rg[1], e1 = function(n){ return n === 1 ? '1re' : n + 'e'; };
   var quatre = /pursuit|poursuite|mass start|individual|individuelle/.test(t), indiv = /individual|individuelle/.test(t);
   var q = String(comp.StartTime || '').slice(0, 10).split('-'), dt = '';
