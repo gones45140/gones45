@@ -3544,6 +3544,7 @@ serveur.listen(0, async () => {
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🎿 Biathlon : courses d\'une étape (par jour, podium)', /var idP = 'g45bp-'/.test(src) && /aFaire\.push\(/.test(src) && /timeZone: 'Europe\/Paris'/.test(src), 'manque'); }   /* 20261220o */
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🆚 Choisis l\'adversaire : 1er click tactile avalé (téléphone)', /window\.addEventListener\('click', avale, true\)/.test(src), 'manque'); }   /* 20261220p */
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🏁 Équipe jouée : club d\'une autre carte joueur remplacé', /_nzE\(_g45UClub\(x\)\) === _v/.test(src), 'manque'); }   /* 20261220q */
+    { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🏦 Choisis ton bookmaker : fenêtre à logos, banques exclues', /window\.g45BkOuvrir = function/.test(src) && /bourso\|banque/.test(src), 'manque'); }   /* 20261220r */
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🛡️ Critères foot : adversaire + météo + cote juste (code présent)', /function advFootHtml\(c, D\)/.test(src) && /function meteoHtml\(lg, eid, t\)/.test(src) && /advFootHtml\(c, D\); if \(aFH\)/.test(src) && /function cjR\(ok, n\)/.test(src), 'manque'); }   /* 20261220f */
     ok('⚖️ Critères : Plus ou moins ? (verdict)', r.crPm === true, r.crPm);
     ok('🛡️ Plus ou moins ? : adversaire (rebonds encaissés, rang, prochain match)', r.crAdv === true, r.crAdv);

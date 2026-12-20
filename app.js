@@ -98507,3 +98507,66 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
   }
   window._g45Adm = { ligue: ligue, stat: stat, atqHtml: atqHtml, meteoHtml: meteoHtml, poser: poser };   /* tests */
 })();
+
+/* ═══ 20261220r — 🏦 « CHOISIS TON BOOKMAKER » (capture PC de la liste native des books : « à côté des books c'est possible de mettre leur
+   logo ? » → maquette books_tel.png → « OUI » ; puis « BOURSO C'EST UNE BANQUE, JE PARIE PAS AVEC LA BANQUE ») : une liste <select> native
+   n'affiche pas d'image → la vraie liste (#c-book Engager, #n-book Pari simple) reste la source (lue par l'enregistrement, le ticket, les
+   garanties) mais est CACHÉE ; à sa place un bouton logo + nom + ▾ ; le toucher ouvre une fenêtre de vignettes (3 par ligne, logo bkFavicon,
+   book choisi encadré vert ✅). Choisir = valeur posée + événements change / input. Les comptes BANCAIRES (Boursorama, banque, livret…) ne
+   sont pas proposés (restent dans la bankroll). Ouverture au CLICK (pas au pointerdown : pas le souci du 20261220p sur téléphone). ═══ */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var IDS = ['c-book', 'n-book'], OUV = '';
+  var banque = function (k, n) { return /bourso|banque|bank|livret|compte\s*courant|caisse\s*d|cr[eé]dit\s*agricole|lcl|soci[eé]t[eé]\s*g[eé]n/i.test(String(k) + ' ' + String(n || '')); };
+  function logo(k, px) {
+    var h = ''; try { h = typeof bkFavicon === 'function' ? bkFavicon(k, px) : ''; } catch (e) {}
+    var b = {}; try { b = typeof bki === 'function' ? bki(k) : {}; } catch (e) {}
+    var ini = esc(String(b.n || k || '?').replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean).map(function (w) { return w[0]; }).join('').slice(0, 3).toUpperCase());
+    if (!/<img /.test(h)) h = '<b style="font-size:' + Math.round(px * 0.42) + 'px;color:' + esc(b.c || '#16213f') + ';">' + ini + '</b>';
+    else h = h.replace('onerror="logoErr(this)"', 'onerror="this.outerHTML=\'<b style=&quot;font-size:' + Math.round(px * 0.42) + 'px;color:' + esc(b.c || '#16213f') + ';&quot;>' + ini + '</b>\'"');
+    return '<span style="width:' + px + 'px;height:' + px + 'px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none;padding:' + Math.round(px * 0.14) + 'px;box-sizing:border-box;">' + h + '</span>';
+  }
+  function nomDe(s, v) { var o = [].filter.call(s.options, function (x) { return x.value === v; })[0]; return o ? o.text : (v || '—'); }
+  function poser() {
+    IDS.forEach(function (id) {
+      var s = $(id); if (!s) return;
+      var bt = $('g45bk-' + id);
+      if (!bt) {
+        bt = document.createElement('button'); bt.type = 'button'; bt.id = 'g45bk-' + id;
+        bt.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;padding:2px 0;color:#fff;font-size:18px;font-weight:900;cursor:pointer;text-align:left;';
+        bt.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); window.g45BkOuvrir(id); });
+        s.parentNode.insertBefore(bt, s.nextSibling);
+        s.style.display = 'none';
+      }
+      var k = s.value + '|' + s.options.length;
+      if (bt._k !== k) { bt._k = k; bt.innerHTML = logo(s.value, 30) + '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(nomDe(s, s.value)) + '</span><span style="font-size:16px;">▾</span>'; }
+    });
+  }
+  window.g45BkOuvrir = function (id) {
+    var s = $(id); if (!s) return; OUV = id;
+    var o = $('g45bk-ov'); if (o) o.remove();
+    var L = [].filter.call(s.options, function (x) { return x.value && (x.value === s.value || !banque(x.value, x.text)); });
+    o = document.createElement('div'); o.id = 'g45bk-ov'; o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,8,16,.88);overflow-y:auto;padding:14px 12px;';
+    o.innerHTML = '<div style="max-width:560px;margin:0 auto;background:#111a30;border:1px solid #2a3a63;border-radius:16px;padding:12px;color:#fff;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:20px;">🏦 Choisis ton bookmaker</b><button type="button" onclick="g45BkFermer()" style="width:40px;height:40px;border-radius:50%;border:1px solid #2a3a63;background:transparent;color:#fff;font-size:18px;cursor:pointer;">✕</button></div>'
+      + '<div style="font-size:14px;color:#c9d3ee;margin:4px 0 10px;">Touche un book · ' + L.length + ' compte' + (L.length > 1 ? 's' : '') + '</div>'
+      + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">' + L.map(function (x) {
+        var on = x.value === s.value;
+        return '<div onclick="g45BkChoisir(this.getAttribute(\'data-v\'))" data-v="' + esc(x.value) + '" style="position:relative;background:' + (on ? '#14321f' : '#151c30') + ';border:' + (on ? '2px solid #1ed760' : '1px solid #2a3a63') + ';border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;">'
+          + (on ? '<span style="position:absolute;top:6px;right:8px;font-size:16px;">✅</span>' : '') + '<div style="display:flex;justify-content:center;">' + logo(x.value, 52) + '</div>'
+          + '<b style="display:block;font-size:14px;line-height:1.2;margin-top:6px;word-break:break-word;">' + esc(x.text) + '</b></div>';
+      }).join('') + '</div></div>';
+    o.addEventListener('click', function (e) { if (e.target === o) window.g45BkFermer(); });
+    document.body.appendChild(o);
+  };
+  window.g45BkFermer = function () { var o = $('g45bk-ov'); if (o) o.remove(); };
+  window.g45BkChoisir = function (v) {
+    var s = $(OUV); window.g45BkFermer(); if (!s) return; s.value = v;
+    ['change', 'input'].forEach(function (t) { try { s.dispatchEvent(new Event(t, { bubbles: true })); } catch (x) {} });
+    poser();
+  };
+  window._g45Bk = { banque: banque, poser: poser };   /* tests */
+  setInterval(function () { try { poser(); } catch (e) {} }, 1000);
+  setTimeout(function () { try { poser(); } catch (e) {} }, 800);
+})();
