@@ -37431,6 +37431,82 @@ async function g45BiaEtape(eventId, nat){
   });
   el.innerHTML = _g45BiaCarte(h + '</div>');
 }
+/* ═══ 20261220h — 🎿 RÉSULTATS D'UNE COURSE, NOUVELLE PRÉSENTATION (Antoine, capture Dames 7,5 km Sprint du Grand-Bornand : « on peut faire
+   mieux ? » → maquette_biathlon.png sur les VRAIES données IBU → « OUI »). Hors relais seulement (le relais garde l'ancien tableau).
+   SONDÉ 20/12 (biathlonresults.com) : Results [{ Rank, IRM, IBUId, GivenName, FamilyName, Nat, Shootings « 0+1 » (2 ou 4 séances),
+   ShootingTotal, TotalTime, Behind « +20.5 » }] ; AnalyticResults?RaceId=…&TypeId=CRST = classement du TEMPS DE SKI seul, RNGT = temps
+   passé au pas de tir (Rank) ; photo officielle https://ibu.blob.core.windows.net/docs/athletes/<IBUId>.png (fond transparent).
+   Bandeau aux couleurs du pays de l'étape, podium en 3 cartes avec photo, tirs en ronds (⚪ touchée / 🔴 manquée, 5 par séance),
+   ⛷️ rang au ski, Françaises en bande bleue, 12 premières puis « Voir les autres ». Texte blanc 14-16 px (Antoine malvoyant). ═══ */
+function _g45BiaDrap2(code, h){
+  var k = _G45_BIA_PAYS[String(code || '').toUpperCase()]; h = h || 14;
+  if (!k) return '';
+  return '<span style="display:inline-flex;border-radius:3px;overflow:hidden;height:' + h + 'px;width:' + Math.round(h * 1.5) + 'px;vertical-align:middle;box-shadow:0 0 0 1px rgba(255,255,255,.3);">'
+    + k.map(function(x){ return '<i style="flex:1;background:' + x + ';"></i>'; }).join('') + '</span>';
+}
+function _g45BiaRonds(t){
+  var S = String(t || '').trim(); if (!S) return '<span style="color:#c9d3ee;">\u2013</span>';
+  return S.split(/[\s+]+/).map(function(f){ f = parseInt(f, 10) || 0;
+    var r = ''; for (var i = 0; i < 5; i++) r += '<i style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:3px;' + (i < f ? 'background:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.35);' : 'background:#e8eefc;') + '"></i>';
+    return '<span style="display:inline-flex;align-items:center;margin-right:8px;white-space:nowrap;">' + r + '</span>'; }).join('');
+}
+function _g45BiaNomJoli(r){
+  var cap = function(w){ return String(w || '').toLowerCase().replace(/(^|[\s\-'])(\S)/g, function(m, a, b){ return a + b.toUpperCase(); }); };
+  return (r.GivenName ? r.GivenName + ' ' + cap(r.FamilyName) : (r.ShortName || r.Name || '?'));
+}
+async function _g45BiaCourseV2(raceId, j, lignes, back){
+  var comp = (j && j.Competition) || {}, desc = comp.Description || '', t = desc.toLowerCase();
+  var A = await Promise.all(['CRST', 'RNGT'].map(function(ty){ return _g45BiaJ('/modules/sportapi/api/AnalyticResults?RaceId=' + raceId + '&TypeId=' + ty).catch(function(){ return null; }); }));
+  var rg = A.map(function(x){ var m = {}; ((x && x.Results) || []).forEach(function(r){ if (r.IBUId && r.Rank) m[r.IBUId] = parseInt(r.Rank, 10); }); return m; });
+  var ski = rg[0], tir = rg[1], e1 = function(n){ return n === 1 ? '1re' : n + 'e'; };
+  var quatre = /pursuit|poursuite|mass start|individual|individuelle/.test(t), indiv = /individual|individuelle/.test(t);
+  var q = String(comp.StartTime || '').slice(0, 10).split('-'), dt = '';
+  try { if (comp.StartTime) dt = new Date(comp.StartTime).toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' }); } catch (e) { dt = q.length === 3 ? q[2] + '/' + q[1] : ''; }
+  var ecart = function(r){ var b = String(r.Behind || ''); if (String(r.Rank) === '1') return r.TotalTime || r.Result || ''; return b ? (b.charAt(0) === '+' ? b : '+' + b) : (r.Result || r.TotalTime || ''); };
+  var fautes = function(r){ var f = parseInt(r.ShootingTotal, 10); if (isNaN(f)) f = String(r.Shootings || '').split(/[\s+]+/).reduce(function(a, x){ return a + (parseInt(x, 10) || 0); }, 0); return f; };
+  var clic = function(r){ return r.IBUId ? ' onclick="g45BiaAthlete(\'' + r.IBUId + '\',\'' + String(r.ShortName || r.Name || '').replace(/'/g, "\\'") + '\')"' : ''; };
+  var chip = function(x){ return '<span style="display:inline-block;background:rgba(0,0,0,.4);border-radius:8px;padding:5px 10px;margin:8px 6px 0 0;font-size:14px;font-weight:700;color:#fff;">' + x + '</span>'; };
+  var h = back
+    + '<style>.g45bv-r{display:grid;grid-template-columns:40px minmax(0,1fr) auto 70px 84px;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;margin:5px 0;font-size:16px;color:#fff;background:#111a33;cursor:pointer;}'
+    + '.g45bv-h{display:grid;grid-template-columns:40px minmax(0,1fr) auto 70px 84px;gap:8px;padding:6px 12px;font-size:13px;font-weight:800;color:#c9d3ee;}'
+    + '@media (max-width:640px){.g45bv-r{grid-template-columns:34px minmax(0,1fr) 76px;}.g45bv-r .g45bv-t{grid-column:2/4;grid-row:2;}.g45bv-r .g45bv-s{grid-column:2;grid-row:3;}.g45bv-r .g45bv-e{grid-row:1;grid-column:3;}.g45bv-h{display:none;}}</style>'
+    + '<div style="border-radius:14px;padding:14px 16px;margin-bottom:12px;background:' + _g45BiaFondPanneau(_g45BiaPays) + ';border:1px solid rgba(255,255,255,.12);">'
+    + '<div style="font-size:22px;font-weight:900;color:#fff;' + _G45_BIA_OMBRE + '">' + _g45BiaCourseFr(desc || 'R\u00e9sultats') + '</div>'
+    + '<div style="font-size:15px;color:#fff;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;' + _G45_BIA_OMBRE + '">' + _g45BiaDrap2(_g45BiaPays, 14)
+      + ((j.SportEvt && (j.SportEvt.ShortDescription || j.SportEvt.Description)) || '') + (comp.Location ? ' \u00b7 ' + comp.Location : '') + (dt ? ' \u00b7 ' + dt : '') + '</div>'
+    + chip('\ud83c\udfaf ' + (indiv ? '4 tirs : couch\u00e9, debout, couch\u00e9, debout' : quatre ? '4 tirs : couch\u00e9, couch\u00e9, debout, debout' : '2 tirs : couch\u00e9 puis debout'))
+    + chip('\u23f1\ufe0f ' + (indiv ? '1 faute = 1 minute' : '1 faute = 1 tour de 150 m (\u2248 23 s)')) + chip('\ud83d\udc65 ' + lignes.length + ' au d\u00e9part') + '</div>';
+  /* podium */
+  var P = lignes.filter(function(r){ return !r.IRM && ['1', '2', '3'].indexOf(String(r.Rank)) >= 0; }).slice(0, 3);
+  if (P.length) {
+    h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">';
+    P.forEach(function(r){ var k = String(r.Rank), c = k === '1' ? '#f5c542' : k === '2' ? '#dfe6f5' : '#e2a06a', md = k === '1' ? '\ud83e\udd47' : k === '2' ? '\ud83e\udd48' : '\ud83e\udd49', f = fautes(r);
+      h += '<div' + clic(r) + ' style="flex:1 1 200px;min-width:0;border:2px solid ' + c + ';border-radius:14px;background:#111a33;overflow:hidden;cursor:pointer;color:#fff;">'
+        + (r.IBUId ? '<div style="height:150px;background:linear-gradient(#26345e,#111a33);"><img src="https://ibu.blob.core.windows.net/docs/athletes/' + r.IBUId + '.png" alt="" loading="lazy" onerror="this.remove()" style="width:100%;height:150px;object-fit:cover;object-position:top;"></div>' : '')
+        + '<div style="padding:10px 12px;"><div style="font-size:22px;">' + md + '</div><div style="font-size:19px;font-weight:900;">' + _g45BiaNomJoli(r) + '</div>'
+        + '<div style="font-size:14px;margin-top:3px;color:#c9d3ee;display:flex;align-items:center;gap:6px;">' + _g45BiaDrap2(r.Nat, 14) + (r.Nat || '') + '</div>'
+        + '<div style="font-size:22px;font-weight:900;margin-top:6px;">' + ecart(r) + '</div>'
+        + '<div style="font-size:14px;margin-top:6px;">\ud83c\udfaf ' + _g45BiaRonds(r.Shootings) + ' <b>' + f + ' faute' + (f > 1 ? 's' : '') + '</b></div>'
+        + '<div style="font-size:14px;margin-top:5px;color:#c9d3ee;">' + (ski[r.IBUId] ? '\u26f7\ufe0f ski ' + e1(ski[r.IBUId]) : '') + (ski[r.IBUId] && tir[r.IBUId] ? ' \u00b7 ' : '') + (tir[r.IBUId] ? '\ud83c\udfaf pas de tir ' + e1(tir[r.IBUId]) : '') + '</div></div></div>';
+    });
+    h += '</div>';
+  }
+  var R = lignes.filter(function(r){ return P.indexOf(r) < 0; });
+  h += '<div class="g45bv-h"><span>#</span><span>Athl\u00e8te</span><span>Tir (' + (indiv ? 'c \u00b7 d \u00b7 c \u00b7 d' : quatre ? 'c \u00b7 c \u00b7 d \u00b7 d' : 'couch\u00e9 \u00b7 debout') + ')</span><span>Ski</span><span style="text-align:right;">\u00c9cart</span></div><div>';
+  R.forEach(function(r, i){
+    var f = fautes(r), col = f === 0 ? '#4ade80' : f <= 2 ? '#f5c542' : '#f87171', fr = r.Nat === 'FRA';
+    h += '<div class="g45bv-r"' + clic(r) + ' style="' + (i >= 9 ? 'display:none;' : '') + (fr ? 'border-left:5px solid #3b82f6;background:#14234a;' : '') + '"' + (i >= 9 ? ' data-g45bvx="1"' : '') + '>'
+      + '<span style="font-weight:900;color:#c9d3ee;">' + (r.IRM || r.Rank || '\u2013') + '</span>'
+      + '<span style="font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + _g45BiaNomJoli(r) + ' <span style="font-size:13px;color:#c9d3ee;font-weight:700;">' + _g45BiaDrap2(r.Nat, 12) + ' ' + (r.Nat || '') + '</span></span>'
+      + '<span class="g45bv-t" style="white-space:nowrap;">' + _g45BiaRonds(r.Shootings) + (r.Shootings ? ' <b style="color:' + col + ';">' + f + '</b>' : '') + '</span>'
+      + '<span class="g45bv-s" style="color:#c9d3ee;font-size:15px;">' + (ski[r.IBUId] ? '\u26f7\ufe0f ' + e1(ski[r.IBUId]) : '') + '</span>'
+      + '<span class="g45bv-e" style="text-align:right;font-weight:800;">' + (r.IRM ? '' : ecart(r)) + '</span></div>';
+  });
+  h += '</div>';
+  if (R.length > 9) h += '<div onclick="var p=this.parentNode;Array.prototype.forEach.call(p.querySelectorAll(\'[data-g45bvx]\'),function(x){x.style.display=\'\';});this.remove();" style="cursor:pointer;text-align:center;padding:12px;border-radius:10px;background:#111a33;color:#9fb6ff;font-size:16px;font-weight:800;margin-top:5px;">\u25be Voir les ' + (R.length - 9) + ' autres</div>';
+  h += '<div style="font-size:14px;color:#c9d3ee;margin-top:10px;line-height:1.6;">\u26aa cible touch\u00e9e \u00b7 \ud83d\udd34 cible manqu\u00e9e \u00b7 \u26f7\ufe0f ski = rang du temps de ski seul \u00b7 bande bleue = Fran\u00e7aise \u00b7 touche une athl\u00e8te \u2192 sa fiche \u00b7 Source : IBU</div>';
+  return _g45BiaCarte(h);
+}
 async function g45BiaCourse(raceId){
   var el = document.getElementById('t-resultats'); if (!el) return;
   el.innerHTML = _g45BiaCarte(_g45BiaRetour() + '<div style="color:var(--t3);font-size:11px;padding:16px;text-align:center;">\u23f3 Chargement des r\u00e9sultats\u2026</div>');
@@ -37448,6 +37524,7 @@ async function g45BiaCourse(raceId){
      classement devient illisible. */
   var relais = res.some(function(r){ return r.IsTeam; });
   var lignes = relais ? res.filter(function(r){ return r.IsTeam; }) : res;
+  if (!relais) { try { el.innerHTML = await _g45BiaCourseV2(raceId, j, lignes, back); return; } catch (e) {} }   /* 20261220h : nouvelle présentation (maquette « OUI ») */
   /* ═══ PANNEAU LISIBLE (09/09) ═══
      Le classement n'avait AUCUN fond : le visuel de l'app traversait les lignes
      et le rendait illisible (capture d'Antoine). Fond teinte aux couleurs du

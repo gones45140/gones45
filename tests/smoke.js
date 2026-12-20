@@ -3538,6 +3538,7 @@ serveur.listen(0, async () => {
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('⚽ Cote par les buts : pas de grille pour un pari à feuille (mi-temps…)', (src.match(/!fBesoin\(c\) && LM\.length >= 10/g) || []).length === 2); }
     ok('🔟 Critères : ligne 10 derniers', r.cr10 === true, r.cr10);
     ok('⚔️ Fenêtre foot : attaques & défenses + 🌦️ météo', r.adm === true, r.adm);
+    { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🎿 Biathlon : nouvelle présentation des résultats (code présent)', /async function _g45BiaCourseV2\(raceId, j, lignes, back\)/.test(src) && /if \(!relais\) \{ try \{ el\.innerHTML = await _g45BiaCourseV2/.test(src), 'manque'); }   /* 20261220h */
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🛡️ Critères foot : adversaire + météo + cote juste (code présent)', /function advFootHtml\(c, D\)/.test(src) && /function meteoHtml\(lg, eid, t\)/.test(src) && /advFootHtml\(c, D\); if \(aFH\)/.test(src) && /function cjR\(ok, n\)/.test(src), 'manque'); }   /* 20261220f */
     ok('⚖️ Critères : Plus ou moins ? (verdict)', r.crPm === true, r.crPm);
     ok('🛡️ Plus ou moins ? : adversaire (rebonds encaissés, rang, prochain match)', r.crAdv === true, r.crAdv);
