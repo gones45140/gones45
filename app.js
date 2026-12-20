@@ -37478,7 +37478,7 @@ async function _g45BiaCourseV2(raceId, j, lignes, back){
     /* 20261220l — capture d'Antoine : « 1re » seul = « on a pas le temps ». Le
        meilleur skieur n'a pas d'ecart -> on montre SON temps de ski (TotalTime). */
     else if (r.IBUId && r.TotalTime) skiE[r.IBUId] = String(r.TotalTime); });
-  var ski = rg[0], tir = rg[1], e1 = function(n){ return n === 1 ? '1re' : n + 'e'; };
+  var ski = rg[0], tir = rg[1], e1 = function(n){ return n === 1 ? (/^[SJY]?M/.test(String(comp.catId || '')) && !/^[SJY]?W/.test(String(comp.catId || '')) ? '1er' : '1re') : n + 'e'; };
   var quatre = /pursuit|poursuite|mass start|individual|individuelle/.test(t), indiv = /individual|individuelle/.test(t);
   var q = String(comp.StartTime || '').slice(0, 10).split('-'), dt = '';
   try { if (comp.StartTime) dt = new Date(comp.StartTime).toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' }); } catch (e) { dt = q.length === 3 ? q[2] + '/' + q[1] : ''; }
@@ -37516,18 +37516,86 @@ async function _g45BiaCourseV2(raceId, j, lignes, back){
     h += '</div>';
   }
   var R = lignes.filter(function(r){ return P.indexOf(r) < 0; });
-  h += '<div class="g45bv-h"><span>#</span><span>Athl\u00e8te</span><span>Tir (' + (indiv ? 'c \u00b7 d \u00b7 c \u00b7 d' : quatre ? 'c \u00b7 c \u00b7 d \u00b7 d' : 'couch\u00e9 \u00b7 debout') + ')</span><span>Ski</span><span style="text-align:right;">\u00c9cart</span></div><div>';
-  R.forEach(function(r, i){
-    var f = fautes(r), col = f === 0 ? '#4ade80' : f <= 2 ? '#f5c542' : '#f87171', fr = r.Nat === 'FRA';
-    h += '<div class="g45bv-r"' + clic(r) + ' style="' + (i >= 9 ? 'display:none;' : '') + (fr ? 'border-left:5px solid #3b82f6;background:#14234a;' : '') + '"' + (i >= 9 ? ' data-g45bvx="1"' : '') + '>'
-      + '<span style="font-weight:900;color:#c9d3ee;">' + (r.IRM || r.Rank || '\u2013') + '</span>'
+  /* 20261220m — Antoine : « un selecteur pour avoir au 1er tir les premiers, 2e tir,
+     3e tir et dernier, et temps au ski » (maquette validee « oui »).
+     SONDE 20/12 (poursuite H Grand-Bornand) : l'IBU ne donne PAS le classement apres
+     chaque tir. Il donne CRS1..CRSn+1 (temps de chaque tour de ski) et RNG1..RNGn
+     (temps de chaque passage au pas de tir). Total - depart - somme(tours + tirs)
+     = ~17 s + ~20 s par faute (tours de penalite non chronometres a part) : on
+     retrouve ce « prix de la faute » par une petite regression sur la course, puis
+     temps a la sortie du tir k = depart (poursuite) + tours 1..k + tirs 1..k + fautes
+     1..k x prix. Ecart affiche avec « ≈ » (quelques secondes pres). */
+  var nT = quatre ? 4 : 2, nomT = indiv ? ['couch\u00e9', 'debout', 'couch\u00e9', 'debout'] : quatre ? ['couch\u00e9', 'couch\u00e9', 'debout', 'debout'] : ['couch\u00e9', 'debout'];
+  var sec = function(x){ x = String(x || '').replace('+', '').trim(); if (!x) return null; var v = 0; x.split(':').forEach(function(p){ v = v * 60 + parseFloat(p); }); return isNaN(v) ? null : v; };
+  var fmtE = function(d){ if (!(d > 0.05)) return ''; return '+' + (d >= 60 ? Math.floor(d / 60) + ':' + ('0' + (d % 60).toFixed(1)).slice(-4) : d.toFixed(1)); };
+  var ligne = function(r, rang, tirs, nf, skiTxt, ec, i){
+    var col = nf === 0 ? '#4ade80' : nf <= 2 ? '#f5c542' : '#f87171', fr = r.Nat === 'FRA';
+    return '<div class="g45bv-r"' + clic(r) + ' style="' + (i >= 9 ? 'display:none;' : '') + (fr ? 'border-left:5px solid #3b82f6;background:#14234a;' : '') + '"' + (i >= 9 ? ' data-g45bvx="1"' : '') + '>'
+      + '<span style="font-weight:900;color:#c9d3ee;">' + rang + '</span>'
       + '<span style="font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + _g45BiaNomJoli(r) + ' <span style="font-size:13px;color:#c9d3ee;font-weight:700;">' + _g45BiaDrap2(r.Nat, 12) + ' ' + (r.Nat || '') + '</span></span>'
-      + '<span class="g45bv-t" style="white-space:nowrap;">' + _g45BiaRonds(r.Shootings) + (r.Shootings ? '<b style="display:inline-block;min-width:16px;text-align:right;color:' + col + ';">' + f + '</b>' : '') + '</span>'
-      + '<span class="g45bv-s" style="color:#c9d3ee;font-size:15px;">' + (ski[r.IBUId] ? '\u26f7\ufe0f ' + e1(ski[r.IBUId]) + (skiE[r.IBUId] ? ' \u00b7 ' + skiE[r.IBUId] : '') : '') + '</span>'
-      + '<span class="g45bv-e" style="text-align:right;font-weight:800;">' + (r.IRM ? '' : ecart(r)) + '</span></div>';
-  });
-  h += '</div>';
-  if (R.length > 9) h += '<div onclick="var p=this.parentNode;Array.prototype.forEach.call(p.querySelectorAll(\'[data-g45bvx]\'),function(x){x.style.display=\'\';});this.remove();" style="cursor:pointer;text-align:center;padding:12px;border-radius:10px;background:#111a33;color:#9fb6ff;font-size:16px;font-weight:800;margin-top:5px;">\u25be Voir les ' + (R.length - 9) + ' autres</div>';
+      + '<span class="g45bv-t" style="white-space:nowrap;">' + _g45BiaRonds(tirs) + (tirs ? '<b style="display:inline-block;min-width:16px;text-align:right;color:' + col + ';">' + nf + '</b>' : '') + '</span>'
+      + '<span class="g45bv-s" style="color:#c9d3ee;font-size:15px;">' + skiTxt + '</span>'
+      + '<span class="g45bv-e" style="text-align:right;font-weight:800;">' + ec + '</span></div>';
+  };
+  var skiDe = function(r){ return ski[r.IBUId] ? '\u26f7\ufe0f ' + e1(ski[r.IBUId]) + (skiE[r.IBUId] ? ' \u00b7 ' + skiE[r.IBUId] : '') : ''; };
+  var liste = function(L, fn){ var x = ''; L.forEach(function(r, i){ x += fn(r, i); });
+    if (L.length > 9) x += '<div onclick="var p=this.parentNode;Array.prototype.forEach.call(p.querySelectorAll(\'[data-g45bvx]\'),function(x){x.style.display=\'\';});this.remove();" style="cursor:pointer;text-align:center;padding:12px;border-radius:10px;background:#111a33;color:#9fb6ff;font-size:16px;font-weight:800;margin-top:5px;">\u25be Voir les ' + (L.length - 9) + ' autres</div>';
+    return x; };
+  var tete = function(lab, ec, c4){ return '<div class="g45bv-h"><span>#</span><span>Athl\u00e8te</span><span>' + lab + '</span><span>' + (c4 || 'Ski') + '</span><span style="text-align:right;">' + (ec || '\u00c9cart') + '</span></div>'; };
+  var finalHtml = function(){ return tete('Tir (' + (indiv ? 'c \u00b7 d \u00b7 c \u00b7 d' : quatre ? 'c \u00b7 c \u00b7 d \u00b7 d' : 'couch\u00e9 \u00b7 debout') + ')')
+    + liste(R, function(r, i){ return ligne(r, r.IRM || r.Rank || '\u2013', r.Shootings, fautes(r), skiDe(r), r.IRM ? '' : ecart(r), i); }); };
+  var skiHtml = function(){
+    var L = lignes.filter(function(r){ return ski[r.IBUId]; }).sort(function(x, y){ return ski[x.IBUId] - ski[y.IBUId]; });
+    if (!L.length) return '<div style="padding:14px;color:#fff;font-size:15px;">Temps de ski pas encore donn\u00e9s par l\u2019IBU.</div>';
+    return tete('Tirs', 'Temps de ski', 'Arriv\u00e9e') + liste(L, function(r, i){ return ligne(r, e1(ski[r.IBUId]), r.Shootings, fautes(r), '\ud83c\udfc1 ' + (r.IRM || (r.Rank ? e1(parseInt(r.Rank, 10)) : '')), '\u26f7\ufe0f ' + (skiE[r.IBUId] || ''), i); });
+  };
+  var tours = null;
+  var chargerTours = function(){ if (tours) return tours;
+    var ty = []; for (var k = 1; k <= nT; k++) { ty.push('CRS' + k); ty.push('RNG' + k); }
+    tours = Promise.all(ty.map(function(x){ return _g45BiaJ('/modules/sportapi/api/AnalyticResults?RaceId=' + raceId + '&TypeId=' + x).catch(function(){ return null; }); })).then(function(T){
+      var D = {}; T.forEach(function(x, i){ var m = {}; ((x && x.Results) || []).forEach(function(r){ var v = sec(r.TotalTime); if (r.IBUId && v != null) m[r.IBUId] = v; }); D[ty[i]] = m; });
+      return D; });
+    return tours; };
+  var prixFaute = async function(D){
+    /* tours complets (dernier tour CRSn+1 compris) pour la regression */
+    var der = await _g45BiaJ('/modules/sportapi/api/AnalyticResults?RaceId=' + raceId + '&TypeId=CRS' + (nT + 1)).catch(function(){ return null; });
+    var dm = {}; ((der && der.Results) || []).forEach(function(r){ var v = sec(r.TotalTime); if (r.IBUId && v != null) dm[r.IBUId] = v; });
+    var X = [], Y = [];
+    lignes.forEach(function(r){ if (r.IRM || dm[r.IBUId] == null) return; var tot = sec(r.TotalTime); if (tot == null) return;
+      var s = dm[r.IBUId]; for (var k = 1; k <= nT; k++) { if (D['CRS' + k][r.IBUId] == null || D['RNG' + k][r.IBUId] == null) return; s += D['CRS' + k][r.IBUId] + D['RNG' + k][r.IBUId]; }
+      X.push(fautes(r)); Y.push(tot - depart(r) - s); });
+    var defP = indiv ? 60 : 22;
+    if (X.length < 6) return defP;
+    var mx = X.reduce(function(a, b){ return a + b; }, 0) / X.length, my = Y.reduce(function(a, b){ return a + b; }, 0) / X.length, nu = 0, de = 0;
+    X.forEach(function(x, i){ nu += (x - mx) * (Y[i] - my); de += (x - mx) * (x - mx); });
+    var p = de > 0 ? nu / de : defP; return (p > 10 && p < 80) ? p : defP;
+  };
+  var depart = function(r){ return comp.DisciplineId === 'PU' ? (sec(r.StartInfo) || 0) : 0; };
+  var tirHtml = async function(k){
+    var D = await chargerTours(), pf = await prixFaute(D), V = [];
+    lignes.forEach(function(r){ var ms = String(r.Shootings || '').split(/[\s+]+/).map(function(x){ return parseInt(x, 10) || 0; }), t = depart(r), f = 0;
+      for (var j = 1; j <= k; j++) { var c = D['CRS' + j][r.IBUId], g = D['RNG' + j][r.IBUId]; if (c == null || g == null) return; t += c + g + (ms[j - 1] || 0) * pf; f += ms[j - 1] || 0; }
+      V.push({ r: r, t: t, f: f, s: ms.slice(0, k).join('+') }); });
+    if (!V.length) return '<div style="padding:14px;color:#fff;font-size:15px;">Temps des tours pas encore donn\u00e9s par l\u2019IBU.</div>';
+    V.sort(function(x, y){ return x.t - y.t; });
+    var t0 = V[0].t;
+    return '<div style="font-size:14px;color:#c9d3ee;margin:4px 2px 6px;">\ud83c\udfaf Classement \u00e0 la sortie du tir ' + k + ' (' + nomT[k - 1] + ', tours de p\u00e9nalit\u00e9 compris) \u00b7 \u00e9cart calcul\u00e9 \u2248 \u00e0 quelques secondes pr\u00e8s</div>'
+      + tete('Tirs 1 \u00e0 ' + k, '\u00c9cart \u2248', 'Arriv\u00e9e') + liste(V, function(v, i){ return ligne(v.r, e1(i + 1), v.s, v.f, '\ud83c\udfc1 ' + (v.r.IRM || (v.r.Rank ? e1(parseInt(v.r.Rank, 10)) : '')), i === 0 ? 'en t\u00eate' : '\u2248 ' + fmtE(v.t - t0), i); });
+  };
+  var modes = [['f', '\ud83c\udfc1 Arriv\u00e9e']];
+  for (var kk = 1; kk <= nT; kk++) modes.push(['k' + kk, '\ud83c\udfaf ' + (kk === 1 ? 'Apr\u00e8s tir 1' : 'Tir ' + kk)]);
+  modes.push(['s', '\u26f7\ufe0f Ski']);
+  window.g45BvMode = async function(m, bt){
+    var el = document.getElementById('g45bv-l'); if (!el) return;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-g45bvm]'), function(b){ var on = b.getAttribute('data-g45bvm') === m; b.style.background = on ? '#3b82f6' : '#1b2647'; b.style.borderColor = on ? '#93c5fd' : 'rgba(255,255,255,.2)'; });
+    if (m === 'f') { el.innerHTML = finalHtml(); return; }
+    if (m === 's') { el.innerHTML = skiHtml(); return; }
+    el.innerHTML = '<div style="padding:14px;color:#fff;font-size:15px;">\u23f3 Calcul du classement\u2026</div>';
+    try { el.innerHTML = await tirHtml(parseInt(m.slice(1), 10)); } catch (e) { el.innerHTML = '<div style="padding:14px;color:#fff;font-size:15px;">Classement indisponible pour cette course.</div>'; }
+  };
+  h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px;">' + modes.map(function(m){ var on = m[0] === 'f';
+    return '<button data-g45bvm="' + m[0] + '" onclick="g45BvMode(\'' + m[0] + '\')" style="cursor:pointer;padding:9px 14px;border-radius:10px;font-size:15px;font-weight:800;color:#fff;border:1px solid ' + (on ? '#93c5fd' : 'rgba(255,255,255,.2)') + ';background:' + (on ? '#3b82f6' : '#1b2647') + ';">' + m[1] + '</button>'; }).join('') + '</div>';
+  h += '<div id="g45bv-l">' + finalHtml() + '</div>';
   h += '<div style="font-size:14px;color:#c9d3ee;margin-top:10px;line-height:1.6;">\u26aa cible touch\u00e9e \u00b7 \ud83d\udd34 cible manqu\u00e9e \u00b7 \u26f7\ufe0f ski = rang du temps de ski seul \u00b7 bande bleue = Fran\u00e7aise \u00b7 touche une athl\u00e8te \u2192 sa fiche \u00b7 Source : IBU</div>';
   return _g45BiaCarte(h);
 }
