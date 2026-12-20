@@ -65824,6 +65824,11 @@ async function _g45JoueurVisChercher(nom, sport) {
      texte de pari (« D. Doué ou B. Barcola buteur ») : demandes perdues qui font bloquer l'adresse par TheSportsDB. */
   if (/\bou\b|buteur|rempla[cç]/i.test(n)) return null;
   try { var _nn = _g45SgNorm(n); if ((state.u || []).some(function (x) { return x && x.type !== 'joueur' && _g45SgNorm(x.n || '') === _nn; })) return null; } catch (e) {}
+  /* 20261220b (console d'Antoine : searchplayers « Chicago Blackhawks », « Carolina Hurricanes », « Dallas Stars » puis « Blackhawks », « Stars »
+     → 429) : ÉQUIPES pas sur le mur (Agenda, Cockpit BET45…) redemandées en joueurs → nom présent dans l'index des équipes des archives
+     (loi/equipes.json, tous sports, gardé dans g45loiEq1) = pas de recherche de joueur. */
+  try { var _ix = (window._g45LoiT && window._g45LoiT.LOI && window._g45LoiT.LOI.ix) || ((JSON.parse(localStorage.getItem('g45loiEq1') || 'null') || {}).L) || [], _n2 = _g45SgNorm(n);
+    if (_ix.some(function (x) { return x && _g45SgNorm(x[4] || '') === _n2; })) return null; } catch (e) {}
   try {
     var r = await fetch('https://www.thesportsdb.com/api/v1/json/3/searchplayers.php?p=' + encodeURIComponent(n));
     if (!r.ok) return null;
