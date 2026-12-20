@@ -60363,6 +60363,7 @@ async function g45EquipesDeCompet(champComp, dlEquipe) {
   dl.innerHTML = eq.map(function (t) {
     return '<option value="' + String(t.nom || t.name || '').replace(/"/g, '') + '">';
   }).join('');
+  try { dl.setAttribute('data-g45c', inp.value); } catch (e) {}   /* 20261220c : compétition de la liste (voir 🆚 Choisis l'adversaire) */
 
   /* Indication discrete : sans elle, rien ne dit que la liste s'est remplie. */
   var note = document.getElementById(dlEquipe + '-note');
@@ -97560,7 +97561,11 @@ function _g45RpPart(h, bk) { var P = _g45RpParts(h).filter(function (x) { return
       + '<button onclick="g45AdvManuel()" style="margin-top:10px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">✍️ Écrire moi-même</button></div>';
     o.addEventListener('click', function (e) { if (e.target === o) window.g45AdvFermer(); });
     document.body.appendChild(o); dessiner();
-    try { var c = CH[id]; if (c && !equipes().length && typeof g45EquipesDeCompet === 'function') Promise.resolve(g45EquipesDeCompet(c.comp, c.dl)).then(dessiner); } catch (e) {}
+    /* 20261220c (capture Engager Real Madrid – Deportivo : « La Liga · 24 équipes » mais Bournemouth, Arsenal, Chelsea… = la liste du pari
+       d'AVANT (Arsenal, Premier League)) : 🚀 Engager pose la compétition sans événement change → la liste n'était relue que si elle était
+       VIDE. Maintenant aussi quand elle a été remplie pour une autre compétition (data-g45c). */
+    try { var c = CH[id], dlc = c && $(c.dl), cv = c ? (($(c.comp) || {}).value || '') : '';
+      if (c && (!equipes().length || (dlc && dlc.getAttribute('data-g45c') !== cv)) && typeof g45EquipesDeCompet === 'function') Promise.resolve(g45EquipesDeCompet(c.comp, c.dl)).then(dessiner); } catch (e) {}
   };
   window.g45AdvFermer = function () { var o = $('g45adv-ov'); if (o) o.remove(); };
   window.g45AdvCherche = function (v) { S.q = v; dessiner(); };
