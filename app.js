@@ -62036,6 +62036,14 @@ function _g45MajEquipeJouee(u) {
        venait d'une autre carte. */
     var autre = el.value && el.value !== u.n && ((el.dataset.g45Auto && el.value === el.dataset.g45Auto)
       || (state.u || []).some(function (x) { return x && x !== u && x.n === el.value; }));
+    /* 20261220q (capture en cours « Winnipeg Jets – New Orleans Pelicans » pour un pari Victor Wembanyama) : « Équipe jouée » gardait le CLUB
+       d'une autre carte joueur (Kyle Connor → Winnipeg Jets, posé par un ticket, donc sans g45Auto). Un club qui est celui d'une AUTRE carte
+       et pas celui de cette carte = reste du pari d'avant → remplacé par le club de la carte choisie. */
+    if (!autre && el.value) try {
+      var _nzE = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); };
+      var _v = _nzE(el.value), _mien = _nzE(_g45UClub(u));
+      if (_v && _mien && _v !== _mien && (state.u || []).some(function (x) { return x && x !== u && _nzE(_g45UClub(x)) === _v; })) autre = true;
+    } catch (e) {}
     if (!el.value || el.value === u.n || autre) { el.value = _g45UClub(u); el.dataset.g45Auto = el.value; }
     try {
       var cc = document.getElementById('c-comp'), club = _g45UClub(u);
