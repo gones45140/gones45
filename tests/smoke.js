@@ -3535,6 +3535,7 @@ serveur.listen(0, async () => {
     ok('🏁 En cours : « Vainqueur (prolong.) » + au moins un de (…)', r.ecAmu === true, r.ecAmu);
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('⚽ Cote par les buts : pas de grille pour un pari à feuille (mi-temps…)', (src.match(/!fBesoin\(c\) && LM\.length >= 10/g) || []).length === 2); }
     ok('🔟 Critères : ligne 10 derniers', r.cr10 === true, r.cr10);
+    { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🛡️ Critères foot : adversaire + météo + cote juste (code présent)', /function advFootHtml\(c, D\)/.test(src) && /function meteoHtml\(lg, eid, t\)/.test(src) && /advFootHtml\(c, D\); if \(aFH\)/.test(src) && /function cjR\(ok, n\)/.test(src), 'manque'); }   /* 20261220f */
     ok('⚖️ Critères : Plus ou moins ? (verdict)', r.crPm === true, r.crPm);
     ok('🛡️ Plus ou moins ? : adversaire (rebonds encaissés, rang, prochain match)', r.crAdv === true, r.crAdv);
     ok('📊 Loi des séries : montante ouverte par une pépite non comptée, écartée aussi avec « 6 max »', r.loiPm === true, r.loiPm);

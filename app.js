@@ -79100,6 +79100,113 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         : '<div style="height:6px;background:linear-gradient(90deg,' + dc.a + ',' + dc.b + ');"></div>')
       + '<div style="padding:4px 12px 12px;">' + corps + '</div></div>';
   }
+  /* ═══ 20261220f — 🛡️ ADVERSAIRE (FOOT) dans les critères (ami d'Antoine : « en buteur tu ne prends pas en compte si l'adversaire prend
+     beaucoup de buts » → maquette « Chelsea encaisse 1,4 but / match (6e sur 20) · à l'extérieur · 10 derniers → 👍 / ➖ / 👎 » + « Ødegaard
+     contre les 7 défenses qui encaissent le plus : 3/6 · 50 % · ≈ 2,00 » → « oui pour les 2 »). SOURCE = nos archives (fichiers équipes de la
+     saison : m = [t, mois, idMatch, 'h'|'a', [buts dom, buts ext] (null = à venir), lieu, ?, idAdversaire, …]). Adversaire = prochain match du
+     club dans ces fichiers (score null), modifiable par la liste. « Contre les défenses faibles » = pour chaque saison gardée, les ~35 % d'équipes
+     qui ont encaissé le plus CETTE saison-là, et les matchs du joueur contre elles (mêmes filtres / même calcul que le tableau). Foot de
+     championnat seulement (pas sélections, pas rugby, pas US). ═══ */
+  S.dfD = S.dfD || {}; S.dfAdv = S.dfAdv || {};
+  window.g45CrDfAdv = function (v) { var c = S.combos[S.a]; if (!c) return; S.dfAdv[S.dfK || ''] = String(v || ''); redessiner(); };
+  function dfLire(lg, an) {   /* → { E: { id: { nom, l: [[t, encaissés, 1 si à domicile]] } }, adv: { idMatch: idAdv }, av: { idEquipe: [t, idAdv, dom] } } */
+    var sa = aSa(lg, an), k = lg + '|' + sa;
+    if (S.dfD[k]) return S.dfD[k];
+    S.dfD[k] = 'lec';
+    (async function () {
+      var ix = await aLire('foot/' + lg + '/' + sa + '/equipes.json'); if (!ix) { S.dfD[k] = 0; return; }
+      var ids = Object.keys(ix), F = await Promise.all(ids.map(function (id) { return aLire('foot/' + lg + '/' + sa + '/equipes/' + id + '.json'); }));
+      var E = {}, adv = {}, av = {}, dt = {}, now = Date.now() - 3 * 36e5;
+      ids.forEach(function (id, i) { var q = F[i]; E[id] = { nom: (ix[id] && ix[id][0]) || (q && q.nom) || id, l: [] };
+        ((q && q.m) || []).forEach(function (m) { var h = m[3] === 'h';
+          if (m[2] != null && m[7] != null) { adv[String(m[2])] = String(m[7]); (dt[id] = dt[id] || {})[aIso(+m[0])] = String(m[7]); }   /* les lignes du tableau (sa.ms) n'ont pas toujours l'id du match → date */
+          if (m[4] && m[4][0] != null) E[id].l.push([+m[0], h ? +m[4][1] : +m[4][0], h ? 1 : 0]);
+          else if (!m[4] && +m[0] > now && (!av[id] || +m[0] < av[id][0])) av[id] = [+m[0], String(m[7]), h ? 1 : 0, String(m[2])]; });
+        E[id].l.sort(function (a, b) { return a[0] - b[0]; }); });
+      S.dfD[k] = { E: E, adv: adv, av: av, dt: dt };
+    })().catch(function () { S.dfD[k] = 0; }).then(function () { try { redessiner(); } catch (e) {} });
+    return 'lec';
+  }
+  function dfClasser(B, lieu) {   /* → [{ id, nom, n, s (encaissés / match), s10 }] trié du plus perméable au moins perméable */
+    return Object.keys(B.E).map(function (id) { var e = B.E[id], l = e.l.filter(function (x) { return lieu === 'dom' ? x[2] : lieu === 'ext' ? !x[2] : true; });
+      var t = 0, d = l.slice(-10), t10 = 0; l.forEach(function (x) { t += x[1]; }); d.forEach(function (x) { t10 += x[1]; });
+      return { id: id, nom: e.nom, n: l.length, s: l.length ? t / l.length : 0, s10: d.length ? t10 / d.length : null }; })
+      .filter(function (e) { return e.n >= 3; }).sort(function (a, b) { return b.s - a.s; });
+  }
+  /* 🌦️ MÉTÉO DU MATCH (même demande, maquette « oui ») — SONDÉ 20/12 : ESPN summary gameInfo.venue { fullName, address { city, country } }
+     (Emirates Stadium / London / England ; Estadio de Vallecas / Madrid / Spain) ; Open-Meteo gratuit sans clé (usage NON commercial — à revoir
+     si abonnement) : geocoding search?name=<ville>&language=en (→ country / admin1 « England ») puis forecast hourly précipitations / vent /
+     température / weather_code, heures UTC. Prévision seulement à moins de 15 jours. Jaune si pluie ≥ 2 mm, vent ≥ 40 km/h, neige ou orage. */
+  S.dfM = S.dfM || {};
+  function meteoHtml(lg, eid, t) {
+    if (!eid || !(t > Date.now() - 3 * 36e5) || t > Date.now() + 15 * 864e5) return '';
+    var M = S.dfM[eid], bx = 'font-size:15px;line-height:1.55;color:#fff;margin-top:8px;';
+    if (M === undefined) {
+      S.dfM[eid] = 'lec';
+      (async function () {
+        var j = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + lg + '/summary?event=' + eid).then(function (r) { return r.ok ? r.json() : null; });
+        var v = j && j.gameInfo && j.gameInfo.venue, ad = (v && v.address) || {}; if (!ad.city) return 0;
+        var g = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name=' + encodeURIComponent(ad.city)).then(function (r) { return r.ok ? r.json() : null; });
+        var R = (g && g.results) || [], co = String(ad.country || '').toLowerCase(), p = R.filter(function (x) { return String(x.country || '').toLowerCase() === co || String(x.admin1 || '').toLowerCase() === co; })[0] || R[0]; if (!p) return 0;
+        var dj = new Date(t).toISOString().slice(0, 10);
+        var f = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p.latitude + '&longitude=' + p.longitude + '&hourly=precipitation,wind_speed_10m,temperature_2m,weather_code&timezone=UTC&start_date=' + dj + '&end_date=' + dj).then(function (r) { return r.ok ? r.json() : null; });
+        var H = f && f.hourly, hh = new Date(t).toISOString().slice(0, 13), i = H && H.time ? H.time.map(function (x) { return String(x).slice(0, 13); }).indexOf(hh) : -1; if (i < 0) return 0;
+        return { st: v.fullName || '', vi: ad.city, pr: +H.precipitation[i] || 0, ve: +H.wind_speed_10m[i] || 0, te: H.temperature_2m[i], wc: +H.weather_code[i] || 0 };
+      })().then(function (x) { S.dfM[eid] = x || 0; }, function () { S.dfM[eid] = 0; }).then(function () { try { redessiner(); } catch (e) {} });
+      M = 'lec';
+    }
+    if (M === 'lec') return '<div style="' + bx + 'color:#c9d3ee;">🌦️ Météo du match : ⏳…</div>';
+    if (!M) return '';
+    var w = M.wc, ic = w >= 95 ? '⛈️ orage' : (w >= 71 && w <= 77) || w === 85 || w === 86 ? '❄️ neige' : (w >= 51 && w <= 67) || (w >= 80 && w <= 82) ? '🌧️ pluie' : w === 45 || w === 48 ? '🌫️ brouillard' : w >= 1 ? '⛅ nuageux' : '☀️ dégagé';
+    var mauv = M.pr >= 2 || M.ve >= 40 || w >= 95 || ic.indexOf('neige') >= 0, d = new Date(t);
+    var q = d.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
+    return '<div style="' + bx + (mauv ? 'border:2px solid #f5c542;background:rgba(245,197,66,.14);border-radius:10px;padding:8px 10px;' : '') + '">🌦️ <b>' + esc(M.st || M.vi) + '</b>' + (M.st && M.vi ? ' (' + esc(M.vi) + ')' : '') + ', ' + q + ' : <b>' + ic + '</b>'
+      + (M.pr > 0 ? ' ' + String(Math.round(M.pr * 10) / 10).replace('.', ',') + ' mm' : '') + ' · 💨 vent <b>' + Math.round(M.ve) + ' km/h</b>' + (M.te != null ? ' · <b>' + Math.round(M.te) + ' °C</b>' : '')
+      + (mauv ? '<div style="margin-top:2px;font-weight:900;color:#ffd34d;">⚠️ mauvais temps annoncé</div>' : '') + '</div>';
+  }
+  function advFootHtml(c, D) {
+    if (S.ctx || !D || D.sel || D.lg === 'rsel' || rg() || !aOk(D.lg) || !(D.saisons || [])[0]) return '';
+    var NSc = nsCr(D), SA = D.saisons.slice(0, NSc), B = dfLire(D.lg, SA[0].an), tid = String(D.tid || '');
+    var bx = 'font-size:15px;line-height:1.55;color:#fff;margin-top:8px;';
+    if (B === 'lec') return '<div style="' + bx + '">⏳ lecture des matchs de la saison…</div>';
+    if (!B) return '';
+    var L = dfClasser(B, 'all'); if (L.length < 6) return '';
+    S.dfK = D.lg + '|' + tid;
+    var auto = B.av[tid], adv = S.dfAdv[S.dfK] || (auto ? auto[1] : ''), advDom = auto && adv === auto[1] ? !auto[2] : null;   /* advDom : l'adversaire reçoit ? */
+    var f1 = function (x) { return x == null ? '—' : (+x).toFixed(1).replace('.', ','); };
+    var sel = '<select onchange="g45CrDfAdv(this.value)" style="margin-left:6px;padding:6px 8px;border-radius:8px;background:#151d30;color:#fff;border:1px solid #3b5bdb;font-size:15px;font-weight:700;">'
+      + '<option value="">— choisir —</option>' + L.slice().sort(function (a, b) { return String(a.nom).localeCompare(b.nom); }).filter(function (e) { return e.id !== tid; })
+        .map(function (e) { return '<option value="' + e.id + '"' + (e.id === adv ? ' selected' : '') + '>' + esc(e.nom) + '</option>'; }).join('') + '</select>';
+    var h = '<div style="' + bx + '">🛡️ <b>Adversaire</b>' + sel + (auto && adv === auto[1] ? ' <span style="color:#c9d3ee;font-size:14px;">(prochain match ' + (auto[2] ? '🏠' : '✈️') + ')</span>' : '') + '</div>';
+    var i = -1; L.forEach(function (e, k) { if (e.id === adv) i = k; });
+    if (i < 0) h += '<div style="' + bx + 'color:#c9d3ee;">' + (adv ? 'Pas assez de matchs gardés pour cette équipe.' : 'Choisis l\'adversaire dans la liste.') + '</div>';
+    else {
+      var e = L[i], N = L.length, r = i + 1, li = advDom == null ? null : advDom ? 'dom' : 'ext', eL = null;
+      if (li) dfClasser(B, li).forEach(function (x) { if (x.id === adv) eL = x; });
+      var vd = r <= Math.round(N * 0.35) ? ['👍 plutôt facile', '#4ade80'] : r > N - Math.round(N * 0.35) ? ['👎 plutôt dur', '#f87171'] : ['➖ dans la moyenne', '#f5c542'];
+      h += '<div style="' + bx + '"><b>' + esc(e.nom) + '</b> encaisse <b>' + f1(e.s) + ' but' + (e.s >= 2 ? 's' : '') + ' / match</b> (<b>' + r + (r === 1 ? 'er' : 'e') + ' sur ' + N + '</b>, 1er = encaisse le plus)'
+        + (eL ? ' · ' + (li === 'dom' ? '🏠 à domicile' : '✈️ à l\'extérieur') + ' <b>' + f1(eL.s) + '</b>' : '') + ' · ses 10 derniers <b>' + f1(e.s10) + '</b></div>'
+        + '<div style="margin-top:4px;font-size:17px;font-weight:900;color:' + vd[1] + ';">→ ' + vd[0] + '</div>';
+    }
+    try { if (auto && adv === auto[1]) h += meteoHtml(D.lg, auto[3], auto[0]); } catch (e) {}   /* 20261220f : 🌦️ météo du prochain match */
+    /* joueur(s) du pari contre les défenses les plus perméables, saison par saison */
+    var J = joueurs(c);
+    if (J.length) {
+      var ok = 0, n = 0, prets = true, K = Math.round(L.length * 0.35), pris = [];
+      SA.forEach(function (s) {
+        if (!s) return; var Bs = dfLire(D.lg, s.an); if (Bs === 'lec') { prets = false; return; } if (!Bs) return;
+        var top = {}; dfClasser(Bs, 'all').slice(0, Math.round(Object.keys(Bs.E).length * 0.35)).forEach(function (x) { top[x.id] = 1; });
+        var sms = msS(c, s); if (!sms) return;
+        filtrer(sms).forEach(function (m) { var a = Bs.adv[String(m[6] || '')] || (Bs.dt[tid] || {})[String(m[0] || '').slice(0, 10)]; if (a && top[a]) pris.push(m); });
+      });
+      if (!prets) h += '<div style="' + bx + 'color:#c9d3ee;">⏳ ' + esc(J[0].n) + ' contre les défenses faibles : lecture…</div>';
+      else if (pris.length) {
+        var R = calc(c, pris);
+        if (R.n) h += '<div style="' + bx + '">⚽ ' + esc(J.map(function (j) { return j.n; }).join(' / ')) + ' contre les <b>' + K + ' défenses</b> qui encaissent le plus : <b>' + nbV(R.ok) + '/' + nbV(R.n) + ' · ' + Math.round(100 * R.ok / R.n) + ' %</b>' + cjR(R.ok, R.n) + '</div>';
+      }
+    }
+    return h + '<div style="margin-top:4px;font-size:13px;color:#c9d3ee;">Championnat · ' + lib(D.lg, SA[0].an) + ' · nos archives</div>';
+  }
   function tableau(c, D0) {
     var NSc = nsCr(D0), D = NSc < (D0.saisons || []).length ? Object.assign({}, D0, { saisons: D0.saisons.slice(0, NSc) }) : D0, DX = (D0.saisons || []).slice(NSc);
     if (c.jbk && bkOk() && !S.bkE[S.ctx.lg + '|' + S.ctx.id]) bkCharger();   /* 20261103h : lignes du book lues une fois par équipe */
@@ -79158,6 +79265,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     });
     h += '</table>';
     h = crCarte('📅 Saison par saison', h);   /* 20261214o */
+    try { var aFH = advFootHtml(c, D); if (aFH) h += crCarte('🛡️ Adversaire', aFH); } catch (e) {}   /* 20261220f */
     if (tous.length && calc(c, tous).n) {   /* 20261021f : rien compté → pas de total « NaN % » */
       var T = calc(c, tous);
       h += crCarte('🧮 Bilan des séries', '<div style="margin-top:8px;font-size:14px;line-height:1.6;color:#fff;">'
