@@ -37438,8 +37438,21 @@ async function g45BiaEtape(eventId, nat){
    passé au pas de tir (Rank) ; photo officielle https://ibu.blob.core.windows.net/docs/athletes/<IBUId>.png (fond transparent).
    Bandeau aux couleurs du pays de l'étape, podium en 3 cartes avec photo, tirs en ronds (⚪ touchée / 🔴 manquée, 5 par séance),
    ⛷️ rang au ski, Françaises en bande bleue, 12 premières puis « Voir les autres ». Texte blanc 14-16 px (Antoine malvoyant). ═══ */
+/* 20261220i — capture d'Antoine (20/12) : les petits drapeaux a bandes
+   verticales etaient FAUX pour beaucoup de pays (Norvege / Finlande / Suede =
+   croix, Allemagne / Autriche = bandes horizontales, Suisse = croix blanche) :
+   la Norvege ressemblait a la France. On prend le VRAI drapeau (flagcdn,
+   deja utilise partout dans l'appli) par le code CIO -> ISO ; les bandes de
+   couleur ne restent qu'en secours si le pays n'est pas dans la table. */
+var _G45_BIA_ISO = { NOR:'no', SWE:'se', GER:'de', FRA:'fr', ITA:'it', AUT:'at', CZE:'cz', FIN:'fi', SUI:'ch',
+  USA:'us', CAN:'ca', SLO:'si', EST:'ee', POL:'pl', SVK:'sk', LAT:'lv', LTU:'lt', UKR:'ua', BUL:'bg', ROU:'ro',
+  KOR:'kr', CHN:'cn', JPN:'jp', BLR:'by', KAZ:'kz', MDA:'md', GBR:'gb', BEL:'be', NED:'nl', ESP:'es', CRO:'hr',
+  DEN:'dk', AUS:'au', BIH:'ba', SRB:'rs', HUN:'hu', GRE:'gr', TUR:'tr', ARG:'ar', BRA:'br', MGL:'mn', ISL:'is',
+  IRL:'ie', LIE:'li', AND:'ad', MKD:'mk', MNE:'me', GEO:'ge', ARM:'am', RUS:'ru', CHI:'cl', NZL:'nz', POR:'pt' };
 function _g45BiaDrap2(code, h){
-  var k = _G45_BIA_PAYS[String(code || '').toUpperCase()]; h = h || 14;
+  h = h || 14; var iso = _G45_BIA_ISO[String(code || '').toUpperCase()];
+  if (iso) return '<img src="https://flagcdn.com/w40/' + iso + '.png" alt="" loading="lazy" style="height:' + h + 'px;width:' + Math.round(h * 1.5) + 'px;object-fit:cover;border-radius:3px;vertical-align:middle;box-shadow:0 0 0 1px rgba(255,255,255,.3);">';
+  var k = _G45_BIA_PAYS[String(code || '').toUpperCase()];
   if (!k) return '';
   return '<span style="display:inline-flex;border-radius:3px;overflow:hidden;height:' + h + 'px;width:' + Math.round(h * 1.5) + 'px;vertical-align:middle;box-shadow:0 0 0 1px rgba(255,255,255,.3);">'
     + k.map(function(x){ return '<i style="flex:1;background:' + x + ';"></i>'; }).join('') + '</span>';
