@@ -37471,6 +37471,10 @@ async function _g45BiaCourseV2(raceId, j, lignes, back){
   var comp = (j && j.Competition) || {}, desc = comp.Description || '', t = desc.toLowerCase();
   var A = await Promise.all(['CRST', 'RNGT'].map(function(ty){ return _g45BiaJ('/modules/sportapi/api/AnalyticResults?RaceId=' + raceId + '&TypeId=' + ty).catch(function(){ return null; }); }));
   var rg = A.map(function(x){ var m = {}; ((x && x.Results) || []).forEach(function(r){ if (r.IBUId && r.Rank) m[r.IBUId] = parseInt(r.Rank, 10); }); return m; });
+  /* 20261220k — Antoine : « le temps au ski on les a pour voir les ecarts ? » -> OK.
+     CRST (sonde 20/12) : TotalTime = temps de ski seul, Behind = ecart au meilleur
+     skieur (« 0.0 » pour le 1er, « +1.4 »…). Affiche « 5e · +12.3 ». */
+  var skiE = {}; ((A[0] && A[0].Results) || []).forEach(function(r){ var b = String(r.Behind || '').trim(); if (r.IBUId && b && !/^0(\.0+)?$/.test(b)) skiE[r.IBUId] = b.charAt(0) === '+' ? b : '+' + b; });
   var ski = rg[0], tir = rg[1], e1 = function(n){ return n === 1 ? '1re' : n + 'e'; };
   var quatre = /pursuit|poursuite|mass start|individual|individuelle/.test(t), indiv = /individual|individuelle/.test(t);
   var q = String(comp.StartTime || '').slice(0, 10).split('-'), dt = '';
@@ -37484,8 +37488,8 @@ async function _g45BiaCourseV2(raceId, j, lignes, back){
      selon le nombre de tirs (2 ou 4 x 5 ronds) : tout s'aligne. */
   var tirW = (quatre ? 4 : 2) * 83 + 24;
   var h = back
-    + '<style>.g45bv-r{display:grid;grid-template-columns:40px minmax(0,1fr) ' + tirW + 'px 70px 84px;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;margin:5px 0;font-size:16px;color:#fff;background:#111a33;cursor:pointer;}'
-    + '.g45bv-h{display:grid;grid-template-columns:40px minmax(0,1fr) ' + tirW + 'px 70px 84px;gap:8px;padding:6px 12px;font-size:13px;font-weight:800;color:#c9d3ee;}'
+    + '<style>.g45bv-r{display:grid;grid-template-columns:40px minmax(0,1fr) ' + tirW + 'px 140px 84px;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;margin:5px 0;font-size:16px;color:#fff;background:#111a33;cursor:pointer;}'
+    + '.g45bv-h{display:grid;grid-template-columns:40px minmax(0,1fr) ' + tirW + 'px 140px 84px;gap:8px;padding:6px 12px;font-size:13px;font-weight:800;color:#c9d3ee;}'
     + '@media (max-width:640px){.g45bv-r{grid-template-columns:34px minmax(0,1fr) 76px;}.g45bv-r .g45bv-t{grid-column:2/4;grid-row:2;}.g45bv-r .g45bv-s{grid-column:2;grid-row:3;}.g45bv-r .g45bv-e{grid-row:1;grid-column:3;}.g45bv-h{display:none;}}</style>'
     + '<div style="border-radius:14px;padding:14px 16px;margin-bottom:12px;background:' + _g45BiaFondPanneau(_g45BiaPays) + ';border:1px solid rgba(255,255,255,.12);">'
     + '<div style="font-size:22px;font-weight:900;color:#fff;' + _G45_BIA_OMBRE + '">' + _g45BiaCourseFr(desc || 'R\u00e9sultats') + '</div>'
@@ -37504,7 +37508,7 @@ async function _g45BiaCourseV2(raceId, j, lignes, back){
         + '<div style="font-size:14px;margin-top:3px;color:#c9d3ee;display:flex;align-items:center;gap:6px;">' + _g45BiaDrap2(r.Nat, 14) + (r.Nat || '') + '</div>'
         + '<div style="font-size:22px;font-weight:900;margin-top:6px;">' + ecart(r) + '</div>'
         + '<div style="font-size:14px;margin-top:6px;">\ud83c\udfaf ' + _g45BiaRonds(r.Shootings) + ' <b>' + f + ' faute' + (f > 1 ? 's' : '') + '</b></div>'
-        + '<div style="font-size:14px;margin-top:5px;color:#c9d3ee;">' + (ski[r.IBUId] ? '\u26f7\ufe0f ski ' + e1(ski[r.IBUId]) : '') + (ski[r.IBUId] && tir[r.IBUId] ? ' \u00b7 ' : '') + (tir[r.IBUId] ? '\ud83c\udfaf pas de tir ' + e1(tir[r.IBUId]) : '') + '</div></div></div>';
+        + '<div style="font-size:14px;margin-top:5px;color:#c9d3ee;">' + (ski[r.IBUId] ? '\u26f7\ufe0f ski ' + e1(ski[r.IBUId]) + (skiE[r.IBUId] ? ' (' + skiE[r.IBUId] + ')' : '') : '') + (ski[r.IBUId] && tir[r.IBUId] ? ' \u00b7 ' : '') + (tir[r.IBUId] ? '\ud83c\udfaf pas de tir ' + e1(tir[r.IBUId]) : '') + '</div></div></div>';
     });
     h += '</div>';
   }
@@ -37516,7 +37520,7 @@ async function _g45BiaCourseV2(raceId, j, lignes, back){
       + '<span style="font-weight:900;color:#c9d3ee;">' + (r.IRM || r.Rank || '\u2013') + '</span>'
       + '<span style="font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + _g45BiaNomJoli(r) + ' <span style="font-size:13px;color:#c9d3ee;font-weight:700;">' + _g45BiaDrap2(r.Nat, 12) + ' ' + (r.Nat || '') + '</span></span>'
       + '<span class="g45bv-t" style="white-space:nowrap;">' + _g45BiaRonds(r.Shootings) + (r.Shootings ? '<b style="display:inline-block;min-width:16px;text-align:right;color:' + col + ';">' + f + '</b>' : '') + '</span>'
-      + '<span class="g45bv-s" style="color:#c9d3ee;font-size:15px;">' + (ski[r.IBUId] ? '\u26f7\ufe0f ' + e1(ski[r.IBUId]) : '') + '</span>'
+      + '<span class="g45bv-s" style="color:#c9d3ee;font-size:15px;">' + (ski[r.IBUId] ? '\u26f7\ufe0f ' + e1(ski[r.IBUId]) + (skiE[r.IBUId] ? ' \u00b7 ' + skiE[r.IBUId] : '') : '') + '</span>'
       + '<span class="g45bv-e" style="text-align:right;font-weight:800;">' + (r.IRM ? '' : ecart(r)) + '</span></div>';
   });
   h += '</div>';
