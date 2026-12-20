@@ -56936,6 +56936,10 @@ function _g45FanVariantes(nom, sport) {
   var dejaPrefixe = /^(deportivo|real|club|athletic|cd|fc)\s+/i.test(brut);
   /* 20261016j (console d'Antoine : « Deportivo Vancouver Canucks ») : préfixes de clubs de FOOT seulement pour le foot (sport inconnu = comme avant). */
   var _foot = !sport || /^(soccer|⚽)$/.test(String(sport));
+  /* 20261220a (console d'Antoine : « searchteams Real Shiffrin / Club Shiffrin / Athletic Shiffrin / CD Shiffrin » → 429) : sport non transmis
+     pour une carte du mur qui n'est PAS un club de foot (joueur, sportive individuelle comme Shiffrin, carte d'un autre sport) → pas de préfixes. */
+  try { if (_foot) { var _uC = ((typeof state !== 'undefined' && state && state.u) || []).filter(function (x) { var a1 = _g45SgNorm(x && x.n), b1 = _g45SgNorm(brut); return x && a1 && b1 && (a1 === b1 || (b1.length > 4 && a1.slice(-b1.length) === b1)); })[0];
+    if (_uC && (_uC.type === 'joueur' || (_uC.sport && !/⚽|soccer/.test(String(_uC.sport))))) _foot = false; } } catch (e) {}
   if (!dejaPrefixe && _foot) prefixes.forEach(function (p) { ajout(p + ' ' + sansAcc); });
   return out.slice(0, 8);   /* plafond : API gratuite, mais pas de rafale inutile */
 }
