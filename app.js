@@ -97950,6 +97950,12 @@ function _g45RpPart(h, bk) { var P = _g45RpParts(h).filter(function (x) { return
   document.addEventListener('pointerdown', function (ev) {
     var t = ev.target; if (!t || !t.id || !CH[t.id]) return; if (Date.now() - S.manuel < 60000) return;
     ev.preventDefault(); try { t.blur(); } catch (x) {} window.g45AdvOuvrir(t.id);
+    /* 20261220p (Antoine, téléphone : « quand j'appuie sur l'équipe à l'extérieur ça saute direct… faut que j'appuie longtemps ») :
+       sur un écran tactile, le « click » arrive APRÈS le lever du doigt, donc sur la fenêtre qui vient de s'ouvrir sous le doigt :
+       sur le fond → la fenêtre se refermait aussitôt ; sur une vignette → une équipe au hasard aurait été choisie. Un appui long
+       ne produit pas de click, d'où « ça marche en appuyant longtemps ». On avale donc ce click-là (le 1er dans les 800 ms). */
+    var tO = Date.now(), avale = function (e) { window.removeEventListener('click', avale, true); if (Date.now() - tO < 800) { e.stopPropagation(); e.preventDefault(); } };
+    window.addEventListener('click', avale, true); setTimeout(function () { window.removeEventListener('click', avale, true); }, 800);
   }, true);
   document.addEventListener('focusin', function (ev) { var t = ev.target; if (t && t.id && CH[t.id] && $('g45adv-ov') && Date.now() - S.manuel > 60000) { try { t.blur(); } catch (x) {} } }, true);   /* pas de clavier sous la fenêtre */
 })();
