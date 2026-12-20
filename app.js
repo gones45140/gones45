@@ -37449,23 +37449,76 @@ async function g45BiaOpen(saison){
 }
 async function g45BiaEtape(eventId, nat){
   var el = document.getElementById('t-resultats'); if (!el) return;
-  el.innerHTML = _g45BiaCarte(_g45BiaRetour() + '<div style="color:var(--t3);font-size:11px;padding:16px;text-align:center;">\u23f3 Chargement des courses\u2026</div>');
+  el.innerHTML = _g45BiaCarte(_g45BiaRetour() + '<div style="color:var(--t3);font-size:14px;padding:16px;text-align:center;">\u23f3 Chargement des courses\u2026</div>');
   if (nat) _g45BiaPays = nat;
   var cs = await _g45BiaJ('/modules/sportapi/api/Competitions?EventId=' + eventId);
-  var back = '<button onclick="g45BiaOpen()" style="border:none;cursor:pointer;background:rgba(255,255,255,.06);border-radius:8px;color:var(--t2);padding:7px 12px;font-size:11px;font-weight:700;margin-bottom:10px;">\u2190 \u00c9tapes</button>';
+  var back = '<button onclick="g45BiaOpen()" style="border:none;cursor:pointer;background:rgba(255,255,255,.06);border-radius:8px;color:var(--t2);padding:7px 12px;font-size:14px;font-weight:700;margin-bottom:10px;">\u2190 \u00c9tapes</button>';
   if (!Array.isArray(cs) || !cs.length) {
-    el.innerHTML = _g45BiaCarte(back + '<div style="color:var(--t3);font-size:11px;padding:14px;text-align:center;">Aucune course pour cette \u00e9tape.</div>');
+    el.innerHTML = _g45BiaCarte(back + '<div style="color:var(--t3);font-size:14px;padding:14px;text-align:center;">Aucune course pour cette \u00e9tape.</div>');
     return;
   }
-  var h = back + '<div class="sec" style="margin-top:0;">\ud83c\udfbf Courses</div><div style="display:flex;flex-direction:column;gap:6px;">';
-  cs.forEach(function(c){
-    var quand = String(c.StartTime || '').slice(0, 10).split('-').reverse().slice(0, 2).join('/');
-    var fini = (c.StatusId === 11) || /final/i.test(String(c.StatusText || ''));
-    h += '<button onclick="g45BiaCourse(\'' + c.RaceId + '\')" style="text-align:left;border:none;cursor:pointer;background:' + _g45BiaFond(_g45BiaPays) + ';border-radius:10px;padding:11px 13px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;">'
-      + '<span style="font-weight:800;font-size:12.5px;' + _G45_BIA_OMBRE + 'overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">' + _g45BiaCourseFr(c.Description || c.ShortDescription || '?') + '</span>'
-      + '<span style="font-size:10px;color:#fff;' + _G45_BIA_OMBRE + 'white-space:nowrap;">' + (fini ? 'termin\u00e9e' : quand) + '</span></button>';
+  /* 20261220o — capture d'Antoine (liste des courses aux bandes de couleur) -> maquette
+     « courses_pc.png » (vraies donnees du Grand-Bornand) -> « OUI ». Bandeau de l'etape
+     (drapeau en fond assombri, n° d'etape, dates, nb de courses finies), courses rangees
+     PAR JOUR (heure francaise), nom en gros, pastille d'etat, tirs couche / debout
+     (ShootingPositions « PPSS »), et pour une course finie son PODIUM (photo IBU,
+     medaille, nom, drapeau, temps / ecart) charge APRES l'affichage (Results par course,
+     en parallele) pour ne pas faire attendre l'ecran. Relais : pays, sans photo. */
+  var _now = Date.now(), _J = 86400000, _jr = function(d){ var t = Date.parse(String(d || '')); return isNaN(t) ? null : t; };
+  var _dm = function(d){ return String(d || '').slice(0, 10).split('-').reverse().slice(0, 2).join('/'); };
+  var ev = null, num = 0;
+  try { var sid = String(eventId).slice(2, 6), evs = await _g45BiaJ('/modules/sportapi/api/Events?SeasonId=' + sid + '&Level=1');
+    if (Array.isArray(evs)) { var L = evs.slice().sort(function(x, y){ return (_jr(x.StartDate) || 0) - (_jr(y.StartDate) || 0); });
+      L.forEach(function(e, i){ if (e.EventId === eventId) { ev = e; num = i + 1; } }); } } catch (e) {}
+  var C = cs.slice().sort(function(x, y){ return (_jr(x.StartTime) || 0) - (_jr(y.StartTime) || 0); });
+  var finiDe = function(c){ return (c.StatusId === 11) || /final/i.test(String(c.StatusText || '')) || /FINISHED/.test(String(c.ScheduleStatus || '')); };
+  var nFin = C.filter(finiDe).length;
+  var iso = _G45_BIA_ISO[String(_g45BiaPays || '').toUpperCase()];
+  var nomEt = ev ? (ev.ShortDescription || ev.Organizer || '') : '';
+  var h = back
+    + '<div style="position:relative;overflow:hidden;border-radius:14px;padding:16px;margin-bottom:6px;background:#111a33;border:1px solid rgba(255,255,255,.12);color:#fff;">'
+    + (iso ? '<img src="https://flagcdn.com/w640/' + iso + '.png" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;right:0;top:0;width:50%;height:100%;object-fit:cover;opacity:.55;">'
+        + '<span style="position:absolute;right:0;top:0;bottom:0;width:65%;background:linear-gradient(90deg,#111a33 0%,rgba(17,26,51,.55) 45%,rgba(17,26,51,.15) 100%);"></span>' : '')
+    + '<div style="position:relative;"><div style="font-size:22px;font-weight:900;' + _G45_BIA_OMBRE + 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + _g45BiaDrap2(_g45BiaPays, 22) + ' ' + (nomEt || 'Courses') + (num ? ' \u00b7 \u00e9tape ' + num : '') + '</div>'
+    + '<div style="font-size:15px;margin-top:4px;' + _G45_BIA_OMBRE + '">' + (ev ? 'du ' + _dm(ev.StartDate) + ' au ' + _dm(ev.EndDate) + ' \u00b7 ' : '') + (nFin ? '\u2705 ' + nFin + ' course' + (nFin > 1 ? 's' : '') + ' termin\u00e9e' + (nFin > 1 ? 's' : '') + ' sur ' + C.length : C.length + ' courses') + '</div></div></div>';
+  var jour = '', pas = 'padding:6px 10px;border-radius:9px;font-size:14px;font-weight:800;color:#fff;white-space:nowrap;';
+  var aFaire = [];
+  C.forEach(function(c){
+    var t = _jr(c.StartTime), dt = t != null ? new Date(t) : null, j = '', hr = '';
+    try { if (dt) { j = dt.toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'Europe/Paris' }); hr = dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }); } } catch (e) { j = _dm(c.StartTime); }
+    if (j && j !== jour) { jour = j; h += '<div style="font-size:16px;font-weight:900;color:#c9d3ee;margin:14px 2px 4px;">\ud83d\udcc5 ' + j.charAt(0).toUpperCase() + j.slice(1) + '</div>'; }
+    var di = String(c.DisciplineId || ''), relais = /^(RL|SR|MX)/.test(di) || /relay|relais/i.test(String(c.Description || ''));
+    var ic = di === 'SP' ? '\u26a1' : di === 'PU' ? '\ud83c\udfaf' : di === 'MS' ? '\ud83d\udc65' : di === 'IN' ? '\u23f1\ufe0f' : relais ? '\ud83e\udd1d' : '\ud83c\udfbf';
+    var fini = finiDe(c), cours = !fini && t != null && t <= _now, auj = !fini && !cours && t != null && t - _now < _J;
+    var pst = fini ? '<span style="' + pas + 'background:#1f4d33;">\u2705 Termin\u00e9e</span>' : cours ? '<span style="' + pas + 'background:#b91c1c;">\ud83d\udd34 En cours</span>'
+      : auj ? '<span style="' + pas + 'background:#3b82f6;">\u23f3 Aujourd\u2019hui</span>' : (t != null ? '<span style="' + pas + 'background:#1b2647;">dans ' + Math.max(1, Math.ceil((t - _now) / _J)) + ' j</span>' : '');
+    var pos = String(c.ShootingPositions || '').split('').map(function(x){ return x === 'P' ? 'couch\u00e9' : x === 'S' ? 'debout' : ''; }).filter(Boolean);
+    var nT = parseInt(c.NrShootings, 10) || pos.length;
+    var idP = 'g45bp-' + String(c.RaceId).replace(/[^A-Za-z0-9]/g, '');
+    h += '<div onclick="g45BiaCourse(\'' + c.RaceId + '\')" style="cursor:pointer;border-radius:14px;padding:12px 14px;margin:7px 0;background:#111a33;border:1px solid ' + (cours ? '#f87171' : 'rgba(255,255,255,.12)') + ';color:#fff;">'
+      + '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><span style="font-size:15px;font-weight:800;color:#c9d3ee;">' + hr + '</span>'
+      + '<span style="font-size:19px;font-weight:900;flex:1;min-width:0;">' + ic + ' ' + _g45BiaCourseFr(c.Description || c.ShortDescription || '?').replace(/^\S+\s/, '') + '</span>' + pst + '</div>'
+      + (nT ? '<div style="font-size:14px;color:#c9d3ee;margin-top:4px;">\ud83c\udfaf ' + nT + ' tirs' + (pos.length ? ' : ' + pos.join(' \u00b7 ') : '') + (relais ? ' (par relayeur)' : '') + '</div>' : '')
+      + '<div id="' + idP + '"></div></div>';
+    if (fini) aFaire.push({ c: c, id: idP, relais: relais });
   });
-  el.innerHTML = _g45BiaCarte(h + '</div>');
+  el.innerHTML = _g45BiaCarte(h);
+  var med = ['\ud83e\udd47', '\ud83e\udd48', '\ud83e\udd49'], bord = ['#f5c542', '#dfe6f5', '#e2a06a'];
+  aFaire.forEach(function(x){
+    _g45BiaJ('/modules/sportapi/api/Results?RaceId=' + x.c.RaceId).then(function(j){
+      var z = document.getElementById(x.id); if (!z || !j || !Array.isArray(j.Results)) return;
+      var P = j.Results.filter(function(r){ return !r.IRM && ['1', '2', '3'].indexOf(String(r.Rank)) >= 0 && !r.Leg; }).slice(0, 3);
+      if (!P.length) return;
+      z.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' + P.map(function(r, i){
+        var eq = x.relais || r.IsTeam, b = String(r.Behind || ''), tps = i === 0 ? (r.TotalTime || r.Result || '') : (b ? (b.charAt(0) === '+' ? b : '+' + b) : '');
+        var nm = eq ? (r.Nat || r.Name || '') : (String(r.FamilyName || '').toLowerCase().replace(/(^|[\s\-'])(\S)/g, function(m, a, c){ return a + c.toUpperCase(); }) || _g45BiaNomJoli(r));
+        return '<div style="flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:8px;background:#1b2647;border-radius:10px;padding:6px 8px;border-left:4px solid ' + bord[i] + ';">'
+          + (eq ? _g45BiaDrap2(r.Nat, 26) : (r.IBUId ? '<img src="https://ibu.blob.core.windows.net/docs/athletes/' + r.IBUId + '.png" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'" style="width:46px;height:46px;flex:none;object-fit:cover;object-position:top;border-radius:50%;background:#26345e;">' : ''))
+          + '<div style="min-width:0;"><div style="font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + med[i] + ' ' + nm + '</div>'
+          + '<div style="font-size:13px;color:#c9d3ee;display:flex;align-items:center;gap:4px;">' + (eq ? '' : _g45BiaDrap2(r.Nat, 12)) + ' ' + (r.Nat || '') + (tps ? ' \u00b7 ' + tps : '') + '</div></div></div>';
+      }).join('') + '</div>';
+    }).catch(function(){});
+  });
 }
 /* ═══ 20261220h — 🎿 RÉSULTATS D'UNE COURSE, NOUVELLE PRÉSENTATION (Antoine, capture Dames 7,5 km Sprint du Grand-Bornand : « on peut faire
    mieux ? » → maquette_biathlon.png sur les VRAIES données IBU → « OUI »). Hors relais seulement (le relais garde l'ancien tableau).
