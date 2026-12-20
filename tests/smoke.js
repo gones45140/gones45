@@ -273,7 +273,7 @@ serveur.listen(0, async () => {
         try { localStorage.setItem('g45_cr_tab', 'res'); } catch (e) {}
         window._g45CrHtml('Der T', ctx); const cb = C.combos[C.a]; cb.res = 'vic';
         const H2 = window._g45CrHtml('Der T', ctx).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-        o.cr10 = /🔟 5 derniers 3\/5 · 60 % 1 2/.test(H2) || H2.slice(H2.indexOf('Réussite'), H2.indexOf('Réussite') + 200);   /* 20261215k */
+        o.cr10 = /🔟 5 derniers 3\/5 · 60 % · ≈ 1,67 1 2/.test(H2) || H2.slice(H2.indexOf('Réussite'), H2.indexOf('Réussite') + 200);   /* 20261215k */
         delete C.data['Der T']; C.nom = '';
         o.crDer = /Dernières réussites : 28\/09\/2025 ✈️ 31-7 · 21\/09\/2025 🏠 30-7 · 07\/09\/2025 🏠 24-10/.test(H2) || H2.slice(H2.indexOf('Série en cours'), H2.indexOf('Série en cours') + 300); } catch (e) { o.crDer = 'erreur : ' + e.message; }
       /* 20261030i : Séries individuelles NBA, valeur d'une ligne du journal [min, pts, reb, ast, 3pts] */

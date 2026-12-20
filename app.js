@@ -78590,6 +78590,10 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   }
   function coul(p) { return p <= 2 ? '#1ed760' : p <= 4 ? '#ff9f43' : '#ff5a5a'; }
   function nbV(x) { return String(x).replace('.', ','); }   /* 20261024d : 12,5 / 20 avec les moitiés */
+  /* 20261220d — COTE JUSTE à côté du % (Antoine, Ødegaard buteur 4/10 · 40 % : « serait-il possible de mettre la cote estimée du % ? »
+     → maquette « ≈ 2,50 » « oui ») : cote juste = 1 ÷ réussite. Rien sous 5 matchs (trop peu de cas) ni à 0 %. Si le book paie
+     plus que cette cote, le pari a de la valeur. */
+  function cjR(ok, n) { if (!(n >= 5) || !(ok > 0)) return ''; var q = n / ok; return ' · <b style="color:#fff;">≈ ' + (q >= 100 ? '99+' : q.toFixed(2).replace('.', ',')) + '</b>'; }
   /* ── 20261021e — 🌍 COUPES D'EUROPE (« actuellement on a que le championnat, la coupe d'Europe est-elle rajoutable ? », « oui ») —
      SONDÉ PAR ANTOINE : site v2 soccer/uefa.champions/teams/160/schedule?season=2025 = 17 matchs (uefa.europa : 0 pour le PSG). Foot seulement :
      S.comp = 'L' (championnat, défaut) / 'E' (Ligue des champions + Europa + Conférence) / 'T' (les deux, par date). Matchs d'Europe :
@@ -79119,7 +79123,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         var t10 = 'padding:8px 4px;border-bottom:1px solid #1c2747;vertical-align:middle;background:rgba(245,197,66,.10);';
         if (R10.n) h += '<tr><td style="' + t10 + 'border-left:4px solid #f5c542;font-weight:800;color:#ffd34d;">🔟 ' + d10.length + ' derniers</td>'
           + (CL ? '<td style="' + t10 + '">' + (c10 || '—') + '</td>' : '')
-          + '<td style="' + t10 + 'font-weight:800;">' + nbV(R10.ok) + '/' + nbV(R10.n) + ' · ' + Math.round(100 * R10.ok / R10.n) + ' %</td>'
+          + '<td style="' + t10 + 'font-weight:800;">' + nbV(R10.ok) + '/' + nbV(R10.n) + ' · ' + Math.round(100 * R10.ok / R10.n) + ' %' + cjR(R10.ok, R10.n) + '</td>'
           + '<td style="' + t10 + 'font-weight:700;color:' + coul(R10.pire) + ';">' + R10.pire + '</td>'
           + '<td style="' + t10 + 'font-weight:700;color:#5aa9ff;">' + R10.best + '</td></tr>';
       }
@@ -79144,7 +79148,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
           else if (c.hf === 'o' && !aL.some(function (m) { return +m[7] > 0; })) pq = 'jamais outsider (ligne +) cette saison' + ({ dom: ' à domicile', ext: ' à l\'extérieur' }[S.lieu] || '') + ' : toujours favori';
           else if (c.hf === 'f' && !aL.some(function (m) { return +m[7] < 0; })) pq = 'jamais favori (ligne −) cette saison' + ({ dom: ' à domicile', ext: ' à l\'extérieur' }[S.lieu] || '') + ' : toujours outsider'; }
         h += '<tr><td style="' + td + '">' + libS + '</td><td colspan="' + cs + '" style="' + td + 'color:#c9d3ee;">' + pq + '</td></tr>'; return; }   /* 20261021f : plus de « NaN % » */   /* 20261021f : plus de « NaN % » */
-      h += '<tr><td style="' + td + '">' + libS + '</td>' + (CL ? '<td style="' + td + '">' + (clT || '—') + '</td>' : '') + '<td style="' + td + '">' + nbV(R.ok) + '/' + nbV(R.n) + ' · ' + Math.round(100 * R.ok / R.n) + ' %</td>'
+      h += '<tr><td style="' + td + '">' + libS + '</td>' + (CL ? '<td style="' + td + '">' + (clT || '—') + '</td>' : '') + '<td style="' + td + '">' + nbV(R.ok) + '/' + nbV(R.n) + ' · ' + Math.round(100 * R.ok / R.n) + ' %' + cjR(R.ok, R.n) + '</td>'
         + '<td style="' + td + 'font-weight:700;color:' + coul(R.pire) + ';">' + R.pire + '</td>'
         + '<td style="' + td + 'font-weight:700;color:#5aa9ff;">' + R.best + '</td></tr>';
     });
@@ -79157,7 +79161,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (tous.length && calc(c, tous).n) {   /* 20261021f : rien compté → pas de total « NaN % » */
       var T = calc(c, tous);
       h += crCarte('🧮 Bilan des séries', '<div style="margin-top:8px;font-size:14px;line-height:1.6;color:#fff;">'
-        + '🧮 <b>Total' + (DX.length ? ' (' + NSc + ' saisons)' : '') + ' : ' + nbV(T.ok) + '/' + nbV(T.n) + ' · ' + Math.round(100 * T.ok / T.n) + ' %</b><br>'
+        + '🧮 <b>Total' + (DX.length ? ' (' + NSc + ' saisons)' : '') + ' : ' + nbV(T.ok) + '/' + nbV(T.n) + ' · ' + Math.round(100 * T.ok / T.n) + ' %</b>' + (cjR(T.ok, T.n) ? ' · cote juste' + cjR(T.ok, T.n).replace(' · ', ' ') : '') + '<br>'
         + '🪜 Pire série : <b style="color:' + coul(T.pire) + ';">' + T.pire + ' défaite' + (T.pire > 1 ? 's' : '') + ' de suite</b>'
           + (T.pCours ? ' (toujours en cours)' : (function () { var d = String(T.pFin || '').slice(0, 10).split('-'); return d.length === 3 ? ' (finie le ' + d[2] + '/' + d[1] + '/' + d[0] + ')' : ''; })())   /* 20261201m */
           + (_g45CkCoupe() ? '' : ' → il fallait <b>' + (T.pire + 1) + ' palier' + (T.pire ? 's' : '') + '</b>')   /* 20261105a : paliers / mise max = Cockpit → cachés s'il est coupé */
