@@ -3676,6 +3676,7 @@ serveur.listen(0, async () => {
     ok('📊 Loi des séries : graphique + bilans (10 €)', r.loiGraph === true, r.loiGraph);
     ok('📊 Loi des séries : score + résultat depuis les archives', r.loiScore === true, r.loiScore);
     ok('📊 Loi des séries : Vainqueur NFL nul après prolongation = remboursé', r.loiRemb === true, r.loiRemb);   /* 20261220s */
+    { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('⏳ Cockpit : onglet En cours entre Engager et Bilan', /bt\('enc', '⏳ En cours \('/.test(src) && /\['eng', 'enc', 'bil'/.test(src) && /_g45EncRep/.test(src), 'manque'); }   /* 20261220t */
     ok('📊 Loi des séries : même pari du match fusionné (2 équipes)', r.loiFus === true, r.loiFus);
     ok('⚽ Score d\'un pari : pas celui de l\'équipe féminine / jeune', r.scVar === true, r.scVar);
     ok('🃏 Séries de la carte : « Couvre le handicap du book »', r.serBook === true, r.serBook);

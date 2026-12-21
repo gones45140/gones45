@@ -90518,7 +90518,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
       + '<div style="display:flex;overflow-x:auto;margin-bottom:10px;">'
       /* 20261104r (capture annotée d'Antoine : 1 Tableau de bord, 2 Mes cartes, 3 Mes grilles, 4 Engager, 5 Bilan, 6 Archive, 7 Agenda, 8 Cockpit BET45) */
       + bt('tdb', '🏠 Tableau de bord', "g45CkOnglet('tdb')") + bt('ag', '📅 Agenda', "g45CkOnglet('ag')") /* 20261203p : « Agenda entre Tableau de bord et Loi des séries » */ + bt('loi', '📊 Loi des séries', "g45CkOnglet('loi')") + bt('mc', '🃏 Mes cartes', "g45CkOnglet('mc')")   /* 20261105r : onglet après le Tableau de bord */ + bt('gr', '🪜 Mes grilles', "g45CkOnglet('gr')")
-      + bt('eng', '🚀 Engager', "g45CkOnglet('eng')") + bt('bil', '📈 Bilan', "g45CkOnglet('bil')") + bt('arc', '🕒 Archive', "g45CkOnglet('arc')")
+      + bt('eng', '🚀 Engager', "g45CkOnglet('eng')") + bt('enc', '⏳ En cours (' + (function () { try { return (state.h || []).filter(function (x) { return x && (x.isS || x.meth); }).length; } catch (x) { return 0; } })() + ')', "g45CkOnglet('enc')") /* 20261220t */ + bt('bil', '📈 Bilan', "g45CkOnglet('bil')") + bt('arc', '🕒 Archive', "g45CkOnglet('arc')")
       + bt('cb', '📊 Cockpit BET45', "g45CkOnglet('cb')") + '</div>';   /* 20261105t : 🔍 Trouver fondu dans 📊 Loi des séries */
   }
   function squelette() {
@@ -90964,10 +90964,30 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
   window._g45LoiT = { html: loiHtml, LOI: LOI, carte: loiCarte, dessiner: function () { try { loiDessiner(); } catch (e) {} } };   /* tests ; 20261127u : dessiner */
   window.g45CkOnglet = function (k) {
     if (k === 'tr') { k = 'loi'; if (LOI.v === 'pep' || LOI.v === 'cr') { LOI.v = 'ind'; try { _g45CompetVue = 'buteurs'; } catch (e) {} } }   /* 20261105t : 🔍 Trouver → Loi des séries */
-    TAB = ['eng', 'bil', 'arc', 'cb', 'gr', 'ag', 'mc', 'loi'].indexOf(k) >= 0 ? k : 'tdb'; squelette();
+    TAB = ['eng', 'enc', 'bil', 'arc', 'cb', 'gr', 'ag', 'mc', 'loi'].indexOf(k) >= 0 ? k : 'tdb'; squelette();
     var kl = $('ck-loi'); if (kl) { kl.style.display = TAB === 'loi' ? '' : 'none'; if (TAB === 'loi') { loiDessiner(); loiCharger(false); } }   /* 20261105r */
     var kt = $('ck-tr'), cpO = TAB === 'loi' && (LOI.v === 'ind' || LOI.v === 'eq');   /* 20261106i : 'cr' n'utilise pas #t-compet */ if (kt) { kt.style.display = cpO ? '' : 'none'; if (cpO) cpPrendre(); else cpRendre(); }   /* 20261105s-t */
     var km = $('ck-mc'); if (km) { km.style.display = TAB === 'mc' ? '' : 'none'; if (TAB === 'mc') ulPrendre(); else ulRendre(); }
+    /* 20261220t (capture Engager : « le 1/2/3 ouvrable / fermable pour voir direct mes paris en cours, à moins de mettre En cours entre Engager
+       et Bilan » → maquette → « ok b ») : onglet ⏳ En cours (N) = le bloc « En cours » du formulaire de montante (titre .sec, ligne Misé /
+       Gain possible, tableau #live-strat) DÉPLACÉ dans #ck-enc le temps de l'onglet (même éléments, comme 🃏 Mes cartes), remis à sa place sinon. */
+    try {
+      var kE = $('ck-enc'); if (!kE) { var tck0 = $('t-cockpit'); if (tck0) { kE = document.createElement('div'); kE.id = 'ck-enc'; kE.style.display = 'none'; tck0.appendChild(kE); } }
+      var lsE = $('live-strat'), blE = lsE && lsE.closest('.g45-nu-tbl');
+      if (kE && blE) {
+        if (TAB === 'enc') {
+          if (!window._g45EncRep) { var grp = [blE], sE = blE.previousElementSibling; while (sE && !sE.classList.contains('sec')) { grp.unshift(sE); sE = sE.previousElementSibling; } if (sE) grp.unshift(sE);
+            window._g45EncRep = document.createComment('g45enc'); grp[0].parentNode.insertBefore(window._g45EncRep, grp[0]); window._g45EncGrp = grp; }
+          window._g45EncGrp.forEach(function (el) { if (el.parentNode !== kE) kE.appendChild(el); });
+          var aE = $('g45-enc-vide'); if (aE) aE.remove();   /* le tableau dit déjà « Aucun pari en cours » */
+          if (!nE) { if (!aE) { aE = document.createElement('div'); aE.id = 'g45-enc-vide'; aE.style.cssText = 'background:rgba(5,10,25,.82);border-radius:12px;padding:12px;font-size:15px;color:#fff;margin:6px 0;'; aE.textContent = 'Aucun pari de montante en cours. Pour en ajouter un : 🚀 Engager.'; kE.appendChild(aE); } } else if (aE) aE.remove();
+          kE.style.display = '';
+        } else {
+          kE.style.display = 'none';
+          if (window._g45EncRep && window._g45EncRep.parentNode) { var rp = window._g45EncRep; Array.prototype.slice.call(kE.children).forEach(function (el) { if (el.id !== 'g45-enc-vide') rp.parentNode.insertBefore(el, rp); });   /* + la ligne Misé / Gain possible créée pendant l'onglet */ rp.remove(); window._g45EncRep = null; }
+        }
+      }
+    } catch (x) {}
     var t = $('ck-tdb'), e = $('ck-eng'), cb = $('ck-bil'), kb = $('ck-cb'), kg = $('ck-gr'), ka = $('ck-ag');
     if (ka) { ka.style.display = TAB === 'ag' ? '' : 'none'; if (TAB === 'ag') { var tc2 = $('t-cal'); if (tc2) tc2.style.display = 'block'; try { if (typeof loadCalendrier === 'function') loadCalendrier(); } catch (x) {} } }
     if (kg) { kg.style.display = TAB === 'gr' ? '' : 'none'; if (TAB === 'gr') { try { renderPaliers(); } catch (x) {} try { methDessiner(); } catch (x) {} } }   /* 20261106b : + ⚖️ */
