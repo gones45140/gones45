@@ -91095,7 +91095,8 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
             window._g45EncRep = document.createComment('g45enc'); grp[0].parentNode.insertBefore(window._g45EncRep, grp[0]); window._g45EncGrp = grp; }
           window._g45EncGrp.forEach(function (el) { if (el.parentNode !== kE) kE.appendChild(el); });
           var aE = $('g45-enc-vide'); if (aE) aE.remove();   /* le tableau dit déjà « Aucun pari en cours » */
-          if (!nE) { if (!aE) { aE = document.createElement('div'); aE.id = 'g45-enc-vide'; aE.style.cssText = 'background:rgba(5,10,25,.82);border-radius:12px;padding:12px;font-size:15px;color:#fff;margin:6px 0;'; aE.textContent = 'Aucun pari de montante en cours. Pour en ajouter un : 🚀 Engager.'; kE.appendChild(aE); } } else if (aE) aE.remove();
+          /* 20261220x (capture « En cours (2) » VIDE, « Lol ») : une variable nE jamais déclarée faisait planter le bloc (erreur avalée par le try) AVANT kE.style.display = '' → onglet vide ; ligne retirée. */
+          /* message « Aucun pari de montante en cours » retiré : le tableau dit déjà « Aucun pari en cours » (doublon) */
           kE.style.display = '';
         } else {
           kE.style.display = 'none';

@@ -3680,6 +3680,7 @@ serveur.listen(0, async () => {
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🎯 Meilleur pari NFL + 🛡️ défense par poste', /function nflMpHtml\(c, D\)/.test(src) && /defense_postes\.json/.test(src) && /crCarte\('🎯 Meilleur pari'/.test(src), 'manque'); }   /* 20261220u */
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🎯 Meilleur pari dans la fenêtre de match NFL', /window\._g45NmCorps = function/.test(src) && /window\.g45NmmJ = function/.test(src) && /_g45Nm = 1/.test(src), 'manque'); }   /* 20261220v */
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🎯 Meilleur pari : 📅 5 saisons + 🏠 / ✈️', /window\.g45NmF = function/.test(src) && /📅 5 saisons/.test(src) && /✈️ Extérieur', mLi === 'a'/.test(src), 'manque'); }   /* 20261220w */
+    { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('⏳ En cours : plus de variable nE non déclarée', !/if \(!nE\) \{ if \(!aE\)/.test(src), 'nE revenu'); }   /* 20261220x */
     ok('📊 Loi des séries : même pari du match fusionné (2 équipes)', r.loiFus === true, r.loiFus);
     ok('⚽ Score d\'un pari : pas celui de l\'équipe féminine / jeune', r.scVar === true, r.scVar);
     ok('🃏 Séries de la carte : « Couvre le handicap du book »', r.serBook === true, r.serBook);
