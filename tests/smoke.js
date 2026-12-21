@@ -3678,6 +3678,7 @@ serveur.listen(0, async () => {
     ok('📊 Loi des séries : Vainqueur NFL nul après prolongation = remboursé', r.loiRemb === true, r.loiRemb);   /* 20261220s */
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('⏳ Cockpit : onglet En cours entre Engager et Bilan', /bt\('enc', '⏳ En cours \('/.test(src) && /\['eng', 'enc', 'bil'/.test(src) && /_g45EncRep/.test(src), 'manque'); }   /* 20261220t */
     { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🎯 Meilleur pari NFL + 🛡️ défense par poste', /function nflMpHtml\(c, D\)/.test(src) && /defense_postes\.json/.test(src) && /crCarte\('🎯 Meilleur pari'/.test(src), 'manque'); }   /* 20261220u */
+    { const src = fs.readFileSync(path.join(RACINE, 'app.js'), 'utf8'); ok('🎯 Meilleur pari dans la fenêtre de match NFL', /window\._g45NmCorps = function/.test(src) && /window\.g45NmmJ = function/.test(src) && /_g45Nm = 1/.test(src), 'manque'); }   /* 20261220v */
     ok('📊 Loi des séries : même pari du match fusionné (2 équipes)', r.loiFus === true, r.loiFus);
     ok('⚽ Score d\'un pari : pas celui de l\'équipe féminine / jeune', r.scVar === true, r.scVar);
     ok('🃏 Séries de la carte : « Couvre le handicap du book »', r.serBook === true, r.serBook);

@@ -79497,16 +79497,22 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var g = function (q) { return ((q && q.m) || []).filter(function (m) { return m[4] && m[4].J; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (m) { return m[4]; }); };
       var L = g(J), L0 = L.length < 6 ? g(J0) : [];
       return { pos: P[pid] || '', DF: DF || null, L: L0.concat(L), n0: L0.length, av: av, co: co };
-    })().then(function (x) { S.nm[k] = x || 0; }, function () { S.nm[k] = 0; }).then(function () { try { redessiner(); } catch (e) {} });
+    })().then(function (x) { S.nm[k] = x || 0; }, function () { S.nm[k] = 0; }).then(function () { try { redessiner(); } catch (e) {} try { if (window._g45NmRedraw) window._g45NmRedraw(); } catch (e) {} });
     return 'lec';
   }
-  window.g45NmL = function (k, v) { var x = parseFloat(String(v).replace(',', '.')); if (isNaN(x)) delete S.nmL[k]; else S.nmL[k] = x; try { redessiner(); } catch (e) {} };
-  window.g45NmAdv = function (pid, v) { if (v) S.nmAdv[pid] = String(v); else delete S.nmAdv[pid]; try { redessiner(); } catch (e) {} };
+  window.g45NmL = function (k, v) { var x = parseFloat(String(v).replace(',', '.')); if (isNaN(x)) delete S.nmL[k]; else S.nmL[k] = x; try { redessiner(); } catch (e) {} try { if (window._g45NmRedraw) window._g45NmRedraw(); } catch (e) {} };
+  window.g45NmAdv = function (pid, v) { if (v) S.nmAdv[pid] = String(v); else delete S.nmAdv[pid]; try { redessiner(); } catch (e) {} try { if (window._g45NmRedraw) window._g45NmRedraw(); } catch (e) {} };
   function nmSerie(r) { var pire = 0, cur = 0; r.forEach(function (x) { cur = x ? 0 : cur + 1; if (cur > pire) pire = cur; }); var c = 0; for (var i = r.length - 1; i >= 0 && !r[i]; i--) c++; return { pire: pire, cours: c }; }
   function nflMpHtml(c, D) {
     if (!S.ctx || S.ctx.lg !== 'nfl' || !D || !(D.saisons || [])[0]) return null;
     var J = joueurs(c); if (J.length !== 1) return null;
-    var pid = String(J[0].id), sa = aSaUS('nfl', D.saisons[0].an), X = nmLire(sa, pid, String(S.ctx.id || ''));
+    return nmCorps(String(J[0].id), J[0].n, String(S.ctx.id || ''), aSaUS('nfl', D.saisons[0].an), '');
+  }
+  /* 20261220v (« oui mets-les dans la fenêtre de match aussi ») : même corps pour la fenêtre de match NFL (advF = l'autre équipe du match,
+     liste cachée) → window._g45NmCorps ; g45NmL / g45NmAdv redessinent aussi la fenêtre (window._g45NmRedraw). */
+  window._g45NmCorps = function (pid, nomJ, tid, an, advF) { return nmCorps(String(pid), nomJ, String(tid), aSaUS('nfl', +an), String(advF || '')); };
+  function nmCorps(pid, nomJ, tid, sa, advF) {
+    var J = [{ id: pid, n: nomJ }], X = nmLire(sa, pid, tid);
     var bx = 'font-size:15px;line-height:1.55;color:#fff;margin-top:8px;';
     if (X === 'lec') return ['<div style="' + bx + '">⏳ lecture des matchs du joueur…</div>', ''];
     if (!X || !X.L.length || !NM_POS[X.pos]) return null;
@@ -79536,10 +79542,10 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     /* 🛡️ défense par poste */
     var d = '', DF = X.DF && X.DF.E;
     if (DF) {
-      var ids = Object.keys(DF).filter(function (t) { return DF[t].n >= 3; }), idsS = ids.filter(function (t) { return t !== String(S.ctx.id); }), auto = X.av && X.av.adv, adv = S.nmAdv[pid] || auto || '';
+      var ids = Object.keys(DF).filter(function (t) { return DF[t].n >= 3; }), idsS = ids.filter(function (t) { return t !== tid; }), auto = X.av && X.av.adv, adv = advF || S.nmAdv[pid] || auto || '';
       var sel = '<select onchange="g45NmAdv(\'' + pid + '\',this.value)" style="margin-left:6px;padding:6px 8px;border-radius:8px;background:#151d30;color:#fff;border:1px solid #3b5bdb;font-size:15px;font-weight:700;"><option value="">— choisir —</option>'
         + idsS.slice().sort(function (a, b) { return String(DF[a].nom).localeCompare(DF[b].nom); }).map(function (t) { return '<option value="' + t + '"' + (t === adv ? ' selected' : '') + '>' + esc(DF[t].nom) + '</option>'; }).join('') + '</select>';
-      d = '<div style="' + bx + '">🛡️ <b>Adversaire</b>' + sel + (auto && adv === auto ? ' <span style="color:#c9d3ee;font-size:14px;">(prochain match ' + (X.av.dom ? '🏠' : '✈️') + ')</span>' : '') + '</div>';
+      d = advF ? '' : '<div style="' + bx + '">🛡️ <b>Adversaire</b>' + sel + (auto && adv === auto ? ' <span style="color:#c9d3ee;font-size:14px;">(prochain match ' + (X.av.dom ? '🏠' : '✈️') + ')</span>' : '') + '</div>';
       if (DF[adv]) {
         var CL = { QB: ['pY', null, 'pTD'], RB: ['rY', 'REC', 'rTD'], WR: ['reY', 'REC', 'reTD'], TE: ['reY', 'REC', 'reTD'] };
         var pm = function (t, q, k) { var e = DF[t], z = e.P[q] || {}; return (+z[k] || 0) / Math.max(1, e.n); };
@@ -98681,4 +98687,55 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
   window._g45Bk = { banque: banque, poser: poser };   /* tests */
   setInterval(function () { try { poser(); } catch (e) {} }, 1000);
   setTimeout(function () { try { poser(); } catch (e) {} }, 800);
+})();
+
+/* ═══ 20261220v — 🎯 MEILLEUR PARI + 🛡️ DÉFENSE PAR POSTE dans la FENÊTRE DE MATCH NFL (Antoine : « oui mets-les dans la fenêtre de match
+   aussi », après 20261220u dans les critères). Sous le rendu d'origine (_renderGenericDetail, enveloppé comme les autres blocs de fin de
+   fichier) : liste des joueurs des 2 équipes (archives joueurs.json de la saison, postes QB / RB / WR / TE de postes.json, triés par matchs
+   joués) ; le joueur choisi → même corps que les critères (window._g45NmCorps, adversaire = l'autre équipe, liste d'adversaires cachée).
+   Joueur pré-choisi si son nom de famille est dans un pari en cours. Rien pour les autres ligues. ═══ */
+(function () {
+  var RAW = 'https://raw.githubusercontent.com/gones45140/gones45-archives/main/cotes/football-us/nfl/', MEM = {}, CH = {};
+  var lire = function (ch) { if (!MEM[ch]) MEM[ch] = fetch(RAW + ch + '?t=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); return MEM[ch]; };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var POS = { QB: '🎯 QB', RB: '💨 RB', WR: '🏃 WR', TE: '🎯 TE' }, ORD = { QB: 0, RB: 1, WR: 2, TE: 3 };
+  function dessiner(eid) {
+    var z = document.getElementById('g45nmm-' + eid), C = CH[eid]; if (!z || !C) return;
+    var o = '<option value="">— choisis un joueur —</option>';
+    [C.h, C.a].forEach(function (eq) { o += '<optgroup label="' + esc(eq.nom) + '">' + eq.L.map(function (j) { return '<option value="' + j.id + '"' + (j.id === C.pid ? ' selected' : '') + '>' + POS[j.p] + ' · ' + esc(j.n) + '</option>'; }).join('') + '</optgroup>'; });
+    var h = '<div style="margin-top:12px;background:rgba(10,14,24,.93);border:1px solid #2a3a63;border-radius:14px;padding:12px;color:#fff;">'
+      + '<div style="font-size:17px;font-weight:900;">🎯 Meilleur pari d\'un joueur</div>'
+      + '<select onchange="g45NmmJ(\'' + eid + '\',this.value)" style="margin-top:8px;width:100%;padding:9px 10px;border-radius:10px;background:#151d30;color:#fff;border:1px solid #3b5bdb;font-size:16px;font-weight:700;">' + o + '</select>';
+    var j = null; [C.h, C.a].forEach(function (eq) { eq.L.forEach(function (x) { if (x.id === C.pid) j = { x: x, eq: eq }; }); });
+    if (j && typeof window._g45NmCorps === 'function') {
+      var adv = j.eq === C.h ? C.a : C.h, R = null; try { R = window._g45NmCorps(j.x.id, j.x.n, j.eq.id, C.an, adv.id); } catch (e) {}
+      if (R) h += R[0] + (R[1] ? '<div style="margin-top:12px;font-size:17px;font-weight:900;">🛡️ Défense par poste · ' + esc(adv.nom) + '</div>' + R[1] : '');
+      else h += '<div style="margin-top:8px;font-size:15px;color:#c9d3ee;">Pas assez de matchs gardés pour ce joueur.</div>';
+    }
+    z.innerHTML = h + '</div>';
+  }
+  window.g45NmmJ = function (eid, pid) { var C = CH[eid]; if (!C) return; C.pid = String(pid || ''); window._g45NmRedraw = function () { dessiner(eid); }; dessiner(eid); };
+  async function poser(el, eid) {
+    var data = (window._g45ResumeIA || {})[String(eid)]; try { if (!data && typeof _g45ResumeIA !== 'undefined') data = _g45ResumeIA[String(eid)]; } catch (e) {}
+    var comp = data && data.header && data.header.competitions && data.header.competitions[0]; if (!comp) return;
+    var an = +((data.header.season && data.header.season.year) || new Date(comp.date || Date.now()).getFullYear());
+    var cs = comp.competitors || [], ho = cs.filter(function (c) { return c.homeAway === 'home'; })[0], aw = cs.filter(function (c) { return c.homeAway === 'away'; })[0]; if (!ho || !aw) return;
+    var sa = an + '-' + String(an + 1).slice(2), r = await Promise.all([lire('postes.json'), lire(sa + '/joueurs.json')]), P = r[0], JX = r[1]; if (!P || !JX) return;
+    var eq = function (c) { var t = c.team || {}, id = String(t.id || ''); return { id: id, nom: t.displayName || t.shortDisplayName || id, L: Object.keys(JX).filter(function (k) { return String(JX[k][1]) === id && POS[P[k]]; })
+      .map(function (k) { return { id: k, n: JX[k][0], p: P[k], g: +JX[k][2] || 0 }; }).filter(function (x) { return x.g >= 3; }).sort(function (a, b) { return (ORD[a.p] - ORD[b.p]) || (b.g - a.g); }).slice(0, 40) }; };
+    var C = CH[eid] = { h: eq(ho), a: eq(aw), an: an, pid: '' };
+    try { var txt = ((typeof state !== 'undefined' && state.h) || []).map(function (b) { return [b.type, b.n, b.target, b.team].join(' '); }).join(' ').toLowerCase();
+      [C.h, C.a].forEach(function (e) { e.L.forEach(function (x) { var f = String(x.n).split(' ').pop().toLowerCase(); if (!C.pid && f.length >= 4 && new RegExp('\\b' + f + '\\b').test(txt)) C.pid = x.id; }); }); } catch (e) {}
+    if (!C.h.L.length && !C.a.L.length) return;
+    var z = el.querySelector('#g45nmm-' + eid); if (!z) { z = document.createElement('div'); z.id = 'g45nmm-' + eid; el.appendChild(z); }
+    window._g45NmRedraw = function () { dessiner(eid); };
+    dessiner(eid);
+  }
+  var rg0 = window._renderGenericDetail || (typeof _renderGenericDetail === 'function' ? _renderGenericDetail : null);
+  if (rg0 && !rg0._g45Nm) {
+    window._renderGenericDetail = async function (el, sport, lg, eid) { var r = await rg0.apply(this, arguments); try { if (String(lg || '').toLowerCase() === 'nfl' && el) await poser(el, String(eid || '')); } catch (e) {} return r; };
+    window._renderGenericDetail._g45Nm = 1;
+    try { _renderGenericDetail = window._renderGenericDetail; } catch (e) {}
+  }
+  window._g45NmmT = { poser: poser, CH: CH };   /* tests */
 })();
