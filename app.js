@@ -79473,6 +79473,92 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     }
     return h + '<div style="margin-top:4px;font-size:13px;color:#c9d3ee;">Championnat · ' + lib(D.lg, SA[0].an) + ' · nos archives</div>';
   }
+  /* ═══ 20261220u — 🎯 MEILLEUR PARI + 🛡️ DÉFENSE PAR POSTE, joueurs NFL (Antoine, tweet « Hockenson contre Detroit, plus de 39,5 yards » :
+     6 réceptions 32 yards MAIS 1 TD → « c'est son choix de pari qui est mauvais » → maquette meilleur_pari.png « oui » → test sur les matchs
+     passés → « oui go code comme ça »). Critères d'UN joueur NFL : ses marchés selon son POSTE (cotes/football-us/nfl/postes.json, robot
+     defense_postes.mjs : QB / RB / WR / TE) côte à côte, saison en cours (+ saison d'avant si moins de 6 matchs) : % réussi, pire série,
+     série en cours, 10 derniers, cote juste (1 / %) et cote DraftKings du prochain match (TD à tout moment '31', fiche matchs/<mois>.json).
+     Ligne yards / réceptions modifiable (✍️, ligne du book). Défense par poste = ce que l'adversaire LAISSE par match (defense_postes.json),
+     rang sur 32, EN INFO SEULEMENT : testé le 20/12 sur ~4 900 matchs joueurs (2 saisons, matchs d'avant seulement) → la défense ne prédit
+     pas mieux (TD ≈ pareil, yards pire) ; pas de % ajusté ni de 💎 (value contre DraftKings non prouvée : 284 paris, −4 %). ═══ */
+  S.nm = S.nm || {}; S.nmL = S.nmL || {}; S.nmAdv = S.nmAdv || {};
+  var NM_POS = { TE: '🎯 TE', WR: '🏃 WR', RB: '💨 RB', QB: '🎯 QB' };
+  function nmLire(sa, pid, tid) {
+    var k = sa + '|' + pid + '|' + tid; if (S.nm[k] !== undefined) return S.nm[k];
+    S.nm[k] = 'lec';
+    (async function () {
+      var B = 'football-us/nfl/' + sa, an = +sa.slice(0, 4), B0 = 'football-us/nfl/' + (an - 1) + '-' + String(an).slice(2);
+      var r = await Promise.all([aLire('football-us/nfl/postes.json'), aLire(B + '/defense_postes.json'), aLire(B + '/joueurs/' + pid + '.json'), aLire(B + '/equipes/' + tid + '.json'), aLire(B0 + '/joueurs/' + pid + '.json')]);
+      var P = r[0], DF = r[1], J = r[2], T = r[3], J0 = r[4]; if (!P || !J) return 0;
+      var now = Date.now() - 3 * 36e5, av = null;
+      ((T && T.m) || []).forEach(function (m) { if (m[5] === 2 && (!m[4] || m[4][0] == null) && +m[0] > now && (!av || +m[0] < av.t)) av = { t: +m[0], mo: m[1], eid: String(m[2]), adv: String(m[7]), dom: m[3] === 'h' }; });
+      var co = null;
+      if (av && av.mo) { var MF = await aLire(B + '/matchs/' + av.mo + '.json'), fi = MF && MF[av.eid], o = fi && fi.j && fi.j[pid] && fi.j[pid].o; if (o) co = { td: o['31'] && o['31'][0] && +o['31'][0][1], td2: o['32'] && o['32'][0] && +o['32'][0][1] }; }
+      var g = function (q) { return ((q && q.m) || []).filter(function (m) { return m[4] && m[4].J; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (m) { return m[4]; }); };
+      var L = g(J), L0 = L.length < 6 ? g(J0) : [];
+      return { pos: P[pid] || '', DF: DF || null, L: L0.concat(L), n0: L0.length, av: av, co: co };
+    })().then(function (x) { S.nm[k] = x || 0; }, function () { S.nm[k] = 0; }).then(function () { try { redessiner(); } catch (e) {} });
+    return 'lec';
+  }
+  window.g45NmL = function (k, v) { var x = parseFloat(String(v).replace(',', '.')); if (isNaN(x)) delete S.nmL[k]; else S.nmL[k] = x; try { redessiner(); } catch (e) {} };
+  window.g45NmAdv = function (pid, v) { if (v) S.nmAdv[pid] = String(v); else delete S.nmAdv[pid]; try { redessiner(); } catch (e) {} };
+  function nmSerie(r) { var pire = 0, cur = 0; r.forEach(function (x) { cur = x ? 0 : cur + 1; if (cur > pire) pire = cur; }); var c = 0; for (var i = r.length - 1; i >= 0 && !r[i]; i--) c++; return { pire: pire, cours: c }; }
+  function nflMpHtml(c, D) {
+    if (!S.ctx || S.ctx.lg !== 'nfl' || !D || !(D.saisons || [])[0]) return null;
+    var J = joueurs(c); if (J.length !== 1) return null;
+    var pid = String(J[0].id), sa = aSaUS('nfl', D.saisons[0].an), X = nmLire(sa, pid, String(S.ctx.id || ''));
+    var bx = 'font-size:15px;line-height:1.55;color:#fff;margin-top:8px;';
+    if (X === 'lec') return ['<div style="' + bx + '">⏳ lecture des matchs du joueur…</div>', ''];
+    if (!X || !X.L.length || !NM_POS[X.pos]) return null;
+    var p = X.pos, L = X.L, n = L.length, f1 = function (x) { return (Math.round(x * 10) / 10).toString().replace('.', ','); };
+    var moy = function (k) { var t = 0; L.forEach(function (s) { t += +s[k] || 0; }); return t / n; };
+    var yk = p === 'QB' ? 'pY' : p === 'RB' ? 'rY' : 'reY', ym = moy(yk), rm = moy('REC');
+    var ln = function (k, d) { var v = S.nmL[pid + '|' + k]; return v != null ? v : d; };
+    var Ly = ln('y', Math.floor(ym) + 0.5), Nr = ln('r', Math.max(1, Math.round(rm)));
+    var MK = [];
+    if (p === 'QB') MK.push({ k: 'ptd', t: '🎯 2 TD à la passe ou plus', f: function (s) { return (+s.pTD || 0) >= 2; } });
+    MK.push({ k: 'td', t: '🏈 Touchdown à tout moment', f: function (s) { return (+s.reTD || 0) + (+s.rTD || 0) >= 1; }, co: X.co && X.co.td });
+    MK.push({ k: 'y', t: '📏 Plus de <input value="' + String(Ly).replace('.', ',') + '" onchange="g45NmL(\'' + pid + '|y\',this.value)" style="width:64px;padding:4px 6px;border-radius:8px;background:#151d30;color:#fff;border:1px solid #3b5bdb;font-size:16px;font-weight:800;"> yards ' + (p === 'QB' ? 'à la passe' : p === 'RB' ? 'à la course' : 'en réception'), f: function (s) { return (+s[yk] || 0) > Ly; }, l: 1 });
+    if (p !== 'QB') MK.push({ k: 'r', t: '🙌 <input value="' + Nr + '" onchange="g45NmL(\'' + pid + '|r\',this.value)" style="width:48px;padding:4px 6px;border-radius:8px;background:#151d30;color:#fff;border:1px solid #3b5bdb;font-size:16px;font-weight:800;"> réceptions ou plus', f: function (s) { return (+s.REC || 0) >= Nr; }, l: 1 });
+    MK.forEach(function (m) { var r = L.map(m.f), k = r.filter(Boolean).length; m.k2 = k; m.pc = k / n; m.S = nmSerie(r); m.d10 = r.slice(-10).map(function (x) { return x ? '✅' : '❌'; }).join(''); });
+    var best = MK.slice().sort(function (a, b) { return b.pc - a.pc; })[0];
+    var h = '<div style="' + bx + 'color:#c9d3ee;">' + NM_POS[p] + ' · ' + n + ' matchs' + (X.n0 ? ' (dont ' + X.n0 + ' la saison d\'avant)' : ' cette saison') + ' · ' + esc(J[0].n) + '</div>';
+    MK.forEach(function (m) {
+      var on = m === best, f2 = function (x) { return (+x).toFixed(2).replace('.', ','); }, cj = m.k2 ? f2(n / m.k2) : '—';
+      h += '<div style="margin-top:8px;border-radius:12px;padding:10px;background:' + (on ? '#0f2a1a' : '#121a33') + ';border:' + (on ? '2px solid #1ed760' : '1px solid #2a3a63') + ';">'
+        + '<div style="font-size:16px;font-weight:800;color:#fff;">' + m.t + (on ? ' <span style="font-size:13px;background:#14532d;border-radius:8px;padding:2px 8px;">🟢 le plus régulier</span>' : '') + '</div>'
+        + '<div style="font-size:15px;line-height:1.5;color:#fff;">Réussi <b>' + m.k2 + ' / ' + n + ' = ' + Math.round(100 * m.pc) + ' %</b> · pire série <b>' + m.S.pire + '</b>' + (m.S.cours ? ' · <b style="color:#ffd34d;">' + m.S.cours + ' raté' + (m.S.cours > 1 ? 's' : '') + ' en cours</b>' : ' · ✅ au dernier match') + '<br>'
+        + 'Cote juste <b style="color:#5aa9ff;">' + cj + '</b>' + (m.co ? ' · DraftKings <b style="color:#f5c542;">' + f2(m.co) + '</b> (prochain match)' : (m.l ? ' · ✍️ tape la ligne du book' : '')) + '</div>'
+        + '<div style="font-size:14px;margin-top:2px;">' + m.d10 + '</div></div>';
+    });
+    h += '<div style="' + bx + '">📏 <b>' + f1(moy('reY') / Math.max(0.01, rm)) + ' yards par réception</b> · ' + f1(rm) + ' réceptions / match · ' + f1(ym) + ' yards / match' + (p === 'QB' ? ' à la passe' : '') + '</div>'
+      + '<div style="margin-top:4px;font-size:13px;color:#c9d3ee;">Cote juste = 1 ÷ % réussi. Plus la cote du book est au-dessus, plus le pari paie par rapport à ses matchs passés.</div>';
+    /* 🛡️ défense par poste */
+    var d = '', DF = X.DF && X.DF.E;
+    if (DF) {
+      var ids = Object.keys(DF).filter(function (t) { return DF[t].n >= 3; }), idsS = ids.filter(function (t) { return t !== String(S.ctx.id); }), auto = X.av && X.av.adv, adv = S.nmAdv[pid] || auto || '';
+      var sel = '<select onchange="g45NmAdv(\'' + pid + '\',this.value)" style="margin-left:6px;padding:6px 8px;border-radius:8px;background:#151d30;color:#fff;border:1px solid #3b5bdb;font-size:15px;font-weight:700;"><option value="">— choisir —</option>'
+        + idsS.slice().sort(function (a, b) { return String(DF[a].nom).localeCompare(DF[b].nom); }).map(function (t) { return '<option value="' + t + '"' + (t === adv ? ' selected' : '') + '>' + esc(DF[t].nom) + '</option>'; }).join('') + '</select>';
+      d = '<div style="' + bx + '">🛡️ <b>Adversaire</b>' + sel + (auto && adv === auto ? ' <span style="color:#c9d3ee;font-size:14px;">(prochain match ' + (X.av.dom ? '🏠' : '✈️') + ')</span>' : '') + '</div>';
+      if (DF[adv]) {
+        var CL = { QB: ['pY', null, 'pTD'], RB: ['rY', 'REC', 'rTD'], WR: ['reY', 'REC', 'reTD'], TE: ['reY', 'REC', 'reTD'] };
+        var pm = function (t, q, k) { var e = DF[t], z = e.P[q] || {}; return (+z[k] || 0) / Math.max(1, e.n); };
+        var td = 'padding:7px 4px;border-top:1px solid #23305a;';
+        d += '<div style="font-size:14px;color:#c9d3ee;margin-top:6px;">Ce que <b style="color:#fff;">' + esc(DF[adv].nom) + '</b> laisse par match · rang sur ' + ids.length + ' (1 = laisse le plus)</div>'
+          + '<table style="width:100%;border-collapse:collapse;font-size:15px;color:#fff;margin-top:4px;"><tr><td style="' + td + '"></td><td style="' + td + '"><b>Yards</b></td><td style="' + td + '"><b>Récept.</b></td><td style="' + td + '"><b>TD</b></td></tr>';
+        ['QB', 'RB', 'WR', 'TE'].forEach(function (q) {
+          var c3 = CL[q], v = pm(adv, q, c3[0]), rg = 1 + ids.filter(function (t) { return pm(t, q, c3[0]) > v; }).length, me = q === p;
+          var mo = 0; ids.forEach(function (t) { mo += pm(t, q, c3[0]); }); mo /= ids.length;
+          var bg = rg <= Math.round(ids.length * 0.35) ? '#14532d' : rg > ids.length - Math.round(ids.length * 0.35) ? '#5a1414' : '#33405f';
+          d += '<tr' + (me ? ' style="background:#0f2a1a;"' : '') + '><td style="' + td + '"><b>' + NM_POS[q] + '</b></td><td style="' + td + '"><b>' + f1(v) + '</b> <span style="background:' + bg + ';border-radius:8px;padding:2px 7px;font-size:14px;font-weight:800;">' + rg + 'e</span><br><span style="font-size:13px;color:#c9d3ee;">moy. NFL ' + f1(mo) + '</span></td>'
+            + '<td style="' + td + '">' + (c3[1] ? f1(pm(adv, q, c3[1])) : '—') + '</td><td style="' + td + '">' + f1(pm(adv, q, c3[2])).replace(/^(\d)$/, '$1,0') + '</td></tr>';
+        });
+        d += '</table>';
+      } else d += '<div style="' + bx + 'color:#c9d3ee;">Choisis l\'adversaire dans la liste.</div>';
+      d += '<div style="margin-top:8px;font-size:14px;color:#ffd34d;line-height:1.45;">ℹ️ Info seulement : testé sur ~4 900 matchs de joueurs, la défense adverse ne change pas les chances (TD ou yards). Elle n\'entre pas dans le calcul.</div>';
+    }
+    return [h, d];
+  }
   function tableau(c, D0) {
     var NSc = nsCr(D0), D = NSc < (D0.saisons || []).length ? Object.assign({}, D0, { saisons: D0.saisons.slice(0, NSc) }) : D0, DX = (D0.saisons || []).slice(NSc);
     if (c.jbk && bkOk() && !S.bkE[S.ctx.lg + '|' + S.ctx.id]) bkCharger();   /* 20261103h : lignes du book lues une fois par équipe */
@@ -79532,6 +79618,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     h += '</table>';
     h = crCarte('📅 Saison par saison', h);   /* 20261214o */
     try { var aFH = advFootHtml(c, D); if (aFH) h += crCarte('🛡️ Adversaire', aFH); } catch (e) {}   /* 20261220f */
+    try { var aNM = nflMpHtml(c, D); if (aNM) h += crCarte('🎯 Meilleur pari', aNM[0]) + (aNM[1] ? crCarte('🛡️ Défense par poste', aNM[1]) : ''); } catch (e) {}   /* 20261220u */
     if (tous.length && calc(c, tous).n) {   /* 20261021f : rien compté → pas de total « NaN % » */
       var T = calc(c, tous);
       h += crCarte('🧮 Bilan des séries', '<div style="margin-top:8px;font-size:14px;line-height:1.6;color:#fff;">'
