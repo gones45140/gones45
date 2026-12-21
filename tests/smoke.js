@@ -3279,6 +3279,12 @@ serveur.listen(0, async () => {
         F.q1 = { h: { id: '9' }, a: { id: '5' }, f: { h: 4, a: 3 }, ot: 1, tot: { L: 6.5, o: 1.9, u: 1.91 } }; F.q2 = { h: { id: '7' }, a: { id: '8' }, f: { h: 0, a: 0 }, ml: { h: 2.5, d: 3, a: 3 } };
         const hq = window._g45LoiBilHtml().replace(/<[^>]+>/g, ' '); const a = M.d.L[0], b = M.d.L[1]; delete F.q1; delete F.q2; M.d = sv;
         o.loiScore = (a.r === 0 && a.sc === '4-3 (prol.)' && b.r === 0 && b.sc === '0-0' && /4-3/.test(hq)) || JSON.stringify({ a, b }); } catch (e) { o.loiScore = 'erreur : ' + e.message; }
+      /* 20261220s : NFL « Vainqueur » 13-13 après prolongation = remboursé (r -1), pas perdu */
+      try { const M = window._g45LoiBilT, F = window._g45LoiCote.FI, sv = M.d, d0 = new Date(), j = d0.getFullYear() + '-' + ('0' + (d0.getMonth() + 1)).slice(-2) + '-' + ('0' + d0.getDate()).slice(-2), t0 = d0.getTime() - 5 * 3600e3;
+        M.d = { L: [{ j, t: t0, eid: 'q9', id: '33', sp: 'football', eq: 'Baltimore Ravens', adv: 'Pittsburgh', d: 0, lieu: 'ext', k: 'vq', lib: 'Vainqueur', pire: 5, cours: 4, r: null }] };
+        F.q9 = { h: { id: '23' }, a: { id: '33' }, f: { h: 13, a: 13 }, ot: 1, ml: { h: 1.8, a: 2.2 } };
+        const hq = window._g45LoiBilHtml().replace(/<[^>]+>/g, ' '); const a = M.d.L[0]; delete F.q9; M.d = sv;
+        o.loiRemb = (a.r === -1 && /rembours/.test(a.sc) && /Série continue\s+❌\s+0/.test(hq)) || JSON.stringify({ r: a.r, sc: a.sc }); } catch (e) { o.loiRemb = 'erreur : ' + e.message; }
       /* 20261215l : ⭐ étoiles par lieu */
       try { const u = { n: 'Et Lieu T', s: '5', l: 1, lc: { 'x|dom': 2, 'x|ext': 1 } }; state.u.push(u);
         const H = window._g45EtLieuHtml(u); window.g45EtLieu('Et Lieu T', 'ext', 3); const e1 = u.sL && u.sL.ext === '3' && _g45Grille(u, 'ext') === STRATS['3'];
@@ -3669,6 +3675,7 @@ serveur.listen(0, async () => {
     ok('📊 Loi des séries : bilan + calendrier (Tendances)', r.loiBil === true, r.loiBil);
     ok('📊 Loi des séries : graphique + bilans (10 €)', r.loiGraph === true, r.loiGraph);
     ok('📊 Loi des séries : score + résultat depuis les archives', r.loiScore === true, r.loiScore);
+    ok('📊 Loi des séries : Vainqueur NFL nul après prolongation = remboursé', r.loiRemb === true, r.loiRemb);   /* 20261220s */
     ok('📊 Loi des séries : même pari du match fusionné (2 équipes)', r.loiFus === true, r.loiFus);
     ok('⚽ Score d\'un pari : pas celui de l\'équipe féminine / jeune', r.scVar === true, r.scVar);
     ok('🃏 Séries de la carte : « Couvre le handicap du book »', r.serBook === true, r.serBook);

@@ -91669,7 +91669,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
       var kL = x.id + '|' + x.k + '|' + (x.lieu || ''), k = (x.sp || '') + '|' + x.id + '|' + x.k; DER[k] = x; var kd = kL + '|' + x.t, km = k + '|' + (x.eid || x.t);
       if (VU[km]) { DET[kd] = Object.assign({ dup: 1 }, VU[km]); return; }
       var p = E[k] || 1, m = G[Math.min(p, G.length) - 1];
-      if (x.r !== 1 && x.r !== 0) { if (x.r !== -1) { DET[kd] = { p: p, m: m }; VU[km] = DET[kd]; } return; }   /* 20261113b : ⏳ = palier et mise prévus */
+      if (x.r !== 1 && x.r !== 0) { if (x.r !== -1) { DET[kd] = { p: p, m: m }; VU[km] = DET[kd]; } else if (/rembours/.test(x.sc || '')) { DET[kd] = { p: p, m: m, rb: 1 }; VU[km] = DET[kd]; } return; }   /* 20261220s : remboursé = même palier, rien gagné ni perdu */   /* 20261113b : ⏳ = palier et mise prévus */
       n++; if (p > pmax) pmax = p; if (m > mmax) mmax = m;
       if (x.r === 1) { var gg = m * (Math.round(q.c * window._g45LoiFrK(q.c, x) * 100) / 100 - 1);   /* 20261118x */ g += gg; DET[kd] = { p: p, m: m, g: Math.round(gg * 100) / 100 }; if (p > 1) DET[kd].ser = Math.round((gg - (PE[k] || 0)) * 100) / 100; E[k] = 1; PE[k] = 0; }   /* 20261111g : cote FR estimée */
       else { g -= m; DET[kd] = { p: p, m: m, g: -m }; E[k] = p + 1; PE[k] = (PE[k] || 0) + m; }
@@ -91820,6 +91820,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
     var e2 = function (v) { return (v >= 0 ? '+' : '−') + frC(Math.abs(v)) + ' €'; }, cl = function (v) { return v >= 0 ? '#1ed760' : '#ff6b6b'; };
     /* 20261113g (Antoine : « faut-il mettre en 10 € normal et mode Cockpit ? ») : ligne 💶 10 € à plat (cote FR) au-dessus de la ligne 🪜 */
     var q10 = coteDe(y), l10 = '';
+    if (q10 && y.r === -1 && /rembours/.test(y.sc || '')) return '<br><span style="font-size:13px;font-weight:700;">💶 10 € → 🔄 remboursé</span>' + (d ? '<br><span style="font-size:13px;font-weight:700;">🪜 P' + d.p + ' · mise ' + String(d.m) + ' € → 🔄 remboursé (on rejoue P' + d.p + ')</span>' : '');   /* 20261220s */
     if (q10) l10 = '<br><span style="font-size:13px;font-weight:700;">💶 10 €' + ((y.r === 1 || y.r === 0) ? ' → <b style="color:' + cl(y.r === 1 ? 1 : -1) + ';">' + e2(y.r === 1 ? 10 * (coteFr(q10.c, y) - 1) : -10) + '</b>' : ' (gain possible ' + e2(10 * (coteFr(q10.c, y) - 1)) + ')') + '</span>';
     if (!d) return l10;
     return l10 + '<br><span style="font-size:13px;font-weight:700;">🪜 P' + d.p + ' · mise ' + String(d.m) + ' €'
@@ -91865,6 +91866,10 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
       else if ((m = String(x.k).match(/^([ou])(\d)(\d)$/))) { var Lg = +(m[2] + '.' + m[3]); r = m[1] === 'o' ? p + c > Lg : p + c < Lg; }
       if (r == null) return;
       x.r = r ? 1 : 0; x.sc = fi.f.h + '-' + fi.f.a + (ot ? ' (prol.)' : ''); x.prov = 1;
+      /* 20261220s (capture Ravens 13-13 (prol.) ❌ : « remboursé ? ») : « Vainqueur » (prolongation comprise, 2 issues) à égalité après
+         prolongation (nul NFL possible en saison régulière) = pari REMBOURSÉ chez le book → r -1 (comme « n'a pas joué » : ni gagné ni
+         perdu, la montante rejoue le même palier). Même règle dans le robot loi_series.mjs. */
+      if (x.k === 'vq' && p === c) { x.r = -1; x.sc += ' · remboursé'; }
     });
     L = L.filter(function (x) { if (FI[x.eid] === undefined || (x.jo && x.sp === 'football') || (!FI[x.eid] && x.r == null && x.t > Date.now() - 3 * 3600e3)) return true; /* 20261118s : match pas encore archivé (cotes 8 h avant) → gardé ⏳ dans le calendrier */ /* 20261118k : TD NFL, cotes joueurs NFL pas gardées dans les archives → gardé sans cote */ var q = coteDe(x); return !!q && q.c >= (x.jo && x.sp === 'basketball' ? 1.6 : 1.5); /* 20261118m : joueurs NBA à 1,60 mini (« + de 1.6 cote » → « NBA seulement ») */ });   /* 20261108n : cote < 1,50 retirée ; 20261108p (« enlève alors les matchs incalculables ») : fiche lue mais aucune cote (même ≈) → retirée ; en cours de lecture → gardée */
     /* 20261109g (capture Leipzig – Augsburg : « Moins de 3,5 buts » 🏠 Leipzig 3/3 ET ✈️ Augsburg 5/5, même cote ≈ 2,37 → « oui ») : un pari du
