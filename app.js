@@ -3976,7 +3976,7 @@ function renderArchive(){
           +'<div style="font-size:11px;font-weight:700;color:'+gainC+';">'+(h.isPending?'En cours':(gain>=0?'+':'')+gain.toFixed(2)+'€')+'</div>'
           +'<div style="font-size:10px;color:var(--t3);">'+parseFloat(h.m).toFixed(2)+'€</div>'
           +'</div>'
-          +'<div style="position:relative;display:flex;flex-direction:column;gap:3px;flex-shrink:0;">'
+          +'<div class="g45-hact" style="position:relative;display:flex;flex-direction:column;gap:3px;flex-shrink:0;">'
           +'<button data-aid="'+h.id+'" onclick="g45EclairPari(this.dataset.aid)" style="background:none;border:none;color:#f0b020;font-size:13px;cursor:pointer;padding:0;" title="Ouvrir le match">⚡</button>'
           +'<button data-titre="'+titre.replace(/"/g,'&quot;')+'" data-date="'+(h.date||'')+'" data-comp="'+(h.comp||'')+'" onclick="var d=this.dataset;ouvrirYouTubeAvecScore(d.titre,d.date,d.comp)" style="background:none;border:none;color:#ff0000;font-size:13px;cursor:pointer;padding:0;" title="YouTube highlights">▶️</button>'
           +'<button data-aid="'+h.id+'" onclick="g45PartagerPari(this.dataset.aid)" style="background:none;border:none;color:#4d84ff;font-size:14px;cursor:pointer;padding:0;" title="Partager ce pari en image">📤</button>'
@@ -12471,7 +12471,7 @@ function renderArchive(){
           +'<div style="font-size:11px;font-weight:700;color:'+gainC+';">'+(h.isPending?'En cours':(gain>=0?'+':'')+gain.toFixed(2)+'€')+'</div>'
           +'<div style="font-size:10px;color:var(--t3);">'+parseFloat(h.m).toFixed(2)+'€</div>'
           +'</div>'
-          +'<div style="position:relative;display:flex;flex-direction:column;gap:3px;flex-shrink:0;">'
+          +'<div class="g45-hact" style="position:relative;display:flex;flex-direction:column;gap:3px;flex-shrink:0;">'
           +'<button data-aid="'+h.id+'" onclick="g45EclairPari(this.dataset.aid)" style="background:none;border:none;color:#f0b020;font-size:13px;cursor:pointer;padding:0;" title="Ouvrir le match">⚡</button>'
           +'<button data-titre="'+titre.replace(/"/g,'&quot;')+'" data-date="'+(h.date||'')+'" data-comp="'+(h.comp||'')+'" onclick="var d=this.dataset;ouvrirYouTubeAvecScore(d.titre,d.date,d.comp)" style="background:none;border:none;color:#ff0000;font-size:13px;cursor:pointer;padding:0;" title="YouTube highlights">▶️</button>'
           +'<button data-aid="'+h.id+'" onclick="g45PartagerPari(this.dataset.aid)" style="background:none;border:none;color:#4d84ff;font-size:14px;cursor:pointer;padding:0;" title="Partager ce pari en image">📤</button>'
@@ -98805,4 +98805,22 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     try { _renderGenericDetail = window._renderGenericDetail; } catch (e) {}
   }
   window._g45NmmT = { poser: poser, CH: CH };   /* tests */
+})();
+
+/* 20261222c — Archive / historique des paris : boutons ⚡ ▶️ 📤 ✏️ 🗑️ (colonne .g45-hact, DEUX copies du rendu) trop serrés au doigt
+   (capture d'Antoine 22/12 : « avec de gros doigts c'est pas évident » → maquette réelle avant / après « oui go code »).
+   TÉLÉPHONE SEULEMENT (≤ 600 px) : la colonne passe en LIGNE sous le pari (la ligne du pari passe en flex-wrap), cases de 52 px,
+   🗑️ à part au bout en rouge (éviter une suppression par erreur). Le texte du pari récupère la largeur de la colonne. */
+(function () {
+  try {
+    if (document.getElementById('g45-hact-css')) return;
+    var st = document.createElement('style'); st.id = 'g45-hact-css';
+    st.textContent = '@media (max-width:600px){'
+      + 'div:has(> .g45-hact){flex-wrap:wrap!important;}'
+      + '.g45-hact{flex-direction:row!important;gap:10px!important;width:100%!important;flex-basis:100%!important;order:99;margin-top:10px!important;padding-top:10px!important;border-top:1px solid rgba(255,255,255,.15)!important;}'
+      + '.g45-hact>button{flex:1 1 0!important;height:52px!important;min-width:48px!important;font-size:26px!important;border-radius:12px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.28)!important;padding:0!important;}'
+      + '.g45-hact>button:last-child{flex:0 0 58px!important;margin-left:16px!important;background:rgba(255,69,69,.18)!important;border:1px solid #ff4545!important;}'
+      + '}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
 })();
