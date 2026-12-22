@@ -849,6 +849,15 @@ serveur.listen(0, async () => {
         o.pjAbs = (Ep.abs.a.map(x => x.nom).join(',') === 'K. Leonard,S. Barnes,J. Poeltl' && /Raptors :<\/b> K\. Leonard <span[^>]*>\(24,1 pts\)/.test(Ha) && /incertain :<\/span> J\. Poeltl/.test(Ha)
           && /Wizards :<\/b> J\. Watkins</.test(Ha) && /pincettes/.test(Ha) && /Aucun absent annoncé/.test(Hb) && !/pincettes/.test(Hb)) || Ha.replace(/<[^>]+>/g, ' ').slice(-400);
       } catch (e) { o.pjAbs = 'erreur : ' + e.message; }
+      try {   /* 20261222j : bande ▸ / ▾ fermée, placée en tête du groupe 📊 Avant-match */
+        var elP = document.createElement('div'); elP.innerHTML = '<div data-g45grp="am"><div>📊 Avant-match</div><div data-g45plr="1">x</div></div>'; document.body.appendChild(elP);
+        var wP = window._g45PjBande('999', '<b>CONTENU</b>'); elP.appendChild(wP); window._g45PjPlacer(elP);
+        var amP = elP.querySelector('[data-g45grp="am"]'), R1 = wP.firstChild, B1 = wP.lastChild, ferme = B1.style.display === 'none' && /▸/.test(R1.textContent);
+        R1.onclick(); var ouvert = B1.style.display === '' && /▾/.test(R1.textContent) && /CONTENU/.test(B1.innerHTML);
+        var w2 = window._g45PjBande('999', 'y'); R1.onclick();
+        o.pjBande = (wP.parentNode === amP && amP.children[1] === wP && ferme && ouvert && w2.lastChild.style.display === '' && /🎲 Projection BET45/.test(R1.textContent)) || [wP.parentNode === amP, amP.children[1] === wP, ferme, ouvert].join(',');
+        elP.remove();
+      } catch (e) { o.pjBande = 'erreur : ' + e.message; }
       /* 20261201o — pari en cours sport individuel : photo Wikipédia (cache) + « Les autres » */
       try {
         const K = 'g45wkp1_' + _g45SgNorm('Leon Marchand'); localStorage.setItem(K, JSON.stringify({ u: 'https://upload.wikimedia.org/x/lm.jpg', t: Date.now() }));
@@ -3886,7 +3895,8 @@ serveur.listen(0, async () => {
     ok('Pari en cours terminé : gagné / perdu (équipe + 2 joueurs)', r.ecFin === true, r.ecFin);
     ok('Pari touchdown NFL terminé : vert / rouge (plusieurs joueurs, passes de TD exclues)', r.ecTd === true, r.ecTd);   /* 20261222a */
     ok('🎲 Projection NBA : score prévu, handicap et total DraftKings', r.pj === true, r.pj);
-  ok('🚑 Projection NBA : absents affichés, joueur important signalé', r.pjAbs === true, r.pjAbs);   /* 20261222h */
+  ok('🚑 Projection NBA : absents affichés, joueur important signalé', r.pjAbs === true, r.pjAbs);
+  ok('🎲 Projection NBA : bande ▸ / ▾ en tête de 📊 Avant-match', r.pjBande === true, r.pjBande);   /* 20261222h */
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222c */
       ok('Archive : boutons des paris en ligne sur téléphone (2 copies + style)', (sr.match(/<div class="g45-hact" style="position:relative;display:flex;flex-direction:column/g) || []).length === 2 && /g45-hact-css/.test(sr) && /div:has\(> \.g45-hact\)/.test(sr) && /min-width:601px/.test(sr)); }
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222e-f */

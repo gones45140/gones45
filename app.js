@@ -99026,12 +99026,38 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
        retirer leurs points du score NE rend PAS l'écart plus juste (14,6 → 14,6 à 20,9) → on les MONTRE seulement. */
     E.abs = absents(sm, JJ, E);
     if (!el.isConnected || el.querySelector('[data-g45pj]')) return;
-    var b = document.createElement('div'); b.setAttribute('data-g45pj', eid); b.innerHTML = html(P, E); el.appendChild(b); el._g45Pj = b.outerHTML;
+    /* 20261222j (capture Antoine : « faut faire un onglet spécial ouvert / fermé à placer dans avant-match », maquette « oui ») :
+       une bande jaune ▸ / ▾ au format des autres bandes, FERMÉE au départ, en tête du groupe 📊 Avant-match (data-g45grp="am",
+       posé par le rangement 20261101q, parfois APRÈS nous → l'observateur la déplace dès que le groupe existe). Ouvert / fermé gardé
+       par match (OUVPJ) pour un redessin. Sans groupe, la bande reste en bas de la fenêtre. */
+    var w = bande(eid, html(P, E)); el.appendChild(w); el._g45Pj = { eid: eid, h: html(P, E) }; placer(el);
     if (!el._g45PjObs && typeof MutationObserver === 'function') {
-      el._g45PjObs = new MutationObserver(function () { if (!el._g45Pj || el.querySelector('[data-g45pj]')) return; var d0 = document.createElement('div'); d0.innerHTML = el._g45Pj; el.appendChild(d0.firstChild); });
-      el._g45PjObs.observe(el, { childList: true });
+      el._g45PjObs = new MutationObserver(function () {
+        if (!el._g45Pj) return;
+        if (!el.querySelector('[data-g45pj]')) el.appendChild(bande(el._g45Pj.eid, el._g45Pj.h));
+        placer(el);
+      });
+      el._g45PjObs.observe(el, { childList: true, subtree: true });
     }
   }
+  var OUVPJ = {};
+  function bande(eid, h) {
+    var cl = '245,197,24', w = document.createElement('div'); w.setAttribute('data-g45pj', eid); w.setAttribute('data-g45pl', '1');
+    var R = document.createElement('div'), B = document.createElement('div'), o = !!OUVPJ[eid];
+    R.setAttribute('data-g45pjb', '1');
+    R.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:11px 12px;border-radius:10px;background:linear-gradient(rgba(' + cl + ',.16),rgba(' + cl + ',.16)),rgba(11,16,29,.94);border:1.5px solid rgba(' + cl + ',.55);border-left:5px solid rgb(' + cl + ');color:#fff;font-size:15px;font-weight:800;cursor:pointer;';
+    R.innerHTML = '<span>🎲 Projection BET45 · score prévu</span><span style="font-size:15px;color:rgb(' + cl + ');">' + (o ? '▾' : '▸') + '</span>';
+    B.innerHTML = h; B.style.display = o ? '' : 'none';
+    R.onclick = function () { var x = B.style.display === 'none'; B.style.display = x ? '' : 'none'; R.lastChild.textContent = x ? '▾' : '▸'; if (x) OUVPJ[eid] = 1; else delete OUVPJ[eid]; };
+    w.appendChild(R); w.appendChild(B); return w;
+  }
+  function placer(el) {
+    var w = el.querySelector('[data-g45pj]'), am = el.querySelector('[data-g45grp="am"]'); if (!w || !am) return;
+    var t = am.firstElementChild === w ? null : am.firstElementChild;   /* après le titre du groupe */
+    if (w.parentNode === am && w.previousElementSibling === t) return;
+    if (t && t.tagName === 'DIV' && !t.children.length && t.textContent.trim().length < 40) am.insertBefore(w, t.nextSibling); else am.insertBefore(w, am.firstChild);
+  }
+  window._g45PjBande = bande; window._g45PjPlacer = placer;   /* tests */
   window._g45PjPoser = poser;   /* tests */
   var r0 = window._renderGenericDetail;
   if (typeof r0 === 'function' && !r0._g45Pj) {
