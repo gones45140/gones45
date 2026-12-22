@@ -98821,6 +98821,14 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
       + '.g45-hact>button{flex:1 1 0!important;height:52px!important;min-width:48px!important;font-size:26px!important;border-radius:12px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.28)!important;padding:0!important;}'
       + '.g45-hact>button:last-child{flex:0 0 58px!important;margin-left:16px!important;background:rgba(255,69,69,.18)!important;border:1px solid #ff4545!important;}'
       + '}';
+    /* 20261222d — ORDINATEUR (> 600 px, maquette pc1.png « oui, faut garder la pastille avec la photo du joueur ») : les 5 boutons alignés
+       à droite de la carte, cases 44 px, 🗑️ à part en rouge ; rien d'autre de la carte ne bouge (photo du joueur, résultat, mise). */
+    st.textContent += '@media (min-width:601px){'
+      + 'div:has(> .g45-hact){align-items:center!important;}'
+      + '.g45-hact{flex-direction:row!important;gap:8px!important;margin-left:10px!important;}'
+      + '.g45-hact>button{flex:0 0 44px!important;width:44px!important;height:44px!important;font-size:22px!important;border-radius:12px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.28)!important;padding:0!important;}'
+      + '.g45-hact>button:last-child{margin-left:14px!important;background:rgba(255,69,69,.18)!important;border:1px solid #ff4545!important;}'
+      + '}';
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
