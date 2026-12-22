@@ -82976,7 +82976,20 @@ window._g45ClLogo = _g45ClLogo;
   /* 20261210b (« les logos NHL / NBA sautent des millisecondes, ça fait bizarre » + « pas bouger ») : avant, le logo était ajouté 250 ms APRÈS chaque redessin de la
      liste (setTimeout) → la ligne redessinée s'affichait sans logo puis le logo réapparaissait un quart de seconde plus tard = clignotement. Maintenant il est
      posé dans une micro-tâche, c.-à-d. avant que le navigateur ne peigne la ligne : la ligne et son logo apparaissent ensemble. */
-  var planifier = function () { if (minut) return; minut = true; Promise.resolve().then(function () { minut = false; try { passe(); } catch (e) {} }); };
+  /* 20261222e (capture PC : « le logo NHL voire autre se retrouve derrière l'écriture » — texte long « Logan Stankoven ou Sebastian Aho ou
+     Andrei Svechnikov · Over 1.5 + … ») : left 58 % FIXE tombait sur un texte long. Le logo est maintenant centré dans le VIDE RÉEL entre la fin
+     du texte (mesurée sur les nœuds texte) et le bord droit du bloc ; vide < 104 px → logo caché (plutôt que posé sur l'écriture). */
+  var placer = function () {
+    [].forEach.call(document.querySelectorAll('img.g45-cl-fil'), function (im) {
+      var el = im.parentElement; if (!el || !el.offsetWidth) return;
+      var R = el.getBoundingClientRect(), maxR = R.left, w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, rg = document.createRange();
+      while ((n = w.nextNode())) { if (!/\S/.test(n.nodeValue)) continue; rg.selectNodeContents(n); var r = rg.getBoundingClientRect(); if (r.width && r.right > maxR) maxR = r.right; }
+      var vide = R.right - maxR;
+      if (vide < 104) { im.style.display = 'none'; return; }
+      im.style.display = ''; im.style.left = Math.round(maxR - R.left + vide / 2) + 'px';
+    });
+  };
+  var planifier = function () { if (minut) return; minut = true; Promise.resolve().then(function () { minut = false; try { passe(); } catch (e) {} try { placer(); } catch (e) {} }); };
   var brancher = function () {
     if (!document.body) return false;
     new MutationObserver(planifier).observe(document.body, { childList: true, subtree: true });
