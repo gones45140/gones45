@@ -98922,13 +98922,15 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
   var sg = function (v) { return (v > 0 ? '+' : (v < 0 ? '−' : '')) + vir(Math.abs(v)); };
   var esc = function (s) { return typeof _g45Esc === 'function' ? _g45Esc(s) : String(s || ''); };
   var saison = function (t) { var d = new Date(+t || Date.now()), y = d.getFullYear(); if (d.getMonth() < 6) y--; return y + '-' + String(y + 1).slice(2); };
-  async function lireSaison(sa, avant) {
+  async function lireSaison(sa, avant, J) {
     var y = +sa.slice(0, 4), mois = [];
     for (var i = 0; i < 10; i++) { var yy = y + Math.floor((8 + i) / 12), mm = (8 + i) % 12; if (Date.UTC(yy, mm, 1) > avant) break; mois.push(yy + '-' + String(mm + 1).padStart(2, '0')); }
     var F = await Promise.all(mois.map(function (mo) { return typeof _g45ArchLire === 'function' ? _g45ArchLire('basket/nba/' + sa + '/matchs/' + mo + '.json') : null; }));
     var L = [];
     F.forEach(function (D) { Object.keys(D || {}).forEach(function (id) { var x = D[id]; if (!x || !x.f || x.ty === 1 || !x.h || !x.a || !(+x.t < avant)) return;
-      L.push({ s: sa, h: String(x.h.id), a: String(x.a.id), ph: +x.f.h, pa: +x.f.a }); }); });
+      L.push({ s: sa, h: String(x.h.id), a: String(x.a.id), ph: +x.f.h, pa: +x.f.a });
+      /* 20261222i : points par match de chaque joueur (feuille st), pour classer les absents par importance */
+      if (J) Object.keys(x.st || {}).forEach(function (pid) { var q = x.st[pid]; if (!q || !q.s) return; var e = J[pid] = J[pid] || { n: 0, p: 0 }; e.n++; e.p += +q.s.PTS || 0; }); }); });
     return L;
   }
   /* → { ph, pa } points prévus, ou null (moins de 5 matchs pour un des deux clubs). Exporté pour les tests. */
@@ -98980,7 +98982,31 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
       + '<div style="' + box + '"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;"><span>🏀 Total prévu</span><span style="color:#ff9f43;">' + vir(t) + ' pts</span></div>'
       + hist(t, SDT, Math.round(t / 10) * 10 - 50, Math.round(t / 10) * 10 + 50, 5, T, '#ff9f43', false)
       + (T != null ? row('Plus de ' + vir(T) + ' (DraftKings)', pc(pO) + ' · cote juste ' + cj(pO), '#f5c518') + row('Moins de ' + vir(T), pc(1 - pO) + ' · cote juste ' + cj(1 - pO)) : '') + '</div>'
-      + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">⚠️ Estimation : absents non comptés.</div></div>';
+      + absHtml(E) + '</div>';
+  }
+  /* 20261222i : liste des absents par équipe → { h: [{nom, pts, inc}], a: [...] } ; Out = absent, Day-To-Day = incertain */
+  function absents(sm, J, E) {
+    var R = { h: [], a: [] };
+    ((sm || {}).injuries || []).forEach(function (t) {
+      var k = t.team && String(t.team.id) === E.h.id ? 'h' : (t.team && String(t.team.id) === E.a.id ? 'a' : null); if (!k) return;
+      (t.injuries || []).forEach(function (i) { var at = i.athlete || {}, s0 = String(i.status || ''), inc = /day/i.test(s0); if (!inc && !/out/i.test(s0)) return;
+        var e = J[String(at.id)], pts = e && e.n >= 3 ? e.p / e.n : null;
+        R[k].push({ nom: at.shortName || at.displayName || '?', pts: pts, inc: inc }); });
+      R[k].sort(function (x, y) { return (x.inc - y.inc) || ((y.pts || 0) - (x.pts || 0)); });
+    });
+    return R;
+  }
+  window._g45PjAbsents = absents;   /* tests */
+  function absHtml(E) {
+    var A = E.abs; if (!A || (!A.h.length && !A.a.length)) return '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">🚑 Aucun absent annoncé par ESPN.</div>';
+    var gros = 0, li = function (k) { var X = A[k]; if (!X.length) return '';
+      var f = function (x) { if (!x.inc && x.pts >= 15) gros = 1; return esc(x.nom) + (x.pts != null ? ' <span style="color:#c9d3ee;">(' + vir(x.pts) + ' pts)</span>' : ''); };
+      var o = X.filter(function (x) { return !x.inc; }).map(f), i = X.filter(function (x) { return x.inc; }).map(f);
+      return '<div style="font-size:14px;padding:4px 0;line-height:1.45;"><b>' + esc(E[k].nom) + ' :</b> ' + (o.length ? o.join(', ') : '—') + (i.length ? '<br><span style="color:#ffd27a;">incertain :</span> ' + i.join(', ') : '') + '</div>'; };
+    var c = li('h') + li('a');
+    return '<div style="margin-top:10px;background:rgba(60,10,14,.75);border:1px solid #ff6b6b;border-radius:12px;padding:12px;">'
+      + '<div style="font-size:15px;font-weight:800;">🚑 Absents <span style="font-size:13px;color:#c9d3ee;font-weight:600;">· pas comptés dans le score</span></div>' + c
+      + (gros ? '<div style="font-size:14px;font-weight:800;color:#ff8a8a;margin-top:6px;">⚠️ Joueur important absent : projection à prendre avec des pincettes.</div>' : '') + '</div>';
   }
   window._g45PjHtml = html;
   async function poser(el, eid) {
@@ -98991,11 +99017,14 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     var cs = cp.competitors || [], H = cs.filter(function (c) { return c.homeAway === 'home'; })[0], A = cs.filter(function (c) { return c.homeAway === 'away'; })[0];
     if (!H || !A || !H.team || !A.team) return;
     var t0 = Date.parse(cp.date), sa = saison(t0), y = +sa.slice(0, 4), sp = (y - 1) + '-' + String(y).slice(2);
-    var LL = await Promise.all([lireSaison(sa, t0), lireSaison(sp, t0)]);
+    var JJ = {}, LL = await Promise.all([lireSaison(sa, t0, JJ), lireSaison(sp, t0)]);
     var P = projeter(LL[0].concat(LL[1]), sa, String(H.team.id), String(A.team.id)); if (!P || !el.isConnected || el.querySelector('[data-g45pj]')) return;
     var E = (typeof window._g45CeCharger === 'function' ? await window._g45CeCharger('nba', String(eid)) : null) || {};
     var nm = function (t) { return t.shortDisplayName || t.name || t.displayName || ''; };
     E.h = { id: String(H.team.id), nom: nm(H.team) }; E.a = { id: String(A.team.id), nom: nm(A.team) };
+    /* 20261222i : absents ESPN (injuries du summary) + points / match de la saison (archives). Test sur 435 matchs :
+       retirer leurs points du score NE rend PAS l'écart plus juste (14,6 → 14,6 à 20,9) → on les MONTRE seulement. */
+    E.abs = absents(sm, JJ, E);
     if (!el.isConnected || el.querySelector('[data-g45pj]')) return;
     var b = document.createElement('div'); b.setAttribute('data-g45pj', eid); b.innerHTML = html(P, E); el.appendChild(b); el._g45Pj = b.outerHTML;
     if (!el._g45PjObs && typeof MutationObserver === 'function') {

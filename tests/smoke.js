@@ -840,6 +840,15 @@ serveur.listen(0, async () => {
         var Hp = window._g45PjHtml(Pp, { h: { id: '25', nom: 'Thunder' }, a: { id: '8', nom: 'Pistons' }, sp: { L: -1.5 }, tot: { L: 219.5 } });
         o.pj = (Np === null && Pp && Pp.ph > Pp.pa && /🎲 Projection BET45/.test(Hp) && /Thunder −1,5 passe \(DraftKings\)/.test(Hp) && /Plus de 219,5/.test(Hp)) || JSON.stringify(Pp);
       } catch (e) { o.pj = 'erreur : ' + e.message; }
+      try {   /* 20261222i : 🚑 absents du bloc 🎲 (Out / Day-To-Day, points par match des archives, alerte joueur important) */
+        var Ep = { h: { id: '27', nom: 'Wizards' }, a: { id: '28', nom: 'Raptors' }, sp: { L: -1.5 }, tot: { L: 225.5 } };
+        var smA = { injuries: [{ team: { id: '28' }, injuries: [{ status: 'Out', athlete: { id: '1', shortName: 'S. Barnes' } }, { status: 'Day-To-Day', athlete: { id: '2', shortName: 'J. Poeltl' } }, { status: 'Out', athlete: { id: '3', shortName: 'K. Leonard' } }] },
+          { team: { id: '27' }, injuries: [{ status: 'Out', athlete: { id: '4', shortName: 'J. Watkins' } }] }] };
+        Ep.abs = window._g45PjAbsents(smA, { '1': { n: 20, p: 396 }, '3': { n: 10, p: 241 }, '4': { n: 2, p: 10 } }, Ep);
+        var Ha = window._g45PjHtml({ ph: 109, pa: 118 }, Ep), Hb = window._g45PjHtml({ ph: 109, pa: 118 }, Object.assign({}, Ep, { abs: { h: [], a: [] } }));
+        o.pjAbs = (Ep.abs.a.map(x => x.nom).join(',') === 'K. Leonard,S. Barnes,J. Poeltl' && /Raptors :<\/b> K\. Leonard <span[^>]*>\(24,1 pts\)/.test(Ha) && /incertain :<\/span> J\. Poeltl/.test(Ha)
+          && /Wizards :<\/b> J\. Watkins</.test(Ha) && /pincettes/.test(Ha) && /Aucun absent annoncé/.test(Hb) && !/pincettes/.test(Hb)) || Ha.replace(/<[^>]+>/g, ' ').slice(-400);
+      } catch (e) { o.pjAbs = 'erreur : ' + e.message; }
       /* 20261201o — pari en cours sport individuel : photo Wikipédia (cache) + « Les autres » */
       try {
         const K = 'g45wkp1_' + _g45SgNorm('Leon Marchand'); localStorage.setItem(K, JSON.stringify({ u: 'https://upload.wikimedia.org/x/lm.jpg', t: Date.now() }));
@@ -3876,7 +3885,8 @@ serveur.listen(0, async () => {
     ok('🧮 Simulateur : reprendre en cours de série', r.simRp === true, r.simRp);
     ok('Pari en cours terminé : gagné / perdu (équipe + 2 joueurs)', r.ecFin === true, r.ecFin);
     ok('Pari touchdown NFL terminé : vert / rouge (plusieurs joueurs, passes de TD exclues)', r.ecTd === true, r.ecTd);   /* 20261222a */
-    ok('🎲 Projection NBA : score prévu, handicap et total DraftKings', r.pj === true, r.pj);   /* 20261222h */
+    ok('🎲 Projection NBA : score prévu, handicap et total DraftKings', r.pj === true, r.pj);
+  ok('🚑 Projection NBA : absents affichés, joueur important signalé', r.pjAbs === true, r.pjAbs);   /* 20261222h */
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222c */
       ok('Archive : boutons des paris en ligne sur téléphone (2 copies + style)', (sr.match(/<div class="g45-hact" style="position:relative;display:flex;flex-direction:column/g) || []).length === 2 && /g45-hact-css/.test(sr) && /div:has\(> \.g45-hact\)/.test(sr) && /min-width:601px/.test(sr)); }
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222e-f */
