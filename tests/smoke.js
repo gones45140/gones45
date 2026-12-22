@@ -858,6 +858,12 @@ serveur.listen(0, async () => {
         o.pjBande = (wP.parentNode === amP && amP.children[1] === wP && ferme && ouvert && w2.lastChild.style.display === '' && /🎲 Projection BET45/.test(R1.textContent)) || [wP.parentNode === amP, amP.children[1] === wP, ferme, ouvert].join(',');
         elP.remove();
       } catch (e) { o.pjBande = 'erreur : ' + e.message; }
+      try {   /* 20261222k : après le match — score final, ✅ / ❌ vainqueur, handicap, total */
+        var Ef = { h: { id: '27', nom: 'Wizards' }, a: { id: '28', nom: 'Raptors' }, sp: { L: -1.5 }, tot: { L: 221.5 }, fin: { h: 112, a: 104 } };
+        var Rf = window._g45PjFin({ ph: 109, pa: 118 }, Ef), Hf = window._g45PjHtml({ ph: 109, pa: 118 }, Ef);
+        var Rg = window._g45PjFin({ ph: 109, pa: 118 }, Object.assign({}, Ef, { sp: { L: -8 }, fin: { h: 110, a: 102 } }));
+        o.pjFin = (Rf.ok === 0 && Rf.n === 3 && /Score final/.test(Hf) && /112 – 104/.test(Hf) && /BET45 voyait <b>Raptors/.test(Hf) && /ne passe pas/.test(Hf) && /216 pts/.test(Hf) && !/Absents/.test(Hf) && /remboursé/.test(Rg.h) && Rg.n === 2) || (Rf.ok + '/' + Rf.n + ' ' + Hf.replace(/<[^>]+>/g, ' ').slice(0, 300));
+      } catch (e) { o.pjFin = 'erreur : ' + e.message; }
       /* 20261201o — pari en cours sport individuel : photo Wikipédia (cache) + « Les autres » */
       try {
         const K = 'g45wkp1_' + _g45SgNorm('Leon Marchand'); localStorage.setItem(K, JSON.stringify({ u: 'https://upload.wikimedia.org/x/lm.jpg', t: Date.now() }));
@@ -3896,13 +3902,14 @@ serveur.listen(0, async () => {
     ok('Pari touchdown NFL terminé : vert / rouge (plusieurs joueurs, passes de TD exclues)', r.ecTd === true, r.ecTd);   /* 20261222a */
     ok('🎲 Projection NBA : score prévu, handicap et total DraftKings', r.pj === true, r.pj);
   ok('🚑 Projection NBA : absents affichés, joueur important signalé', r.pjAbs === true, r.pjAbs);
-  ok('🎲 Projection NBA : bande ▸ / ▾ en tête de 📊 Avant-match', r.pjBande === true, r.pjBande);   /* 20261222h */
+  ok('🎲 Projection NBA : bande ▸ / ▾ en tête de 📊 Avant-match', r.pjBande === true, r.pjBande);
+  ok('🏁 Projection NBA après le match : score final et ✅ / ❌', r.pjFin === true, r.pjFin);   /* 20261222h */
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222c */
       ok('Archive : boutons des paris en ligne sur téléphone (2 copies + style)', (sr.match(/<div class="g45-hact" style="position:relative;display:flex;flex-direction:column/g) || []).length === 2 && /g45-hact-css/.test(sr) && /div:has\(> \.g45-hact\)/.test(sr) && /min-width:601px/.test(sr)); }
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222e-f */
       ok('Archive : type de pari au-dessus des joueurs + logo de ligue hors du texte', /if \(_jn\) \{ typeTxt = '<span style="display:inline-block;margin:3px 0 1px;background/.test(sr) && /var vide = lim - maxR;/.test(sr)); }
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222h */
-      ok('🎲 Projection BET45 NBA : bloc branché sur la fenêtre de match (avant-match)', /window\._g45PjPoser = poser;/.test(sr) && /window\._renderGenericDetail\._g45Pj = 1;/.test(sr) && /if \(st\.state !== 'pre' \|\| !cp\.date\) return;/.test(sr)); }
+      ok('🎲 Projection BET45 NBA : bloc branché sur la fenêtre de match (avant-match)', /window\._g45PjPoser = poser;/.test(sr) && /window\._renderGenericDetail\._g45Pj = 1;/.test(sr) && /if \(\(st\.state !== 'pre' && st\.state !== 'post'\) \|\| !cp\.date\) return;/.test(sr)); }
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222g */
       ok('Archive téléphone : logos des 2 clubs en haut (2 copies + fiche ESPN hl/al + style)', (sr.match(/\+\(_lgA\.logos\?_lgA\.logos\(_scoreA\):''\)/g) || []).length === 2 && /function _g45LogoEquipe\(nom, h, meta\)/.test(sr) && /hl: logoDe\(dom\), al: logoDe\(ext\)/.test(sr) && /\.g45-lgw\{display:flex!important;\}/.test(sr)); }
     ok('Joueurs PC : colonnes archives + Mes joueurs', r.ldPc === true, r.ldPc);

@@ -98968,6 +98968,7 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     var p5 = Phi((5 - m) / SDM) - Phi((-5 - m) / SDM), pO = T != null ? 1 - Phi((T - t) / SDT) : null;
     return '<div style="margin-top:12px;background:rgba(11,16,29,.88);border:1px solid rgba(122,162,255,.35);border-radius:12px;padding:12px;color:#fff;">'
       + '<div style="font-size:17px;font-weight:800;">🎲 Projection BET45 <span style="font-size:12px;color:#c9d3ee;font-weight:600;">· archives 2 saisons</span></div>'
+      + (E.fin ? finHtml(P, E).h : '')
       + '<div style="' + box + 'display:flex;align-items:center;justify-content:space-between;">'
       + '<div style="text-align:center;width:80px;">' + logo('h') + '<div style="font-size:13px;font-weight:800;">' + esc(hN) + ' 🏠</div></div>'
       + '<div style="text-align:center;"><div style="font-size:12px;color:#c9d3ee;font-weight:700;">SCORE PRÉVU</div><div style="font-size:36px;font-weight:900;line-height:1.1;white-space:nowrap;">' + Math.round(P.ph) + ' <span style="color:#f5c518;">–</span> ' + Math.round(P.pa) + '</div></div>'
@@ -98998,7 +98999,8 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
   }
   window._g45PjAbsents = absents;   /* tests */
   function absHtml(E) {
-    var A = E.abs; if (!A || (!A.h.length && !A.a.length)) return '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">🚑 Aucun absent annoncé par ESPN.</div>';
+    var A = E.abs; if (E.fin) return '';   /* 20261222k : après le match, plus d'absents */
+    if (!A || (!A.h.length && !A.a.length)) return '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">🚑 Aucun absent annoncé par ESPN.</div>';
     var gros = 0, li = function (k) { var X = A[k]; if (!X.length) return '';
       var f = function (x) { if (!x.inc && x.pts >= 15) gros = 1; return esc(x.nom) + (x.pts != null ? ' <span style="color:#c9d3ee;">(' + vir(x.pts) + ' pts)</span>' : ''); };
       var o = X.filter(function (x) { return !x.inc; }).map(f), i = X.filter(function (x) { return x.inc; }).map(f);
@@ -99008,12 +99010,30 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
       + '<div style="font-size:15px;font-weight:800;">🚑 Absents <span style="font-size:13px;color:#c9d3ee;font-weight:600;">· pas comptés dans le score</span></div>' + c
       + (gros ? '<div style="font-size:14px;font-weight:800;color:#ff8a8a;margin-top:6px;">⚠️ Joueur important absent : projection à prendre avec des pincettes.</div>' : '') + '</div>';
   }
+  /* 20261222k (Antoine : « possible de garder les projections après le match ? », proposition « oui ») : match FINI → même projection
+     (calculée avec les seuls matchs d'AVANT, donc honnête) + score final et ✅ / ❌ vainqueur, handicap et total DraftKings
+     (lignes de clôture de NOS archives, sinon celles de _g45CeCharger). Handicap pile sur la ligne = ↩️ remboursé, non compté. */
+  function finHtml(P, E) {
+    var F = E.fin, hN = (E.h && E.h.nom) || 'Domicile', aN = (E.a && E.a.nom) || 'Extérieur', m = P.ph - P.pa, t = P.ph + P.pa, rm = F.h - F.a, rt = F.h + F.a;
+    var ok = 0, n = 0, rows = '', ic = function (b) { n++; if (b) ok++; return b ? '✅' : '❌'; };
+    var row = function (k, v) { return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-top:1px solid rgba(255,255,255,.08);"><span style="color:#fff;">' + k + '</span><b style="color:#fff;text-align:right;white-space:nowrap;">' + v + '</b></div>'; };
+    rows += row('Vainqueur : BET45 voyait <b>' + esc(m >= 0 ? hN : aN) + '</b>', ic((m >= 0) === (rm > 0)));
+    var L = E.sp && E.sp.L != null ? +E.sp.L : null, T = E.tot && E.tot.L != null ? +E.tot.L : null;
+    if (L != null) { var dom = L <= 0, lv = dom ? L : -L, fav = esc(dom ? hN : aN), pp = dom ? 1 - Phi((-L - m) / SDM) : Phi((-L - m) / SDM), mf = dom ? rm : -rm;
+      rows += row('Handicap ' + fav + ' ' + sg(lv) + ' : BET45 disait ' + (pp >= 0.5 ? '<b>passe</b>' : '<b>ne passe pas</b>'), mf + lv === 0 ? '↩️ remboursé' : ic((pp >= 0.5) === (mf + lv > 0))); }
+    if (T != null) rows += row('Total ' + vir(T) + ' : BET45 disait <b>' + (t > T ? 'plus' : 'moins') + '</b> (' + rt + ' pts)', rt === T ? '↩️ remboursé' : ic((t > T) === (rt > T)));
+    rows += row('Erreur sur l\'écart · sur le total', vir(Math.abs(m - rm)) + ' · ' + vir(Math.abs(t - rt)) + ' pts');
+    return { ok: ok, n: n, h: '<div style="margin-top:10px;background:rgba(11,16,29,.7);border:1.5px solid ' + (ok * 2 >= n ? '#2ecc71' : '#ff6b6b') + ';border-radius:12px;padding:12px;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800;"><span>🏁 Score final</span><span style="font-size:22px;">' + F.h + ' – ' + F.a + '</span></div>'
+      + '<div style="font-size:13px;color:#c9d3ee;margin:2px 0 4px;">BET45 avait prévu ' + Math.round(P.ph) + ' – ' + Math.round(P.pa) + ' · ' + ok + ' / ' + n + ' bons</div>' + rows + '</div>' };
+  }
+  window._g45PjFin = finHtml;   /* tests */
   window._g45PjHtml = html;
   async function poser(el, eid) {
     if (!el || !eid || el.querySelector('[data-g45pj]')) return;
     var sm = null; try { var r = await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=' + eid); if (r.ok) sm = await r.json(); } catch (e) {}
     var cp = ((((sm || {}).header || {}).competitions) || [])[0] || {}, st = ((cp.status || {}).type || {});
-    if (st.state !== 'pre' || !cp.date) return;
+    if ((st.state !== 'pre' && st.state !== 'post') || !cp.date) return;   /* 20261222k : aussi après le match */
     var cs = cp.competitors || [], H = cs.filter(function (c) { return c.homeAway === 'home'; })[0], A = cs.filter(function (c) { return c.homeAway === 'away'; })[0];
     if (!H || !A || !H.team || !A.team) return;
     var t0 = Date.parse(cp.date), sa = saison(t0), y = +sa.slice(0, 4), sp = (y - 1) + '-' + String(y).slice(2);
@@ -99025,28 +99045,36 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     /* 20261222i : absents ESPN (injuries du summary) + points / match de la saison (archives). Test sur 435 matchs :
        retirer leurs points du score NE rend PAS l'écart plus juste (14,6 → 14,6 à 20,9) → on les MONTRE seulement. */
     E.abs = absents(sm, JJ, E);
+    if (st.state === 'post') {   /* 20261222k : score final + lignes de clôture de nos archives */
+      var fh = +H.score, fa = +A.score; if (isNaN(fh) || isNaN(fa)) return;
+      E.fin = { h: fh, a: fa }; E.abs = null;
+      try { var d0 = new Date(t0), mos = [d0.toISOString().slice(0, 7)], d1 = new Date(t0 - 6 * 3600e3).toISOString().slice(0, 7); if (d1 !== mos[0]) mos.push(d1);
+        for (var q = 0; q < mos.length; q++) { var D = typeof _g45ArchLire === 'function' ? await _g45ArchLire('basket/nba/' + sa + '/matchs/' + mos[q] + '.json') : null, X = D && D[String(eid)];
+          if (X) { if (X.hc && X.hc.L != null) E.sp = { L: +X.hc.L }; if (X.tot && X.tot.L != null) E.tot = { L: +X.tot.L }; break; } } } catch (e) {}
+    }
     if (!el.isConnected || el.querySelector('[data-g45pj]')) return;
     /* 20261222j (capture Antoine : « faut faire un onglet spécial ouvert / fermé à placer dans avant-match », maquette « oui ») :
        une bande jaune ▸ / ▾ au format des autres bandes, FERMÉE au départ, en tête du groupe 📊 Avant-match (data-g45grp="am",
        posé par le rangement 20261101q, parfois APRÈS nous → l'observateur la déplace dès que le groupe existe). Ouvert / fermé gardé
        par match (OUVPJ) pour un redessin. Sans groupe, la bande reste en bas de la fenêtre. */
-    var w = bande(eid, html(P, E)); el.appendChild(w); el._g45Pj = { eid: eid, h: html(P, E) }; placer(el);
+    var lab = E.fin ? (function (r) { return '🎲 Projection BET45 · ' + r.ok + ' / ' + r.n + ' ✅'; })(finHtml(P, E)) : null;
+    var w = bande(eid, html(P, E), lab); el.appendChild(w); el._g45Pj = { eid: eid, h: html(P, E), lab: lab }; placer(el);
     if (!el._g45PjObs && typeof MutationObserver === 'function') {
       el._g45PjObs = new MutationObserver(function () {
         if (!el._g45Pj) return;
-        if (!el.querySelector('[data-g45pj]')) el.appendChild(bande(el._g45Pj.eid, el._g45Pj.h));
+        if (!el.querySelector('[data-g45pj]')) el.appendChild(bande(el._g45Pj.eid, el._g45Pj.h, el._g45Pj.lab));
         placer(el);
       });
       el._g45PjObs.observe(el, { childList: true, subtree: true });
     }
   }
   var OUVPJ = {};
-  function bande(eid, h) {
+  function bande(eid, h, lab) {
     var cl = '245,197,24', w = document.createElement('div'); w.setAttribute('data-g45pj', eid); w.setAttribute('data-g45pl', '1');
     var R = document.createElement('div'), B = document.createElement('div'), o = !!OUVPJ[eid];
     R.setAttribute('data-g45pjb', '1');
     R.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:11px 12px;border-radius:10px;background:linear-gradient(rgba(' + cl + ',.16),rgba(' + cl + ',.16)),rgba(11,16,29,.94);border:1.5px solid rgba(' + cl + ',.55);border-left:5px solid rgb(' + cl + ');color:#fff;font-size:15px;font-weight:800;cursor:pointer;';
-    R.innerHTML = '<span>🎲 Projection BET45 · score prévu</span><span style="font-size:15px;color:rgb(' + cl + ');">' + (o ? '▾' : '▸') + '</span>';
+    R.innerHTML = '<span>' + esc(lab || '🎲 Projection BET45 · score prévu') + '</span><span style="font-size:15px;color:rgb(' + cl + ');">' + (o ? '▾' : '▸') + '</span>';
     B.innerHTML = h; B.style.display = o ? '' : 'none';
     R.onclick = function () { var x = B.style.display === 'none'; B.style.display = x ? '' : 'none'; R.lastChild.textContent = x ? '▾' : '▸'; if (x) OUVPJ[eid] = 1; else delete OUVPJ[eid]; };
     w.appendChild(R); w.appendChild(B); return w;
