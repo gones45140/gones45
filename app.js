@@ -3958,6 +3958,7 @@ function renderArchive(){
           +bkBadge+sportIco
           +'<div data-aid="'+h.id+'" onclick="openBetEdit(this.dataset.aid)" style="position:relative;flex:1;min-width:0;overflow:hidden;cursor:pointer;">'
           +_idFilig
+          +(_lgA.logos?_lgA.logos(_scoreA):'')   /* 20261222g : logos des 2 clubs, téléphone */
           +'<div style="position:relative;font-size:12px;font-weight:700;color:var(--t1);overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:break-word;line-height:1.25;">'+_lgA.titre(_scoreA)+'</div>'
           +(_scoreA&&!_lgA.integre?'<div style="position:relative;font-size:10px;font-weight:800;color:var(--t1);background:rgba(255,255,255,.10);display:inline-block;padding:1px 6px;border-radius:5px;margin:1px 0;max-width:100%;white-space:normal;word-break:break-word;">📊 '+_scoreA+'</div>':'')
           +((typeof _g45GarantieBandeau==='function')?_g45GarantieBandeau(h):'')
@@ -12453,6 +12454,7 @@ function renderArchive(){
           +bkBadge+sportIco
           +'<div data-aid="'+h.id+'" onclick="openBetEdit(this.dataset.aid)" style="position:relative;flex:1;min-width:0;overflow:hidden;cursor:pointer;">'
           +_idFilig
+          +(_lgA.logos?_lgA.logos(_scoreA):'')   /* 20261222g : logos des 2 clubs, téléphone */
           +'<div style="position:relative;font-size:12px;font-weight:700;color:var(--t1);overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:break-word;line-height:1.25;">'+_lgA.titre(_scoreA)+'</div>'
           +(_scoreA&&!_lgA.integre?'<div style="position:relative;font-size:10px;font-weight:800;color:var(--t1);background:rgba(255,255,255,.10);display:inline-block;padding:1px 6px;border-radius:5px;margin:1px 0;max-width:100%;white-space:normal;word-break:break-word;">📊 '+_scoreA+'</div>':'')
           +((typeof _g45GarantieBandeau==='function')?_g45GarantieBandeau(h):'')
@@ -62579,6 +62581,9 @@ function _g45MatchMeta(h){
     var raw = localStorage.getItem(ck);
     if (raw) {
       var o = JSON.parse(raw);
+      /* 20261222g (logos des 2 clubs en haut de la carte d'archive, téléphone) : fiche gardée AVANT ce jour = sans logos (hl absent)
+         → relue UNE fois en arrière-plan ; on rend tout de suite l'ancienne fiche, jamais perdue (voir _g45MetaSuivant). */
+      if (o && o.hn && o.hl === undefined && !_g45MetaDemande[ck] && typeof _g45EclairSport === 'function' && _g45EclairSport(h.sport, h.comp)) { _g45MetaDemande[ck] = 1; _g45MetaFile.push(h); _g45MetaSuivant(); }
       if (o && o.hn) return o;
       if (o && o.neg && (Date.now() - (o.t || 0)) < 6 * 3600000) return null;
     }
@@ -62614,13 +62619,16 @@ async function _g45MetaSuivant(){
           var spl2 = _g45EclairSport(h.sport, h.comp) || {};
           var nrm2 = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); };
           var moi2 = nrm2(c && c.nom), hdom = nrm2(nomDe(dom));
-          out = { hn: nomDe(dom), an: nomDe(ext), neutre: !!cp.neutralSite,
+          var logoDe = function (x) { var t = x.team || {}; return t.logo || (t.logos && t.logos[0] && t.logos[0].href) || ''; };   /* 20261222g */
+          out = { hn: nomDe(dom), an: nomDe(ext), neutre: !!cp.neutralSite, hl: logoDe(dom), al: logoDe(ext),
                   eid: String(r.ev.id || ''), sp: spl2.sp || '', lg: spl2.lg || '',
                   moiDom: !!(moi2 && hdom && (hdom.indexOf(moi2) >= 0 || moi2.indexOf(hdom) >= 0)),
                   ven: [v.fullName || v.displayName || '', ville].filter(Boolean).join(' · ') };
         }
       }
     } catch (e) {}
+    /* 20261222g : relecture d'une ancienne fiche ratée → on GARDE l'ancienne (hl '' = déjà essayé, pas de boucle). */
+    if (!out) { try { var _old = JSON.parse(localStorage.getItem(ck) || 'null'); if (_old && _old.hn) { _old.hl = _old.hl || ''; _old.al = _old.al || ''; out = _old; } } catch (e) {} }
     try { localStorage.setItem(ck, JSON.stringify(out || { neg: true, t: Date.now() })); } catch (e) {}
     if (out) trouves++;
   }
@@ -63172,14 +63180,47 @@ function _g45LigneMatch(h, titreDefaut, typeTxt, cote){
     titre: function (sc) {
       /* 20261018c (« en le mettant à la ligne : City / score / PSG », comme un nom trop long) : avec un score, une ligne par équipe et le score
          entre les deux (« Paris » / « SG » ne se coupe plus) ; sans score, « A vs B » sur une ligne comme avant. */
-      if (sc) return (moiAGauche ? or(gauche) : blanc(gauche)) + '<br>' + badge(sc).replace(/margin:0 4px;/, 'margin:2px 0;display:inline-block;') + '<br>' + (moiAGauche ? blanc(droite) : or(droite));
+      /* 20261222g : sur téléphone, quand la rangée de logos (avec le score) est au-dessus, le score du milieu (.g45-scm) laisse la place à « vs » (.g45-vsm). */
+      if (sc) return (moiAGauche ? or(gauche) : blanc(gauche)) + '<br><span class="g45-scm">' + badge(sc).replace(/margin:0 4px;/, 'margin:2px 0;display:inline-block;') + '<br></span><span class="g45-vsm" style="display:none;font-size:10px;color:var(--t3);margin-right:4px;">vs </span>' + (moiAGauche ? blanc(droite) : or(droite));
       return (moiAGauche ? or(gauche) : blanc(gauche)) + badge(sc) + (moiAGauche ? blanc(droite) : or(droite));
+    },
+    /* 20261222g (capture tél. « mettre les logos des clubs en haut, un à droite l'autre à gauche ? » → maquette lg1 « oui go code ») :
+       rangée logo gauche · score · logo droite AU-DESSUS des noms, TÉLÉPHONE seulement (CSS #g45-hact-css ; caché sur PC).
+       Logos : fiche ESPN du match (hl / al, 20261222g) sinon g45LogoUrlDe / NHL / NFL. Aucun logo → rien (la carte reste comme avant). */
+    logos: function (sc) {
+      var L = function (n) { return _g45LogoEquipe(n, h, meta); };
+      var lg = L(gauche), ld = L(droite);
+      if (!lg && !ld) return '';
+      var im = function (u) { return u ? '<img src="' + _g45Esc(u) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'" style="width:38px;height:38px;flex:0 0 38px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7));">' : '<span style="flex:0 0 38px;"></span>'; };
+      var mil = sc ? '<span style="font-size:13px;font-weight:800;color:#fff;background:rgba(255,255,255,.10);padding:2px 5px;margin:0 3px;border-radius:6px;white-space:nowrap;">' + _g45Esc(sc) + '</span>'
+                   : '<span style="font-size:13px;font-weight:700;color:#c9d3ee;">vs</span>';
+      return '<div class="g45-lgw" style="display:none;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;margin:0 0 4px;">' + im(lg) + mil + im(ld) + '</div>';
     },
     integre: true,
     sous: sous
   };
 }
 window._g45LigneMatch = _g45LigneMatch;
+
+/* 20261222g — logo d'un club pour la rangée de logos de la carte d'archive. Ordre : fiche ESPN du match (le plus sûr, tous sports)
+   → g45LogoUrlDe (LOGOS, mur) → NHL (_g45RegEquipe) → NFL (NFL_TEAMS). '' si rien. */
+function _g45LogoEquipe(nom, h, meta) {
+  try {
+    if (!nom) return '';
+    if (meta && meta.hn) {
+      if (meta.hl && _g45MemeNom(nom, meta.hn)) return meta.hl;
+      if (meta.al && _g45MemeNom(nom, meta.an)) return meta.al;
+    }
+    var l = (typeof g45LogoUrlDe === 'function') ? g45LogoUrlDe(nom) : '';
+    if (l) return l;
+    var sp = String((h && h.sport) || '');
+    if (sp.indexOf('\ud83c\udfd2') >= 0 && typeof _g45RegEquipe === 'function' && window._g45NhlLogoEspn) {
+      var eq = _g45RegEquipe(nom); if (eq) return window._g45NhlLogoEspn(eq[0]);
+    }
+    if (sp.indexOf('\ud83c\udfc8') >= 0 && typeof NFL_TEAMS !== 'undefined' && NFL_TEAMS[nom] && NFL_TEAMS[nom].id) return 'https://a.espncdn.com/i/teamlogos/nfl/500/' + String(NFL_TEAMS[nom].id).toLowerCase() + '.png';
+  } catch (e) {}
+  return '';
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    KHL — SOCLE (17/09/2026)
@@ -98842,6 +98883,14 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
       + '.g45-hact{flex-direction:row!important;gap:10px!important;width:100%!important;flex-basis:100%!important;order:99;margin-top:10px!important;padding-top:10px!important;border-top:1px solid rgba(255,255,255,.15)!important;}'
       + '.g45-hact>button{flex:1 1 0!important;height:52px!important;min-width:48px!important;font-size:26px!important;border-radius:12px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.28)!important;padding:0!important;}'
       + '.g45-hact>button:last-child{flex:0 0 58px!important;margin-left:16px!important;background:rgba(255,69,69,.18)!important;border:1px solid #ff4545!important;}'
+      /* 20261222g : 🗑️ dépassait à droite sur le téléphone d'Antoine (capture) → cases plus étroites permises, marges réduites, rien ne déborde.
+         + rangée des logos des 2 clubs (.g45-lgw) affichée, score du milieu remplacé par « vs ». */
+      + '.g45-hact{box-sizing:border-box!important;max-width:100%!important;gap:8px!important;}'
+      + '.g45-hact>button{min-width:0!important;}'
+      + '.g45-hact>button:last-child{flex:0 0 52px!important;margin-left:10px!important;}'
+      + '.g45-lgw{display:flex!important;}'
+      + '.g45-lgw+div .g45-scm{display:none!important;}'
+      + '.g45-lgw+div .g45-vsm{display:inline!important;}'
       + '}';
     /* 20261222d — ORDINATEUR (> 600 px, maquette pc1.png « oui, faut garder la pastille avec la photo du joueur ») : les 5 boutons alignés
        à droite de la carte, cases 44 px, 🗑️ à part en rouge ; rien d'autre de la carte ne bouge (photo du joueur, résultat, mise). */

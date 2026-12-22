@@ -3873,6 +3873,8 @@ serveur.listen(0, async () => {
       ok('Archive : boutons des paris en ligne sur téléphone (2 copies + style)', (sr.match(/<div class="g45-hact" style="position:relative;display:flex;flex-direction:column/g) || []).length === 2 && /g45-hact-css/.test(sr) && /div:has\(> \.g45-hact\)/.test(sr) && /min-width:601px/.test(sr)); }
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222e-f */
       ok('Archive : type de pari au-dessus des joueurs + logo de ligue hors du texte', /if \(_jn\) \{ typeTxt = '<span style="display:inline-block;margin:3px 0 1px;background/.test(sr) && /var vide = lim - maxR;/.test(sr)); }
+    { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222g */
+      ok('Archive téléphone : logos des 2 clubs en haut (2 copies + fiche ESPN hl/al + style)', (sr.match(/\+\(_lgA\.logos\?_lgA\.logos\(_scoreA\):''\)/g) || []).length === 2 && /function _g45LogoEquipe\(nom, h, meta\)/.test(sr) && /hl: logoDe\(dom\), al: logoDe\(ext\)/.test(sr) && /\.g45-lgw\{display:flex!important;\}/.test(sr)); }
     ok('Joueurs PC : colonnes archives + Mes joueurs', r.ldPc === true, r.ldPc);
     ok('📊 Classement : ligue / conférence / division', r.stdDiv === true, r.stdDiv);
     ok('Fiche : filtre Lieu + Types en entier colorés', r.lieuF === true, r.lieuF);
