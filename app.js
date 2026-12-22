@@ -63101,6 +63101,7 @@ function _g45EpreuveBouton(h) {
 window._g45EpreuveBouton = _g45EpreuveBouton;
 
 function _g45LigneMatch(h, titreDefaut, typeTxt, cote){
+  var _ty0 = typeTxt;
   var coteNum = parseFloat(cote);
   var coteTxt = isNaN(coteNum) ? '' : '@' + coteNum.toFixed(2);
   var meta = (typeof _g45MatchMeta === 'function') ? _g45MatchMeta(h) : null;
@@ -63110,6 +63111,11 @@ function _g45LigneMatch(h, titreDefaut, typeTxt, cote){
   /* 20261009f (maquette validée « cool ») : joueur en BLANC 14 px gras sur bande sombre (avant : petit texte violet). */
   if (_jn) typeTxt = '<span style="display:inline-block;margin:3px 0 1px;font-size:14px;font-weight:800;color:#fff;background:rgba(11,16,29,.55);padding:2px 8px;border-radius:6px;line-height:1.3;">' + _g45Esc(_jn)
     + (typeTxt ? ' <span style="color:#c9d3ee;font-weight:600;">\u00b7 ' + typeTxt + '</span>' : '') + '</span>';
+  /* 20261222f (capture archive PC « je propose : le type de pari, ex. buteur, et dessous les buteurs » → maquette ty0 / ty1 « oui go code ») :
+     bande sombre sur DEUX lignes : type de pari (13 px, gris clair) au-dessus, joueur(s) (14 px blanc gras) dessous. _ty0 = type d'origine. */
+  if (_jn) { typeTxt = '<span style="display:inline-block;margin:3px 0 1px;background:rgba(11,16,29,.55);padding:3px 9px;border-radius:6px;line-height:1.35;">'
+    + (_ty0 ? '<span style="display:block;font-size:13px;font-weight:700;color:#c9d3ee;">' + _ty0 + '</span>' : '')
+    + '<span style="display:block;font-size:14px;font-weight:800;color:#fff;">' + _g45Esc(_jn) + '</span></span>'; }
   if (h.garantie) { var _gl = _g45GarantieLabel(h.garantie, h.sport); if (_gl) typeTxt = (typeTxt ? typeTxt + ' \u00b7 ' : '') + '\ud83d\udee1\ufe0f ' + _g45Esc(_gl); }
   var sous = (typeTxt ? typeTxt + '<br>' : '')
     + '<span style="color:#7aa2ff;font-weight:800;font-size:11px;background:rgba(77,132,255,.16);padding:1px 7px;border-radius:5px;">' + coteTxt + '</span>'
@@ -82982,9 +82988,12 @@ window._g45ClLogo = _g45ClLogo;
   var placer = function () {
     [].forEach.call(document.querySelectorAll('img.g45-cl-fil'), function (im) {
       var el = im.parentElement; if (!el || !el.offsetWidth) return;
-      var R = el.getBoundingClientRect(), maxR = R.left, w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, rg = document.createRange();
-      while ((n = w.nextNode())) { if (!/\S/.test(n.nodeValue)) continue; rg.selectNodeContents(n); var r = rg.getBoundingClientRect(); if (r.width && r.right > maxR) maxR = r.right; }
-      var vide = R.right - maxR;
+      var R = el.getBoundingClientRect(), maxR = R.left, lim = R.right, w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, rg = document.createRange();
+      /* Éléments posés en absolu dans la moitié droite (pastille / photo du joueur, écusson) = OBSTACLES : le vide s'arrête avant eux, et leur texte
+         (initiales « LD ») ne compte pas comme fin de l'écriture. */
+      var obst = [].filter.call(el.querySelectorAll('*'), function (x) { if (x === im || x.closest('.g45-cl-fil')) return false; var cs = getComputedStyle(x); if (cs.position !== 'absolute' || cs.display === 'none') return false; var r = x.getBoundingClientRect(); if (!r.width || r.left < R.left + R.width / 2) return false; if (r.left < lim) lim = r.left; return true; });
+      while ((n = w.nextNode())) { if (!/\S/.test(n.nodeValue)) continue; var pe = n.parentElement; if (obst.some(function (o) { return o.contains(pe); })) continue; rg.selectNodeContents(n); var r = rg.getBoundingClientRect(); if (r.width && r.right > maxR) maxR = r.right; }
+      var vide = lim - maxR;
       if (vide < 104) { im.style.display = 'none'; return; }
       im.style.display = ''; im.style.left = Math.round(maxR - R.left + vide / 2) + 'px';
     });
