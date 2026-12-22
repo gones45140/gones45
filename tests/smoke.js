@@ -827,7 +827,10 @@ serveur.listen(0, async () => {
         const box = document.createElement('div'); box.innerHTML = ['td1', 'td2', 'td3'].map(k => '<div class="g45ec"><div data-g45ecl="' + k + '"></div></div>').join(''); document.body.appendChild(box);
         await window._g45EcDirect();
         const T = [0, 1, 2].map(i => box.children[i].textContent), K = [0, 1, 2].map(i => box.children[i].style.background);
+        const btY = !!box.children[0].querySelector('button[onclick*="g45YT"]') && /Patriots vs Chiefs NFL highlights/.test(box.children[0].innerHTML);   /* 20261222b */
+        let ouv = null; const om0 = window.g45OuvrirMatchJournee; window.g45OuvrirMatchJournee = (e, sp, lg) => { ouv = [e, sp, lg].join('|'); }; openBetLive('td1'); window.g45OuvrirMatchJournee = om0;
         box.remove(); window.fetch = f0; state.h = h0; ['td1', 'td2', 'td3'].forEach(k => localStorage.removeItem(_G45_META_CLE + k));
+        if (!btY) o.ecTd = 'pas de bouton 📺'; else if (ouv !== '901|football|nfl') o.ecTd = '📡 Match : ' + ouv; else
         o.ecTd = (/Kelce 0 \/ Mahomes 0 \/ Worthy — \/ Rice 0 TD ❌ perdu/.test(T[0]) && /Walker 2 TD ✅ gagné/.test(T[1]) && /Walker 2 TD ❌ perdu/.test(T[2]) && /107, 20, 20/.test(K[0]) && /20, 83, 45/.test(K[1])) || (T.join(' | ') + ' / ' + K.join(' / '));
       } catch (e) { o.ecTd = 'erreur : ' + e.message; }
       /* 20261201o — pari en cours sport individuel : photo Wikipédia (cache) + « Les autres » */

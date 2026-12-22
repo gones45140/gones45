@@ -35684,6 +35684,14 @@ function _g45BetLiveCard(){
 }
 function openBetLive(betId){
   var bet=(state.h||[]).find(function(x){return String(x.id)===String(betId);}); if(!bet) return;
+  /* 20261222b (capture « Aucun match live ou à venir trouvé pour New England Patriots » après 📡 Match sur le pari touchdown Chiefs – Patriots) :
+     sportOf ne connaît que ⚽ / 🏉 → un pari 🏈 🏀 🏒 ⚾ était cherché comme du FOOT (et un match fini n'est pas « live »). Si la carte a déjà
+     son match ESPN (méta eid / sp / lg, la même que le verdict ✅ / ❌ des cartes en cours) → on ouvre CE match, fini ou non. */
+  try{
+    var mo=null; try{ mo=JSON.parse(localStorage.getItem(_G45_META_CLE+bet.id)||'null'); }catch(_e){}
+    if((!mo||!mo.eid) && typeof _g45MatchMeta==='function') mo=_g45MatchMeta(bet);
+    if(mo && mo.eid && mo.sp && mo.lg && typeof window.g45OuvrirMatchJournee==='function'){ window.g45OuvrirMatchJournee(String(mo.eid), mo.sp, mo.lg); return; }
+  }catch(e){}
   var targets=_g45BetLiveTargets(bet);
   if(!targets.length){ alert('Aucune équipe identifiable pour ce pari.'); return; }
   window._g45BetTargets=targets;
@@ -77598,6 +77606,15 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
            AVEC les noms (domicile à gauche, comme ESPN) → « Atalanta 1-2 Inter ». */
         + (enCours ? '🔴 EN DIRECT · ' : '🏁 Terminé · ') + (function () { var nm = function (c) { var t = c.team || {}; return esc(t.shortDisplayName || t.abbreviation || t.displayName || ''); }, a1 = nm(ho), b1 = nm(aw); return (a1 ? a1 + ' ' : '') + hs + '-' + as + (b1 ? ' ' + b1 : ''); })() + (clk ? ' · ' + esc(clk) : '')
         + (pj ? pj : (enCours && v === true ? ' · ✅ gagnant si ça reste comme ça' : (enCours && v === false ? ' · ❌ perdu si ça reste comme ça' : '')   /* 20261203t (capture Brentford 1-1 Arsenal 90+3 : « perdu si ça reste comme cela ») */)) + '</span>';
+      /* 20261222b (« il manque un bouton pour voir le résumé du match en vidéo ? » → « oui fais les 2 ») : match TERMINÉ → bouton 📺 Résumé sous
+         l'étiquette, lecteur YouTube DANS l'appli (g45YT, comme les autres résumés : les clips ESPN sont bloqués par la CSP du site + hors USA). */
+      try {
+        if (!enCours && typeof window.g45YT === 'function') {
+          var nmY = function (c) { var t = (c && c.team) || {}; return String(t.shortDisplayName || t.displayName || '').replace(/['"\\<>]/g, ' '); };
+          var qY = (nmY(aw) + ' vs ' + nmY(ho) + ' ' + String(meta.lg || '').toUpperCase() + ' highlights').replace(/\s+/g, ' ').trim();
+          z.innerHTML += '<div style="margin-top:8px;"><button onclick="event.stopPropagation();g45YT(\'' + esc(qY) + '\')" style="padding:9px 14px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;color:#fff;background:#c4161c;border:1px solid #ff5a5a;">📺 Résumé vidéo</button></div>';
+        }
+      } catch (e) {}
       try { (window._g45EcLab = window._g45EcLab || {})[h.id] = z.innerHTML; } catch (e) {}
       /* 20261202e (capture annotée : « fond vert je pensais plus à cela » = TOUTE la carte) : carte entière verte si gagné, rouge si perdu */
       try { (window._g45EcEtat = window._g45EcEtat || {})[h.id] = vG ? 'g' : vP ? 'p' : ''; window._g45EcTeinte(z.closest('.g45ec'), window._g45EcEtat[h.id]); } catch (e) {}
