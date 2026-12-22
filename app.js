@@ -98903,3 +98903,116 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
+
+/* ═══ 20261222h — 🎲 PROJECTION BET45 (NBA, fenêtre de match AVANT le match) ═══════════════════════════════════════════════════════
+   Antoine (captures X « DORADO » OKC – Detroit : score projeté, % de victoire, cote sans marge, graphiques écart / total, face au marché →
+   « on sait faire des trucs comme cela ? » → maquette pj.png « oui go code »). SOURCE = nos archives gones45-archives (cotes/basket/nba/
+   <saison>/matchs/AAAA-MM.json : f {h,a} score final, hc.L handicap domicile, tot.L total), PAS de requête en plus sauf la fiche ESPN du match.
+   MODÈLE (testé le 22/12 sur les 435 matchs 2026-27, chaque match calculé avec les seuls matchs d'AVANT) : points domicile = moyenne NBA à
+   domicile + attaque du club reçu + défense du visiteur (écarts à la moyenne), pareil pour l'extérieur ; saison en cours × 1, précédente × 0,3
+   (meilleur réglage testé : 0 / 0,3 / 0,6 / 1). Écart-types = erreurs mesurées au test : écart 14,6 pts, total 19,0 pts (courbe en cloche).
+   RÉSULTAT DU TEST (dit à Antoine) : le book reste plus juste (erreur écart 13,8 / total 17,8) ; handicap quand on diffère d'au moins 3 pts :
+   86 / 172 = 50 % ; c'est un repère, pas une machine à gagner. Pas de « 100 000 simulations » : la courbe donne exactement la même chose. ═══ */
+(function () {
+  var SDM = 14.6, SDT = 19.0, WPREV = 0.3;
+  var Phi = function (x) { var t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2), q = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - q : q; };
+  var vir = function (v, n) { return (+v).toFixed(n == null ? 1 : n).replace('.', ','); };
+  var pc = function (p) { return vir(p * 100) + ' %'; };
+  var cj = function (p) { return p > 0.005 ? vir(1 / p, 2) : '–'; };
+  var sg = function (v) { return (v > 0 ? '+' : (v < 0 ? '−' : '')) + vir(Math.abs(v)); };
+  var esc = function (s) { return typeof _g45Esc === 'function' ? _g45Esc(s) : String(s || ''); };
+  var saison = function (t) { var d = new Date(+t || Date.now()), y = d.getFullYear(); if (d.getMonth() < 6) y--; return y + '-' + String(y + 1).slice(2); };
+  async function lireSaison(sa, avant) {
+    var y = +sa.slice(0, 4), mois = [];
+    for (var i = 0; i < 10; i++) { var yy = y + Math.floor((8 + i) / 12), mm = (8 + i) % 12; if (Date.UTC(yy, mm, 1) > avant) break; mois.push(yy + '-' + String(mm + 1).padStart(2, '0')); }
+    var F = await Promise.all(mois.map(function (mo) { return typeof _g45ArchLire === 'function' ? _g45ArchLire('basket/nba/' + sa + '/matchs/' + mo + '.json') : null; }));
+    var L = [];
+    F.forEach(function (D) { Object.keys(D || {}).forEach(function (id) { var x = D[id]; if (!x || !x.f || x.ty === 1 || !x.h || !x.a || !(+x.t < avant)) return;
+      L.push({ s: sa, h: String(x.h.id), a: String(x.a.id), ph: +x.f.h, pa: +x.f.a }); }); });
+    return L;
+  }
+  /* → { ph, pa } points prévus, ou null (moins de 5 matchs pour un des deux clubs). Exporté pour les tests. */
+  function projeter(L, sa, hId, aId) {
+    var sH = 0, sA = 0, w = 0, T = {};
+    L.forEach(function (p) { var ww = p.s === sa ? 1 : WPREV; if (!ww || isNaN(p.ph) || isNaN(p.pa)) return; sH += p.ph * ww; sA += p.pa * ww; w += ww;
+      [[p.h, p.ph, p.pa], [p.a, p.pa, p.ph]].forEach(function (z) { var e = T[z[0]] = T[z[0]] || { o: 0, c: 0, w: 0 }; e.o += z[1] * ww; e.c += z[2] * ww; e.w += ww; }); });
+    if (!w || !T[hId] || !T[aId] || T[hId].w < 5 || T[aId].w < 5) return null;
+    var H = sH / w, A = sA / w, mu = (H + A) / 2, O = function (k) { return T[k].o / T[k].w - mu; }, D = function (k) { return T[k].c / T[k].w - mu; };
+    return { ph: H + O(hId) + D(aId), pa: A + O(aId) + D(hId) };
+  }
+  window._g45PjProjeter = projeter;
+  function hist(m, s, a, b, step, ligne, col, ecart) {
+    var W = 330, H = 120, n = Math.round((b - a) / step), V = [], mx = 0, bars = '';
+    for (var i = 0; i < n; i++) { var x0 = a + i * step, v = Phi((x0 + step - m) / s) - Phi((x0 - m) / s); V.push(v); if (v > mx) mx = v; }
+    var bw = W / n, X = function (v) { return Math.max(0, Math.min(W, (v - a) / (b - a) * W)); };
+    V.forEach(function (v, i) { var x0 = a + i * step, h = v / mx * (H - 24), c = Math.abs(x0 + step / 2 - m) < s ? col : 'rgba(255,255,255,.28)';
+      bars += '<rect x="' + (i * bw + 1) + '" y="' + (H - 18 - h) + '" width="' + (bw - 2) + '" height="' + h + '" rx="1.5" fill="' + c + '"/>'; });
+    var tk = [a, (a + b) / 2, b].map(function (v) { return '<text x="' + X(v) + '" y="' + (H - 3) + '" fill="#c9d3ee" font-size="12" text-anchor="' + (v === a ? 'start' : (v === b ? 'end' : 'middle')) + '">' + (ecart && v > 0 ? '+' : '') + v + '</text>'; }).join('');
+    var li = ligne != null ? '<line x1="' + X(ligne) + '" x2="' + X(ligne) + '" y1="4" y2="' + (H - 18) + '" stroke="#f5c518" stroke-width="2.5" stroke-dasharray="5 3"/>' : '';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;margin:6px 0 2px;">' + bars + '<line x1="' + X(m) + '" x2="' + X(m) + '" y1="4" y2="' + (H - 18) + '" stroke="#fff" stroke-width="2.5"/>' + li + tk + '</svg>';
+  }
+  function html(P, E) {
+    var hN = (E.h && E.h.nom) || 'Domicile', aN = (E.a && E.a.nom) || 'Extérieur';
+    var m = P.ph - P.pa, t = P.ph + P.pa, pW = 1 - Phi(-m / SDM);
+    var logo = function (k) { var id = E[k] && E[k].id; return id ? '<img src="https://a.espncdn.com/i/teamlogos/nba/500/' + esc(id) + '.png" alt="" style="width:56px;height:56px;object-fit:contain;" onerror="this.style.visibility=\'hidden\'">' : ''; };
+    var row = function (k, v, c) { return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0;"><span style="color:#c9d3ee;">' + k + '</span><b style="color:' + (c || '#fff') + ';text-align:right;">' + v + '</b></div>'; };
+    var box = 'background:rgba(11,16,29,.55);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;margin-top:10px;';
+    var L = E.sp && E.sp.L != null ? +E.sp.L : null, T = E.tot && E.tot.L != null ? +E.tot.L : null;
+    var hc = '';
+    if (L != null) {   /* handicap du favori (ligne négative) : domicile L, extérieur −L ; passe si écart + L > 0 */
+      var dom = L <= 0, lv = dom ? L : -L, p = dom ? 1 - Phi((-L - m) / SDM) : Phi((-L - m) / SDM);
+      hc = row(esc(dom ? hN : aN) + ' ' + sg(lv) + ' passe (DraftKings)', pc(p) + ' · cote juste ' + cj(p), '#f5c518');
+    }
+    var p5 = Phi((5 - m) / SDM) - Phi((-5 - m) / SDM), pO = T != null ? 1 - Phi((T - t) / SDT) : null;
+    return '<div style="margin-top:12px;background:rgba(11,16,29,.88);border:1px solid rgba(122,162,255,.35);border-radius:12px;padding:12px;color:#fff;">'
+      + '<div style="font-size:17px;font-weight:800;">🎲 Projection BET45 <span style="font-size:12px;color:#c9d3ee;font-weight:600;">· archives 2 saisons</span></div>'
+      + '<div style="' + box + 'display:flex;align-items:center;justify-content:space-between;">'
+      + '<div style="text-align:center;width:80px;">' + logo('h') + '<div style="font-size:13px;font-weight:800;">' + esc(hN) + ' 🏠</div></div>'
+      + '<div style="text-align:center;"><div style="font-size:12px;color:#c9d3ee;font-weight:700;">SCORE PRÉVU</div><div style="font-size:36px;font-weight:900;line-height:1.1;white-space:nowrap;">' + Math.round(P.ph) + ' <span style="color:#f5c518;">–</span> ' + Math.round(P.pa) + '</div></div>'
+      + '<div style="text-align:center;width:80px;">' + logo('a') + '<div style="font-size:13px;font-weight:800;">' + esc(aN) + '</div></div></div>'
+      + '<div style="' + box + 'display:flex;justify-content:space-between;align-items:center;text-align:center;">'
+      + '<div><div style="font-size:22px;font-weight:900;color:#7aa2ff;">' + pc(pW) + '</div><div style="font-size:14px;">cote juste <b>' + cj(pW) + '</b></div></div>'
+      + '<div style="font-size:13px;color:#c9d3ee;font-weight:700;">Victoire</div>'
+      + '<div><div style="font-size:22px;font-weight:900;color:#ff6b6b;">' + pc(1 - pW) + '</div><div style="font-size:14px;">cote juste <b>' + cj(1 - pW) + '</b></div></div></div>'
+      + '<div style="' + box + '"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;"><span>📏 Écart prévu</span><span style="color:#7aa2ff;">' + esc(m >= 0 ? hN : aN) + ' +' + vir(Math.abs(m)) + '</span></div>'
+      + hist(m, SDM, -40, 40, 4, L != null ? -L : null, '#4d84ff', true)
+      + row('Trait blanc = BET45' + (L != null ? ' · pointillé jaune = DraftKings' : ''), '') + hc + row('5 points d\'écart ou moins', pc(p5)) + '</div>'
+      + '<div style="' + box + '"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;"><span>🏀 Total prévu</span><span style="color:#ff9f43;">' + vir(t) + ' pts</span></div>'
+      + hist(t, SDT, Math.round(t / 10) * 10 - 50, Math.round(t / 10) * 10 + 50, 5, T, '#ff9f43', false)
+      + (T != null ? row('Plus de ' + vir(T) + ' (DraftKings)', pc(pO) + ' · cote juste ' + cj(pO), '#f5c518') + row('Moins de ' + vir(T), pc(1 - pO) + ' · cote juste ' + cj(1 - pO)) : '') + '</div>'
+      + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">⚠️ Estimation : absents non comptés.</div></div>';
+  }
+  window._g45PjHtml = html;
+  async function poser(el, eid) {
+    if (!el || !eid || el.querySelector('[data-g45pj]')) return;
+    var sm = null; try { var r = await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=' + eid); if (r.ok) sm = await r.json(); } catch (e) {}
+    var cp = ((((sm || {}).header || {}).competitions) || [])[0] || {}, st = ((cp.status || {}).type || {});
+    if (st.state !== 'pre' || !cp.date) return;
+    var cs = cp.competitors || [], H = cs.filter(function (c) { return c.homeAway === 'home'; })[0], A = cs.filter(function (c) { return c.homeAway === 'away'; })[0];
+    if (!H || !A || !H.team || !A.team) return;
+    var t0 = Date.parse(cp.date), sa = saison(t0), y = +sa.slice(0, 4), sp = (y - 1) + '-' + String(y).slice(2);
+    var LL = await Promise.all([lireSaison(sa, t0), lireSaison(sp, t0)]);
+    var P = projeter(LL[0].concat(LL[1]), sa, String(H.team.id), String(A.team.id)); if (!P || !el.isConnected || el.querySelector('[data-g45pj]')) return;
+    var E = (typeof window._g45CeCharger === 'function' ? await window._g45CeCharger('nba', String(eid)) : null) || {};
+    var nm = function (t) { return t.shortDisplayName || t.name || t.displayName || ''; };
+    E.h = { id: String(H.team.id), nom: nm(H.team) }; E.a = { id: String(A.team.id), nom: nm(A.team) };
+    if (!el.isConnected || el.querySelector('[data-g45pj]')) return;
+    var b = document.createElement('div'); b.setAttribute('data-g45pj', eid); b.innerHTML = html(P, E); el.appendChild(b); el._g45Pj = b.outerHTML;
+    if (!el._g45PjObs && typeof MutationObserver === 'function') {
+      el._g45PjObs = new MutationObserver(function () { if (!el._g45Pj || el.querySelector('[data-g45pj]')) return; var d0 = document.createElement('div'); d0.innerHTML = el._g45Pj; el.appendChild(d0.firstChild); });
+      el._g45PjObs.observe(el, { childList: true });
+    }
+  }
+  window._g45PjPoser = poser;   /* tests */
+  var r0 = window._renderGenericDetail;
+  if (typeof r0 === 'function' && !r0._g45Pj) {
+    window._renderGenericDetail = async function (el, sport, lg, eid) {
+      var r = await r0.apply(this, arguments);
+      try { if (String(sport || '') === 'basketball' && String(lg || '').toLowerCase() === 'nba') await poser(el, String(eid || '')); } catch (e) {}
+      return r;
+    };
+    for (var k in r0) { try { window._renderGenericDetail[k] = r0[k]; } catch (e) {} }
+    window._renderGenericDetail._g45Pj = 1;
+    try { _renderGenericDetail = window._renderGenericDetail; } catch (e) {}
+  }
+})();

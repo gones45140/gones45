@@ -833,6 +833,13 @@ serveur.listen(0, async () => {
         if (!btY) o.ecTd = 'pas de bouton 📺'; else if (ouv !== '901|football|nfl') o.ecTd = '📡 Match : ' + ouv; else
         o.ecTd = (/Kelce 0 \/ Mahomes 0 \/ Worthy — \/ Rice 0 TD ❌ perdu/.test(T[0]) && /Walker 2 TD ✅ gagné/.test(T[1]) && /Walker 2 TD ❌ perdu/.test(T[2]) && /107, 20, 20/.test(K[0]) && /20, 83, 45/.test(K[1])) || (T.join(' | ') + ' / ' + K.join(' / '));
       } catch (e) { o.ecTd = 'erreur : ' + e.message; }
+      try {   /* 20261222h : 🎲 Projection NBA — maths du modèle (A bat B de 10 en moyenne, 8 matchs chacun) */
+        var Lp = [];
+        for (var i = 0; i < 8; i++) { Lp.push({ s: '2026-27', h: 'A', a: 'C', ph: 115, pa: 105 }); Lp.push({ s: '2026-27', h: 'C', a: 'B', ph: 110, pa: 110 }); }
+        var Pp = window._g45PjProjeter(Lp, '2026-27', 'A', 'B'), Np = window._g45PjProjeter(Lp.slice(0, 3), '2026-27', 'A', 'B');
+        var Hp = window._g45PjHtml(Pp, { h: { id: '25', nom: 'Thunder' }, a: { id: '8', nom: 'Pistons' }, sp: { L: -1.5 }, tot: { L: 219.5 } });
+        o.pj = (Np === null && Pp && Pp.ph > Pp.pa && /🎲 Projection BET45/.test(Hp) && /Thunder −1,5 passe \(DraftKings\)/.test(Hp) && /Plus de 219,5/.test(Hp)) || JSON.stringify(Pp);
+      } catch (e) { o.pj = 'erreur : ' + e.message; }
       /* 20261201o — pari en cours sport individuel : photo Wikipédia (cache) + « Les autres » */
       try {
         const K = 'g45wkp1_' + _g45SgNorm('Leon Marchand'); localStorage.setItem(K, JSON.stringify({ u: 'https://upload.wikimedia.org/x/lm.jpg', t: Date.now() }));
@@ -3869,10 +3876,13 @@ serveur.listen(0, async () => {
     ok('🧮 Simulateur : reprendre en cours de série', r.simRp === true, r.simRp);
     ok('Pari en cours terminé : gagné / perdu (équipe + 2 joueurs)', r.ecFin === true, r.ecFin);
     ok('Pari touchdown NFL terminé : vert / rouge (plusieurs joueurs, passes de TD exclues)', r.ecTd === true, r.ecTd);   /* 20261222a */
+    ok('🎲 Projection NBA : score prévu, handicap et total DraftKings', r.pj === true, r.pj);   /* 20261222h */
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222c */
       ok('Archive : boutons des paris en ligne sur téléphone (2 copies + style)', (sr.match(/<div class="g45-hact" style="position:relative;display:flex;flex-direction:column/g) || []).length === 2 && /g45-hact-css/.test(sr) && /div:has\(> \.g45-hact\)/.test(sr) && /min-width:601px/.test(sr)); }
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222e-f */
       ok('Archive : type de pari au-dessus des joueurs + logo de ligue hors du texte', /if \(_jn\) \{ typeTxt = '<span style="display:inline-block;margin:3px 0 1px;background/.test(sr) && /var vide = lim - maxR;/.test(sr)); }
+    { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222h */
+      ok('🎲 Projection BET45 NBA : bloc branché sur la fenêtre de match (avant-match)', /window\._g45PjPoser = poser;/.test(sr) && /window\._renderGenericDetail\._g45Pj = 1;/.test(sr) && /if \(st\.state !== 'pre' \|\| !cp\.date\) return;/.test(sr)); }
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222g */
       ok('Archive téléphone : logos des 2 clubs en haut (2 copies + fiche ESPN hl/al + style)', (sr.match(/\+\(_lgA\.logos\?_lgA\.logos\(_scoreA\):''\)/g) || []).length === 2 && /function _g45LogoEquipe\(nom, h, meta\)/.test(sr) && /hl: logoDe\(dom\), al: logoDe\(ext\)/.test(sr) && /\.g45-lgw\{display:flex!important;\}/.test(sr)); }
     ok('Joueurs PC : colonnes archives + Mes joueurs', r.ldPc === true, r.ldPc);
