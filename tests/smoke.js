@@ -807,6 +807,29 @@ serveur.listen(0, async () => {
         box.remove(); window.fetch = f0; state.h = h0; localStorage.removeItem(_G45_META_CLE + 'fin1'); localStorage.removeItem(_G45_META_CLE + 'fin2');
         o.ecFin = (/Terminé/.test(A) && /✅ gagné/.test(A) && /Johnston 0 \/ Rantanen 0/.test(B) && /❌ perdu/.test(B) && /20, 83, 45/.test(cA) && /107, 20, 20/.test(cB) && /20, 83, 45/.test(kA) && /107, 20, 20/.test(kB) && /20, ?83, ?45/.test(HC)) || (A + ' | ' + B + ' | ' + [cA, cB, kA, kB, (HC.match(/class="g45ec" style="[^"]{0,120}/) || [''])[0]].join(' / '));
       } catch (e) { o.ecFin = 'erreur : ' + e.message; }
+      /* 20261222a — pari « Marqueur de touchdown » NFL terminé (1 ou plusieurs joueurs) : TD de course / réception, pas les passes de TD */
+      try {
+        const f0 = window.fetch, h0 = state.h, d = new Date(Date.now() - 5 * 3600000), ds = d.toISOString().slice(0, 10), hr = String(d.getHours()).padStart(2, '0') + ':00';
+        const J = (o) => Promise.resolve(new Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+        ['td1', 'td2', 'td3'].forEach(k => localStorage.setItem(_G45_META_CLE + k, JSON.stringify({ hn: 'Kansas City Chiefs', eid: '901', sp: 'football', lg: 'nfl', moiDom: true })));
+        const ev = { id: '901', competitions: [{ status: { type: { state: 'post' } }, competitors: [{ homeAway: 'home', score: '20', team: { shortDisplayName: 'Chiefs' } }, { homeAway: 'away', score: '23', team: { shortDisplayName: 'Patriots' } }] }] };
+        const A = (n, st) => ({ athlete: { displayName: n }, stats: st });
+        window.fetch = function (u) { u = String(u);
+          if (/football\/nfl\/scoreboard/.test(u)) return J({ events: [ev] });
+          if (/football\/nfl\/summary\?event=901/.test(u)) return J({ boxscore: { players: [{ statistics: [
+            { name: 'passing', labels: ['C/ATT', 'YDS', 'AVG', 'TD', 'INT'], athletes: [A('Patrick Mahomes', ['13/27', '109', '4.0', '2', '0'])] },
+            { name: 'rushing', labels: ['CAR', 'YDS', 'AVG', 'TD', 'LONG'], athletes: [A('Kenneth Walker III', ['25', '113', '4.5', '2', '12']), A('Patrick Mahomes', ['3', '21', '7.0', '0', '14'])] },
+            { name: 'receiving', labels: ['REC', 'YDS', 'AVG', 'TD', 'LONG', 'TGTS'], athletes: [A('Travis Kelce', ['5', '62', '12.4', '0', '19', '8']), A('Rashee Rice', ['2', '7', '3.5', '0', '4', '4'])] }] }] } });
+          return f0.apply(this, arguments); };
+        state.h = [{ id: 'td1', n: 'Kansas City Chiefs', target: 'Kansas City Chiefs - New England Patriots', type: 'Marqueur de touchdown : Travis Kelce ou Patrick Mahomes ou Xavier Worthy ou Rashee Rice', joueurs: [{ nom: 'Travis Kelce' }, { nom: 'Patrick Mahomes' }, { nom: 'Xavier Worthy' }, { nom: 'Rashee Rice' }], jmode: 'ou', sport: '🏈', date: ds, heure: hr, domicile: 'dom' },
+                   { id: 'td2', n: 'Kenneth Walker III', target: 'Kansas City Chiefs - New England Patriots', type: 'Marqueur de touchdown', joueur: 'Kenneth Walker III', sport: '🏈', date: ds, heure: hr, domicile: 'dom' },
+                   { id: 'td3', n: 'Kenneth Walker III', target: 'Kansas City Chiefs - New England Patriots', type: 'Marqueur de touchdown : 3 TD ou plus', joueur: 'Kenneth Walker III', sport: '🏈', date: ds, heure: hr, domicile: 'dom' }];
+        const box = document.createElement('div'); box.innerHTML = ['td1', 'td2', 'td3'].map(k => '<div class="g45ec"><div data-g45ecl="' + k + '"></div></div>').join(''); document.body.appendChild(box);
+        await window._g45EcDirect();
+        const T = [0, 1, 2].map(i => box.children[i].textContent), K = [0, 1, 2].map(i => box.children[i].style.background);
+        box.remove(); window.fetch = f0; state.h = h0; ['td1', 'td2', 'td3'].forEach(k => localStorage.removeItem(_G45_META_CLE + k));
+        o.ecTd = (/Kelce 0 \/ Mahomes 0 \/ Worthy — \/ Rice 0 TD ❌ perdu/.test(T[0]) && /Walker 2 TD ✅ gagné/.test(T[1]) && /Walker 2 TD ❌ perdu/.test(T[2]) && /107, 20, 20/.test(K[0]) && /20, 83, 45/.test(K[1])) || (T.join(' | ') + ' / ' + K.join(' / '));
+      } catch (e) { o.ecTd = 'erreur : ' + e.message; }
       /* 20261201o — pari en cours sport individuel : photo Wikipédia (cache) + « Les autres » */
       try {
         const K = 'g45wkp1_' + _g45SgNorm('Leon Marchand'); localStorage.setItem(K, JSON.stringify({ u: 'https://upload.wikimedia.org/x/lm.jpg', t: Date.now() }));
@@ -3842,6 +3865,7 @@ serveur.listen(0, async () => {
     ok('📷 Zone « Colle ici » : plusieurs tickets d\'un coup', r.rpZone === true, r.rpZone);
     ok('🧮 Simulateur : reprendre en cours de série', r.simRp === true, r.simRp);
     ok('Pari en cours terminé : gagné / perdu (équipe + 2 joueurs)', r.ecFin === true, r.ecFin);
+    ok('Pari touchdown NFL terminé : vert / rouge (plusieurs joueurs, passes de TD exclues)', r.ecTd === true, r.ecTd);   /* 20261222a */
     ok('Joueurs PC : colonnes archives + Mes joueurs', r.ldPc === true, r.ldPc);
     ok('📊 Classement : ligue / conférence / division', r.stdDiv === true, r.stdDiv);
     ok('Fiche : filtre Lieu + Types en entier colorés', r.lieuF === true, r.lieuF);

@@ -77545,6 +77545,33 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
           }
         }
       } catch (e) {}
+      /* 20261222a (capture Chiefs 20-23 Patriots, « Marqueur de touchdown : Travis Kelce ou Patrick Mahomes ou Xavier Worthy ou Rashee Rice »,
+         carte Terminé sans couleur : « pas de fond rouge ou vert ? ») : pari TD NFL (un ou plusieurs joueurs, « A ou B » = au moins un, « et » = tous,
+         « 2 TD ou plus ») n'avait aucune lecture. SONDÉ 22/12 summary ESPN 401873139 : boxscore.players[].statistics[] { name rushing / receiving /
+         kickReturns / puntReturns / interceptions / defensive : labels avec 'TD' } ; 'passing' TD = passes de TD (le QB n'a PAS marqué) → exclu.
+         Mahomes 0 TD course, Kelce / Worthy / Rice 0 → perdu (TD : Walker ×2, Henry, Raridon). Joueur absent de la feuille = « — » (0). */
+      try {
+        var jN = joueursV(h), tyN = String(h.type || '').toLowerCase();
+        if (!pj && jN && meta.sp === 'football' && /touchdown|\btd\b/.test(tyN)) {
+          var LN = String(jN).split(/\s+(?:ou|et)\s+|,\s*/).map(function (x) { return x.trim(); }).filter(Boolean), tousN = /\set\s/.test(jN);
+          var suN = await sumJ('football', meta.lg, meta.eid), nN = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); };
+          var tdDe = function (nom) { var r = null, cib = nN(nom), t = String(nom).trim().split(/\s+/), fam = nN(t.slice(1).join(' ')), ini = nN(t[0]).charAt(0);
+            (((suN && suN.boxscore) || {}).players || []).forEach(function (eq) { (eq.statistics || []).forEach(function (cat) {
+              if (/passing|kicking|punting/.test(cat.name || '')) return; var iT = (cat.labels || []).indexOf('TD');
+              (cat.athletes || []).forEach(function (a) { var dn = (a.athlete || {}).displayName || '', u = String(dn).trim().split(/\s+/);
+                if (!(nN(dn) === cib || (fam && nN(u.slice(1).join(' ')) === fam && nN(u[0]).charAt(0) === ini))) return;
+                r = r || 0; if (iT >= 0) r += parseFloat((a.stats || [])[iT]) || 0; }); }); }); return r; };
+          if (suN && suN.boxscore) {
+            var mTd = /(\d+)\s*(?:td|touchdowns?)?\s*ou plus/.exec(tyN) || /(\d+)\s*\+\s*(?:td|touchdowns?)/.exec(tyN), sTd = mTd ? +mTd[1] : 1;
+            var vN = LN.map(tdDe);
+            if (vN.some(function (x) { return x != null; }) || st.state === 'post') {
+              var okN = tousN ? vN.every(function (x) { return (x || 0) >= sTd; }) : vN.some(function (x) { return (x || 0) >= sTd; });
+              pj = ' · 🎯 ' + LN.map(function (n, i) { return esc(String(n).split(' ').filter(function (w) { return !/^(jr|sr|ii|iii|iv)\.?$/i.test(w); }).slice(-1)[0]) + ' ' + (vN[i] == null ? '—' : vN[i]); }).join(' / ') + ' TD'
+                + (okN ? ' ✅' + (st.state === 'post' ? ' gagné' : '') : (st.state === 'post' ? ' ❌ perdu' : ' ⏳'));
+            }
+          }
+        }
+      } catch (e) {}
       /* 20261202b : match TERMINÉ → le verdict du pari d'équipe (avant : seulement « gagnant si ça reste comme ça » pendant le match) */
       /* 20261219i (même capture) : « Vainqueur + au moins un buteur » → le joueur ✅ ne suffit pas, la partie ÉQUIPE doit passer aussi.
          Jambes sans joueur (ni buteur / passeur / pointeur / marqueur, ni nom de famille d'un joueur du pari) lues au score final :
