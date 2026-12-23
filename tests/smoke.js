@@ -887,6 +887,31 @@ serveur.listen(0, async () => {
           && Pi2.serA === -4 && Pi2.p1 === true && Pi2.p2 === true && Pi2.rh === 3 && Pi2.ra === 1 && /😴 <b>Alpha<\/b> : 2 jours de repos de plus/.test(window._g45PjHtml(Pc, Object.assign({}, Ec, { pi: Pi2 }))) && /🔁 <b>Beta<\/b> : 4 handicaps ratés de suite/.test(window._g45PjHtml(Pc, Object.assign({}, Ec, { pi: Pi2 }))) && /BET45 seul \(pas de ligne DraftKings\)/.test(Hs) && /58,8 %/.test(Hs))
           || [/🚑 sans X\. Star/.test(Hc), /115 – 108 avec/.test(Hc), /Alpha sans <b>X\. Star<\/b> : <b[^>]*>−5,2 pts/.test(Hc), /incertain : score du haut non corrigé/.test(window._g45PjHtml(Pd, Ed)), window._g45PjHtml(Pc, Object.assign({}, Ec, { pi: Pi2 })).replace(/<[^>]+>/g, ' ').slice(-700), /BET45 seul \(pas de ligne DraftKings\)/.test(Hs), /58,8 %/.test(Hs)].join(',') + ' ' + Hc.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(-500);
       } catch (e) { o.pjSans = 'erreur : ' + e.message; }
+      /* 20261223b : 🎲 projection NHL (Poisson 60 min, prolongation, % calés DK) + 😴 repos + 🥊 revanche (NHL et NBA) */
+      try {
+        var D = 864e5, t0 = Date.UTC(2026, 11, 20), Ln = [];
+        for (var i = 0; i < 20; i++) Ln.push({ s: '2026-27', t: t0 - (40 - i) * D, ty: 2, h: i % 2 ? '1' : '3', a: i % 2 ? '3' : '1', ph: i % 2 ? 4 : 2, pa: i % 2 ? 2 : 4, rh: i % 2 ? 4 : 2, ra: i % 2 ? 2 : 4, pl: {} });
+        for (var j = 0; j < 20; j++) Ln.push({ s: '2026-27', t: t0 - (40 - j) * D + 3600e3, ty: 2, h: j % 2 ? '2' : '4', a: j % 2 ? '4' : '2', ph: 2, pa: 3, rh: 2, ra: 3, pl: {} });
+        var Pn = window._g45PjNhlProjeter(Ln, '2026-27', '1', '2'), Qn = Pn && window._g45PjNhlProbas(Pn);
+        var sum = Qn ? Qn.ph + Qn.pd + Qn.pa : 0, Vn = window._g45PjNhlProbaV(Qn, { ml: { h: 1.5, a: 2.6 } });
+        /* repos : 4 a joué la veille (t0+4), 1 reposé 3 j ; revanche : 1 – 4 il y a 3 jours, 4 a gagné → le perdant 1 */
+        var Lr = Ln.concat([{ s: '2026-27', t: t0 + 2 * D, ty: 2, h: '4', a: '1', ph: 3, pa: 1, rh: 3, ra: 1, pl: {} }, { s: '2026-27', t: t0 + 4 * D, ty: 2, h: '4', a: '2', ph: 1, pa: 2, rh: 1, ra: 2, pl: {} }]);
+        var Rp = window._g45PjNhlRepos(Lr, '1', '4', t0 + 5 * D), Rv = window._g45PjRevanche(Lr, '1', '4', t0 + 5 * D, 2, 'nhl'), Rb = window._g45PjRevanche(Lr, '1', '4', t0 + 5 * D, 2, 'nba');
+        var Rpo = window._g45PjRevanche(Lr, '1', '4', t0 + 5 * D, 3, 'nhl'), R9 = window._g45PjRevanche(Lr, '1', '4', t0 + 20 * D, 2, 'nhl');
+        var En = { h: { id: '1', nom: 'Alpha' }, a: { id: '4', nom: 'Delta' }, ml: { h: 1.5, a: 2.6 }, tot: { L: 6.5 }, rp: Rp, rv: Rv, abs: { h: [], a: [] }, _L: Lr };
+        var Hn = window._g45PjNhlHtml(Pn, En), Hb = window._g45PjRevHtml(Rb, En, 'nba');
+        var Fn = window._g45PjNhlFin(Pn, Object.assign({}, En, { fin: { h: 3, a: 2, r: [2, 2], ot: 'prolongation' } }));
+        o.pjNhl = (Pn && Pn.lh > Pn.la && Math.abs(sum - 1) < 0.01 && Qn.win > Qn.ph && Vn.mix === true && Math.abs(Vn.p - (Qn.win + (1 / 1.5) / (1 / 1.5 + 1 / 2.6)) / 2) < 1e-9
+          && Rp.on === true && Rp.ra === 1 && Rp.rh === 3
+          && Rv.d === 3 && Rv.perdant === '1' && Rv.pour === '1' && Rb.pour === null && !Rpo.d && !R9.d
+          && /1N2 sur 60 minutes/.test(Hn) && /Revanche/.test(Hn) && /prend sa revanche <b>55 %/.test(Hn) && /Ligne DraftKings/.test(Hn) && /Pas de conseil plus/.test(Hn)
+          && /pas de tendance nette/.test(Hb) && /1er match :<\/span> Delta 3 – 1 Alpha/.test(Hb)
+          && Fn.n === 4 && /😴 Piste repos : Alpha gagne/.test(Fn.h) && /prolongation/.test(Fn.h) && /🥊 Revanche : Alpha gagne/.test(Fn.h) && /1N2 60 min/.test(Fn.h))
+          || JSON.stringify({ Pn: Pn, sum: sum, Rp: Rp, Rv: Rv && { d: Rv.d, pour: Rv.pour }, n: Fn.n });
+        var Rp2 = window._g45PjNhlRepos(Lr, '2', '4', t0 + 5 * D);   /* 4 a joué hier (t0+4), 2 aussi → off */
+        var Rp3 = window._g45PjNhlRepos(Lr.concat([{ s: '2026-27', t: t0 + 6 * D, ty: 2, h: '3', a: '4', ph: 1, pa: 0, rh: 1, ra: 0, pl: {} }]), '1', '4', t0 + 7 * D);
+        if (o.pjNhl === true && !(Rp2.on === false && Rp3.on === true && /a joué hier/.test(window._g45PjNhlHtml(Pn, Object.assign({}, En, { rp: Rp3 }))))) o.pjNhl = 'repos : ' + JSON.stringify([Rp2, Rp3]);
+      } catch (e) { o.pjNhl = 'erreur : ' + e.message; }
       /* 20261201o — pari en cours sport individuel : photo Wikipédia (cache) + « Les autres » */
       try {
         const K = 'g45wkp1_' + _g45SgNorm('Leon Marchand'); localStorage.setItem(K, JSON.stringify({ u: 'https://upload.wikimedia.org/x/lm.jpg', t: Date.now() }));
@@ -3928,6 +3953,7 @@ serveur.listen(0, async () => {
   ok('🎲 Projection NBA : bande ▸ / ▾ en tête de 📊 Avant-match', r.pjBande === true, r.pjBande);
   ok('🏁 Projection NBA après le match : score final et ✅ / ❌', r.pjFin === true, r.pjFin);
   ok('🚑 Projection NBA : « sans lui », score corrigé, pistes handicap, % calés', r.pjSans === true, r.pjSans);   /* 20261222h */
+  ok('🏒 Projection NHL + 😴 repos + 🥊 revanche (NHL / NBA)', r.pjNhl === true, r.pjNhl);   /* 20261223b */
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222c */
       ok('Archive : boutons des paris en ligne sur téléphone (2 copies + style)', (sr.match(/<div class="g45-hact" style="position:relative;display:flex;flex-direction:column/g) || []).length === 2 && /g45-hact-css/.test(sr) && /div:has\(> \.g45-hact\)/.test(sr) && /min-width:601px/.test(sr)); }
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222e-f */

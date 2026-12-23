@@ -98930,7 +98930,7 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     F.forEach(function (D) { Object.keys(D || {}).forEach(function (id) { var x = D[id]; if (!x || !x.f || x.ty === 1 || !x.h || !x.a || !(+x.t < avant)) return;
       /* 20261223a : + date, ligne handicap (pistes 🔍) et joueurs ayant joué (pl : id → côté, mesure « sans lui ») */
       var pl = {}; Object.keys(x.st || {}).forEach(function (pid) { var q = x.st[pid]; if (q && q.s && +q.s.MIN > 0) pl[pid] = q.k; });
-      L.push({ s: sa, t: +x.t, h: String(x.h.id), a: String(x.a.id), ph: +x.f.h, pa: +x.f.a, L: x.hc && x.hc.L != null ? +x.hc.L : null, pl: pl });
+      L.push({ s: sa, t: +x.t, ty: x.ty, h: String(x.h.id), a: String(x.a.id), ph: +x.f.h, pa: +x.f.a, L: x.hc && x.hc.L != null ? +x.hc.L : null, pl: pl });
       /* 20261222i : points par match de chaque joueur (feuille st), pour classer les absents par importance */
       if (J) Object.keys(x.st || {}).forEach(function (pid) { var q = x.st[pid]; if (!q || !q.s) return; var e = J[pid] = J[pid] || { n: 0, p: 0 }; e.n++; e.p += +q.s.PTS || 0; if (q.n) e.nm = q.n; }); }); });
     return L;
@@ -99028,6 +99028,8 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     l += Pi.p1 ? lig(1, '🔁 <b>' + aN + '</b> : ' + (-Pi.serA) + ' handicaps ratés de suite<br>→ à l\'extérieur, handicap passé <b>54 %</b> <span style="color:#c9d3ee;">(690 matchs, 4 saisons)</span>')
       : lig(0, '🔁 Séries handicap : ' + hN + ' ' + serTxt(Pi.serH) + ' · ' + aN + ' ' + serTxt(Pi.serA));
     if (!Pi.p1 && !Pi.p2) l += lig(0, 'Aucune piste ce soir.');
+    /* 20261223b : 🥊 revanche (mêmes équipes à 7 jours ou moins) = info seule en NBA (archives : rien de net) */
+    if (E.rv && typeof window._g45PjRevHtml === 'function') l += window._g45PjRevHtml(E.rv, E, 'nba');
     var S = Pi.suivi;
     return '<div style="margin-top:10px;background:rgba(30,40,10,.75);border:1.5px solid #a3e635;border-radius:12px;padding:12px;">'
       + '<div style="font-size:15px;font-weight:800;">🔍 Pistes handicap <span style="font-size:12px;font-weight:800;color:#111;background:#f5c518;border-radius:6px;padding:1px 6px;margin-left:6px;">🧪 EN TEST</span></div>' + l
@@ -99150,6 +99152,7 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     }
     try { P = corriger(P, E, LA); } catch (e) {}
     try { E.pi = pistes(LA, E.h.id, E.a.id, t0); } catch (e) { E.pi = null; }
+    try { E.rv = typeof window._g45PjRevanche === 'function' ? window._g45PjRevanche(LA, E.h.id, E.a.id, t0, +(((sm.header || {}).season || {}).type), 'nba') : null; } catch (e) { E.rv = null; }
     if (!el.isConnected || el.querySelector('[data-g45pj]')) return;
     /* 20261222j (capture Antoine : « faut faire un onglet spécial ouvert / fermé à placer dans avant-match », maquette « oui ») :
        une bande jaune ▸ / ▾ au format des autres bandes, FERMÉE au départ, en tête du groupe 📊 Avant-match (data-g45grp="am",
@@ -99194,6 +99197,244 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     };
     for (var k in r0) { try { window._renderGenericDetail[k] = r0[k]; } catch (e) {} }
     window._renderGenericDetail._g45Pj = 1;
+    try { _renderGenericDetail = window._renderGenericDetail; } catch (e) {}
+  }
+})();
+/* ═══ 20261223b — 🎲 PROJECTION BET45 NHL + 🥊 REVANCHE (NHL et NBA) ═══════════════════════════════════════════════════════════════
+   Antoine : « va falloir faire pareil avec les autres sports » → NHL d'abord ; maquette pjnhl « oui » ; « chose que l'on n'a pas fait attention :
+   les confrontations comme Islanders / Boston le 23/12 et le 27/12, très rapprochées » → test archives + ligne 🥊 Revanche « oui ».
+   SOURCE = nos archives gones45-archives cotes/hockey/nhl/<saison>/matchs/AAAA-MM.json (pe = buts par période → score des 60 min ;
+   f = score final ; ml = cotes vainqueur DraftKings de clôture ; abs = absents d'avant-match [id, nom, côté, statut]).
+   ⚠️ Cotes vainqueur NHL 2022-23 et 2023-24 FAUSSES dans les archives (marge −16 %) → tests sur 2024-25 → 2026-27 seulement.
+   MODÈLE (test 23/12, chaque match calculé avec les seuls matchs d'avant) : buts sur 60 min de Poisson, attaque × défense de chaque club
+   (saison en cours × 1, précédente × 0,3, rapprochées de la moyenne de 10 matchs) ; prolongation partagée selon les attaques.
+   RÉSULTATS dits à Antoine : bon vainqueur 2025-26 BET45 52,7 % / book 55,5 % / mélange ½–½ 54,3 % ; 2026-27 59,0 / 60,4 / 61,0 →
+   % calés ½ BET45 + ½ DraftKings comme en NBA. Plus / moins : 49 % → total montré SANS conseil. Puck line : rien.
+   🔍 Piste 😴 (EN TEST) : l'équipe à l'extérieur a joué la veille, pas celle à domicile → victoire domicile 62,7 %, gain +5,7 %
+   (499 matchs ; +6 / +3 / +10 % par saison). 🥊 Revanche (2 mêmes équipes à 7 jours ou moins, hors playoffs) : NHL 1–2 jours → le
+   gagnant du 1er regagne 62 % (45 m., +36 / −2 / +33 %) ; 3–7 jours → le perdant prend sa revanche 55 % (139 m., +25 / −6 / 0 %) ;
+   NBA (453 m.) rien de net. Peu de matchs → « 🧪 ». Suivis ✅ / ❌ recalculés des archives depuis le 23/12 (aucun stockage).
+   🚑 Absents : « sans lui » en buts (même mesure que la NBA) MONTRÉ, mais score du haut NON corrigé (pas testé en hockey). ═══ */
+(function () {
+  var WPREV = 0.3, SH = 10, DEB = Date.UTC(2026, 11, 23);
+  var vir = function (v, n) { return (+v).toFixed(n == null ? 1 : n).replace('.', ','); };
+  var pc = function (p) { return vir(p * 100) + ' %'; };
+  var cj = function (p) { return p > 0.005 ? vir(1 / p, 2) : '–'; };
+  var esc = function (s) { return typeof _g45Esc === 'function' ? _g45Esc(s) : String(s || ''); };
+  var saison = function (t) { var d = new Date(+t || Date.now()), y = d.getFullYear(); if (d.getMonth() < 6) y--; return y + '-' + String(y + 1).slice(2); };
+  var pois = function (l, k) { var p = Math.exp(-l); for (var i = 1; i <= k; i++) p *= l / i; return p; };
+  async function lireSaison(sa, avant, J) {
+    var y = +sa.slice(0, 4), mois = [];
+    for (var i = 0; i < 10; i++) { var yy = y + Math.floor((8 + i) / 12), mm = (8 + i) % 12; if (Date.UTC(yy, mm, 1) > avant) break; mois.push(yy + '-' + String(mm + 1).padStart(2, '0')); }
+    var F = await Promise.all(mois.map(function (mo) { return typeof _g45ArchLire === 'function' ? _g45ArchLire('hockey/nhl/' + sa + '/matchs/' + mo + '.json') : null; }));
+    var L = [];
+    F.forEach(function (D) { Object.keys(D || {}).forEach(function (id) { var x = D[id]; if (!x || !x.f || x.ty === 1 || !x.h || !x.a || !(+x.t < avant)) return;
+      var pe = x.pe || [], r = pe.length >= 3 ? [pe[0][0] + pe[1][0] + pe[2][0], pe[0][1] + pe[1][1] + pe[2][1]] : null;
+      var pl = {}; Object.keys(x.st || {}).forEach(function (pid) { var q = x.st[pid]; if (q && q.s && +q.s.J > 0) pl[pid] = q.k; });
+      L.push({ s: sa, t: +x.t, ty: x.ty, h: String(x.h.id), a: String(x.a.id), ph: +x.f.h, pa: +x.f.a, rh: r ? r[0] : null, ra: r ? r[1] : null, pl: pl });
+      if (J) Object.keys(x.st || {}).forEach(function (pid) { var q = x.st[pid]; if (!q || !q.s || !(+q.s.J > 0)) return; var e = J[pid] = J[pid] || { n: 0, p: 0 }; e.n++; e.p += (+q.s.G || 0) + (+q.s.A || 0); if (q.n) e.nm = q.n; }); }); });
+    return L;
+  }
+  /* → { lh, la } buts attendus sur 60 min, ou null (moins de 5 matchs pour un club) */
+  function projeter(L, sa, hId, aId) {
+    var gh = 0, ga = 0, w = 0, T = {};
+    L.forEach(function (p) { if (p.rh == null) return; var ww = p.s === sa ? 1 : WPREV; gh += p.rh * ww; ga += p.ra * ww; w += ww;
+      [[p.h, p.rh, p.ra], [p.a, p.ra, p.rh]].forEach(function (z) { var e = T[z[0]] = T[z[0]] || { o: 0, c: 0, w: 0 }; e.o += z[1] * ww; e.c += z[2] * ww; e.w += ww; }); });
+    if (!w || !T[hId] || !T[aId] || T[hId].w < 5 || T[aId].w < 5) return null;
+    var H = gh / w, A = ga / w, mu = (H + A) / 2, f = function (e, x) { return (x + SH * mu) / (e.w + SH) / mu; };
+    return { lh: H * f(T[hId], T[hId].o) * f(T[aId], T[aId].c), la: A * f(T[aId], T[aId].o) * f(T[hId], T[hId].c) };
+  }
+  function probas(P) {
+    var ph = 0, pd = 0, pa = 0, best = [0, 0, -1];
+    for (var i = 0; i < 12; i++) for (var j = 0; j < 12; j++) { var p = pois(P.lh, i) * pois(P.la, j); if (i > j) ph += p; else if (i === j) pd += p; else pa += p; if (p > best[2]) best = [i, j, p]; }
+    var ot = P.lh / (P.lh + P.la);
+    return { ph: ph, pd: pd, pa: pa, win: ph + pd * ot, gh: P.lh + pd * ot, ga: P.la + pd * (1 - ot), best: best };
+  }
+  function probaV(Q, E) {
+    var ml = E.ml || {}, h = +ml.h, a = +ml.a;
+    if (!(h > 1 && a > 1)) return { p: Q.win, mix: false, pB: Q.win };
+    var pD = (1 / h) / (1 / h + 1 / a);
+    return { p: (Q.win + pD) / 2, mix: true, pB: Q.win, pD: pD };
+  }
+  window._g45PjNhlProjeter = projeter; window._g45PjNhlProbas = probas; window._g45PjNhlProbaV = probaV;   /* tests */
+  /* écart de buts de l'équipe avec / sans le joueur (depuis son 1er match avec ce club), comme la NBA */
+  function sansLui(L, team, pid) {
+    var G = L.filter(function (g) { return g.h === team || g.a === team; }).sort(function (a, b) { return a.t - b.t; });
+    var cote = function (g) { return g.h === team ? 'h' : 'a'; }, i0 = -1;
+    for (var i = 0; i < G.length; i++) if (G[i].pl && G[i].pl[pid] === cote(G[i])) { i0 = i; break; }
+    if (i0 < 0) return null; G = G.slice(i0);
+    var on = 0, non = 0, off = 0, noff = 0;
+    G.forEach(function (g) { var k = cote(g), mg = k === 'h' ? g.ph - g.pa : g.pa - g.ph; if (g.pl && g.pl[pid] === k) { on += mg; non++; } else { off += mg; noff++; } });
+    if (non < 5) return null;
+    var d = noff ? on / non - off / noff : 0;
+    return { noff: noff, non: non, perte: Math.max(0, d) * noff / (noff + 10), recent: G.slice(-5).some(function (g) { return g.pl && g.pl[pid] === cote(g); }) };
+  }
+  /* 😴 repos + suivi depuis le 23/12 */
+  function repos(L, hId, aId, t0) {
+    var G = L.slice().sort(function (a, b) { return a.t - b.t; }), last = {}, S = [0, 0];
+    var rep = function (k, t) { return last[k] ? Math.round((t - last[k]) / 864e5) : 9; };
+    G.forEach(function (g) { var rh = rep(g.h, g.t), ra = rep(g.a, g.t);
+      if (g.t >= DEB && ra <= 1 && rh >= 2 && g.ph !== g.pa) S[g.ph > g.pa ? 0 : 1]++;
+      last[g.h] = g.t; last[g.a] = g.t; });
+    var rh = rep(hId, t0), ra = rep(aId, t0);
+    return { rh: rh, ra: ra, on: ra <= 1 && rh >= 2, suivi: S };
+  }
+  window._g45PjNhlRepos = repos;   /* tests */
+  /* 🥊 revanche : dernier match entre les 2 clubs (≤ 7 jours, hors playoffs ty 3) + suivi NHL depuis le 23/12.
+     règle NHL : 1–2 jours → gagnant du 1er ; 3–7 jours → perdant du 1er. sport 'nba' = info seule (rien de net). */
+  function revanche(L, hId, aId, t0, ty0, sport) {
+    var G = L.filter(function (g) { return g.ty !== 3 && g.ph !== g.pa; }).sort(function (a, b) { return a.t - b.t; }), last = {}, S = [0, 0];
+    var cle = function (x, y) { return x < y ? x + '-' + y : y + '-' + x; };
+    G.forEach(function (g) { var k = cle(g.h, g.a), p = last[k];
+      if (p && g.t >= DEB) { var d = Math.round((g.t - p.t) / 864e5); if (d <= 7) { var pw = p.ph > p.pa ? p.h : p.a, w2 = g.ph > g.pa ? g.h : g.a; S[(d <= 2 ? w2 === pw : w2 !== pw) ? 0 : 1]++; } }
+      last[k] = g; });
+    var p = last[cle(hId, aId)]; if (!p || ty0 === 3) return { suivi: S };
+    var d = Math.round((t0 - p.t) / 864e5); if (d > 7 || d < 1) return { suivi: S };
+    var pw = p.ph > p.pa ? p.h : p.a;
+    return { d: d, p: p, gagnant: pw, perdant: pw === p.h ? p.a : p.h, pour: sport === 'nba' ? null : (d <= 2 ? pw : (pw === p.h ? p.a : p.h)), suivi: S };
+  }
+  window._g45PjRevanche = revanche;   /* tests (NHL et NBA) */
+  function revHtml(R, E, sport) {
+    if (!R || !R.d) return '';
+    var nm = function (id) { return id === E.h.id ? E.h.nom : (id === E.a.id ? E.a.nom : '?'); }, p = R.p;
+    var l1 = '🥊 <b>Revanche</b> : 2e match en ' + R.d + ' jour' + (R.d > 1 ? 's' : '') + '<br><span style="color:#c9d3ee;">1er match :</span> ' + esc(nm(p.h)) + ' ' + p.ph + ' – ' + p.pa + ' ' + esc(nm(p.a));
+    var l2 = sport === 'nba' ? '<span style="color:#c9d3ee;">Archives NBA : pas de tendance nette (453 matchs)</span>'
+      : (R.d <= 2 ? '→ le gagnant du 1er (<b>' + esc(nm(R.gagnant)) + '</b>) regagne <b>62 %</b> <span style="color:#c9d3ee;">(45 matchs, 3 saisons)</span>'
+        : '→ le perdant du 1er (<b>' + esc(nm(R.perdant)) + '</b>) prend sa revanche <b>55 %</b> <span style="color:#c9d3ee;">(139 matchs, 3 saisons)</span>')
+        + '<br><span style="color:#ffd27a;">🧪 peu de matchs : à confirmer</span>';
+    return '<div style="font-size:14px;padding:6px 0;line-height:1.45;border-top:1px solid rgba(255,255,255,.1);margin-top:4px;">' + l1 + '<br>' + l2 + '</div>';
+  }
+  window._g45PjRevHtml = revHtml;   /* tests ; utilisé aussi par la projection NBA */
+  function absents(sm, J, E) {
+    var R = { h: [], a: [] };
+    ((sm || {}).injuries || []).forEach(function (t) {
+      var k = t.team && String(t.team.id) === E.h.id ? 'h' : (t.team && String(t.team.id) === E.a.id ? 'a' : null); if (!k) return;
+      (t.injuries || []).forEach(function (i) { var at = i.athlete || {}, s0 = String(i.status || ''), inc = /day/i.test(s0); if (!inc && !/out|injur|reserve|susp/i.test(s0)) return;
+        var e = J[String(at.id)], pts = e && e.n >= 3 ? e.p / e.n : null;
+        R[k].push({ nom: at.shortName || at.displayName || '?', pts: pts, inc: inc, id: at.id != null ? String(at.id) : '' }); });
+      R[k].sort(function (x, y) { return (x.inc - y.inc) || ((y.pts || 0) - (x.pts || 0)); });
+    });
+    return R;
+  }
+  function absHtml(E, L) {
+    var A = E.abs; if (E.fin) return '';
+    if (!A || (!A.h.length && !A.a.length)) return '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">🚑 Aucun absent annoncé par ESPN.</div>';
+    var li = function (k) { var X = A[k]; if (!X.length) return '';
+      var f = function (x) { return esc(x.nom) + (x.pts != null ? ' <span style="color:#c9d3ee;">(' + vir(x.pts) + ' pt/match)</span>' : ''); };
+      var o = X.filter(function (x) { return !x.inc; }).map(f), i = X.filter(function (x) { return x.inc; }).map(f);
+      var so = X.map(function (x) { var s = x.id ? sansLui(L, E[k].id, x.id) : null;
+        if (!s || s.noff < 8 || !(x.pts >= 0.4)) return '';
+        return '<div style="margin:6px 0;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.35);font-size:14px;line-height:1.45;">📉 ' + esc(E[k].nom) + ' sans <b>' + esc(x.nom) + '</b> : '
+          + (s.perte > 0.05 ? '<b style="color:#ff8a8a;">−' + vir(s.perte) + ' but</b> par match' : 'pas de baisse mesurée') + ' <span style="color:#c9d3ee;">(' + s.noff + ' matchs sans lui, archives)</span>'
+          + (!s.recent ? '<br><span style="color:#c9d3ee;">absent depuis longtemps : déjà dans les résultats</span>' : '') + '</div>'; }).join('');
+      return '<div style="font-size:14px;padding:4px 0;line-height:1.45;"><b>' + esc(E[k].nom) + ' :</b> ' + (o.length ? o.join(', ') : '—') + (i.length ? '<br><span style="color:#ffd27a;">incertain :</span> ' + i.join(', ') : '') + '</div>' + so; };
+    return '<div style="margin-top:10px;background:rgba(60,10,14,.75);border:1px solid #ff6b6b;border-radius:12px;padding:12px;">'
+      + '<div style="font-size:15px;font-weight:800;">🚑 Absents <span style="font-size:13px;color:#c9d3ee;font-weight:600;">· ' + (E.ml && E.ml.h > 1 ? 'comptés dans les % via DraftKings' : 'pas comptés dans les %') + '</span></div>' + li('h') + li('a') + '</div>';
+  }
+  function pisteHtml(E) {
+    var R = E.rp, V = E.rv; if (!R) return '';
+    var hN = esc(E.h.nom), aN = esc(E.a.nom), jr = function (j) { return j >= 9 ? 'repos long' : j + ' j'; };
+    var l = R.on ? '<div style="font-size:14px;padding:6px 0;line-height:1.45;">😴 <b>' + aN + '</b> a joué hier, <b>' + hN + '</b> reposés<br>→ victoire de l\'équipe à domicile <b>63 %</b>, gain <b>+5,7 %</b> <span style="color:#c9d3ee;">(499 matchs, 3 saisons)</span></div>'
+      : '<div style="font-size:14px;padding:6px 0;color:#c9d3ee;">😴 Repos : ' + hN + ' ' + jr(R.rh) + ' · ' + aN + ' ' + jr(R.ra) + '</div>';
+    l += revHtml(V, E, 'nhl');
+    if (!R.on && !(V && V.d)) l += '<div style="font-size:14px;color:#c9d3ee;padding:2px 0;">Aucune piste ce soir.</div>';
+    var S = R.suivi, S2 = (V && V.suivi) || [0, 0];
+    return '<div style="margin-top:10px;background:rgba(30,40,10,.75);border:1.5px solid #a3e635;border-radius:12px;padding:12px;">'
+      + '<div style="font-size:15px;font-weight:800;">🔍 Pistes NHL <span style="font-size:12px;font-weight:800;color:#111;background:#f5c518;border-radius:6px;padding:1px 6px;margin-left:6px;">🧪 EN TEST</span></div>' + l
+      + '<div style="font-size:13px;color:#c9d3ee;border-top:1px solid rgba(255,255,255,.1);padding-top:6px;margin-top:4px;">Suivi depuis le 23/12 : 😴 ' + S[0] + ' ✅ / ' + S[1] + ' ❌ · 🥊 ' + S2[0] + ' ✅ / ' + S2[1] + ' ❌</div></div>';
+  }
+  function finHtml(P, E) {
+    var F = E.fin, hN = E.h.nom, aN = E.a.nom, Q = probas(P), V = probaV(Q, E), rt = F.h + F.a, t = Q.gh + Q.ga;
+    var ok = 0, n = 0, rows = '', ic = function (b) { n++; if (b) ok++; return b ? '✅' : '❌'; };
+    var row = function (k, v) { return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-top:1px solid rgba(255,255,255,.08);"><span style="color:#fff;">' + k + '</span><b style="color:#fff;text-align:right;white-space:nowrap;">' + v + '</b></div>'; };
+    rows += row('Vainqueur : BET45' + (V.mix ? ' + DK' : '') + ' voyait <b>' + esc(V.p >= 0.5 ? hN : aN) + '</b>', ic((V.p >= 0.5) === (F.h > F.a)));
+    if (F.r) { var c = Q.ph >= Q.pd && Q.ph >= Q.pa ? 1 : (Q.pa >= Q.pd ? 2 : 0), rr = F.r[0] > F.r[1] ? 1 : (F.r[0] < F.r[1] ? 2 : 0), lb = ['N (nul)', '1 · ' + hN, '2 · ' + aN];
+      rows += row('1N2 60 min : BET45 voyait <b>' + esc(lb[c]) + '</b> (' + F.r[0] + ' – ' + F.r[1] + ')', ic(c === rr)); }
+    if (E.rp && E.rp.on) rows += row('😴 Piste repos : ' + esc(hN) + ' gagne', ic(F.h > F.a));
+    if (E.rv && E.rv.pour) rows += row('🥊 Revanche : ' + esc(E.rv.pour === E.h.id ? hN : aN) + ' gagne', ic((F.h > F.a) === (E.rv.pour === E.h.id)));
+    rows += row('Erreur sur le total', vir(Math.abs(t - rt)) + ' but' + (Math.abs(t - rt) >= 2 ? 's' : ''));
+    return { ok: ok, n: n, h: '<div style="margin-top:10px;background:rgba(11,16,29,.7);border:1.5px solid ' + (ok * 2 >= n ? '#2ecc71' : '#ff6b6b') + ';border-radius:12px;padding:12px;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800;"><span>🏁 Score final' + (F.ot ? ' <span style="font-size:13px;color:#c9d3ee;">(' + esc(F.ot) + ')</span>' : '') + '</span><span style="font-size:22px;">' + F.h + ' – ' + F.a + '</span></div>'
+      + '<div style="font-size:13px;color:#c9d3ee;margin:2px 0 4px;">BET45 avait prévu ' + vir(Q.gh) + ' – ' + vir(Q.ga) + ' buts · ' + ok + ' / ' + n + ' bons</div>' + rows + '</div>' };
+  }
+  window._g45PjNhlFin = finHtml;   /* tests */
+  function html(P, E) {
+    var hN = E.h.nom || 'Domicile', aN = E.a.nom || 'Extérieur', Q = probas(P), V = probaV(Q, E), pW = V.p;
+    var logo = function (k) { var u = E[k].logo || (E[k].id ? 'https://a.espncdn.com/i/teamlogos/nhl/500/' + esc(E[k].id) + '.png' : ''); return u ? '<img src="' + esc(u) + '" alt="" style="width:52px;height:52px;object-fit:contain;" onerror="this.style.visibility=\'hidden\'">' : ''; };
+    var row = function (k, v, c) { return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0;"><span style="color:#c9d3ee;">' + k + '</span><b style="color:' + (c || '#fff') + ';text-align:right;">' + v + '</b></div>'; };
+    var box = 'background:rgba(11,16,29,.55);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;margin-top:10px;';
+    var fav = function (p) { return p >= 0.5 ? esc(hN) + ' ' + vir(p * 100, 0) + ' %' : esc(aN) + ' ' + vir((1 - p) * 100, 0) + ' %'; };
+    var sousV = V.mix ? '📚 calée sur DraftKings (½ BET45 + ½ DK)<br>BET45 seul : ' + fav(V.pB) + ' · DK : ' + fav(V.pD) : 'BET45 seul (pas de cote DraftKings)';
+    var T = E.tot && E.tot.L != null ? +E.tot.L : null, t = Q.gh + Q.ga;
+    var c3 = function (lb, p, col) { return '<div><div style="font-size:13px;color:#c9d3ee;">' + lb + '</div><div style="font-size:20px;font-weight:900;color:' + col + ';">' + pc(p) + '</div><div style="font-size:14px;">cote juste <b>' + cj(p) + '</b></div></div>'; };
+    return '<div style="margin-top:12px;background:rgba(11,16,29,.88);border:1px solid rgba(122,162,255,.35);border-radius:12px;padding:12px;color:#fff;">'
+      + '<div style="font-size:17px;font-weight:800;">🎲 Projection BET45 <span style="font-size:12px;color:#c9d3ee;font-weight:600;">· 🏒 archives 2 saisons</span></div>'
+      + (E.fin ? finHtml(P, E).h : '')
+      + '<div style="' + box + 'display:flex;align-items:center;justify-content:space-between;">'
+      + '<div style="text-align:center;width:80px;">' + logo('h') + '<div style="font-size:13px;font-weight:800;">' + esc(hN) + ' 🏠</div></div>'
+      + '<div style="text-align:center;"><div style="font-size:12px;color:#c9d3ee;font-weight:700;">BUTS PRÉVUS</div><div style="font-size:34px;font-weight:900;line-height:1.1;white-space:nowrap;">' + vir(Q.gh) + ' <span style="color:#f5c518;">–</span> ' + vir(Q.ga) + '</div>'
+      + '<div style="font-size:13px;color:#c9d3ee;">score le plus probable (60 min) : <b style="color:#fff;">' + Q.best[0] + ' – ' + Q.best[1] + '</b> (' + vir(Q.best[2] * 100) + ' %)</div></div>'
+      + '<div style="text-align:center;width:80px;">' + logo('a') + '<div style="font-size:13px;font-weight:800;">' + esc(aN) + '</div></div></div>'
+      + '<div style="' + box + '"><div style="font-size:13px;color:#c9d3ee;font-weight:700;text-align:center;margin-bottom:6px;">VICTOIRE (prolongation et tirs au but compris)</div><div style="display:flex;justify-content:space-between;text-align:center;">'
+      + '<div><div style="font-size:22px;font-weight:900;color:#7aa2ff;">' + pc(pW) + '</div><div style="font-size:14px;">cote juste <b>' + cj(pW) + '</b></div></div>'
+      + '<div><div style="font-size:22px;font-weight:900;color:#ff6b6b;">' + pc(1 - pW) + '</div><div style="font-size:14px;">cote juste <b>' + cj(1 - pW) + '</b></div></div></div>'
+      + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;text-align:center;line-height:1.45;">' + sousV + '</div></div>'
+      + '<div style="' + box + '"><div style="font-size:15px;font-weight:800;">⏱️ 1N2 sur 60 minutes <span style="font-size:12px;color:#c9d3ee;font-weight:600;">(Winamax, Betclic…)</span></div>'
+      + '<div style="display:flex;justify-content:space-between;text-align:center;margin-top:8px;">' + c3('1 · ' + esc(hN), Q.ph, '#7aa2ff') + c3('N · nul', Q.pd, '#fff') + c3('2 · ' + esc(aN), Q.pa, '#ff6b6b') + '</div>'
+      + '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;text-align:center;">BET45 seul (pas de 1N2 chez DraftKings)</div></div>'
+      + '<div style="' + box + '"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;"><span>🥅 Total de buts prévu</span><span style="color:#ff9f43;">' + vir(t) + ' buts</span></div>'
+      + (T != null ? row('Ligne DraftKings', vir(T), '#f5c518') : '') + '<div style="font-size:13px;color:#ff9f9f;">Pas de conseil plus / moins : pas fiable en hockey (49 %)</div></div>'
+      + (E.fin ? '' : pisteHtml(E)) + absHtml(E, E._L || []) + '</div>';
+  }
+  window._g45PjNhlHtml = html;   /* tests */
+  async function poser(el, eid) {
+    if (!el || !eid || el.querySelector('[data-g45pj]')) return;
+    var sm = null; try { var r = await fetch('https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=' + eid); if (r.ok) sm = await r.json(); } catch (e) {}
+    var cp = ((((sm || {}).header || {}).competitions) || [])[0] || {}, st = ((cp.status || {}).type || {});
+    if ((st.state !== 'pre' && st.state !== 'post') || !cp.date) return;
+    var cs = cp.competitors || [], H = cs.filter(function (c) { return c.homeAway === 'home'; })[0], A = cs.filter(function (c) { return c.homeAway === 'away'; })[0];
+    if (!H || !A || !H.team || !A.team) return;
+    var t0 = Date.parse(cp.date), sa = saison(t0), y = +sa.slice(0, 4), sp = (y - 1) + '-' + String(y).slice(2);
+    var JJ = {}, LL = await Promise.all([lireSaison(sa, t0, JJ), lireSaison(sp, t0, null)]), LA = LL[0].concat(LL[1]);
+    var P = projeter(LA, sa, String(H.team.id), String(A.team.id)); if (!P || !el.isConnected || el.querySelector('[data-g45pj]')) return;
+    var E = (typeof window._g45CeCharger === 'function' ? await window._g45CeCharger('nhl', String(eid)) : null) || {};
+    var nm = function (t) { return t.shortDisplayName || t.name || t.displayName || ''; }, lg = function (t) { return (t.logos && t.logos[0] && t.logos[0].href) || t.logo || ''; };
+    E = Object.assign({}, E, { h: { id: String(H.team.id), nom: nm(H.team), logo: lg(H.team) }, a: { id: String(A.team.id), nom: nm(A.team), logo: lg(A.team) }, _L: LA });
+    E.abs = absents(sm, JJ, E);
+    if (st.state === 'post') {
+      var fh = +H.score, fa = +A.score; if (isNaN(fh) || isNaN(fa)) return;
+      var ls = function (c) { return (c.linescores || []).slice(0, 3).reduce(function (s, x) { return s + (+(x.value != null ? x.value : x.displayValue) || 0); }, 0); };
+      E.fin = { h: fh, a: fa, r: (H.linescores || []).length >= 3 && (A.linescores || []).length >= 3 ? [ls(H), ls(A)] : null, ot: /SO|OT/.test(String(st.shortDetail || st.detail || '')) ? (/SO/.test(String(st.shortDetail || st.detail)) ? 'tirs au but' : 'prolongation') : '' };
+      E.abs = null;
+      try { var d0 = new Date(t0), mos = [d0.toISOString().slice(0, 7)], d1 = new Date(t0 - 6 * 3600e3).toISOString().slice(0, 7); if (d1 !== mos[0]) mos.push(d1);
+        for (var q = 0; q < mos.length; q++) { var D = typeof _g45ArchLire === 'function' ? await _g45ArchLire('hockey/nhl/' + sa + '/matchs/' + mos[q] + '.json') : null, X = D && D[String(eid)];
+          if (X) { if (X.ml && X.ml.h > 1) E.ml = { h: +X.ml.h, a: +X.ml.a }; if (X.tot && X.tot.L != null) E.tot = { L: +X.tot.L };
+            var pe = X.pe || []; if (!E.fin.r && pe.length >= 3) E.fin.r = [pe[0][0] + pe[1][0] + pe[2][0], pe[0][1] + pe[1][1] + pe[2][1]]; break; } } } catch (e) {}
+    }
+    try { E.rp = repos(LA, E.h.id, E.a.id, t0); } catch (e) { E.rp = null; }
+    try { E.rv = revanche(LA, E.h.id, E.a.id, t0, +(((sm.header || {}).season || {}).type), 'nhl'); } catch (e) { E.rv = null; }
+    if (!el.isConnected || el.querySelector('[data-g45pj]')) return;
+    var lab = E.fin ? (function (r) { return '🎲 Projection BET45 · ' + r.ok + ' / ' + r.n + ' ✅'; })(finHtml(P, E)) : null;
+    var h = html(P, E), w = window._g45PjBande(eid, h, lab); el.appendChild(w); el._g45Pj = { eid: eid, h: h, lab: lab }; window._g45PjPlacer(el);
+    if (!el._g45PjObs && typeof MutationObserver === 'function') {
+      el._g45PjObs = new MutationObserver(function () {
+        if (!el._g45Pj) return;
+        if (!el.querySelector('[data-g45pj]')) el.appendChild(window._g45PjBande(el._g45Pj.eid, el._g45Pj.h, el._g45Pj.lab));
+        window._g45PjPlacer(el);
+      });
+      el._g45PjObs.observe(el, { childList: true, subtree: true });
+    }
+  }
+  window._g45PjNhlPoser = poser;   /* tests */
+  var r0 = window._renderGenericDetail;
+  if (typeof r0 === 'function' && !r0._g45PjNhl) {
+    window._renderGenericDetail = async function (el, sport, lg, eid) {
+      var r = await r0.apply(this, arguments);
+      try { if (String(sport || '') === 'hockey' && String(lg || '').toLowerCase() === 'nhl') await poser(el, String(eid || '')); } catch (e) {}
+      return r;
+    };
+    for (var k in r0) { try { window._renderGenericDetail[k] = r0[k]; } catch (e) {} }
+    window._renderGenericDetail._g45PjNhl = 1;
     try { _renderGenericDetail = window._renderGenericDetail; } catch (e) {}
   }
 })();
