@@ -99462,3 +99462,192 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     try { _renderGenericDetail = window._renderGenericDetail; } catch (e) {}
   }
 })();
+/* ═══ 20261223e — 🎲 PROJECTION BET45 NFL (Antoine : « oui go NFL » → test archives → maquette pjnfl « oui go code ») ═══════════════════
+   SOURCE = nos archives cotes/football-us/nfl/<saison>/matchs/AAAA-MM.json (f score, hc.L handicap domicile, tot.L total, ml vainqueur DK,
+   st feuille : pY yards à la passe ; abs absents d'avant-match [id, nom, côté, statut O / D / Q / IR]). Cotes des 5 saisons BONNES (marge 4 %).
+   MODÈLE (test 23/12 sur 1 075 matchs 2023-24 → 2026-27, chaque match avec les seuls matchs d'avant) : points = moyenne + attaque + défense,
+   saison × 1, précédente × 0,3, rapprochés de la moyenne (4 matchs, peu de matchs en NFL). RÉSULTAT : bon vainqueur BET45 63 % / book 68 % /
+   mélange 67 % (perte log : book 0,608 < mélange 0,617 < BET45 0,634) → en NFL les % affichés sont ceux de DraftKings SANS marge (vainqueur,
+   sinon handicap), BET45 seul en petit. Handicap / plus-moins BET45 : 48 – 49 % → AUCUN conseil.
+   🔍 PISTES (EN TEST, 5 saisons, gain réel aux cotes archivées) : 🐶 outsider de +7 ou plus À DOMICILE → handicap passé 64 %, +21 %
+   (87 m., +27 / +3 / +45 / +23 / +9 %) ; ❄️ décembre / janvier → « plus de » 55 %, +5 % (397 m., 4 saisons sur 5) ; 🏆 playoffs → outsider
+   au handicap 58 % (52 m.). Suivi ✅ / ❌ recalculé des archives depuis le 23/12.
+   🚑 ABSENTS (summary ESPN injuries, SONDÉ 23/12 : athlete.position.abbreviation QB / WR…, status Out / Doubtful / Questionable / Injured
+   Reserve) : Out / Doubtful / IR = absent, Questionable = incertain ; ⚠️ si c'est le QUARTERBACK TITULAIRE = le QB du club avec le plus de
+   yards à la passe cette saison (archives). ═══ */
+(function () {
+  var WPREV = 0.3, SH = 4, SDM = 13.5, SDB = 14, SDT = 13.4, DEB = Date.UTC(2026, 11, 23);
+  var Phi = function (x) { var t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2), q = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - q : q; };
+  var vir = function (v, n) { return (+v).toFixed(n == null ? 1 : n).replace('.', ','); };
+  var pc = function (p) { return vir(p * 100) + ' %'; };
+  var cj = function (p) { return p > 0.005 ? vir(1 / p, 2) : '–'; };
+  var sg = function (v) { return (v > 0 ? '+' : (v < 0 ? '−' : '')) + vir(Math.abs(v)); };
+  var esc = function (s) { return typeof _g45Esc === 'function' ? _g45Esc(s) : String(s || ''); };
+  var saison = function (t) { var d = new Date(+t || Date.now()), y = d.getFullYear(); if (d.getMonth() < 6) y--; return y + '-' + String(y + 1).slice(2); };
+  async function lireSaison(sa, avant, J) {
+    var y = +sa.slice(0, 4), mois = [];
+    for (var i = 0; i < 8; i++) { var yy = y + Math.floor((7 + i) / 12), mm = (7 + i) % 12; if (Date.UTC(yy, mm, 1) > avant) break; mois.push(yy + '-' + String(mm + 1).padStart(2, '0')); }
+    var F = await Promise.all(mois.map(function (mo) { return typeof _g45ArchLire === 'function' ? _g45ArchLire('football-us/nfl/' + sa + '/matchs/' + mo + '.json') : null; }));
+    var L = [];
+    F.forEach(function (D) { Object.keys(D || {}).forEach(function (id) { var x = D[id]; if (!x || !x.f || x.ty === 1 || !x.h || !x.a || !(+x.t < avant)) return;
+      L.push({ s: sa, t: +x.t, ty: x.ty, h: String(x.h.id), a: String(x.a.id), ph: +x.f.h, pa: +x.f.a, L: x.hc && x.hc.L != null ? +x.hc.L : null, T: x.tot && x.tot.L != null ? +x.tot.L : null });
+      if (J) Object.keys(x.st || {}).forEach(function (pid) { var q = x.st[pid]; if (!q || !q.s) return; var e = J[pid] = J[pid] || { n: 0, py: 0 }; e.n++; e.py += +q.s.pY || 0; if (q.n) e.nm = q.n; e.tm = String((q.k === 'h' ? x.h : x.a).id); }); }); });
+    return L;
+  }
+  function projeter(L, sa, hId, aId) {
+    var sH = 0, sA = 0, w = 0, T = {};
+    L.forEach(function (p) { var ww = p.s === sa ? 1 : WPREV; if (isNaN(p.ph) || isNaN(p.pa)) return; sH += p.ph * ww; sA += p.pa * ww; w += ww;
+      [[p.h, p.ph, p.pa], [p.a, p.pa, p.ph]].forEach(function (z) { var e = T[z[0]] = T[z[0]] || { o: 0, c: 0, w: 0 }; e.o += z[1] * ww; e.c += z[2] * ww; e.w += ww; }); });
+    if (!w || !T[hId] || !T[aId] || T[hId].w < 3 || T[aId].w < 3) return null;
+    var H = sH / w, A = sA / w, mu = (H + A) / 2, O = function (k) { return (T[k].o - mu * T[k].w) / (T[k].w + SH); }, D = function (k) { return (T[k].c - mu * T[k].w) / (T[k].w + SH); };
+    return { ph: H + O(hId) + D(aId), pa: A + O(aId) + D(hId) };
+  }
+  window._g45PjNflProjeter = projeter;   /* tests */
+  /* % affiché : DraftKings sans marge (vainqueur, sinon handicap), BET45 seul à côté */
+  function probaV(P, E) {
+    var pB = Phi((P.ph - P.pa) / SDB), ml = E.ml || {}, L = E.sp && E.sp.L != null ? +E.sp.L : null;
+    if (+ml.h > 1 && +ml.a > 1) return { p: (1 / ml.h) / (1 / ml.h + 1 / ml.a), dk: 1, pB: pB };
+    if (L != null) return { p: Phi(-L / SDM), dk: 1, pB: pB };
+    return { p: pB, dk: 0, pB: pB };
+  }
+  window._g45PjNflProbaV = probaV;   /* tests */
+  /* 🔍 pistes du match + suivi depuis le 23/12 (archives) */
+  var hiver = function (t) { var m = new Date(t).getUTCMonth(); return m === 11 || m === 0; };
+  function pistes(L, E, t0, ty0) {
+    var S = { c: [0, 0], f: [0, 0], p: [0, 0] };
+    L.forEach(function (g) { if (g.t < DEB || g.L == null) return; var v = g.ph - g.pa + g.L;
+      if (g.ty !== 3 && g.L >= 7 && v !== 0) S.c[v > 0 ? 0 : 1]++;
+      if (g.ty === 3 && g.L !== 0 && v !== 0) S.p[(g.L > 0 ? v > 0 : v < 0) ? 0 : 1]++;
+      if (hiver(g.t) && g.T != null && g.ph + g.pa !== g.T) S.f[g.ph + g.pa > g.T ? 0 : 1]++; });
+    var L0 = E.sp && E.sp.L != null ? +E.sp.L : null, T0 = E.tot && E.tot.L != null ? +E.tot.L : null;
+    return { chien: ty0 !== 3 && L0 != null && L0 >= 7, froid: hiver(t0) && T0 != null, po: ty0 === 3 && L0 != null && L0 !== 0, L: L0, T: T0, suivi: S };
+  }
+  window._g45PjNflPistes = pistes;   /* tests */
+  function pistesHtml(E) {
+    var Pi = E.pi; if (!Pi) return '';
+    var hN = esc(E.h.nom), aN = esc(E.a.nom), l = '', sep = 'border-top:1px solid rgba(255,255,255,.1);';
+    var lig = function (on, t, b) { return '<div style="font-size:14px;padding:6px 0;line-height:1.45;' + (b ? sep : '') + (on ? '' : 'color:#c9d3ee;') + '">' + t + '</div>'; };
+    l += Pi.chien ? lig(1, '🐶 <b>' + hN + '</b> outsider de ' + sg(Pi.L) + ' à domicile<br>→ handicap passé <b>64 %</b>, gain <b>+21 %</b> <span style="color:#c9d3ee;">(87 matchs, 5 saisons toutes positives)</span>') : '';
+    l += Pi.froid ? lig(1, '❄️ Match de décembre / janvier<br>→ « plus de ' + vir(Pi.T) + ' » passé <b>55 %</b>, gain <b>+5 %</b> <span style="color:#c9d3ee;">(397 matchs, 4 saisons sur 5 positives)</span>', !!l) : '';
+    if (Pi.po) { var out = Pi.L > 0 ? hN : aN; l += lig(1, '🏆 Playoffs : <b>' + out + '</b> outsider (' + sg(Math.abs(Pi.L)) + ')<br>→ outsider au handicap <b>58 %</b> <span style="color:#c9d3ee;">(52 matchs, 4 saisons)</span>', !!l); }
+    if (!l) l = lig(0, 'Aucune piste ce match.');
+    var S = Pi.suivi;
+    return '<div style="margin-top:10px;background:rgba(30,40,10,.75);border:1.5px solid #a3e635;border-radius:12px;padding:12px;">'
+      + '<div style="font-size:15px;font-weight:800;">🔍 Pistes NFL <span style="font-size:12px;font-weight:800;color:#111;background:#f5c518;border-radius:6px;padding:1px 6px;margin-left:6px;">🧪 EN TEST</span></div>' + l
+      + '<div style="font-size:13px;color:#c9d3ee;' + sep + 'padding-top:6px;margin-top:4px;">Suivi depuis le 23/12 : 🐶 ' + S.c[0] + ' ✅ / ' + S.c[1] + ' ❌ · ❄️ ' + S.f[0] + ' ✅ / ' + S.f[1] + ' ❌ · 🏆 ' + S.p[0] + ' ✅ / ' + S.p[1] + ' ❌</div></div>';
+  }
+  /* QB titulaire de chaque club = le plus de yards à la passe cette saison (archives) */
+  function qbTit(J, team) { var b = null; Object.keys(J || {}).forEach(function (pid) { var e = J[pid]; if (e.tm === team && e.py > 0 && (!b || e.py > J[b].py)) b = pid; }); return b; }
+  function absents(sm, J, E) {
+    var R = { h: [], a: [] };
+    ((sm || {}).injuries || []).forEach(function (t) {
+      var k = t.team && String(t.team.id) === E.h.id ? 'h' : (t.team && String(t.team.id) === E.a.id ? 'a' : null); if (!k) return;
+      var qb = qbTit(J, E[k].id);
+      (t.injuries || []).forEach(function (i) { var at = i.athlete || {}, s0 = String(i.status || ''), inc = /question/i.test(s0); if (!inc && !/out|doubt|injur|reserve|susp/i.test(s0)) return;
+        var pos = ((at.position || {}).abbreviation) || '', id = at.id != null ? String(at.id) : '';
+        R[k].push({ nom: at.shortName || at.displayName || '?', pos: pos, inc: inc, id: id, qb: pos === 'QB' && !!id && id === qb }); });
+      R[k].sort(function (x, y) { return (y.qb - x.qb) || (x.inc - y.inc); });
+    });
+    return R;
+  }
+  window._g45PjNflAbsents = absents; window._g45PjNflQbTit = qbTit;   /* tests */
+  function absHtml(E) {
+    var A = E.abs; if (E.fin) return '';
+    if (!A || (!A.h.length && !A.a.length)) return '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">🚑 Aucun absent annoncé par ESPN.</div>';
+    var li = function (k) { var X = A[k]; if (!X.length) return '';
+      var f = function (x) { return esc(x.nom) + (x.pos ? ' <span style="color:#c9d3ee;">(' + esc(x.pos) + ')</span>' : ''); };
+      var o = X.filter(function (x) { return !x.inc; }), i = X.filter(function (x) { return x.inc; }), N = 8;
+      var al = X.filter(function (x) { return x.qb; }).map(function (x) { return '<div style="margin:6px 0;padding:8px 10px;border-radius:8px;background:rgba(255,107,107,.18);border:1px solid ' + (x.inc ? '#ffd27a' : '#ff6b6b') + ';font-weight:800;font-size:14px;">⚠️ Quarterback titulaire ' + (x.inc ? 'incertain' : 'absent') + ' : ' + esc(E[k].nom) + (x.inc ? ' peut-être' : '') + ' sans ' + esc(x.nom) + '</div>'; }).join('');
+      var cut = function (Y) { return Y.slice(0, N).map(f).join(', ') + (Y.length > N ? ' <span style="color:#c9d3ee;">+ ' + (Y.length - N) + ' autres</span>' : ''); };
+      return '<div style="font-size:14px;padding:4px 0;line-height:1.45;"><b>' + esc(E[k].nom) + ' :</b> ' + (o.length ? cut(o) : '—') + (i.length ? '<br><span style="color:#ffd27a;">incertain :</span> ' + cut(i) : '') + '</div>' + al; };
+    return '<div style="margin-top:10px;background:rgba(60,10,14,.75);border:1px solid #ff6b6b;border-radius:12px;padding:12px;">'
+      + '<div style="font-size:15px;font-weight:800;">🚑 Absents <span style="font-size:13px;color:#c9d3ee;font-weight:600;">· ' + (probaV({ ph: 0, pa: 0 }, E).dk ? 'comptés dans les % via DraftKings' : 'pas comptés dans les %') + '</span></div>' + li('h') + li('a') + '</div>';
+  }
+  function finHtml(P, E) {
+    var F = E.fin, hN = E.h.nom, aN = E.a.nom, m = P.ph - P.pa, t = P.ph + P.pa, rm = F.h - F.a, rt = F.h + F.a, V = probaV(P, E), Pi = E.pi;
+    var ok = 0, n = 0, rows = '', ic = function (b) { n++; if (b) ok++; return b ? '✅' : '❌'; };
+    var row = function (k, v) { return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-top:1px solid rgba(255,255,255,.08);"><span style="color:#fff;">' + k + '</span><b style="color:#fff;text-align:right;white-space:nowrap;">' + v + '</b></div>'; };
+    rows += row('Vainqueur : ' + (V.dk ? 'DraftKings' : 'BET45') + ' voyait <b>' + esc(V.p >= 0.5 ? hN : aN) + '</b>', rm === 0 ? '↩️ nul' : ic((V.p >= 0.5) === (rm > 0)));
+    if (Pi && Pi.L != null) { var v = rm + Pi.L;
+      if (Pi.chien) rows += row('🐶 Piste outsider : ' + esc(hN) + ' ' + sg(Pi.L) + ' passe', v === 0 ? '↩️ remboursé' : ic(v > 0));
+      if (Pi.po) rows += row('🏆 Piste playoffs : ' + esc(Pi.L > 0 ? hN : aN) + ' ' + sg(Math.abs(Pi.L)) + ' passe', v === 0 ? '↩️ remboursé' : ic(Pi.L > 0 ? v > 0 : v < 0)); }
+    if (Pi && Pi.froid) rows += row('❄️ Piste hiver : plus de ' + vir(Pi.T) + ' (' + rt + ' pts)', rt === Pi.T ? '↩️ remboursé' : ic(rt > Pi.T));
+    rows += row('Erreur sur l\'écart · sur le total', vir(Math.abs(m - rm)) + ' · ' + vir(Math.abs(t - rt)) + ' pts');
+    return { ok: ok, n: n, h: '<div style="margin-top:10px;background:rgba(11,16,29,.7);border:1.5px solid ' + (ok * 2 >= n ? '#2ecc71' : '#ff6b6b') + ';border-radius:12px;padding:12px;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800;"><span>🏁 Score final</span><span style="font-size:22px;">' + F.h + ' – ' + F.a + '</span></div>'
+      + '<div style="font-size:13px;color:#c9d3ee;margin:2px 0 4px;">BET45 avait prévu ' + Math.round(P.ph) + ' – ' + Math.round(P.pa) + ' · ' + ok + ' / ' + n + ' bons</div>' + rows + '</div>' };
+  }
+  window._g45PjNflFin = finHtml;   /* tests */
+  function html(P, E) {
+    var hN = E.h.nom || 'Domicile', aN = E.a.nom || 'Extérieur', m = P.ph - P.pa, t = P.ph + P.pa, V = probaV(P, E), pW = V.p;
+    var logo = function (k) { var u = E[k].logo || (E[k].id ? 'https://a.espncdn.com/i/teamlogos/nfl/500/' + esc(E[k].id) + '.png' : ''); return u ? '<img src="' + esc(u) + '" alt="" style="width:52px;height:52px;object-fit:contain;" onerror="this.style.visibility=\'hidden\'">' : ''; };
+    var row = function (k, v, c) { return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0;"><span style="color:#c9d3ee;">' + k + '</span><b style="color:' + (c || '#fff') + ';text-align:right;">' + v + '</b></div>'; };
+    var box = 'background:rgba(11,16,29,.55);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;margin-top:10px;';
+    var fav = function (p) { return p >= 0.5 ? esc(hN) + ' ' + vir(p * 100, 0) + ' %' : esc(aN) + ' ' + vir((1 - p) * 100, 0) + ' %'; };
+    var L = E.sp && E.sp.L != null ? +E.sp.L : null, T = E.tot && E.tot.L != null ? +E.tot.L : null;
+    return '<div style="margin-top:12px;background:rgba(11,16,29,.88);border:1px solid rgba(122,162,255,.35);border-radius:12px;padding:12px;color:#fff;">'
+      + '<div style="font-size:17px;font-weight:800;">🎲 Projection BET45 <span style="font-size:12px;color:#c9d3ee;font-weight:600;">· 🏈 archives 2 saisons</span></div>'
+      + (E.fin ? finHtml(P, E).h : '')
+      + '<div style="' + box + 'display:flex;align-items:center;justify-content:space-between;">'
+      + '<div style="text-align:center;width:80px;">' + logo('h') + '<div style="font-size:13px;font-weight:800;">' + esc(hN) + ' 🏠</div></div>'
+      + '<div style="text-align:center;"><div style="font-size:12px;color:#c9d3ee;font-weight:700;">SCORE PRÉVU</div><div style="font-size:36px;font-weight:900;line-height:1.1;white-space:nowrap;">' + Math.round(P.ph) + ' <span style="color:#f5c518;">–</span> ' + Math.round(P.pa) + '</div></div>'
+      + '<div style="text-align:center;width:80px;">' + logo('a') + '<div style="font-size:13px;font-weight:800;">' + esc(aN) + '</div></div></div>'
+      + '<div style="' + box + '"><div style="display:flex;justify-content:space-between;align-items:center;text-align:center;">'
+      + '<div><div style="font-size:22px;font-weight:900;color:#7aa2ff;">' + pc(pW) + '</div><div style="font-size:14px;">cote juste <b>' + cj(pW) + '</b></div></div>'
+      + '<div style="font-size:13px;color:#c9d3ee;font-weight:700;">Victoire</div>'
+      + '<div><div style="font-size:22px;font-weight:900;color:#ff6b6b;">' + pc(1 - pW) + '</div><div style="font-size:14px;">cote juste <b>' + cj(1 - pW) + '</b></div></div></div>'
+      + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;text-align:center;line-height:1.45;">' + (V.dk ? '📚 % de DraftKings (sans marge) : en NFL le book est le plus juste<br>BET45 seul : ' + fav(V.pB) : 'BET45 seul (pas de cote DraftKings)') + '</div></div>'
+      + '<div style="' + box + '"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;"><span>📏 Écart prévu</span><span style="color:#7aa2ff;">' + esc(m >= 0 ? hN : aN) + ' +' + vir(Math.abs(m)) + '</span></div>'
+      + (L != null ? row('Ligne DraftKings', esc(L <= 0 ? hN : aN) + ' ' + sg(L <= 0 ? L : -L), '#f5c518') : '') + '</div>'
+      + '<div style="' + box + '"><div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;"><span>🏈 Total prévu</span><span style="color:#ff9f43;">' + vir(t) + ' pts</span></div>'
+      + (T != null ? row('Ligne DraftKings', vir(T), '#f5c518') : '') + '<div style="font-size:13px;color:#ff9f9f;">Pas de conseil handicap ni plus / moins : BET45 moins juste que le book (48 – 49 %)</div></div>'
+      + (E.fin ? '' : pistesHtml(E)) + absHtml(E) + '</div>';
+  }
+  window._g45PjNflHtml = html;   /* tests */
+  async function poser(el, eid) {
+    if (!el || !eid || el.querySelector('[data-g45pj]')) return;
+    var sm = null; try { var r = await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=' + eid); if (r.ok) sm = await r.json(); } catch (e) {}
+    var cp = ((((sm || {}).header || {}).competitions) || [])[0] || {}, st = ((cp.status || {}).type || {});
+    if ((st.state !== 'pre' && st.state !== 'post') || !cp.date) return;
+    var cs = cp.competitors || [], H = cs.filter(function (c) { return c.homeAway === 'home'; })[0], A = cs.filter(function (c) { return c.homeAway === 'away'; })[0];
+    if (!H || !A || !H.team || !A.team) return;
+    var t0 = Date.parse(cp.date), sa = saison(t0), y = +sa.slice(0, 4), sp = (y - 1) + '-' + String(y).slice(2), ty0 = +(((sm.header || {}).season || {}).type);
+    var JJ = {}, LL = await Promise.all([lireSaison(sa, t0, JJ), lireSaison(sp, t0, null)]), LA = LL[0].concat(LL[1]);
+    var P = projeter(LA, sa, String(H.team.id), String(A.team.id)); if (!P || !el.isConnected || el.querySelector('[data-g45pj]')) return;
+    var E = (typeof window._g45CeCharger === 'function' ? await window._g45CeCharger('nfl', String(eid)) : null) || {};
+    var nm = function (t) { return t.shortDisplayName || t.name || t.displayName || ''; }, lg = function (t) { return (t.logos && t.logos[0] && t.logos[0].href) || t.logo || ''; };
+    E = Object.assign({}, E, { h: { id: String(H.team.id), nom: nm(H.team), logo: lg(H.team) }, a: { id: String(A.team.id), nom: nm(A.team), logo: lg(A.team) } });
+    E.abs = absents(sm, JJ, E);
+    if (st.state === 'post') {
+      var fh = +H.score, fa = +A.score; if (isNaN(fh) || isNaN(fa)) return;
+      E.fin = { h: fh, a: fa }; E.abs = null;
+      try { var d0 = new Date(t0), mos = [d0.toISOString().slice(0, 7)], d1 = new Date(t0 - 6 * 3600e3).toISOString().slice(0, 7); if (d1 !== mos[0]) mos.push(d1);
+        for (var q = 0; q < mos.length; q++) { var D = typeof _g45ArchLire === 'function' ? await _g45ArchLire('football-us/nfl/' + sa + '/matchs/' + mos[q] + '.json') : null, X = D && D[String(eid)];
+          if (X) { if (X.ml && X.ml.h > 1) E.ml = { h: +X.ml.h, a: +X.ml.a }; if (X.hc && X.hc.L != null) E.sp = { L: +X.hc.L }; if (X.tot && X.tot.L != null) E.tot = { L: +X.tot.L }; break; } } } catch (e) {}
+    }
+    try { E.pi = pistes(LA, E, t0, ty0); } catch (e) { E.pi = null; }
+    if (!el.isConnected || el.querySelector('[data-g45pj]')) return;
+    var lab = E.fin ? (function (r) { return '🎲 Projection BET45 · ' + r.ok + ' / ' + r.n + ' ✅'; })(finHtml(P, E)) : null;
+    var h = html(P, E), w = window._g45PjBande(eid, h, lab); el.appendChild(w); el._g45Pj = { eid: eid, h: h, lab: lab }; window._g45PjPlacer(el);
+    if (!el._g45PjObs && typeof MutationObserver === 'function') {
+      el._g45PjObs = new MutationObserver(function () {
+        if (!el._g45Pj) return;
+        if (!el.querySelector('[data-g45pj]')) el.appendChild(window._g45PjBande(el._g45Pj.eid, el._g45Pj.h, el._g45Pj.lab));
+        window._g45PjPlacer(el);
+      });
+      el._g45PjObs.observe(el, { childList: true, subtree: true });
+    }
+  }
+  window._g45PjNflPoser = poser;   /* tests */
+  var r0 = window._renderGenericDetail;
+  if (typeof r0 === 'function' && !r0._g45PjNfl) {
+    window._renderGenericDetail = async function (el, sport, lg, eid) {
+      var r = await r0.apply(this, arguments);
+      try { if (String(sport || '') === 'football' && String(lg || '').toLowerCase() === 'nfl') await poser(el, String(eid || '')); } catch (e) {}
+      return r;
+    };
+    for (var k in r0) { try { window._renderGenericDetail[k] = r0[k]; } catch (e) {} }
+    window._renderGenericDetail._g45PjNfl = 1;
+    try { _renderGenericDetail = window._renderGenericDetail; } catch (e) {}
+  }
+})();

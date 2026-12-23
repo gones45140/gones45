@@ -912,6 +912,21 @@ serveur.listen(0, async () => {
         var Rp3 = window._g45PjNhlRepos(Lr.concat([{ s: '2026-27', t: t0 + 6 * D, ty: 2, h: '3', a: '4', ph: 1, pa: 0, rh: 1, ra: 0, pl: {} }]), '1', '4', t0 + 7 * D);
         if (o.pjNhl === true && !(Rp2.on === false && Rp3.on === true && /a joué hier/.test(window._g45PjNhlHtml(Pn, Object.assign({}, En, { rp: Rp3 }))))) o.pjNhl = 'repos : ' + JSON.stringify([Rp2, Rp3]);
       } catch (e) { o.pjNhl = 'erreur : ' + e.message; }
+      /* 20261223e : 🎲 projection NFL (% DraftKings, pistes 🐶 / ❄️ / 🏆, QB titulaire absent) */
+      try { const Pj = window._g45PjNflProjeter, L = [], t0 = Date.UTC(2026, 9, 1);
+        for (let i = 0; i < 12; i++) { L.push({ s: '2026-27', t: t0 + i * 864e5 * 7, ty: 2, h: i % 2 ? '1' : '3', a: i % 2 ? '4' : '2', ph: i % 2 ? 30 : 17, pa: i % 2 ? 14 : 24, L: i % 2 ? -6.5 : 3, T: 44 }); }
+        L.push({ s: '2026-27', t: Date.UTC(2026, 11, 24), ty: 2, h: '3', a: '1', ph: 20, pa: 17, L: 8, T: 40 }); L.push({ s: '2026-27', t: Date.UTC(2026, 11, 25), ty: 2, h: '2', a: '4', ph: 10, pa: 13, L: -2, T: 45 });
+        const P = Pj(L, '2026-27', '1', '2'), V = window._g45PjNflProbaV(P, { ml: { h: 1.5, a: 2.8 } }), V0 = window._g45PjNflProbaV(P, {});
+        const E = { h: { id: '3', nom: 'Jets' }, a: { id: '1', nom: 'Bills' }, ml: { h: 3.4, a: 1.33 }, sp: { L: 7.5 }, tot: { L: 44.5 } };
+        const Pi = window._g45PjNflPistes(L, E, Date.UTC(2026, 11, 27), 2);
+        const J = { q1: { tm: '1', py: 3000, n: 10 }, q2: { tm: '1', py: 200, n: 3 } };
+        const sm = { injuries: [{ team: { id: '1' }, injuries: [{ status: 'Out', athlete: { id: 'q1', shortName: 'J. Allen', position: { abbreviation: 'QB' } } }, { status: 'Questionable', athlete: { id: 'w1', shortName: 'K. Coleman', position: { abbreviation: 'WR' } } }] }, { team: { id: '3' }, injuries: [{ status: 'Active', athlete: { id: 'z', shortName: 'Z' } }] }] };
+        const A = window._g45PjNflAbsents(sm, J, E), h = window._g45PjNflHtml(P, Object.assign({}, E, { pi: Pi, abs: A })).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        const Fn = window._g45PjNflFin(P, Object.assign({}, E, { pi: Pi, fin: { h: 20, a: 24 } }));
+        o.pjNfl = (P && P.ph > P.pa && Math.abs(V.p - (1 / 1.5) / (1 / 1.5 + 1 / 2.8)) < 1e-9 && V.dk === 1 && V0.dk === 0 && Pi.chien && Pi.froid && !Pi.po && Pi.suivi.c[0] === 1 && Pi.suivi.f[1] === 2 && Pi.suivi.f[0] === 0
+          && A.a.length === 2 && A.a[0].qb === true && A.a[1].inc === true && A.h.length === 0 && /Quarterback titulaire absent : Bills sans J\. Allen/.test(h) && /handicap passé 64 %/.test(h) && /plus de 44,5/.test(h) && /Bills −7,5/.test(h) && /Pas de conseil handicap/.test(h)
+          && Fn.n === 3 && Fn.ok === 2) || JSON.stringify({ P, V, Pi, A, Fn: [Fn.ok, Fn.n], h: h.slice(0, 600) });
+      } catch (e) { o.pjNfl = 'erreur : ' + e.message; }
       /* 20261201o — pari en cours sport individuel : photo Wikipédia (cache) + « Les autres » */
       try {
         const K = 'g45wkp1_' + _g45SgNorm('Leon Marchand'); localStorage.setItem(K, JSON.stringify({ u: 'https://upload.wikimedia.org/x/lm.jpg', t: Date.now() }));
@@ -3954,6 +3969,7 @@ serveur.listen(0, async () => {
   ok('🏁 Projection NBA après le match : score final et ✅ / ❌', r.pjFin === true, r.pjFin);
   ok('🚑 Projection NBA : « sans lui », score corrigé, pistes handicap, % calés', r.pjSans === true, r.pjSans);   /* 20261222h */
   ok('🏒 Projection NHL + 😴 repos + 🥊 revanche (NHL / NBA)', r.pjNhl === true, r.pjNhl);   /* 20261223b */
+  ok('🏈 Projection NFL : % DraftKings, pistes 🐶 / ❄️, QB titulaire absent', r.pjNfl === true, r.pjNfl);   /* 20261223e */
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222c */
       ok('Archive : boutons des paris en ligne sur téléphone (2 copies + style)', (sr.match(/<div class="g45-hact" style="position:relative;display:flex;flex-direction:column/g) || []).length === 2 && /g45-hact-css/.test(sr) && /div:has\(> \.g45-hact\)/.test(sr) && /min-width:601px/.test(sr)); }
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222e-f */
