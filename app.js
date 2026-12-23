@@ -92217,14 +92217,35 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra
       return h + '</div>';
     }
     if (M.vue === 'bil') {
-      var tab = function (titre, cle) {
-        var B = {}; J.forEach(function (x) { var k = cle(x); if (k == null) return; var b = B[k] || (B[k] = { n: 0, ok: 0, nc: 0, sc: 0, g: 0 }); b.n++; if (x.r === 1) b.ok++; var q = coteDe(x); if (q) { b.nc++; b.sc += q.c; b.g += gainDe(x); } });
-        var K = Object.keys(B).sort(function (a, b) { return B[b].g - B[a].g || B[b].n - B[a].n; }); if (!K.length) return '';
+      var tab = function (titre, cle, ordre) {
+        /* 20261223d : + ib (somme des 1 / cote book) et okc (gagnées parmi celles qui ont une cote) → colonne « Book » */
+        var B = {}; J.forEach(function (x) { var k = cle(x); if (k == null) return; var b = B[k] || (B[k] = { n: 0, ok: 0, nc: 0, sc: 0, g: 0, ib: 0, okc: 0 }); b.n++; if (x.r === 1) b.ok++; var q = coteDe(x); if (q) { b.nc++; b.sc += q.c; b.ib += 1 / q.c; if (x.r === 1) b.okc++; b.g += gainDe(x); } });
+        var K = Object.keys(B).sort(function (a, b) { return B[b].g - B[a].g || B[b].n - B[a].n; }); if (ordre) K = ordre.filter(function (k) { return B[k]; }); if (!K.length) return '';
         return '<div style="font-size:15px;font-weight:800;margin:12px 0 4px;">' + titre + '</div><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:14px;">'
-          + '<tr style="color:#c9d3ee;"><td style="padding:4px 2px;">&nbsp;</td><td>Réussite</td><td>Cote moy.</td><td style="text-align:right;">Gain</td></tr>'
-          + K.map(function (k) { var b = B[k]; return '<tr style="border-top:1px solid #1c2747;"><td style="padding:5px 2px;">' + esc(k) + '</td><td>' + b.ok + '/' + b.n + ' · ' + Math.round(100 * b.ok / b.n) + ' %</td><td>' + (b.nc ? frC(b.sc / b.nc) : '—') + '</td><td style="text-align:right;font-weight:800;color:' + (b.nc ? (b.g >= 0 ? '#1ed760' : '#ff6b6b') : '#c9d3ee') + ';">' + (b.nc ? eur(b.g) : '—') + '</td></tr>'; }).join('') + '</table></div>';
+          + '<tr style="color:#c9d3ee;"><td style="padding:4px 2px;">&nbsp;</td><td>Réussite</td><td>Book</td><td style="text-align:right;">Gain</td></tr>'
+          + K.map(function (k) { var b = B[k], bk = b.nc ? 100 * b.ib / b.nc : null, dr = b.nc ? 100 * b.okc / b.nc - bk : 0, cr = bk == null ? '#fff' : dr >= 2 ? '#1ed760' : dr <= -2 ? '#ff6b6b' : '#fff';
+            return '<tr style="border-top:1px solid #1c2747;"><td style="padding:5px 2px;">' + esc(k) + '</td><td style="font-weight:800;color:' + cr + ';">' + b.ok + '/' + b.n + ' · ' + Math.round(100 * b.ok / b.n) + ' %</td><td>' + (bk != null ? Math.round(bk) + ' %' : '—') + '</td><td style="text-align:right;font-weight:800;color:' + (b.nc ? (b.g >= 0 ? '#1ed760' : '#ff6b6b') : '#c9d3ee') + ';">' + (b.nc ? eur(b.g) : '—') + '</td></tr>'; }).join('') + '</table></div>';
       };
       if (!J.length) return h + '<div style="font-size:14px;padding:10px 0;">Pas encore de pépite terminée : les bilans arrivent dès les premiers résultats.</div></div>';
+      /* ═══ 20261223d — 🎯 BILAN FACE AU BOOK (Antoine, bilan du 23/12 : « largement perdant », « 5 perdant mais ça va, 6 et 7 gagnant » →
+         maquette loibil « oui go code ») : colonne « Book » = % de réussite que la cote DraftKings annonçait (moyenne des 1 / cote, cote des
+         archives, pas la cote FR) ; réussite en vert si les pépites font au moins 2 points mieux, rouge 2 points moins bien. Encadré du haut :
+         gagnées contre annoncées + gain à 10 €. Nouveaux tableaux : tranche de cote (cote FR), lieu, pire série, équipes / joueurs. Mêmes filtres
+         que le reste du bilan (J = pépites terminées comptées). ═══ */
+      var Jc = J.filter(function (x) { return coteDe(x); }), W0 = Jc.filter(function (x) { return x.r === 1; }).length, IB0 = 0, G0 = 0;
+      Jc.forEach(function (x) { IB0 += 1 / coteDe(x).c; G0 += gainDe(x); });
+      if (Jc.length) { var pw = 100 * W0 / Jc.length, pb = 100 * IB0 / Jc.length, av = Math.round(pw) - Math.round(pb), bon = G0 >= 0;
+        h += '<div style="background:' + (bon ? 'rgba(10,50,25,.75)' : 'rgba(60,10,14,.75)') + ';border:1.5px solid ' + (bon ? '#1ed760' : '#ff6b6b') + ';border-radius:12px;padding:12px;font-size:14px;line-height:1.5;margin-bottom:6px;">'
+          + '<div style="font-size:16px;font-weight:800;">🎯 Les pépites battent-elles le book ?</div>'
+          + 'Pépites gagnées : <b>' + Math.round(pw) + ' %</b> · le book annonçait : <b>' + Math.round(pb) + ' %</b> (d\'après les cotes)<br>'
+          + '→ <b style="color:#ffd27a;">avantage ' + (av > 0 ? '+' : av < 0 ? '−' : '') + Math.abs(av) + ' point' + (Math.abs(av) > 1 ? 's' : '') + '</b>' + (bon ? '' : ' : pas assez pour gagner avec la cote française') + '<br>'
+          + '10 € par pépite : <b style="color:' + (bon ? '#1ed760' : '#ff6b6b') + ';">' + eur(G0) + '</b> sur ' + Jc.length + ' pépites</div>'
+          + '<div style="font-size:13px;color:#c9d3ee;">Colonne <b style="color:#fff;">Book</b> = % de réussite que la cote annonçait. Réussite <b style="color:#1ed760;">verte</b> = les pépites font mieux que le book, <b style="color:#ff6b6b;">rouge</b> = moins bien.</div>'; }
+      var TR = function (x) { var q = coteDe(x); if (!q) return null; var c = coteFr(q.c, x); return c < 1.8 ? '1,50 – 1,79' : c < 2.2 ? '1,80 – 2,19' : c < 3 ? '2,20 – 2,99' : c < 4 ? '3,00 – 3,99' : '4,00 et +'; };
+      h += tab('💶 Par tranche de cote', TR, ['1,50 – 1,79', '1,80 – 2,19', '2,20 – 2,99', '3,00 – 3,99', '4,00 et +'])
+        + tab('📍 Par lieu', function (x) { return x.lieu === 'dom' ? '🏠 Domicile' : x.lieu === 'ext' ? '✈️ Extérieur' : '🌍 Global'; }, ['🏠 Domicile', '✈️ Extérieur', '🌍 Global'])
+        + tab('🧱 Par pire série', function (x) { return x.pire == null ? null : x.pire >= 8 ? '8 et +' : String(x.pire); }, ['3', '4', '5', '6', '7', '8 et +'])
+        + tab('👤 Équipes / joueurs', function (x) { return x.jo ? '👤 Joueurs' : '🏟️ Équipes'; }, ['🏟️ Équipes', '👤 Joueurs']);
       h += tab('📊 Par pari', function (x) { return x.lib; }) + tab('🔥 Par ratés de suite en cours', function (x) { return (x.cours >= 7 ? '7 et +' : x.cours) + ' ratés'; })
         + tab('Par sport', function (x) { return (SPI[x.sp] || '') + ' ' + ({ soccer: 'Foot', hockey: 'Hockey', basketball: 'Basket', football: 'NFL', baseball: 'Baseball', rugby: 'Rugby', 'rugby-league': 'Rugby XIII' }[x.sp] || x.sp); })
         + tab('🏆 Par championnat', function (x) { return x.ligue || x.lg; })
