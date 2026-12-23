@@ -99215,6 +99215,9 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
    gagnant du 1er regagne 62 % (45 m., +36 / −2 / +33 %) ; 3–7 jours → le perdant prend sa revanche 55 % (139 m., +25 / −6 / 0 %) ;
    NBA (453 m.) rien de net. Peu de matchs → « 🧪 ». Suivis ✅ / ❌ recalculés des archives depuis le 23/12 (aucun stockage).
    🚑 Absents : « sans lui » en buts (même mesure que la NBA) MONTRÉ, mais score du haut NON corrigé (pas testé en hockey). ═══ */
+/* 20261223c (Antoine : « faut le faire » → cotes vainqueur NHL 2022-24 RÉPARÉES dans gones45-archives, robot handicaps mode mlfaux, marge 4,5 / 4,0 %) :
+   chiffres refaits sur 5 saisons → 😴 61 %, gain +2 % (877 m. ; −3 / −2 / +6 / +3 / +10 %) : piste plus faible qu'annoncé, gardée EN TEST ;
+   🥊 1–2 j gagnant regagne 60 % (74 m.), 3–7 j perdant revanche 53 % (255 m.) ; mélange ½–½ confirmé (2023-24 : 59,8 / 61,7 / 61,0). */
 (function () {
   var WPREV = 0.3, SH = 10, DEB = Date.UTC(2026, 11, 23);
   var vir = function (v, n) { return (+v).toFixed(n == null ? 1 : n).replace('.', ','); };
@@ -99299,8 +99302,8 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     var nm = function (id) { return id === E.h.id ? E.h.nom : (id === E.a.id ? E.a.nom : '?'); }, p = R.p;
     var l1 = '🥊 <b>Revanche</b> : 2e match en ' + R.d + ' jour' + (R.d > 1 ? 's' : '') + '<br><span style="color:#c9d3ee;">1er match :</span> ' + esc(nm(p.h)) + ' ' + p.ph + ' – ' + p.pa + ' ' + esc(nm(p.a));
     var l2 = sport === 'nba' ? '<span style="color:#c9d3ee;">Archives NBA : pas de tendance nette (453 matchs)</span>'
-      : (R.d <= 2 ? '→ le gagnant du 1er (<b>' + esc(nm(R.gagnant)) + '</b>) regagne <b>62 %</b> <span style="color:#c9d3ee;">(45 matchs, 3 saisons)</span>'
-        : '→ le perdant du 1er (<b>' + esc(nm(R.perdant)) + '</b>) prend sa revanche <b>55 %</b> <span style="color:#c9d3ee;">(139 matchs, 3 saisons)</span>')
+      : (R.d <= 2 ? '→ le gagnant du 1er (<b>' + esc(nm(R.gagnant)) + '</b>) regagne <b>60 %</b> <span style="color:#c9d3ee;">(74 matchs, 5 saisons)</span>'
+        : '→ le perdant du 1er (<b>' + esc(nm(R.perdant)) + '</b>) prend sa revanche <b>53 %</b> <span style="color:#c9d3ee;">(255 matchs, 5 saisons)</span>')
         + '<br><span style="color:#ffd27a;">🧪 peu de matchs : à confirmer</span>';
     return '<div style="font-size:14px;padding:6px 0;line-height:1.45;border-top:1px solid rgba(255,255,255,.1);margin-top:4px;">' + l1 + '<br>' + l2 + '</div>';
   }
@@ -99334,7 +99337,7 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
   function pisteHtml(E) {
     var R = E.rp, V = E.rv; if (!R) return '';
     var hN = esc(E.h.nom), aN = esc(E.a.nom), jr = function (j) { return j >= 9 ? 'repos long' : j + ' j'; };
-    var l = R.on ? '<div style="font-size:14px;padding:6px 0;line-height:1.45;">😴 <b>' + aN + '</b> a joué hier, <b>' + hN + '</b> reposés<br>→ victoire de l\'équipe à domicile <b>63 %</b>, gain <b>+5,7 %</b> <span style="color:#c9d3ee;">(499 matchs, 3 saisons)</span></div>'
+    var l = R.on ? '<div style="font-size:14px;padding:6px 0;line-height:1.45;">😴 <b>' + aN + '</b> a joué hier, <b>' + hN + '</b> reposés<br>→ victoire de l\'équipe à domicile <b>61 %</b>, gain <b>+2 %</b> <span style="color:#c9d3ee;">(877 matchs, 5 saisons, 2 négatives)</span></div>'
       : '<div style="font-size:14px;padding:6px 0;color:#c9d3ee;">😴 Repos : ' + hN + ' ' + jr(R.rh) + ' · ' + aN + ' ' + jr(R.ra) + '</div>';
     l += revHtml(V, E, 'nhl');
     if (!R.on && !(V && V.d)) l += '<div style="font-size:14px;color:#c9d3ee;padding:2px 0;">Aucune piste ce soir.</div>';

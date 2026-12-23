@@ -904,7 +904,7 @@ serveur.listen(0, async () => {
         o.pjNhl = (Pn && Pn.lh > Pn.la && Math.abs(sum - 1) < 0.01 && Qn.win > Qn.ph && Vn.mix === true && Math.abs(Vn.p - (Qn.win + (1 / 1.5) / (1 / 1.5 + 1 / 2.6)) / 2) < 1e-9
           && Rp.on === true && Rp.ra === 1 && Rp.rh === 3
           && Rv.d === 3 && Rv.perdant === '1' && Rv.pour === '1' && Rb.pour === null && !Rpo.d && !R9.d
-          && /1N2 sur 60 minutes/.test(Hn) && /Revanche/.test(Hn) && /prend sa revanche <b>55 %/.test(Hn) && /Ligne DraftKings/.test(Hn) && /Pas de conseil plus/.test(Hn)
+          && /1N2 sur 60 minutes/.test(Hn) && /Revanche/.test(Hn) && /prend sa revanche <b>53 %/.test(Hn) && /Ligne DraftKings/.test(Hn) && /Pas de conseil plus/.test(Hn)
           && /pas de tendance nette/.test(Hb) && /1er match :<\/span> Delta 3 – 1 Alpha/.test(Hb)
           && Fn.n === 4 && /😴 Piste repos : Alpha gagne/.test(Fn.h) && /prolongation/.test(Fn.h) && /🥊 Revanche : Alpha gagne/.test(Fn.h) && /1N2 60 min/.test(Fn.h))
           || JSON.stringify({ Pn: Pn, sum: sum, Rp: Rp, Rv: Rv && { d: Rv.d, pour: Rv.pour }, n: Fn.n });
