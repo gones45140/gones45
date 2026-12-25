@@ -927,6 +927,14 @@ serveur.listen(0, async () => {
           && A.a.length === 2 && A.a[0].qb === true && A.a[1].inc === true && A.h.length === 0 && /Quarterback titulaire absent : Bills sans J\. Allen/.test(h) && /handicap passé 64 %/.test(h) && /plus de 44,5/.test(h) && /Bills −7,5/.test(h) && /Pas de conseil handicap/.test(h)
           && Fn.n === 3 && Fn.ok === 2) || JSON.stringify({ P, V, Pi, A, Fn: [Fn.ok, Fn.n], h: h.slice(0, 600) });
       } catch (e) { o.pjNfl = 'erreur : ' + e.message; }
+      /* 20261225a : carte équipe sans logo → logo de l'index des archives */
+      try { const L0 = window._g45LogoIndex; let k = 0; window._g45LogoIndex = (n) => (++k > 2 && n === 'San Antonio Spurs') ? 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#sa' : '';
+        const row = document.createElement('div'); row.innerHTML = '<div><div class="uname">San Antonio Spurs</div></div>'; document.body.appendChild(row);
+        const rj = document.createElement('div'); rj.innerHTML = '<div><div class="uname">X</div></div>'; document.body.appendChild(rj);
+        window._g45UlIxSecours(row, { n: 'San Antonio Spurs', type: 'equipe' }, ''); window._g45UlIxSecours(rj, { n: 'San Antonio Spurs', type: 'joueur' }, '');
+        await new Promise((r) => setTimeout(r, 1200)); const im = row.querySelector('img.g45ul-ph');
+        o.ulIx = (!!im && /#sa$/.test(im.src) && !rj.querySelector('img')) || row.innerHTML; row.remove(); rj.remove(); window._g45LogoIndex = L0;
+      } catch (e) { o.ulIx = 'erreur : ' + e.message; }
       /* 20261201o — pari en cours sport individuel : photo Wikipédia (cache) + « Les autres » */
       try {
         const K = 'g45wkp1_' + _g45SgNorm('Leon Marchand'); localStorage.setItem(K, JSON.stringify({ u: 'https://upload.wikimedia.org/x/lm.jpg', t: Date.now() }));
@@ -3970,6 +3978,7 @@ serveur.listen(0, async () => {
   ok('🚑 Projection NBA : « sans lui », score corrigé, pistes handicap, % calés', r.pjSans === true, r.pjSans);   /* 20261222h */
   ok('🏒 Projection NHL + 😴 repos + 🥊 revanche (NHL / NBA)', r.pjNhl === true, r.pjNhl);   /* 20261223b */
   ok('🏈 Projection NFL : % DraftKings, pistes 🐶 / ❄️, QB titulaire absent', r.pjNfl === true, r.pjNfl);   /* 20261223e */
+  ok('🖼️ Carte équipe sans logo → logo de l\'index des archives', r.ulIx === true, r.ulIx);   /* 20261225a */
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222c */
       ok('Archive : boutons des paris en ligne sur téléphone (2 copies + style)', (sr.match(/<div class="g45-hact" style="position:relative;display:flex;flex-direction:column/g) || []).length === 2 && /g45-hact-css/.test(sr) && /div:has\(> \.g45-hact\)/.test(sr) && /min-width:601px/.test(sr)); }
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222e-f */

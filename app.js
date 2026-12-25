@@ -82559,6 +82559,23 @@ window._G45_PAL_COUL = ['#1ed760', '#8fdc4a', '#f5c542', '#ffa53a', '#ff7a3a', '
             if (bl2 && bl2 !== row0) bl2.insertBefore(im2, bl2.firstChild); else { im2.className = 'g45ul-bg'; row0.insertBefore(im2, row0.firstChild); }
           }).catch(function () {});
   };
+  /* ═══ 20261225a — LOGO D'UNE CARTE ÉQUIPE SANS LOGO (captures 25/12 : « manque le logo spurs et edmonton » ; Timberwolves, Lakers,
+     Colorado l'avaient) : u.logoUrl vide ou mort (image qui ne charge pas) → la vignette disparaissait sans secours. Secours = logo ESPN de
+     l'index des archives loi/equipes.json (_g45LogoIndex, même source que les cartes En cours 20261106z ; Spurs et Oilers dedans, vérifié),
+     attendu jusqu'à 6 s le temps que l'index arrive. Pas pour les joueurs (ils ont leur recherche de photo) ni les compétitions. ═══ */
+  var ixSecours = function (row, u, mort) {
+    if (!row || !u || u.type === 'joueur' || u.type === 'competition' || typeof window._g45LogoIndex !== 'function') return;
+    var n = 0, essai = function () {
+      if (!row.isConnected || row.querySelector('.g45ul-ph,.g45ul-bg')) return;
+      var l = ''; try { l = window._g45LogoIndex(u.n) || ''; } catch (e) {}
+      if (!l || l === mort) { if (++n < 20) setTimeout(essai, 300); return; }
+      var im = document.createElement('img'); im.className = 'g45ul-ph'; im.alt = ''; im.src = l; im.onerror = function () { im.remove(); };
+      var nm0 = row.querySelector('.uname'), bloc = nm0 && nm0.parentNode;
+      if (bloc && bloc !== row) bloc.insertBefore(im, bloc.firstChild); else { im.className = 'g45ul-bg'; row.insertBefore(im, row.firstChild); }
+    };
+    essai();
+  };
+  window._g45UlIxSecours = ixSecours;   /* tests */
   var habiller = function () {
     var box = document.getElementById('ulist'); if (!box || typeof state === 'undefined' || !state.u) return;
     var C = window._G45_PAL_COUL || ['#1ed760'];
@@ -82581,10 +82598,11 @@ window._G45_PAL_COUL = ['#1ed760', '#8fdc4a', '#f5c542', '#ffa53a', '#ff7a3a', '
            la photo / le logo n'est plus un fond pâle (18 %) mais une vignette nette en haut à droite de la carte (.g45ul-ph, dans le bloc texte) ;
            ❤ / ✏ Modifier / ✕ passent en bas, sur toute la largeur (.g45ul-bt). */
         var im = document.createElement('img'); im.className = 'g45ul-ph'; im.alt = ''; im.loading = 'lazy'; im.src = img;
-        im.onerror = function () { im.remove(); if (u.type === 'joueur' && typeof window._g45UlPhChercher === 'function') window._g45UlPhChercher(row, u); };   /* 20261108w : photo morte → recherche */
+        im.onerror = function () { im.remove(); if (u.type === 'joueur' && typeof window._g45UlPhChercher === 'function') window._g45UlPhChercher(row, u); else ixSecours(row, u, img); };   /* 20261108w : photo morte → recherche ; 20261225a : équipe → logo de l'index */
         var nm0 = row.querySelector('.uname'), bloc = nm0 && nm0.parentNode;
         if (bloc && bloc !== row) bloc.insertBefore(im, bloc.firstChild); else { im.className = 'g45ul-bg'; row.insertBefore(im, row.firstChild); }
       } else if (u.type === 'joueur' && typeof window._g45UlPhChercher === 'function') window._g45UlPhChercher(row, u);   /* 20261108u / w */
+      else ixSecours(row, u, '');   /* 20261225a */
       var info = row.querySelector('.uname'); info = info && info.nextElementSibling;
       try { if (u.type === 'joueur' && typeof window._g45AgePoser === 'function' && info) window._g45AgePoser(u, info); } catch (e) {}   /* 20261106q : drapeau + pays + âge */
       if (info && /Palier/.test(info.textContent || '')) {
