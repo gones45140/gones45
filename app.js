@@ -77998,6 +77998,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     }
     var P = joueurs(c);
     if (P.length) {   /* 20261018t : joueur buteur / passeur / décisif ; 20261021d : doublé, triplé, 2-3 joueurs (chacun / au moins un / cumul) */
+      if (jabOn(c)) { P = P.filter(function (x) { return !!jValP(x.id, m); }); if (!P.length) return false; }   /* 20261228b : 🚑 absents comptés, seuls les présents */
       var V = P.map(function (x) { return jValP(x.id, m); }); if (V.some(function (v) { return !v; })) return false;
       var okJ = function (v) { return c.jm === 'pas' ? v.a > 0 : c.jm === 'dec' ? v.g + v.a > 0 : c.jm === 'dbl' ? v.g >= 2 : c.jm === 'tri' ? v.g >= 3 : v.g > 0; };
       if (S.ctx) { var jmi = jMinDe(c), jLg = jmi % 1 !== 0; okJ = function (v) { var x = v[c.jm] || 0; return jLg ? (c.jsens === 'un' ? x < jmi : x > jmi) : x >= jmi; }; }
@@ -78243,6 +78244,24 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     S.plS = v; try { localStorage.setItem('g45cr_pl12s', String(v)); } catch (e) {} try { redessiner(); } catch (e) {}
   };
   window.g45CrPl12 = function () { S.pl12 = !S.pl12; try { localStorage.setItem('g45cr_pl12', S.pl12 ? '1' : '0'); } catch (e) {} try { redessiner(); } catch (e) {} };
+  /* 20261228b (capture « Ton combiné » Wild 🏠 « au moins un de (Kaprizov, Eriksson Ek, Boldy) buteur » 6/15, pire 7 : « c'est faux non ? »
+     → le 19/12 (Boldy + Eriksson Ek buteurs, 3-2) n'était pas compté car Kaprizov ABSENT ; Antoine choisit « 3 » = un bouton, maquette
+     « oui faut indiquer qui a été absent ») : S.jab (g45cr_jab) = combiné « au moins un de » à 2 joueurs ou + : un match avec un absent
+     COMPTE (il suffit qu'un des joueurs présents réussisse), retiré seulement si aucun ne joue. Éteint = règle d'avant (tous présents).
+     Sous le tableau : « 🚑 Absents » par saison (nom × matchs). */
+  S.jab = (function () { try { return localStorage.getItem('g45cr_jab') === '1'; } catch (e) { return false; } })();
+  function jabOn(c) { return !!(S.jab && c && c.jx === 'un' && joueurs(c).length > 1); }
+  window.g45CrJab = function () { S.jab = !S.jab; try { localStorage.setItem('g45cr_jab', S.jab ? '1' : '0'); } catch (e) {} try { redessiner(); } catch (e) {} };
+  function jabBtn(c) {
+    if (!(c && c.jx === 'un' && joueurs(c).length > 1)) return '';
+    return '<div style="margin:8px 0 2px;"><span onclick="g45CrJab()" style="display:inline-block;cursor:pointer;padding:6px 12px;border-radius:10px;font-size:14px;font-weight:800;color:#fff;' + (S.jab ? 'border:2px solid #1ed760;background:#14532d;' : 'border:1px solid #2a3a63;background:#16213f;') + '">' + (S.jab ? '☑' : '☐') + ' 🚑 Compter les matchs avec un absent</span>'
+      + (S.jab ? '<div style="font-size:13px;color:#c9d3ee;margin-top:3px;">Il suffit qu\'un des joueurs présents réussisse. Match retiré si aucun ne joue.</div>' : '') + '</div>';
+  }
+  function jabAbs(c, ms) {   /* { nom: nb de matchs comptés où il manquait } */
+    var P = joueurs(c), A = {}; if (!jabOn(c)) return A;
+    jFiltre(c, ms).forEach(function (m) { if (!valeur(c, m).n) return; P.forEach(function (x) { if (!jValP(x.id, m)) { var k = x.n || x.nom || String(x.id); A[k] = (A[k] || 0) + 1; } }); });
+    return A;
+  }
   function pl12Btn(c) {
     return '<div style="margin:8px 0 2px;"><span onclick="g45CrPl12()" style="display:inline-block;cursor:pointer;padding:6px 12px;border-radius:10px;font-size:14px;font-weight:800;color:#fff;' + (S.pl12 ? 'border:2px solid #1ed760;background:#14532d;' : 'border:1px solid #2a3a63;background:#16213f;') + '">' + (S.pl12 ? '☑' : '☐') + ' 📉 Sans les matchs sous <span class="g45-pls-v">' + plFr(S.plS) + '</span></span>'
       + (S.pl12 ? '<div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:800;color:#fff;flex-wrap:wrap;">Cote minimum :'
@@ -78253,10 +78272,12 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       + (S.pl12 ? '<div style="font-size:13px;color:#c9d3ee;margin-top:3px;">Matchs à cote gardée sous ' + plFr(S.plS) + ' retirés. Paris sans cote gardée : tous les matchs comptent.</div>' : '') + '</div>';
   }
   function jFiltre(c, ms) {
-    var P = joueurs(c);
+    var PA = joueurs(c);
     return ms.filter(function (m) {
+      var P = PA;   /* 20261228b : P propre à chaque match (absents retirés si 🚑) */
       if (S.pl12) { var c12 = null; try { c12 = coteM(c, m); } catch (e) {} if (c12 && c12 < (S.plS || 1.2) - 1e-9) return false; }   /* 20261115l ; 20261201l : seuil réglable S.plS */
-      if (P.length && P.some(function (x) { return !jValP(x.id, m); })) return false;
+      if (jabOn(c)) { P = PA.filter(function (x) { return !!jValP(x.id, m); }); if (!P.length) return false; }   /* 20261228b : absents comptés */
+      else if (P.length && P.some(function (x) { return !jValP(x.id, m); })) return false;
       if (S.ctx && c.jm === 'lp' && P.some(function (x) { var v = jValP(x.id, m); return !v || !v.lp; })) return false;   /* 20261025m : seulement ses départs */
       if (c.pm && !m.pr) return false;
       if (esBesoin(c) && !esDe(m)) return false;   /* 20261103k : pas de feuille archivée → non compté */
@@ -79696,7 +79717,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (c.jbk && bkOk() && !S.bkE[S.ctx.lg + '|' + S.ctx.id]) bkCharger();   /* 20261103h : lignes du book lues une fois par équipe */
     var CL = !!(S.ctx ? usSeul(c) : (seul(c) && S.usTr['ft|' + D.lg + '|' + String((joueurs(c)[0] || {}).id) + '|' + D.tid]));   /* 20261107o : + foot */   /* 20261107n : colonne « Club · matchs » (maquette clubs2.png « oui ») */
     var nMax = (D0.saisons || []).length, tous = [], h = (nMax > 2 ? '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:15px;font-weight:800;">📅 ' + [2, 3, 4, 5].filter(function (k) { return k <= nMax; }).map(function (k) { var on = k === NSc; return '<span onclick="g45CrNs(' + k + ')" style="cursor:pointer;padding:6px 12px;border-radius:10px;font-size:14px;' + (on ? 'border:2px solid #f5c542;background:#2a2410;' : 'border:1px solid #2a3a63;background:#16213f;') + '">' + k + ' saisons</span>'; }).join('') + '</div>' : '')
-      + pl12Btn(c) + '<table style="width:100%;border-collapse:collapse;font-size:14px;color:#fff;margin-top:6px;">'
+      + pl12Btn(c) + jabBtn(c) + '<table style="width:100%;border-collapse:collapse;font-size:14px;color:#fff;margin-top:6px;">'
       + '<tr><th style="text-align:left;font-size:13px;color:#c9d3ee;padding:6px 4px;border-bottom:1px solid #2a3a63;">Saison</th>'
       + (CL ? '<th style="text-align:left;font-size:13px;color:#c9d3ee;padding:6px 4px;border-bottom:1px solid #2a3a63;">Club · matchs</th>' : '')
       + '<th style="text-align:left;font-size:13px;color:#c9d3ee;padding:6px 4px;border-bottom:1px solid #2a3a63;">Réussite</th>'
@@ -79748,6 +79769,11 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       h += '<tr><td style="' + td + '">' + lib(D0.lg, s.an) + '</td>' + (CL ? '<td style="' + td + '">—</td>' : '') + (R && R.n ? '<td style="' + td + '">' + nbV(R.ok) + '/' + nbV(R.n) + ' · ' + Math.round(100 * R.ok / R.n) + ' %</td><td style="' + td + '">' + R.pire + '</td><td style="' + td + '">' + R.best + '</td>' : '<td colspan="3" style="' + td + '">—</td>') + '</tr>';
     });
     h += '</table>';
+    try {   /* 20261228b : 🚑 qui manquait (matchs comptés quand même), saison par saison */
+      if (jabOn(c)) { var jaL = []; D.saisons.forEach(function (s) { var sm = s && msS(c, s); if (!sm) return; var A = jabAbs(c, filtrer(sm)), k = Object.keys(A);
+        if (k.length) jaL.push('<b>' + lib(D.lg, s.an) + '</b> : ' + k.map(function (n) { return esc(n) + ' × ' + A[n]; }).join(' · ')); });
+        h += '<div style="margin-top:8px;font-size:14px;color:#fff;line-height:1.5;">🚑 <b>Absents</b> (matchs comptés quand même)<br>' + (jaL.length ? jaL.join('<br>') : '<span style="color:#c9d3ee;">aucun absent</span>') + '</div>'; }
+    } catch (e) {}
     h = crCarte('📅 Saison par saison', h);   /* 20261214o */
     try { var aFH = advFootHtml(c, D); if (aFH) h += crCarte('🛡️ Adversaire', aFH); } catch (e) {}   /* 20261220f */
     try { var aNM = nflMpHtml(c, D); if (aNM) h += crCarte('🎯 Meilleur pari', aNM[0]) + (aNM[1] ? crCarte('🛡️ Défense par poste', aNM[1]) : ''); } catch (e) {}   /* 20261220u */
@@ -80855,6 +80881,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     return html(nom, ctx);
   };
   window._g45CrPasse = passe; window._g45CrCalc = calc;
+  window._g45CrJabT = { abs: jabAbs, btn: jabBtn, on: jabOn };   /* 20261228b : tests */
   window.g45CrOuvrir = function () { S.ov = S.ov || {}; S.ov[S.nom] = !ouvert(); redessiner(); };   /* 20261021g */
   window._g45CrS = S;   /* tests */
   /* 20261127p : grille de boutons joueurs (critères) — toucher = ajouter (1re case libre ; 3 pris → le 3e remplacé), re-toucher = retirer */
