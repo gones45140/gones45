@@ -5413,6 +5413,7 @@ function addUnit(){
   var ulink2=($i('u-link2')&&$i('u-link2').value.trim())||'';
   var unote=($i('u-note')&&$i('u-note').value.trim())||'';var utype=($i('u-type')&&$i('u-type').value)||'club';
 try{ var _off2=JSON.parse(localStorage.getItem('g45_presets_off')||'{}'); if(_off2[name]){ delete _off2[name]; localStorage.setItem('g45_presets_off',JSON.stringify(_off2)); } }catch(e){}
+try{ if(state.uOff&&state.uOff[name]) delete state.uOff[name]; }catch(e){}   /* 20261228c : carte remise → pierre tombale synchronisée levée */
 state.u.push({ad:Date.now(),n:name,abbr:abbr,color:color,s:$i('u-stars').value,l:1,sport:($i('u-sport')&&$i('u-sport').value)||'⚽',logoUrl:logoUrl||'',link:ulink,link2:ulink2,note:unote,type:utype});
   if(logoUrl)LOGOS[name]=logoUrl;
   $i('u-name').value='';
@@ -5469,6 +5470,9 @@ function rmUnit(i){var u=state.u[parseInt(i)];if(u&&confirm('Supprimer '+u.n+' ?
      absent d'un cote. Sans trace ecrite, une suppression ne peut pas survivre
      a une synchronisation. */
   try{ var _off=JSON.parse(localStorage.getItem('g45_presets_off')||'{}'); _off[u.n]=Date.now(); localStorage.setItem('g45_presets_off',JSON.stringify(_off)); }catch(e){}
+  /* 20261228c (« quand j'efface une carte sur téléphone elle s'enlève pas sur PC ou inversement ») : la pierre tombale n'existait QUE dans
+     l'appareil → l'autre gardait la carte (fusion additive) et la renvoyait. Elle voyage maintenant aussi dans l'état synchronisé (state.uOff). */
+  try{ state.uOff=state.uOff||{}; state.uOff[u.n]=Date.now(); }catch(e){}
   /* 20261117w (« quand j'abandonne une série et supprime le joueur, sa série perdante disparaît ») : alertes d'abandon (u.abd) gardées à part
      dans state.abdX (avec le nom) → toujours affichées dans ⚠️ Alertes du Tableau de bord jusqu'au ✕. (2 copies de rmUnit.) */
   try{ if(u.abd&&u.abd.length){ state.abdX=(state.abdX||[]).concat(u.abd.map(function(a){ var o={n:u.n}; for(var k in a) o[k]=a[k]; return o; })); } }catch(e){}
@@ -13335,6 +13339,7 @@ function addUnit(){
   var ulink2=($i('u-link2')&&$i('u-link2').value.trim())||'';
   var unote=($i('u-note')&&$i('u-note').value.trim())||'';var utype=($i('u-type')&&$i('u-type').value)||'club';
 try{ var _off2=JSON.parse(localStorage.getItem('g45_presets_off')||'{}'); if(_off2[name]){ delete _off2[name]; localStorage.setItem('g45_presets_off',JSON.stringify(_off2)); } }catch(e){}
+try{ if(state.uOff&&state.uOff[name]) delete state.uOff[name]; }catch(e){}   /* 20261228c : carte remise → pierre tombale synchronisée levée */
 state.u.push({ad:Date.now(),n:name,abbr:abbr,color:color,s:$i('u-stars').value,l:1,sport:($i('u-sport')&&$i('u-sport').value)||'⚽',logoUrl:logoUrl||'',link:ulink,link2:ulink2,note:unote,type:utype});
   if(logoUrl)LOGOS[name]=logoUrl;
   $i('u-name').value='';
@@ -13391,6 +13396,9 @@ function rmUnit(i){var u=state.u[parseInt(i)];if(u&&confirm('Supprimer '+u.n+' ?
      absent d'un cote. Sans trace ecrite, une suppression ne peut pas survivre
      a une synchronisation. */
   try{ var _off=JSON.parse(localStorage.getItem('g45_presets_off')||'{}'); _off[u.n]=Date.now(); localStorage.setItem('g45_presets_off',JSON.stringify(_off)); }catch(e){}
+  /* 20261228c (« quand j'efface une carte sur téléphone elle s'enlève pas sur PC ou inversement ») : la pierre tombale n'existait QUE dans
+     l'appareil → l'autre gardait la carte (fusion additive) et la renvoyait. Elle voyage maintenant aussi dans l'état synchronisé (state.uOff). */
+  try{ state.uOff=state.uOff||{}; state.uOff[u.n]=Date.now(); }catch(e){}
   /* 20261117w (« quand j'abandonne une série et supprime le joueur, sa série perdante disparaît ») : alertes d'abandon (u.abd) gardées à part
      dans state.abdX (avec le nom) → toujours affichées dans ⚠️ Alertes du Tableau de bord jusqu'au ✕. (2 copies de rmUnit.) */
   try{ if(u.abd&&u.abd.length){ state.abdX=(state.abdX||[]).concat(u.abd.map(function(a){ var o={n:u.n}; for(var k in a) o[k]=a[k]; return o; })); } }catch(e){}
@@ -40567,6 +40575,18 @@ async function _g45PullBetsGithub(){
            rechargement suivant. */
         var _off={}; try{ _off=JSON.parse(localStorage.getItem('g45_presets_off')||'{}'); }catch(e){}
         var _estSupprime=function(n){ return n && Object.prototype.hasOwnProperty.call(_off, String(n)); };
+        /* 20261228c (« quand j'efface une carte sur téléphone elle s'enlève pas sur PC ou inversement ») : pierres tombales des DEUX appareils
+           réunies (st.uOff = suppressions faites ailleurs ; _off = celles d'ici), la plus récente gagne. Celles d'ici absentes du distant sont
+           ajoutées à st.uOff et l'état est marqué « à envoyer » → l'autre appareil les reçoit au prochain passage. */
+        var _uoNeuf=false;
+        try{
+          if(!st.uOff||typeof st.uOff!=='object') st.uOff={};
+          var _locU=[]; try{ _locU=(JSON.parse(localStorage.getItem('g45v5')||'null')||{}).u||[]; }catch(e){}
+          var _remisIci=function(n, t){ return _locU.some(function(x){ return x&&x.n===n&&(+x.ad||0)>t; }); };   /* carte remise ICI après la suppression faite là-bas */
+          Object.keys(st.uOff).forEach(function(n){ var t=+st.uOff[n]||0; if(_remisIci(n, t)){ delete st.uOff[n]; _uoNeuf=true; return; } if(!(n in _off)||t>(+_off[n]||0)) _off[n]=t||Date.now(); });
+          Object.keys(_off).forEach(function(n){ if(!(n in st.uOff)){ st.uOff[n]=+_off[n]||Date.now(); _uoNeuf=true; } });
+          localStorage.setItem('g45_presets_off', JSON.stringify(_off));
+        }catch(e){}
         /* 20261117x (« pourquoi sur tel j'ai 6 joueurs et PC 9 en NHL sur mes cartes ? ») : la pierre tombale est LOCALE à l'appareil. Un joueur
            supprimé sur le téléphone puis REMIS sur le PC restait caché sur le téléphone pour toujours. On lève la pierre tombale si la version
            distante prouve que l'entrée a été remise APRÈS la suppression : carte créée après (x.ad, posé à l'ajout depuis 20261117x) ou un pari
@@ -40576,13 +40596,15 @@ async function _g45PullBetsGithub(){
             if(+x.ad>t) return true;
             return (st.h||[]).concat(st.a||[]).some(function(b){ return b&&b.n===n&&(+b.id||0)>t; }); };
           var _leve=[]; Object.keys(_off).forEach(function(n){ if(_apres(n, +_off[n]||0)){ delete _off[n]; _leve.push(n); } });
-          if(_leve.length){ localStorage.setItem('g45_presets_off', JSON.stringify(_off)); console.warn('🪦→✅ remis sur un autre appareil : '+_leve.join(', ')); }
+          if(_leve.length){ localStorage.setItem('g45_presets_off', JSON.stringify(_off)); _leve.forEach(function(n){ try{ delete st.uOff[n]; }catch(e){} }); console.warn('🪦→✅ remis sur un autre appareil : '+_leve.join(', ')); }
         }catch(e){}
         if(Array.isArray(st.u)){
           var _av=st.u.length;
           st.u=st.u.filter(function(x){ return !(x&&_estSupprime(x.n)); });
           if(st.u.length<_av) console.warn('🪦 '+(_av-st.u.length)+' entrée(s) supprimée(s) ignorée(s) à la synchro');
+          if(st.u.length<_av) _uoNeuf=true;   /* 20261228c : le distant avait encore des cartes supprimées ici → on renvoie la version nettoyée */
         }
+        if(_uoNeuf){ try{ localStorage.setItem('g45_dirty','1'); }catch(e){} }
         var _loc=JSON.parse(localStorage.getItem('g45v5')||'null');
         if(_loc&&_loc.u&&_loc.u.length){
           if(!Array.isArray(st.u)) st.u=[];
