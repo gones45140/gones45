@@ -935,6 +935,16 @@ serveur.listen(0, async () => {
         await new Promise((r) => setTimeout(r, 1200)); const im = row.querySelector('img.g45ul-ph');
         o.ulIx = (!!im && /#sa$/.test(im.src) && !rj.querySelector('img')) || row.innerHTML; row.remove(); rj.remove(); window._g45LogoIndex = L0;
       } catch (e) { o.ulIx = 'erreur : ' + e.message; }
+      /* 20261228a : pari modifié (adversaire / date) → fiche du match recherchée à nouveau */
+      try { const K = _G45_META_CLE, h = { id: 'mm1', n: 'Edmonton Oilers', target: 'Columbus Blue Jackets', type: 'Vainqueur', sport: '🏒', date: '2026-12-28', heure: '00:00' };
+        localStorage.setItem(K + 'mm1', JSON.stringify({ hn: 'Washington Capitals', an: 'Edmonton Oilers', hl: '', eid: '9' }));
+        const a1 = _g45MatchMeta(h), g1 = localStorage.getItem(K + 'mm1');
+        localStorage.setItem(K + 'mm1', JSON.stringify({ hn: 'Columbus Blue Jackets', an: 'Edmonton Oilers', hl: '', eid: '8', sig: _g45MetaSig(h) }));
+        const a2 = _g45MatchMeta(h), a3 = _g45MatchMeta(Object.assign({}, h, { heure: '01:00' })), g3 = localStorage.getItem(K + 'mm1');
+        localStorage.setItem(K + 'mm1', JSON.stringify({ hn: 'Columbus Blue Jackets', an: 'Edmonton Oilers', hl: '', eid: '8' }));
+        const a4 = _g45MatchMeta(h); localStorage.removeItem(K + 'mm1');
+        o.metaSig = (a1 === null && !/Washington/.test(g1 || '') && a2 && a2.eid === '8' && a3 === null && !/"eid":"8"/.test(g3 || '') && a4 && a4.eid === '8') || JSON.stringify({ a1, g1, a2, a3, g3, a4 });
+      } catch (e) { o.metaSig = 'erreur : ' + e.message; }
       /* 20261201o — pari en cours sport individuel : photo Wikipédia (cache) + « Les autres » */
       try {
         const K = 'g45wkp1_' + _g45SgNorm('Leon Marchand'); localStorage.setItem(K, JSON.stringify({ u: 'https://upload.wikimedia.org/x/lm.jpg', t: Date.now() }));
@@ -3979,6 +3989,7 @@ serveur.listen(0, async () => {
   ok('🏒 Projection NHL + 😴 repos + 🥊 revanche (NHL / NBA)', r.pjNhl === true, r.pjNhl);   /* 20261223b */
   ok('🏈 Projection NFL : % DraftKings, pistes 🐶 / ❄️, QB titulaire absent', r.pjNfl === true, r.pjNfl);   /* 20261223e */
   ok('🖼️ Carte équipe sans logo → logo de l\'index des archives', r.ulIx === true, r.ulIx);   /* 20261225a */
+  ok('✏️ Pari modifié (adversaire / date) → match recherché à nouveau', r.metaSig === true, r.metaSig);   /* 20261228a */
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222c */
       ok('Archive : boutons des paris en ligne sur téléphone (2 copies + style)', (sr.match(/<div class="g45-hact" style="position:relative;display:flex;flex-direction:column/g) || []).length === 2 && /g45-hact-css/.test(sr) && /div:has\(> \.g45-hact\)/.test(sr) && /min-width:601px/.test(sr)); }
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222e-f */

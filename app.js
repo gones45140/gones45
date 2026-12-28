@@ -62574,11 +62574,24 @@ function _g45Esc(x){ return String(x==null?'':x).replace(/&/g,'&amp;').replace(/
    une a la fois, et un seul re-rendu groupe a la fin. */
 var _G45_META_CLE = 'g45_mmeta2_';   /* 19/09/2026 : la meta porte en plus eid/sp/lg/moiDom (garanties) */
 var _g45MetaFile = [], _g45MetaEnCours = false, _g45MetaDemande = {}, _g45MetaRendu = null;
+function _g45MetaSig(h){ return [String(h.date || '').slice(0, 10), h.heure || '', h.target || '', h.eq || '', h.n || ''].join('|'); }   /* 20261228a */
 function _g45MatchMeta(h){
   if (!h || !h.id || !h.date || h.isCombi) return null;
   var ck = _G45_META_CLE + h.id;
   try {
     var raw = localStorage.getItem(ck);
+    /* 20261228a (captures 28/12 : pari Oilers buteur, adversaire corrigé Washington → Columbus + date 29/12 01:00 → 28/12 00:00 avec ✏️,
+       carte toujours sans ✅ / ❌ alors qu'Edmonton avait gagné 4-3 sans but de Bouchard ni Draisaitl) : la fiche du match était gardée
+       POUR TOUJOURS dès le 1er match trouvé → un pari modifié restait collé à l'ancien match. Fiche jetée et recherchée à nouveau si
+       (1) la signature du pari (date, heure, équipes) a changé depuis la recherche (sig, posée à partir d'aujourd'hui) ou (2) fiche
+       ancienne sans sig dont aucune des 2 équipes ne ressemble à l'adversaire écrit dans le pari. */
+    if (raw) { try { var o0 = JSON.parse(raw), sg0 = _g45MetaSig(h), bad = false;
+      if (o0 && o0.hn) {
+        if (o0.sig) bad = o0.sig !== sg0;
+        else { var c0 = _g45EclairCibles(h)[0] || {}; if (c0.adv && !_g45MemeNom(c0.adv, o0.hn) && !_g45MemeNom(c0.adv, o0.an)) bad = true; }
+      } else if (o0 && o0.neg && o0.sig && o0.sig !== sg0) bad = true;
+      if (bad) { localStorage.removeItem(ck); raw = null; _g45MetaDemande[ck] = 0; }
+    } catch (e) {} }
     if (raw) {
       var o = JSON.parse(raw);
       /* 20261222g (logos des 2 clubs en haut de la carte d'archive, téléphone) : fiche gardée AVANT ce jour = sans logos (hl absent)
@@ -62629,7 +62642,7 @@ async function _g45MetaSuivant(){
     } catch (e) {}
     /* 20261222g : relecture d'une ancienne fiche ratée → on GARDE l'ancienne (hl '' = déjà essayé, pas de boucle). */
     if (!out) { try { var _old = JSON.parse(localStorage.getItem(ck) || 'null'); if (_old && _old.hn) { _old.hl = _old.hl || ''; _old.al = _old.al || ''; out = _old; } } catch (e) {} }
-    try { localStorage.setItem(ck, JSON.stringify(out || { neg: true, t: Date.now() })); } catch (e) {}
+    try { var _sg = _g45MetaSig(h); if (out) out.sig = _sg; localStorage.setItem(ck, JSON.stringify(out || { neg: true, t: Date.now(), sig: _sg })); } catch (e) {}   /* 20261228a : + sig */
     if (out) trouves++;
   }
   _g45MetaEnCours = false;
