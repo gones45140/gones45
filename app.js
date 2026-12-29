@@ -77537,8 +77537,13 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
             L.forEach(function (jb) {
               if (vK === null) return; var t = nnK(jb), r = null, fin = /vainqueur|prol/.test(t), H = fin ? hs : hR, A = fin ? as : aR;
               var nbDe = /nombre de buts de /.test(t), cM = mK.length > 3 && t.indexOf(fam1(mK)) >= 0, cA = aK.length > 3 && t.indexOf(fam1(aK)) >= 0;
-              var eq = /buts? (d )?equipe/.test(t) || (nbDe && cM && !cA), adv = !eq && (/buts? (de l )?adversaire/.test(t) || (nbDe && cA && !cM));
-              if (eq || adv) { var nb = eq ? (moiDom ? H : A) : (moiDom ? A : H), o = _g45AvOver(t), u = _g45AvUnder(t); r = o != null ? nb > o : u != null ? nb < u : null; }
+              /* 20261229c (carte Antoine « Florida marque Over 2.5 buts ») : « <un mot du nom de l'équipe> marque … » = buts de CETTE équipe */
+              var mqDe = function (k) { return k.split(' ').some(function (w) { return w.length > 3 && t.indexOf(w + ' marque') >= 0; }); };
+              var mqM = / marque/.test(t) && mqDe(mK), mqA = / marque/.test(t) && mqDe(aK);
+              var eq = /buts? (d )?equipe/.test(t) || (nbDe && cM && !cA) || (mqM && !mqA), adv = !eq && (/buts? (de l )?adversaire/.test(t) || (nbDe && cA && !cM) || (mqA && !mqM));
+              if (eq || adv) { var nb = eq ? (moiDom ? H : A) : (moiDom ? A : H), o = _g45AvOver(t), u = _g45AvUnder(t), mOP = t.match(/(\d+) buts? ou plus/), mMx = t.match(/(\d+) buts? max/);
+                if (o == null && u == null && mOP) o = +mOP[1] - 0.5; if (o == null && u == null && mMx) u = +mMx[1] + 0.5; if (o == null && u == null && /ne marque pas|aucun but/.test(t)) u = 0.5;
+                r = o != null ? nb > o : u != null ? nb < u : null; }
               else if (nbDe) r = null;   /* équipe non reconnue : pas de verdict plutôt qu'un faux */
               else { var finT = fin || _g45AvOver(t) != null || _g45AvUnder(t) != null || /h(c|andicap)/.test(t);   /* 20261229b (Antoine : « l'over buts est en prolongation, c'est l'over équipe qui est temps réglementaire ») : total du match + handicap au score FINAL */
                 r = _g45AvJambe(jb, moiDom, finT ? hs : H, finT ? as : A); }
