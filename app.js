@@ -77522,8 +77522,8 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var v = null;
       try { if (!h.isLay && typeof _g45AvPari === 'function') v = _g45AvPari((typeof g45TypeSansCote === 'function' ? g45TypeSansCote(h.type) : h.type) || '', moiDom, hs, as); } catch (e) {}
       /* 20261229a (Antoine, carte Florida – Nashville « Over 2.5 + buteur » 3-2 a.p. : « les buts par équipe c'est temps réglementaire ») :
-         HOCKEY = chaque jambe lue au bon score : « Vainqueur » / « (prol. + TAB) » au score FINAL, tout le reste (Victoire, Over / Under,
-         buts d'équipe, nul, handicap) au TEMPS RÉGLEMENTAIRE (somme des 3 tiers, linescores ESPN), comme les critères. + buts D'UNE ÉQUIPE
+         HOCKEY = chaque jambe lue au bon score : « Vainqueur » / « (prol. + TAB) » / Over-Under du MATCH / handicap au score FINAL (20261229b),
+         buts d'équipe / adversaire, Victoire, nul au TEMPS RÉGLEMENTAIRE (somme des 3 tiers, linescores ESPN), comme les critères. + buts D'UNE ÉQUIPE
          (« Buts équipe Over 1.5 », « Nombre de buts de Edmonton Oilers Plus de 1,5 ») : avant, jugés sur le total du match. */
       var hkPari = null;
       try {
@@ -77540,7 +77540,8 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
               var eq = /buts? (d )?equipe/.test(t) || (nbDe && cM && !cA), adv = !eq && (/buts? (de l )?adversaire/.test(t) || (nbDe && cA && !cM));
               if (eq || adv) { var nb = eq ? (moiDom ? H : A) : (moiDom ? A : H), o = _g45AvOver(t), u = _g45AvUnder(t); r = o != null ? nb > o : u != null ? nb < u : null; }
               else if (nbDe) r = null;   /* équipe non reconnue : pas de verdict plutôt qu'un faux */
-              else r = _g45AvJambe(jb, moiDom, H, A);
+              else { var finT = fin || _g45AvOver(t) != null || _g45AvUnder(t) != null || /h(c|andicap)/.test(t);   /* 20261229b (Antoine : « l'over buts est en prolongation, c'est l'over équipe qui est temps réglementaire ») : total du match + handicap au score FINAL */
+                r = _g45AvJambe(jb, moiDom, finT ? hs : H, finT ? as : A); }
               if (r === null) vK = null; else if (!r) vK = false; });
             return vK;
           };
