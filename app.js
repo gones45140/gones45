@@ -77521,6 +77521,33 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var moiDom = h.domicile === 'dom' ? true : (h.domicile === 'ext' ? false : (meta.moiDom != null ? !!meta.moiDom : null));
       var v = null;
       try { if (!h.isLay && typeof _g45AvPari === 'function') v = _g45AvPari((typeof g45TypeSansCote === 'function' ? g45TypeSansCote(h.type) : h.type) || '', moiDom, hs, as); } catch (e) {}
+      /* 20261229a (Antoine, carte Florida – Nashville « Over 2.5 + buteur » 3-2 a.p. : « les buts par équipe c'est temps réglementaire ») :
+         HOCKEY = chaque jambe lue au bon score : « Vainqueur » / « (prol. + TAB) » au score FINAL, tout le reste (Victoire, Over / Under,
+         buts d'équipe, nul, handicap) au TEMPS RÉGLEMENTAIRE (somme des 3 tiers, linescores ESPN), comme les critères. + buts D'UNE ÉQUIPE
+         (« Buts équipe Over 1.5 », « Nombre de buts de Edmonton Oilers Plus de 1,5 ») : avant, jugés sur le total du match. */
+      var hkPari = null;
+      try {
+        if (!h.isLay && meta.sp === 'hockey' && moiDom != null && typeof _G45_AV_SEP !== 'undefined') {
+          var hk3 = function (x) { var l = (x && x.linescores) || [], t = 0; for (var q = 0; q < Math.min(3, l.length); q++) t += parseInt(l[q].displayValue != null ? l[q].displayValue : l[q].value, 10) || 0; return l.length ? t : NaN; };
+          var hR = hk3(ho), aR = hk3(aw); if (isNaN(hR) || isNaN(aR) || (st.state === 'post' && hR + aR > hs + as)) { hR = hs; aR = as; }
+          var nnK = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9.,+ ]/g, ' ').replace(/\s+/g, ' ').trim(); };
+          var mK = nnK(h.n), aK = nnK(h.target), fam1 = function (x) { return x.split(' ').slice(-1)[0]; };
+          hkPari = function (txt) {   /* true / false / null (illisible) */
+            var vK = true, L = String(txt || '').split(_G45_AV_SEP).filter(function (x) { return x.trim(); }); if (!L.length) return null;
+            L.forEach(function (jb) {
+              if (vK === null) return; var t = nnK(jb), r = null, fin = /vainqueur|prol/.test(t), H = fin ? hs : hR, A = fin ? as : aR;
+              var nbDe = /nombre de buts de /.test(t), cM = mK.length > 3 && t.indexOf(fam1(mK)) >= 0, cA = aK.length > 3 && t.indexOf(fam1(aK)) >= 0;
+              var eq = /buts? (d )?equipe/.test(t) || (nbDe && cM && !cA), adv = !eq && (/buts? (de l )?adversaire/.test(t) || (nbDe && cA && !cM));
+              if (eq || adv) { var nb = eq ? (moiDom ? H : A) : (moiDom ? A : H), o = _g45AvOver(t), u = _g45AvUnder(t); r = o != null ? nb > o : u != null ? nb < u : null; }
+              else if (nbDe) r = null;   /* équipe non reconnue : pas de verdict plutôt qu'un faux */
+              else r = _g45AvJambe(jb, moiDom, H, A);
+              if (r === null) vK = null; else if (!r) vK = false; });
+            return vK;
+          };
+          var tyK = (typeof g45TypeSansCote === 'function' ? g45TypeSansCote(h.type) : h.type) || '';
+          v = hkPari(tyK);
+        }
+      } catch (e) {}
       /* 20261219h (capture « Victoire + Under 4.5 buts + Manchester City mène à la mi-temps », City 2-1 Hull, carte restée noire) : le verdict
          par le score final ne sait pas lire la mi-temps → null. Foot, match fini : jambes « mi-temps / pause » lues au score de la 1re
          mi-temps (summary ESPN header…competitors[].linescores[0], même lecture que les feuilles des critères _g45CrFeuille), le reste au
@@ -77672,7 +77699,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
           var famE = String(joueursV(h)).split(/\s+(?:ou|et)\s+|,\s*/).map(function (x) { return String(x).trim().split(/\s+/).slice(-1)[0].toLowerCase(); }).filter(function (x) { return x.length > 2; });
           var restE = tyE.split(_G45_AV_SEP).filter(function (x) { var t = x.toLowerCase(); return x.trim() && !/buteur|passeur|pointeur|marqueur|passe d|au moins un/.test(t) && !famE.some(function (f) { return t.indexOf(f) >= 0; }); });
           if (restE.length) {
-            var vE = _g45AvPari(restE.join(' + '), moiDom, hs, as);
+            var vE = hkPari ? hkPari(restE.join(' + ')) : _g45AvPari(restE.join(' + '), moiDom, hs, as);   /* 20261229a : hockey au temps réglementaire */
             if (vE === false) pj = pj.replace(' ✅ gagné', ' ✅') + ' · ❌ perdu';
             else if (vE !== true) pj = pj.replace(' ✅ gagné', ' ✅');
           }
