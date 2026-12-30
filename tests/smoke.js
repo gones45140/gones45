@@ -955,7 +955,7 @@ serveur.listen(0, async () => {
         const nom0 = S.nom; S.nom = 'Minnesota Wild'; const rt = window._g45CrJabT.rate({ jo: '1', jn: 'Kirill Kaprizov' }, ms), rH = window._g45CrJabT.rateH({ jo: '1', jn: 'Kirill Kaprizov' }, ms), rZ = window._g45CrJabT.rateH({ jo: '1', jn: 'K' }, [['2026-11-01', 'd', 1, 0]]); S.nom = nom0;
         const mJ = window._g45CrJabT.mpmJ(c, ['2026-12-03', 'd', 2, 1]), mJ1 = window._g45CrJabT.mpmJ({ jo: '1', jn: 'K' }, ['2026-12-03', 'd', 2, 1]);
         o.mpmJ = (/🚑 Kaprizov absent/.test(mJ) && /4ade80;">Boldy 1/.test(mJ) && mJ1 === '') || mJ;   /* 20261230c */
-        o.jRate = (rt.length === 1 && rt[0].r === 3 && rt[0].t === 5 && /a raté 3 matchs de Minnesota Wild/.test(rH) && /aucun match joué.*0 \/ 1/.test(rZ)) || JSON.stringify({ rt, rH, rZ });   /* 20261230b */
+        o.jRate = (rt.length === 1 && rt[0].r === 3 && rt[0].t === 5 && /a raté 3 matchs de Minnesota Wild/.test(rH) && /➕ Dates/.test(rH) && /03\/12 · 07\/12 · 09\/12/.test(rH) && /aucun match joué.*0 \/ 1/.test(rZ)) || JSON.stringify({ rt, rH, rZ });   /* 20261230b */
         S.ctx = ctx0; S.jl = jl0; S.jab = jab0; S.pl12 = pl0;
         o.jab = (r0.n === 2 && r0.ok === 1 && r1.n === 4 && r1.ok === 2 && A.Kaprizov === 2 && !A.Boldy && /☐ 🚑/.test(b0) && /☑ 🚑/.test(b1) && b2 === '') || JSON.stringify({ r0, r1, A, b0: b0.slice(-80), b2 });
       } catch (e) { o.jab = 'erreur : ' + e.message; }

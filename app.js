@@ -78325,14 +78325,18 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var P = joueurs(c), out = []; if (!P.length || !ms || !ms.length) return out;
     var avecF = ms.filter(function (m) { if (m.jv) return false; if (!S.ctx) return true; var eid = m[6]; return !!(eid && S.uiI && S.uiI.some(function (x) { return x && x.parMatch && x.parMatch[eid]; })); });
     if (!avecF.length) return out;
-    P.forEach(function (x) { if (!S.ctx && !(S.jl && S.jl[x.id] && S.jl[x.id].d)) return; var r = avecF.filter(function (m) { return !jValP(x.id, m); }).length; if (r) out.push({ n: x.n || String(x.id), r: r, t: avecF.length }); });
+    P.forEach(function (x) { if (!S.ctx && !(S.jl && S.jl[x.id] && S.jl[x.id].d)) return; var Lr = avecF.filter(function (m) { return !jValP(x.id, m); }), r = Lr.length; if (r) out.push({ n: x.n || String(x.id), r: r, t: avecF.length, d: Lr.map(function (m) { var q = String(m[0] || '').slice(0, 10).split('-'); return q.length === 3 ? q[2] + '/' + q[1] : ''; }).filter(Boolean) }); });
     return out;
   }
   function jRateHtml(c, ms) {
     try { var L = jRate(c, ms); if (!L.length) return '';
-      return '<div style="font-size:14px;color:#fff;font-weight:700;margin-top:4px;line-height:1.4;">🚑 ' + L.map(function (o) {
-        return (joueurs(c).length > 1 ? esc(o.n.split(' ').slice(-1)[0]) + ' : ' : '') + (o.r >= o.t ? 'aucun match joué' : 'a raté ' + o.r + ' match' + (o.r > 1 ? 's' : '')) + ' de ' + esc(S.nom) + (o.r >= o.t ? ' (blessé ou absent : 0 / ' + o.t + ')' : '');
-      }).join(' · ') + '</div>';
+      return '<div style="font-size:14px;color:#fff;font-weight:700;margin-top:4px;line-height:1.4;">' + L.map(function (o) {
+        /* 20261230d (Antoine : « il manque un petit + avec les dates des matchs manqués » ; maquette « oui go code ») : ➕ Dates / ➖ Dates */
+        var dl = (o.r < o.t && o.d && o.d.length) ? '<details ontoggle="var s=this.querySelector(\'summary\');if(s)s.textContent=this.open?\'➖ Dates\':\'➕ Dates\';" style="display:inline;">'
+          + '<summary style="display:inline-block;cursor:pointer;list-style:none;margin-left:8px;padding:2px 10px;border-radius:8px;border:1px solid #2a3a63;background:#16213f;color:#fff;font-size:14px;font-weight:800;">➕ Dates</summary>'
+          + '<div style="font-size:14px;color:#fff;font-weight:600;margin-top:4px;line-height:1.6;">' + o.d.join(' · ') + '</div></details>' : '';
+        return '<div>🚑 ' + (joueurs(c).length > 1 ? esc(o.n.split(' ').slice(-1)[0]) + ' : ' : '') + (o.r >= o.t ? 'aucun match joué' : 'a raté ' + o.r + ' match' + (o.r > 1 ? 's' : '')) + ' de ' + esc(S.nom) + (o.r >= o.t ? ' (blessé ou absent : 0 / ' + o.t + ')' : '') + dl + '</div>';
+      }).join('') + '</div>';
     } catch (e) { return ''; }
   }
   function pl12Btn(c) {
