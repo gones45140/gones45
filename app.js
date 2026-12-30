@@ -39256,11 +39256,17 @@ function _g45TypeMots(t, eq, adv){
   var _par=0, _rw=''; for(var _i=0;_i<raw.length;_i++){ var _c=raw.charAt(_i); if(_c==='(') _par++; else if(_c===')') _par=Math.max(0,_par-1); _rw+=(_c==='+'&&_par>0)?'\u0001':_c; }
   var legs=_rw.split(/\s*\+\s*/).filter(Boolean).map(function(l){ return l.replace(/\s*\u0001\s*/g,' + '); }).map(function(l){
     if(/ou nul|double chance/.test(nz(l))) return l.trim();   /* double chance : le nom de l'équipe dit laquelle */
+    /* 20261230e (ticket Winamax Boston – Edmonton « Nombre de buts de Edmonton Oilers Plus de 1,5 » lu « Over 1.5 » = total du match) :
+       buts D'UNE équipe reconnus AVANT d'enlever le nom → gardés avec le nom (« Buts de Edmonton Oilers Plus de 1,5 ») : la carte en cours
+       (hkPari, temps réglementaire) et les critères (_g45AgConsigne jambe 'teq') savent les lire. Avant, le nom partait → total du match. */
+    var zq=nz(l), mq=zq.match(/buts?\s+(?:de|du|des|d')\s*(.+?)\s+(plus de|moins de|over|under)\s*(\d+(?:[.,]\d+)?)/);
+    if(mq){ var dE=function(n){ n=nz(n); if(n.length<3) return false; return n.split(' ').some(function(w){ return w.length>3&&mq[1].indexOf(w)>=0; }); };
+      if(dE(eq)||dE(adv)) return l.trim().replace(/^nombre de buts/i,'Buts'); }
     [eq,adv].forEach(function(n){ if(n&&String(n).trim().length>=3) l=_g45TypeSansEquipe(l,n); });
     var z=nz(l.replace(/[:()\[\]]/g,' ')), m;
     if(/buteur|marqueur|passeur|passe d|point|essai|tir|rebond|passes|assist/.test(z)) return l.trim();
     if(/buts?\s+(de|du|des|d')\s/.test(z)) return l.trim();
-    if(/(les deux|deux equipes).*marqu|btts|\bbts\b/.test(z)) return /\bnon\b|\bno\b/.test(z)?'BTS Non':'BTS Oui';
+    if(/(les deux|deux equipes|les 2 equipes|2 equipes).*marqu|btts|\bbts\b/.test(z)) return /\bnon\b|\bno\b/.test(z)?'BTS Non':'BTS Oui';
     if((m=z.match(/(?:plus de|over)\s*(\d+(?:[.,]\d+)?)/))) return 'Over '+num(m[1]);
     if((m=z.match(/(?:moins de|under)\s*(\d+(?:[.,]\d+)?)/))) return 'Under '+num(m[1]);
     if(/ou nul|double chance/.test(z)) return l.trim();
