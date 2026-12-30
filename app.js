@@ -1876,7 +1876,7 @@ DEF_BK.forEach(function(k){if(state.b[k]===undefined)state.b[k]=0;});
     delete state.b[k]; if(state.fb) delete state.fb[k]; if(state.bkColors) delete state.bkColors[k];
   });
 })();
-(function(){function _num(x){var n=parseFloat(x);return isNaN(n)?0:n;}for(var _k in state.b){state.b[_k]=_num(state.b[_k]).toFixed(2);}if(state.fb)for(var _f in state.fb){state.fb[_f]=_num(state.fb[_f]).toFixed(2);}state.start_bk=_num(state.start_bk);})();
+(function(){function _num(x){var n=parseFloat(x);return isNaN(n)?0:n;}for(var _k in state.b){state.b[_k]=_num(state.b[_k]).toFixed(2);}if(state.fb)for(var _f in state.fb){state.fb[_f]=Math.max(0,_num(state.fb[_f])).toFixed(2);}state.start_bk=_num(state.start_bk);})();
 /* PIEGE : ce bloc re-ajoutait les equipes PRESET manquantes a CHAQUE demarrage.
    Supprimer une equipe pre-configuree du mur marchait donc parfaitement... et
    elle revenait au rechargement suivant. On tient desormais une liste des
@@ -3186,7 +3186,7 @@ function render(){
   var benC=ben>=0?'var(--g)':'var(--r)';
   txt('top-val',total.toFixed(2)+' €');
   txt('d-cap',total.toFixed(2)+' €');
-  var fbTotal=Object.values(state.fb||{}).reduce(function(a,v){var n=parseFloat(v);return a+(isNaN(n)?0:n);},0);
+  var fbTotal=Object.values(state.fb||{}).reduce(function(a,v){var n=parseFloat(v);return a+(isNaN(n)||n<0?0:n);},0);
   var _bfb=$i('bank-fb-total'); if(_bfb)_bfb.textContent=fbTotal.toFixed(2)+' €';
   var _tfb=$i('top-fb'); if(_tfb){ _tfb.textContent='🎟 '+fbTotal.toFixed(2)+' €'; _tfb.style.display=fbTotal>0?'block':'none'; }
   var be=$i('d-ben');if(be){be.innerText=fmt(ben);be.style.color=benC;}
@@ -4984,7 +4984,7 @@ function pari(isS){
   if(isLay&&c>1&&m>0){ var _lm=m,_lc=c; m=parseFloat((_lm*(_lc-1)).toFixed(2)); c=parseFloat((1+(_lm*0.97)/m).toFixed(4)); } /* lay : mise=liability, gain net de 3% de commission */
   var _fund=isFreebet?((parseFloat(state.fb[b])||0)>=m):((parseFloat(state.b[b])||0)>=m);
   if(m>0&&_fund){
-    if(isFreebet){state.fb[b]=((parseFloat(state.fb[b])||0)-m).toFixed(2);}
+    if(isFreebet){state.fb[b]=Math.max(0,(parseFloat(state.fb[b])||0)-m).toFixed(2);}
     else{state.b[b]=(parseFloat(state.b[b])-m).toFixed(2);}
     /* Le lieu d'une MONTANTE vient de son propre selecteur : `n-lieu` appartient
        au formulaire de pari simple et vaut « dom » en dur, ce qui aurait range
@@ -5673,7 +5673,7 @@ function saveCombiPending(){
   if(!state.fb)state.fb={};
   var fund = isFreebet ? ((parseFloat(state.fb[book])||0)>=mise) : ((parseFloat(state.b[book])||0)>=mise);
   if(!fund){ alert(isFreebet?('Cagnotte freebet insuffisante sur '+bki(book).n+' !'):('Solde insuffisant sur '+bki(book).n+' !')); return; }
-  if(isFreebet){ state.fb[book]=((parseFloat(state.fb[book])||0)-mise).toFixed(2); }
+  if(isFreebet){ state.fb[book]=Math.max(0,(parseFloat(state.fb[book])||0)-mise).toFixed(2); }
   else { state.b[book]=((parseFloat(state.b[book])||0)-mise).toFixed(2); }
   var pari = {
     id: Date.now().toString(), n: label,
@@ -10767,7 +10767,7 @@ DEF_BK.forEach(function(k){if(state.b[k]===undefined)state.b[k]=0;});
     delete state.b[k]; if(state.fb) delete state.fb[k]; if(state.bkColors) delete state.bkColors[k];
   });
 })();
-(function(){function _num(x){var n=parseFloat(x);return isNaN(n)?0:n;}for(var _k in state.b){state.b[_k]=_num(state.b[_k]).toFixed(2);}if(state.fb)for(var _f in state.fb){state.fb[_f]=_num(state.fb[_f]).toFixed(2);}state.start_bk=_num(state.start_bk);})();
+(function(){function _num(x){var n=parseFloat(x);return isNaN(n)?0:n;}for(var _k in state.b){state.b[_k]=_num(state.b[_k]).toFixed(2);}if(state.fb)for(var _f in state.fb){state.fb[_f]=Math.max(0,_num(state.fb[_f])).toFixed(2);}state.start_bk=_num(state.start_bk);})();
 /* PIEGE : ce bloc re-ajoutait les equipes PRESET manquantes a CHAQUE demarrage.
    Supprimer une equipe pre-configuree du mur marchait donc parfaitement... et
    elle revenait au rechargement suivant. On tient desormais une liste des
@@ -11697,7 +11697,7 @@ function render(){
   var benC=ben>=0?'var(--g)':'var(--r)';
   txt('top-val',total.toFixed(2)+' €');
   txt('d-cap',total.toFixed(2)+' €');
-  var fbTotal=Object.values(state.fb||{}).reduce(function(a,v){var n=parseFloat(v);return a+(isNaN(n)?0:n);},0);
+  var fbTotal=Object.values(state.fb||{}).reduce(function(a,v){var n=parseFloat(v);return a+(isNaN(n)||n<0?0:n);},0);
   var _bfb=$i('bank-fb-total'); if(_bfb)_bfb.textContent=fbTotal.toFixed(2)+' €';
   var _tfb=$i('top-fb'); if(_tfb){ _tfb.textContent='🎟 '+fbTotal.toFixed(2)+' €'; _tfb.style.display=fbTotal>0?'block':'none'; }
   var be=$i('d-ben');if(be){be.innerText=fmt(ben);be.style.color=benC;}
@@ -13173,7 +13173,7 @@ function pari(isS){
   if(isLay&&c>1&&m>0){ var _lm=m,_lc=c; m=parseFloat((_lm*(_lc-1)).toFixed(2)); c=parseFloat((1+(_lm*0.97)/m).toFixed(4)); } /* lay : mise=liability, gain net de 3% de commission */
   var _fund=isFreebet?((parseFloat(state.fb[b])||0)>=m):((parseFloat(state.b[b])||0)>=m);
   if(m>0&&_fund){
-    if(isFreebet){state.fb[b]=((parseFloat(state.fb[b])||0)-m).toFixed(2);}
+    if(isFreebet){state.fb[b]=Math.max(0,(parseFloat(state.fb[b])||0)-m).toFixed(2);}
     else{state.b[b]=(parseFloat(state.b[b])-m).toFixed(2);}
     /* Le lieu d'une MONTANTE vient de son propre selecteur : `n-lieu` appartient
        au formulaire de pari simple et vaut « dom » en dur, ce qui aurait range
@@ -13527,7 +13527,7 @@ function saveCombiPending(){
   if(!state.fb)state.fb={};
   var fund = isFreebet ? ((parseFloat(state.fb[book])||0)>=mise) : ((parseFloat(state.b[book])||0)>=mise);
   if(!fund){ alert(isFreebet?('Cagnotte freebet insuffisante sur '+bki(book).n+' !'):('Solde insuffisant sur '+bki(book).n+' !')); return; }
-  if(isFreebet){ state.fb[book]=((parseFloat(state.fb[book])||0)-mise).toFixed(2); }
+  if(isFreebet){ state.fb[book]=Math.max(0,(parseFloat(state.fb[book])||0)-mise).toFixed(2); }
   else { state.b[book]=((parseFloat(state.b[book])||0)-mise).toFixed(2); }
   var pari = {
     id: Date.now().toString(), n: label,
@@ -38954,7 +38954,8 @@ function _g45BetAppliquer(bet, loc, sens) {
   if (!state.b) state.b = {};
   if (!state.fb) state.fb = {};
   if (e.b) state.b[bet.b] = (parseFloat(state.b[bet.b] || 0) + sens * e.b).toFixed(2);
-  if (e.fb) state.fb[bet.b] = ((parseFloat(state.fb[bet.b]) || 0) + sens * e.fb).toFixed(2);
+  /* 20261230a (Antoine : « un freebet peut pas être en négatif ») : pari freebet sans solde freebet saisi → plancher 0 */
+  if (e.fb) state.fb[bet.b] = Math.max(0, (parseFloat(state.fb[bet.b]) || 0) + sens * e.fb).toFixed(2);
 }
 /* ═══ 20261024e — RÈGLEMENT « ½ / REMBOURSÉ » (lignes asiatiques ,25 / ,75, lignes rondes : « dans les paris, on n'a rien lol » ; « oui, code
    et mets en ligne ») ═══ Un pari ne connaît que win true / false (plus de 200 lectures dans l'appli) : le règlement est donc ramené à un
