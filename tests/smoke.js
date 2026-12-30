@@ -953,6 +953,8 @@ serveur.listen(0, async () => {
         S.jab = false; const r0 = window._g45CrCalc(c, ms), b0 = window._g45CrJabT.btn(c);
         S.jab = true; const r1 = window._g45CrCalc(c, ms), A = window._g45CrJabT.abs(c, ms), b1 = window._g45CrJabT.btn(c), b2 = window._g45CrJabT.btn({ jo: '1', jn: 'K', jx: 'un' });
         const nom0 = S.nom; S.nom = 'Minnesota Wild'; const rt = window._g45CrJabT.rate({ jo: '1', jn: 'Kirill Kaprizov' }, ms), rH = window._g45CrJabT.rateH({ jo: '1', jn: 'Kirill Kaprizov' }, ms), rZ = window._g45CrJabT.rateH({ jo: '1', jn: 'K' }, [['2026-11-01', 'd', 1, 0]]); S.nom = nom0;
+        const mJ = window._g45CrJabT.mpmJ(c, ['2026-12-03', 'd', 2, 1]), mJ1 = window._g45CrJabT.mpmJ({ jo: '1', jn: 'K' }, ['2026-12-03', 'd', 2, 1]);
+        o.mpmJ = (/🚑 Kaprizov absent/.test(mJ) && /4ade80;">Boldy 1/.test(mJ) && mJ1 === '') || mJ;   /* 20261230c */
         o.jRate = (rt.length === 1 && rt[0].r === 3 && rt[0].t === 5 && /a raté 3 matchs de Minnesota Wild/.test(rH) && /aucun match joué.*0 \/ 1/.test(rZ)) || JSON.stringify({ rt, rH, rZ });   /* 20261230b */
         S.ctx = ctx0; S.jl = jl0; S.jab = jab0; S.pl12 = pl0;
         o.jab = (r0.n === 2 && r0.ok === 1 && r1.n === 4 && r1.ok === 2 && A.Kaprizov === 2 && !A.Boldy && /☐ 🚑/.test(b0) && /☑ 🚑/.test(b1) && b2 === '') || JSON.stringify({ r0, r1, A, b0: b0.slice(-80), b2 });
@@ -4004,6 +4006,7 @@ serveur.listen(0, async () => {
   ok('✏️ Pari modifié (adversaire / date) → match recherché à nouveau', r.metaSig === true, r.metaSig);   /* 20261228a */
   ok('🚑 Combiné « au moins un de » : matchs avec un absent comptés (bouton)', r.jab === true, r.jab);   /* 20261228b */
   ok('🚑 Joueur absent toute la saison / matchs ratés écrits sous la saison', r.jRate === true, r.jRate);   /* 20261230b */
+  ok('🎯 Match par match : buts de chaque joueur du combiné', r.mpmJ === true, r.mpmJ);   /* 20261230c */
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222c */
       ok('Archive : boutons des paris en ligne sur téléphone (2 copies + style)', (sr.match(/<div class="g45-hact" style="position:relative;display:flex;flex-direction:column/g) || []).length === 2 && /g45-hact-css/.test(sr) && /div:has\(> \.g45-hact\)/.test(sr) && /min-width:601px/.test(sr)); }
     { const sr = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');   /* 20261222e-f */

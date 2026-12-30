@@ -79018,6 +79018,18 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var x = v[c.jm] || 0, L = (c.jbk && bkOk()) ? bkL(P[0].id, m, c.jm) : null;
     return '<b>' + nbV(x) + '</b> ' + (JLAB[c.jm] || c.jm || '') + (L != null ? ' <span style="color:#c9d3ee;">(ligne ' + nbV(L) + ')</span>' : '');
   }
+  /* 20261230c (Antoine, 📋 Match par match d'un combiné « au moins un de (Verhaeghe, Reinhart, Barkov) buteur » : « on sait pas qui a marqué
+     sur la liste de joueurs » ; maquette « oui go code ») : combiné à 2 joueurs ou + → ligne « 🎯 Verhaeghe 0 · Reinhart 0 · Barkov 1 »
+     (vert si > 0, « 🚑 Nom absent » s'il n'a pas joué). Même statistique que le pari (c.jm : buts / passes / points…), foot : buts. */
+  function mpmJou(c, m) {
+    var P = joueurs(c); if (P.length < 2) return '';
+    return '<div style="font-size:15px;font-weight:700;margin-top:6px;color:#fff;">🎯 ' + P.map(function (x) {
+      var nm = esc(String(x.n || '?').split(' ').slice(-1)[0]), v = null; try { v = jValP(x.id, m); } catch (e) {}
+      if (!v) return '<span style="color:#c9d3ee;">🚑 ' + nm + ' absent</span>';
+      var n = S.ctx ? (+v[c.jm] || 0) : (c.jm === 'a' ? (+v.a || 0) : (+v.g || 0));
+      return n > 0 ? '<b style="color:#4ade80;">' + nm + ' ' + nbV(n) + '</b>' : nm + ' 0';
+    }).join(' · ') + '</div>';
+  }
   function mpmHtml(c, D, seq, R, libs, eu, cl) {
     var h = '<div style="margin-top:10px;font-size:14px;font-weight:800;">📋 Match par match</div><div>'
       + libs.map(function (lb) { var on = S.mpm === lb; return '<button onclick="g45CrMpm(\'' + lb + '\')" style="border-radius:14px;padding:5px 12px;font-size:14px;cursor:pointer;color:#fff;margin:4px 6px 0 0;border:1px solid ' + (on ? '#6d9dff' : '#2a3a63') + ';background:' + (on ? '#2a4a9a' : '#0b1226') + ';font-weight:' + (on ? 800 : 600) + ';">' + lb + '</button>'; }).join('') + '</div>';
@@ -79041,6 +79053,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         + '<div style="font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;"><span style="color:#c9d3ee;font-weight:700;">' + dte + '</span> ' + (m[1] ? '🏠' : '✈️') + ' <b style="font-size:16px;">' + (a ? esc(a[0]) : (A && A._ === 1 ? '…' : '—')) + '</b>' + (SELN[m[7]] ? ' <span style="color:#ffd34d;font-weight:700;">' + SELN[m[7]] + '</span>' : '')
         + pas(m[2] + '-' + m[3], '#1b2440', '#fff')
         + pas(ic + (st ? ' ' + st : ''), okM ? 'rgba(34,197,94,.18)' : 'rgba(239,68,68,.18)', okM ? '#4ade80' : '#f87171') + '</div>'
+        + (function () { try { return mpmJou(c, m); } catch (e) { return ''; } })()   /* 20261230c */
         + '<div style="font-size:15px;font-weight:700;margin-top:6px;">' + pas('P' + d.p, '#f5c542', '#111') + ' Mise ' + d.m.toLocaleString('fr-FR') + ' € · cote ' + d.c.toFixed(2).replace('.', ',') + (o.x.c > 1 ? ' ✅' : '') + '</div>'
           /* 20261112e (Antoine : « ce qu'il manque c'est bénéfice : gain du match − les mises depuis P1 ») */
         + (d.ser != null ? '<div style="margin-top:7px;"><span style="display:inline-block;border:1px solid #f5c542;background:rgba(245,197,66,.15);border-radius:8px;padding:2px 10px;font-weight:800;font-size:15px;">🏁 ' + (d.ser >= 0 ? 'Série gagnée' : 'Bénéfice de la série') + ' : <b style="color:' + cl(d.ser) + ';">' + (d.ser > 0 ? '+' : d.ser < 0 ? '−' : '') + Math.abs(d.ser).toFixed(2).replace('.', ',') + ' €</b></span></div>' : '')
@@ -80956,7 +80969,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     return html(nom, ctx);
   };
   window._g45CrPasse = passe; window._g45CrCalc = calc;
-  window._g45CrJabT = { abs: jabAbs, btn: jabBtn, on: jabOn, rate: jRate, rateH: jRateHtml };   /* 20261230b : jRate */   /* 20261228b : tests */
+  window._g45CrJabT = { abs: jabAbs, btn: jabBtn, on: jabOn, rate: jRate, rateH: jRateHtml, mpmJ: mpmJou };   /* 20261230b : jRate */   /* 20261228b : tests */
   window.g45CrOuvrir = function () { S.ov = S.ov || {}; S.ov[S.nom] = !ouvert(); redessiner(); };   /* 20261021g */
   window._g45CrS = S;   /* tests */
   /* 20261127p : grille de boutons joueurs (critères) — toucher = ajouter (1re case libre ; 3 pris → le 3e remplacé), re-toucher = retirer */
