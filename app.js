@@ -78318,6 +78318,23 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     jFiltre(c, ms).forEach(function (m) { if (!valeur(c, m).n) return; P.forEach(function (x) { if (!jValP(x.id, m)) { var k = x.n || x.nom || String(x.id); A[k] = (A[k] || 0) + 1; } }); });
     return A;
   }
+  /* 20261230b (Antoine, critères « Barkov buteur » 🏠 : 2025-26 « aucun match compté » → « on pourrait l'écrire quand un joueur fut blessé ») :
+     les archives disent seulement s'il a JOUÉ (pas la cause) → par saison, matchs de l'équipe (même filtre lieu / compétition) avec feuille
+     où il n'est pas → « 🚑 N'a joué aucun match » ou « 🚑 A raté N matchs ». Feuille : index US (parMatch) ; foot : journal du joueur. */
+  function jRate(c, ms) {
+    var P = joueurs(c), out = []; if (!P.length || !ms || !ms.length) return out;
+    var avecF = ms.filter(function (m) { if (m.jv) return false; if (!S.ctx) return true; var eid = m[6]; return !!(eid && S.uiI && S.uiI.some(function (x) { return x && x.parMatch && x.parMatch[eid]; })); });
+    if (!avecF.length) return out;
+    P.forEach(function (x) { if (!S.ctx && !(S.jl && S.jl[x.id] && S.jl[x.id].d)) return; var r = avecF.filter(function (m) { return !jValP(x.id, m); }).length; if (r) out.push({ n: x.n || String(x.id), r: r, t: avecF.length }); });
+    return out;
+  }
+  function jRateHtml(c, ms) {
+    try { var L = jRate(c, ms); if (!L.length) return '';
+      return '<div style="font-size:14px;color:#fff;font-weight:700;margin-top:4px;line-height:1.4;">🚑 ' + L.map(function (o) {
+        return (joueurs(c).length > 1 ? esc(o.n.split(' ').slice(-1)[0]) + ' : ' : '') + (o.r >= o.t ? 'aucun match joué' : 'a raté ' + o.r + ' match' + (o.r > 1 ? 's' : '')) + ' de ' + esc(S.nom) + (o.r >= o.t ? ' (blessé ou absent : 0 / ' + o.t + ')' : '');
+      }).join(' · ') + '</div>';
+    } catch (e) { return ''; }
+  }
   function pl12Btn(c) {
     return '<div style="margin:8px 0 2px;"><span onclick="g45CrPl12()" style="display:inline-block;cursor:pointer;padding:6px 12px;border-radius:10px;font-size:14px;font-weight:800;color:#fff;' + (S.pl12 ? 'border:2px solid #1ed760;background:#14532d;' : 'border:1px solid #2a3a63;background:#16213f;') + '">' + (S.pl12 ? '☑' : '☐') + ' 📉 Sans les matchs sous <span class="g45-pls-v">' + plFr(S.plS) + '</span></span>'
       + (S.pl12 ? '<div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:800;color:#fff;flex-wrap:wrap;">Cote minimum :'
@@ -79811,6 +79828,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         /* 20261112i (Antoine, ✈️ + « Quand outsider » : 2026-27 « aucun match compté (critères joueur / feuille…) » → raison fausse) : on dit la vraie
            raison quand c'est le handicap du book (aucune ligne gardée, ou jamais favori / outsider cette saison). */
         var pq = 'aucun match compté (critères joueur / feuille / match précédent)';
+        try { var jrZ = jRate(c, ms); if (jrZ.length && jrZ.length === joueurs(c).length && jrZ.every(function (o) { return o.r >= o.t; })) pq = '<span style="color:#fff;font-weight:700;">🚑 ' + (jrZ.length > 1 ? 'Aucun des joueurs n\'a joué' : 'N\'a joué aucun match') + ' de ' + esc(S.nom) + ' cette saison</span><br><span style="font-size:13px;color:#c9d3ee;">(blessé ou absent : 0 / ' + jrZ[0].t + ' matchs de l\'équipe)</span>'; } catch (e) {}   /* 20261230b */
         if (c.hb) { var aL = ms.filter(function (m) { return m[7] != null && !isNaN(+m[7]); });
           if (!aL.length) pq = 'aucune ligne de handicap du book gardée pour cette saison';
           else if (c.hf === 'o' && !aL.some(function (m) { return +m[7] > 0; })) pq = 'jamais outsider (ligne +) cette saison' + ({ dom: ' à domicile', ext: ' à l\'extérieur' }[S.lieu] || '') + ' : toujours favori';
@@ -79819,6 +79837,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       h += '<tr><td style="' + td + '">' + libS + '</td>' + (CL ? '<td style="' + td + '">' + (clT || '—') + '</td>' : '') + '<td style="' + td + '">' + nbV(R.ok) + '/' + nbV(R.n) + ' · ' + Math.round(100 * R.ok / R.n) + ' %' + cjR(R.ok, R.n) + '</td>'
         + '<td style="' + td + 'font-weight:700;color:' + coul(R.pire) + ';">' + R.pire + '</td>'
         + '<td style="' + td + 'font-weight:700;color:#5aa9ff;">' + R.best + '</td></tr>';
+      if (!viaA) { var jrH = jRateHtml(c, ms); if (jrH) h += '<tr><td></td><td colspan="' + cs + '" style="padding:0 4px 8px;border-bottom:1px solid #1c2747;">' + jrH + '</td></tr>'; }   /* 20261230b */
     });
     DX.forEach(function (s) {   /* 20261110b : saisons mises de côté, barrées */
       if (!s) return; var sms = msS(c, s), ms = sms ? filtrer(sms) : [], R = ms.length ? calc(c, ms) : null, td = 'padding:8px 4px;border-bottom:1px solid #1c2747;color:#7d89a8;text-decoration:line-through;';
@@ -80937,7 +80956,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     return html(nom, ctx);
   };
   window._g45CrPasse = passe; window._g45CrCalc = calc;
-  window._g45CrJabT = { abs: jabAbs, btn: jabBtn, on: jabOn };   /* 20261228b : tests */
+  window._g45CrJabT = { abs: jabAbs, btn: jabBtn, on: jabOn, rate: jRate, rateH: jRateHtml };   /* 20261230b : jRate */   /* 20261228b : tests */
   window.g45CrOuvrir = function () { S.ov = S.ov || {}; S.ov[S.nom] = !ouvert(); redessiner(); };   /* 20261021g */
   window._g45CrS = S;   /* tests */
   /* 20261127p : grille de boutons joueurs (critères) — toucher = ajouter (1re case libre ; 3 pris → le 3e remplacé), re-toucher = retirer */
