@@ -597,6 +597,9 @@ serveur.listen(0, async () => {
           && G45_SPORTS.filter(function (x) { return x.key === 'baseball'; })[0].groups[0].leagues.some(function (l) { return l.slug === 'kbo'; }) && loadCompetTab._g45Kbo === true && loadCompetTab._g45Pd2 === true
           || JSON.stringify({ W: W && W.M[0], prev: W && W.prev, F: F && { ls: F.ls, b: F.bat[0], st: F.st, rec: F.rec }, C, L, E }).slice(0, 900);
         z.remove(); localStorage.removeItem('g45kbo1_cls');
+        /* 20261231b : 🇦🇺 NBL (basket australien) : tuile + saison « 2026-27 » + classement ESPN à children [] vide */
+        o.nbl = (G45_SPORTS.filter(function (x) { return x.key === 'basketball'; })[0].groups[0].leagues.some(function (l) { return l.slug === 'nbl' && l.name === 'NBL'; })
+          && _g45SgLabel('nbl', 2027) === '2026-27' && /Kings/.test(g45RenderStandings({ children: [], standings: { entries: [{ team: { displayName: 'Sydney Kings', shortDisplayName: 'Kings', id: '9' }, stats: [{ name: 'wins', value: 14 }, { name: 'losses', value: 8 }] }] } }, 2027, 'basketball', 'nbl'))) || 'nbl KO';
         /* 20261001y — équipes Euroleague / Pro A du mur : reconnaissance du nom + branchements du panneau Saisons */
         if (o.kbo === true && !(_g45EbCorrespond('ASVEL', ['LDLC ASVEL Villeurbanne', 'ASVEL']) && _g45EbCorrespond('ldlc asvel', ['ASVEL', 'LDLC ASVEL'])
           && !_g45EbCorrespond('Real Madrid', ['AS Monaco', 'Monaco']) && !_g45EbCorrespond('', ['x'])
@@ -3719,6 +3722,7 @@ serveur.listen(0, async () => {
     ok('👤 Critères : joueurs en boutons (saison, anciens, toucher)', r.crJg === true, r.crJg);
     ok('📜 Critères : ＋ Carrière d\'un joueur (archives, une ligne par club)', r.crCar === true, r.crCar);
     ok('📜 Carrière : 🌍 Global / 🏠 Domicile / ✈️ Extérieur', r.carLi === true, r.carLi);
+    ok('🇦🇺 NBL : tuile Basket + classement', r.nbl === true, r.nbl);
     ok('🏆 Loi des séries : cote titre de DÉBUT de saison (règle 50 contre 1)', r.loiF0 === true, r.loiF0);
     ok('👥 Fenêtre du match : joueurs des 2 équipes', r.jds === true, r.jds);
     ok('🎫 Ticket combiné → lignes du combiné', r.tkCombi === true, r.tkCombi);

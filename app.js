@@ -39687,7 +39687,7 @@ async function g45LoadStandings(slug, sportPath, box){
       if(!r.ok && _stU) r=await fetch(_uS);
       if(!r.ok) continue;
       var j=await r.json();
-      var groups=j.children||(j.standings?[j]:[]);
+      var groups=(j.children&&j.children.length)?j.children:(j.standings?[j]:[]);   /* 20261231b : NBL = children [] VIDE + standings → avant, 0 équipe */
       var tot=0, joues=0;
       groups.forEach(function(g){
         var es=((g.standings&&g.standings.entries)||g.entries||[]);
@@ -39785,7 +39785,7 @@ function _g45ZoneByPos(slug, sportPath, pos, n){
   var f=maps[slug]; if(!f) return null; var z=f(pos); return z?{color:z[0],label:z[1]}:null;
 }
 function g45RenderStandings(data, season, sportPath, slug){
-  var groups=data.children||(data.standings?[data]:[]);
+  var groups=(data.children&&data.children.length)?data.children:(data.standings?[data]:[]);   /* 20261231b : NBL children [] */
   if(!groups.length) return '<div style="color:var(--t3);font-size:11px;text-align:center;padding:12px;">Classement indisponible.</div>';
   var multi=groups.length>1;
   var usePct=(sportPath==='baseball'||sportPath==='basketball'||sportPath==='football'); // MLB/NBA/NFL = % victoires (NHL garde ses points)
@@ -42782,7 +42782,7 @@ function _g45FillStandings(box, sp){
         .then(function(r){ return r.ok?r.json():null; })
         .then(function(j){
           if(!j){ tryS(i+1); return; }
-          var groups=j.children||(j.standings?[j]:[]);
+          var groups=(j.children&&j.children.length)?j.children:(j.standings?[j]:[]);   /* 20261231b : NBL = children [] VIDE + standings → avant, 0 équipe */
           var tot=0; groups.forEach(function(g){ tot+=(((g.standings&&g.standings.entries)||g.entries||[]).length); });
           if(!tot){ tryS(i+1); return; }
           var grp=null;
@@ -47690,7 +47690,7 @@ function _g45CompetAnneeAuto(slug) {
      1343 matchs). Même règle que _g45SgAnAuto (onglet Saisons, déjà juste).
      Tant qu'aucun match 2027 n'est terminé, les Classements retombent d'eux-
      mêmes sur 2025-26 (_g45ClsRenderUS, anU = an − 1). */
-  if (slug === 'nhl' || slug === 'nba' || slug === 'mens-college-basketball') return (m >= 9) ? d.getFullYear() + 1 : d.getFullYear();
+  if (slug === 'nhl' || slug === 'nba' || slug === 'nbl' || slug === 'mens-college-basketball') return (m >= 9) ? d.getFullYear() + 1 : d.getFullYear();
   return (m >= 8) ? d.getFullYear() : d.getFullYear() - 1;
 }
 
@@ -52282,7 +52282,7 @@ function _g45SgCle(n) { return String(n || '').toLowerCase().trim(); }
    NCAA basket (mens-college-basketball) = année de FIN (« 2026-27 » = 2027). */
 function _g45SgLabel(lg, y) {
   if (['3', 'mlb', 'wnba'].indexOf(lg) >= 0) return String(y);         /* annee civile */
-  if (['nhl', 'nba', 'khl', 'mens-college-basketball'].indexOf(lg) >= 0) /* annee de FIN */
+  if (['nhl', 'nba', 'nbl', 'khl', 'mens-college-basketball'].indexOf(lg) >= 0) /* annee de FIN */
     return (y - 1) + '-' + String(y).slice(2);
   return y + '-' + String(y + 1).slice(2);                             /* annee de DEBUT */
 }
@@ -52299,7 +52299,7 @@ function _g45SgLabel(lg, y) {
 function _g45SgAnAuto(lg) {
   var d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1;
   if (['3', 'mlb', 'wnba'].indexOf(lg) >= 0) return y;                  /* annee civile (wnba : 30/09) */
-  if (['nhl', 'nba', 'khl', 'mens-college-basketball'].indexOf(lg) >= 0) return (m >= 9) ? (y + 1) : y;
+  if (['nhl', 'nba', 'nbl', 'khl', 'mens-college-basketball'].indexOf(lg) >= 0) return (m >= 9) ? (y + 1) : y;
   if (['nfl', 'college-football'].indexOf(lg) >= 0) return (m >= 9) ? y : (y - 1);
   return (m >= 8) ? y : (y - 1);                                        /* football, rugby */
 }
@@ -70314,6 +70314,16 @@ window._g45ProaCachee = _g45ProaCachee;
   try {
     var bk = (typeof G45_SPORTS !== 'undefined') && G45_SPORTS.filter(function (s) { return s.key === 'basketball'; })[0];
     if (bk && bk.groups && bk.groups[0] && !bk.groups[0].leagues.some(function (l) { return l.slug === 'proa'; })) bk.groups[0].leagues.push({ name: 'Pro A', slug: 'proa', ico: '🇫🇷' });
+  } catch (e) {}
+})();
+/* 20261231b — 🇦🇺 NBL (basket australien) : Antoine « on a pas le basket australien » (capture ESPN NBL) → maquette tuile « oui go code ».
+   SONDÉ 31/12 : ESPN basketball/nbl = scoreboard (saison « 2026-27 » = year 2027, 10 équipes), summary (boxscore joueurs MIN/PTS/REB/AST…,
+   quart-temps), standings ; AUCUNE cote (pickcenter / odds vides) ; rien dans gones45-archives. Même chemin ESPN générique que la NCAA (H) :
+   tuile après Pro A ; saison numérotée par l'année de FIN (comme NBA) dans _g45SgLabel / _g45SgAnAuto / l'année par défaut. */
+(function () {
+  try {
+    var bk = (typeof G45_SPORTS !== 'undefined') && G45_SPORTS.filter(function (s) { return s.key === 'basketball'; })[0];
+    if (bk && bk.groups && bk.groups[0] && !bk.groups[0].leagues.some(function (l) { return l.slug === 'nbl'; })) bk.groups[0].leagues.push({ name: 'NBL', slug: 'nbl', ico: '🇦🇺' });
   } catch (e) {}
 })();
 
