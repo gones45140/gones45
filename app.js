@@ -83268,6 +83268,7 @@ window._g45ClLogo = _g45ClLogo;
      Andrei Svechnikov · Over 1.5 + … ») : left 58 % FIXE tombait sur un texte long. Le logo est maintenant centré dans le VIDE RÉEL entre la fin
      du texte (mesurée sur les nœuds texte) et le bord droit du bloc ; vide < 104 px → logo caché (plutôt que posé sur l'écriture). */
   var placer = function () {
+    var POS = [];
     [].forEach.call(document.querySelectorAll('img.g45-cl-fil'), function (im) {
       var el = im.parentElement; if (!el || !el.offsetWidth) return;
       var R = el.getBoundingClientRect(), maxR = R.left, lim = R.right, w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, rg = document.createRange();
@@ -83282,8 +83283,13 @@ window._g45ClLogo = _g45ClLogo;
       while ((n = w.nextNode())) { if (!/\S/.test(n.nodeValue)) continue; var pe = n.parentElement; if (obst.some(function (o) { return o.contains(pe); })) continue; rg.selectNodeContents(n); var r = rg.getBoundingClientRect(); if (!r.width) continue; if (r.left >= dr) { if (r.left < lim) lim = r.left; continue; } if (r.right > maxR) maxR = r.right; }
       var vide = lim - maxR;
       if (vide < 104) { im.style.display = 'none'; return; }
-      im.style.display = ''; im.style.left = Math.round(maxR - R.left + vide / 2) + 'px';
+      POS.push({ im: im, g: el.parentElement, lo: maxR - R.left + 52, hi: lim - R.left - 52 });
     });
+    /* 20270101b (capture PC « et les logos alignés ») : chaque logo était centré dans SON vide → NBA / NHL / NBA à 3 hauteurs différentes.
+       Maintenant, dans une même liste, tous à la MÊME place : juste après le texte le plus long ; une ligne où ça ne rentre pas garde sa place à elle. */
+    var G = []; POS.forEach(function (p) { if (G.indexOf(p.g) < 0) G.push(p.g); });
+    G.forEach(function (g) { var L = POS.filter(function (p) { return p.g === g; }), c = Math.max.apply(null, L.map(function (p) { return p.lo; }));
+      L.forEach(function (p) { var x = c <= p.hi ? c : (p.lo + p.hi) / 2; p.im.style.display = ''; p.im.style.left = Math.round(x) + 'px'; }); });
   };
   var planifier = function () { if (minut) return; minut = true; Promise.resolve().then(function () { minut = false; try { passe(); } catch (e) {} try { placer(); } catch (e) {} }); };
   var brancher = function () {
@@ -100178,7 +100184,8 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     if (/🏒|\bNHL\b|national hockey/i.test(s)) return ['hockey', 'nhl'];
     if (/🏈|\bNFL\b|national football/i.test(s)) return ['football', 'nfl'];
     return null; };
-  var nomsDe = function (h) { return String(h.n || '').split(/\s+ou\s+|\s+et\s+|\s*,\s*|\s*\/\s*/i).map(function (x) { return x.trim(); }).filter(function (x) { return x.split(' ').length >= 2; }); };
+  /* 01/01 (capture : Gobert sans bande, Aho seul sur « Jarvis ou Aho ou Svechnikov ») : les joueurs sont dans h.joueurs [{ nom }] / h.joueur, pas dans le nom de la carte */
+  var nomsDe = function (h) { if (h.joueurs && h.joueurs.length) return h.joueurs.map(function (j) { return String((j && j.nom) || '').trim(); }).filter(function (x) { return x.split(' ').length >= 2; }); if (h.joueur) return [String(h.joueur).trim()]; return String(h.n || '').split(/\s+ou\s+|\s+et\s+|\s*,\s*|\s*\/\s*/i).map(function (x) { return x.trim(); }).filter(function (x) { return x.split(' ').length >= 2; }); };
   var court = function (n) { var p = String(n).split(' '); return p.length > 1 ? p.slice(1).join(' ') : n; };
   /* ligne du pari : « Plus de 48,5 » / « Moins de 48,5 » / Over / Under */
   var ligneDe = function (t) { var m = String(t).match(/(plus de|moins de|over|under)\s*(\d+(?:[.,]\d+)?)/i); return m ? { s: /moins|under/i.test(m[1]) ? 'un' : 'ov', L: parseFloat(m[2].replace(',', '.')) } : null; };
@@ -100196,7 +100203,10 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
         if (seul && ln && pris.length) { var tot = pris.reduce(function (a, k) { return a + v(k[0]); }, 0); ok = ln.s === 'un' ? tot < ln.L : tot > ln.L;
           if (pris.length > 1) txt += ' = <b>' + tot + '</b>'; txt += ' <span style="color:' + (ok ? '#4ade80' : '#f87171') + ';font-weight:900;">' + (ok ? '✅' : '❌') + ' (' + (ln.s === 'un' ? 'moins' : 'plus') + ' de ' + String(ln.L).replace('.', ',') + ')</span>'; ok = 'fait'; }
       } else if (sp === 'hockey') {
-        var g = v('G'), a = v('A'); txt = g + ' but' + (g > 1 ? 's' : '') + ' · ' + a + ' passe' + (a > 1 ? 's' : '') + (/\btirs?\b|shot/.test(t) ? ' · ' + v('SOG') + ' tirs' : '');
+        var g = v('G'), a = v('A'), tB = g + ' but' + (g > 1 ? 's' : ''), tP = a + ' passe' + (a > 1 ? 's' : '');
+        /* 01/01 (« le bet c'est buteur… pourquoi tu mets la passe ») : on montre seulement ce que le pari demande */
+        var qB = /buteur|marque/.test(t), qP = /passeur|passe/.test(t), qT = /point/.test(t) && !qB && !qP;
+        txt = qB && !qP ? tB : qP && !qB ? tP : tB + ' · ' + tP; if (/\btirs?\b|shot/.test(t)) txt += ' · ' + v('SOG') + ' tirs';
         if (/point/.test(t) && !/buteur|passeur/.test(t)) { txt += ' = <b>' + (g + a) + ' point' + (g + a > 1 ? 's' : '') + '</b>'; ok = g + a >= 1; }
         else if (/buteur|marque/.test(t)) ok = g >= 1; else if (/passeur|passe/.test(t)) ok = a >= 1;
       } else if (sp === 'football') {
@@ -100232,18 +100242,19 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     var d = new Date(String(h.date).slice(0, 10) + 'T12:00:00'); if (isNaN(d)) return null;
     var dv = new Date(d.getTime() - 864e5), L = (await tableau(sp, ymd(d))).concat(await tableau(sp, ymd(dv)));
     var tx = nz((el.textContent || '') + ' ' + (h.target || '')), best = null, bs = 0;
-    L.forEach(function (e) { var co = (e.competitions && e.competitions[0]) || {}, n = 0; if (!((co.status || {}).type || {}).completed) return;
+    L.forEach(function (e) { var co = (e.competitions && e.competitions[0]) || {}, n = 0, ty = (co.status || {}).type || {}; if (!ty.completed && ty.state !== 'in') return;   /* 01/01 : Gobert – Denver fini mais encore « In Progress » chez ESPN → pari réglé = match fini : on lit quand même (sans garder) */
       (co.competitors || []).forEach(function (x) { var t = x.team || {}; if ((t.displayName && tx.indexOf(nz(t.displayName)) >= 0) || (t.shortDisplayName && t.shortDisplayName.length > 3 && tx.indexOf(nz(t.shortDisplayName)) >= 0)) n++; });
       if (n > bs) { bs = n; best = e; } });
     if (!best) return null;
+    var fini = !!((((best.competitions || [])[0] || {}).status || {}).type || {}).completed;
     var J = await feuille(sp, best.id); if (!J) return null;
     var S = statsDe(sp, J, noms); if (!Object.keys(S).length) return null;
     var R = { sp: sp[0], P: noms.map(function (n) { return { n: n, s: S[n] || null }; }) };
-    try { localStorage.setItem(ck, JSON.stringify(R)); } catch (e) {}
+    if (fini) try { localStorage.setItem(ck, JSON.stringify(R)); } catch (e) {}
     return R;
   }
   var parId = function (id) { var L = ((window.state && state.a) || []).concat((window.state && state.h) || []); for (var i = 0; i < L.length; i++) if (L[i] && String(L[i].id) === String(id)) return L[i]; return null; };
-  var joueur = function (h) { var u = ((window.state && state.u) || []).filter(function (x) { return x && x.n === h.n; })[0]; return !!(u && (u.type === 'joueur' || /joueur/i.test(String(u.type || '')))); };
+  var joueur = function (h) { if (h.joueur || (h.joueurs && h.joueurs.length)) return true; var u = ((window.state && state.u) || []).filter(function (x) { return x && x.n === h.n; })[0]; return !!(u && (u.type === 'joueur' || /joueur/i.test(String(u.type || '')))); };
   /* où poser : sous la boîte qui contient le texte du pari (bande sombre de la ligne), sinon sous le bloc de texte */
   var poser = function (el, h, R) {
     if (el.querySelector('.g45-st')) return;
@@ -100252,7 +100263,9 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     if (!cible) return;
     var b = cible; for (var x = cible; x && x !== el; x = x.parentElement) { var bg = getComputedStyle(x).backgroundColor; if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) { b = x; break; } }
     var w = document.createElement('div'); w.innerHTML = bande(R.sp, h.type, R.P); var n = w.firstChild;
-    if (b.parentElement) b.parentElement.insertBefore(n, b.nextSibling);
+    /* 01/01 (« ça saute » + bande à côté) : posée DANS la boîte sombre, sous le nom du joueur */
+    n.style.display = 'block'; n.style.margin = '6px 0 2px'; n.style.width = 'fit-content';
+    if (b !== cible) b.appendChild(n); else if (b.parentElement) b.parentElement.insertBefore(n, b.nextSibling);
   };
   window._g45StPoser = function (el, h, R) { return poser(el, h, R); };   /* tests */
   var file = [], actifs = 0, faits = {};
@@ -100265,6 +100278,7 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
       var h = parId(el.getAttribute('data-aid')); if (!h || h.win == null || h.isCombi || !joueur(h) || !spDe(h)) return;
       var r = el.getBoundingClientRect(); if (!r.width || r.bottom < -400 || r.top > innerHeight + 600) return;
       var R = faits[h.id];
+      if (R == null) { try { var nm = nomsDe(h), c0 = nm.length && JSON.parse(localStorage.getItem('g45_bxst_' + h.id + '|' + nm.join('+')) || 'null'); if (c0) R = faits[h.id] = c0; } catch (e) {} }
       if (R) { try { poser(el, h, R); } catch (e) {} return; }
       if (R === 0 || el.getAttribute('data-g45st') === h.id) return;
       el.setAttribute('data-g45st', h.id); file.push({ h: h, el: el }); });
@@ -100272,7 +100286,7 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
   };
   var minut = false;
   var planifier = function () { if (minut) return; minut = true; setTimeout(function () { minut = false; try { passe(); } catch (e) {} }, 120); };
-  var brancher = function () { if (!document.body) return false; new MutationObserver(function (M) { if (M.every(function (m) { return m.addedNodes.length && !m.removedNodes.length && [].every.call(m.addedNodes, function (n) { return n.classList && n.classList.contains('g45-st'); }); })) return; planifier(); }).observe(document.body, { childList: true, subtree: true });
+  var brancher = function () { if (!document.body) return false; new MutationObserver(function (M) { if (M.every(function (m) { return m.addedNodes.length && !m.removedNodes.length && [].every.call(m.addedNodes, function (n) { return n.classList && n.classList.contains('g45-st'); }); })) return; try { passe(); } catch (e) {} }).observe(document.body, { childList: true, subtree: true });
     addEventListener('scroll', planifier, { passive: true, capture: true }); planifier(); return true; };
   if (!brancher()) document.addEventListener('DOMContentLoaded', brancher);
 })();

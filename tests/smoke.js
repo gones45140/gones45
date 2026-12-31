@@ -1637,7 +1637,7 @@ serveur.listen(0, async () => {
         /* 20270101a : 📊 stats des joueurs sous les paris terminés */
         const sb1 = _g45StBande('basketball', 'Performance points + rebonds + passes Moins de 48,5', [{ n: 'Victor Wembanyama', s: { PTS: '31', REB: '13', AST: '3' } }]);
         const sb2 = _g45StBande('hockey', 'Over 1.5 + Buteur', [{ n: 'Leon Draisaitl', s: { G: '0', A: '1' } }, { n: 'Connor McDavid', s: { G: '1', A: '2' } }]);
-        o.stJou = (/= <b>47<\/b>.*✅ \(moins de 48,5\)/.test(sb1) && /Draisaitl<\/b> : 0 but · 1 passe .*❌/.test(sb2) && /McDavid<\/b> : 1 but · 2 passes .*✅/.test(sb2)) || (sb1 + ' | ' + sb2);
+        o.stJou = (/= <b>47<\/b>.*✅ \(moins de 48,5\)/.test(sb1) && /Draisaitl<\/b> : 0 but <span[^>]*>❌/.test(sb2) && /McDavid<\/b> : 1 but <span[^>]*>✅/.test(sb2) && !/passe/.test(sb2)) || (sb1 + ' | ' + sb2);
       } catch (e) { o.clogo = 'erreur : ' + e.message; }
       try {
         /* 20261015d : cotes en direct (règles du marché + texte) sur l'exemple Roma 3-1 Real (Roma reçoit). */
