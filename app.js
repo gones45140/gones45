@@ -94362,6 +94362,40 @@ function _g45ScoreRedessiner() {
     return h + '</div>';
   }
   window._g45TkAbs = { html: absHtml, cle: absCle, AB: AB };   /* tests */
+  /* ═══ 20261231d — 🛡️ ADVERSAIRE dans « Ton pari » (Antoine, captures : ⚖️ Plus ou moins ? de Gobert « Denver encaisse 44,5 reb, 8e sur 30 →
+     plutôt facile » puis la fiche « Ton pari » de Gobert 11 rebonds max vs Denver : « c'est juste qu'on l'a pas dans » → maquette « oui go code »).
+     Même calcul que pmAdvHtml des critères (_g45BxLire / _g45BxClasser : ce que l'adversaire ENCAISSE par match, somme des joueurs adverses,
+     feuilles de match de nos archives, saison en cours), mais le verdict suit le SENS du pari : PLUS + adversaire facile = 👍 pour toi,
+     MOINS (« moins de », « N max ») + adversaire facile = 👎 contre toi. NBA, pari joueur seul (points / rebonds / passes et combinés). ═══ */
+  var ADVB = {};
+  function advJHtml(o) {
+    try {
+      if (spJ(o) !== 'basketball' || !estNhlJ(o) || (o.jns || []).length > 1 || !o.adv || typeof _g45BxLire !== 'function') return '';
+      var P = jPari(o.lab, 'basketball'); if (!P) return '';
+      var t = String(o.lab || '').toLowerCase(), K = [];
+      if (/point|\bpts\b/.test(t)) K.push('PTS'); if (/rebond|\breb\b/.test(t)) K.push('REB'); if (/passe|assist|\bast\b/.test(t)) K.push('AST');
+      if (!K.length) return '';
+      var sa = _g45BxSaison(Date.now()), B = ADVB[sa];
+      if (!B) { ADVB[sa] = 'lec'; _g45BxLire(sa).then(function (x) { ADVB[sa] = x || { ms: [], av: [] }; }, function () { ADVB[sa] = { ms: [], av: [] }; }).then(function () { SIG.strat = ''; SIG.simple = ''; try { remonterAv(); } catch (e) {} }); B = 'lec'; }
+      if (B === 'lec') return '<div style="' + BOX + 'font-size:14px;">🛡️ Adversaire… ⏳</div>';
+      var L = _g45BxClasser(B, K, 'all').sort(function (a, b) { return b.s - a.s; }); if (L.length < 10) return '';
+      var za = nz(o.adv), i = -1;
+      L.forEach(function (e, k) { if (i >= 0) return; var zn = nz(e.nom); if (zn === za || (zn.length > 3 && za.indexOf(zn) >= 0) || (za.length > 3 && zn.indexOf(za) >= 0)) i = k; });
+      if (i < 0) { var fa = za.split(' ').pop(); L.forEach(function (e, k) { if (i < 0 && fa.length > 3 && nz(e.nom).split(' ').pop() === fa) i = k; }); }
+      if (i < 0) return '';
+      var e = L[i], N = L.length, r = i + 1, f1 = function (x) { return x == null ? '—' : (+x).toFixed(1).replace('.', ','); }, moy = 0;
+      L.forEach(function (x) { moy += x.s; }); moy /= N;
+      var fac = r <= 10, dur = r > N - 10, plus = !P.un, lab = K.map(function (k) { return { PTS: 'pts', REB: 'reb', AST: 'passes' }[k]; }).join(' + ');
+      var vd = !fac && !dur ? ['➖ ni pour ni contre ton pari', '#f5c542'] : (fac === plus) ? ['👍 pour ton pari', '#4ade80'] : ['👎 contre ton pari', '#f87171'];
+      var pq = (plus ? 'tu joues PLUS' : 'tu joues MOINS') + (P.n ? (plus && !P.sup ? ' (' + P.n + ' ou +)' : ' de ' + String(P.n).replace('.', ',')) : '') + ' et ' + esc(e.nom) + (fac ? ' laisse beaucoup de ' : dur ? ' laisse peu de ' : ' est dans la moyenne en ') + lab;
+      return '<div style="' + BOX + '"><div style="font-size:15px;font-weight:900;">🛡️ ADVERSAIRE</div>'
+        + '<div style="font-size:15px;margin-top:6px;line-height:1.5;"><b>' + esc(e.nom) + '</b> encaisse <b>' + f1(e.s) + ' ' + lab + ' / match</b> (<b>' + r + (r === 1 ? 'er' : 'e') + ' sur ' + N + '</b>, 1er = encaisse le plus) · 10 derniers <b>' + f1(e.s10) + '</b> · moyenne NBA ' + f1(moy) + '</div>'
+        + '<div style="font-size:16px;font-weight:900;color:' + vd[1] + ';margin-top:6px;">→ ' + vd[0] + '</div>'
+        + '<div style="font-size:14px;color:#dfe6f7;">(' + pq + ')</div>'
+        + '<div style="font-size:13px;color:#c9d3ee;margin-top:4px;">Saison ' + sa + ' · somme des joueurs adverses (feuilles de match de nos archives)</div></div>';
+    } catch (x) { return ''; }
+  }
+  window._g45TkAdvJ = advJHtml;   /* tests */
   /* ═══ 20261213g — 👥 AVEC / SANS UN COÉQUIPIER + 🏀 5 MAJEUR PROBABLE (Antoine : capture spongebot.io « Castle 63 % … up from 49 % without
      Wembanyama » → « oui fais le bloc avec maquette » → « faudrait voir avec un 5 majeur ? après ok pour les autres sports » → maquette v2 « OUI »).
      NBA d'abord (pari joueur lu par jPari : points / rebonds / passes, combinés, over / moins de / N ou plus). Archives gones45-archives
@@ -95055,7 +95089,7 @@ function _g45ScoreRedessiner() {
     };
     /* 20261119u (capture : « METTRE À LA MÊME HAUTEUR ») : grille 2 colonnes, une ligne par bloc → 📋 fiche face à 📋 fiche, match par match face à
        match par match (fiche() marque ses blocs : \u0002 avant la fiche, \u0003 avant le match par match) */
-    var hT0 = ticket(o), hAb0 = absHtml(o), hAv0 = avHtml(o), hFa0 = fafHtml(o, f), hFi0 = fiche(o);   /* 20261219e : morceaux gardés (2 colonnes sans adversaire) */
+    var hT0 = ticket(o), hAb0 = absHtml(o), hAv0 = advJHtml(o) + avHtml(o),   /* 20261231d : 🛡️ juste avant 👥 */ hFa0 = fafHtml(o, f), hFi0 = fiche(o);   /* 20261219e : morceaux gardés (2 colonnes sans adversaire) */
     var P1 = (hT0 + hAb0 + hAv0 + hFa0 + hFi0).split(/[\u0002\u0003]/), sep = function (x) { return String(x || '').replace(/[\u0002\u0003]/g, ''); };
     if (!zi) return;
     var Rj = RES[k];
