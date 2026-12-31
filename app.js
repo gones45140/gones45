@@ -3068,7 +3068,7 @@ function renderBilanTab(){
                horizontalement). boxWidth 20->8, police 9->8, padding 8->4 : les 4
                entrees (Global + 3 books) tiennent desormais en largeur sur un ecran
                etroit sans depasser du cadre. */
-            legend:{display:true,position:'bottom',labels:{color:'#4f5d88',font:{size:8},boxWidth:8,padding:4}},
+            legend:{display:true,position:'bottom',labels:{color:'#ffffff',font:{size:15,weight:'700'},boxWidth:16,boxHeight:12,padding:14}}/* 20270101c (capture 01/01 « on voit à peine Global Winamax Betclic ») : légende en blanc, 15 px gras (avant gris foncé 8 px) */,
               /* DESACTIVE (28/08, retour d'Antoine) : ce tooltip natif Chart.js et la
                  boite personnalisee du bas (`attachTouchTooltip`) se declenchaient TOUS
                  LES DEUX au toucher sur mobile ('touchstart'/'touchmove' dans `events`
@@ -11579,7 +11579,7 @@ function renderBilanTab(){
                horizontalement). boxWidth 20->8, police 9->8, padding 8->4 : les 4
                entrees (Global + 3 books) tiennent desormais en largeur sur un ecran
                etroit sans depasser du cadre. */
-            legend:{display:true,position:'bottom',labels:{color:'#4f5d88',font:{size:8},boxWidth:8,padding:4}},
+            legend:{display:true,position:'bottom',labels:{color:'#ffffff',font:{size:15,weight:'700'},boxWidth:16,boxHeight:12,padding:14}}/* 20270101c (capture 01/01 « on voit à peine Global Winamax Betclic ») : légende en blanc, 15 px gras (avant gris foncé 8 px) */,
               /* DESACTIVE (28/08, retour d'Antoine) : ce tooltip natif Chart.js et la
                  boite personnalisee du bas (`attachTouchTooltip`) se declenchaient TOUS
                  LES DEUX au toucher sur mobile ('touchstart'/'touchmove' dans `events`
