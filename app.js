@@ -94939,7 +94939,7 @@ function _g45ScoreRedessiner() {
     /* en-tête : date, lieu, repos */
     var der = M.filter(function (m) { return m.t < nx.t - 36e5; }).slice(-1)[0], rep = '';
     if (der) { var j0 = Date.parse(pmJour(der.t) + 'T12:00:00Z'), j1 = Date.parse(pmJour(nx.t) + 'T12:00:00Z'), nj = Math.round((j1 - j0) / 864e5) - 1;
-      rep = '😴 Repos : <b>' + (nj <= 0 ? 'aucun (dos à dos)' : nj + ' jour' + (nj > 1 ? 's' : '')) + '</b> (dernier match le ' + dD(der.t) + (der.dom ? ' à domicile' : ' à l\'extérieur') + ')'
+      rep = '😴 Repos : <b>' + (nj <= 0 ? 'aucun · BACK TO BACK' /* 20261231q : Antoine préfère le mot anglais */ : nj + ' jour' + (nj > 1 ? 's' : '')) + '</b> (dernier match le ' + dD(der.t) + (der.dom ? ' à domicile' : ' à l\'extérieur') + ')'
         + (der.adv === A.id ? ' · <span style="display:inline-block;background:#1e2740;border-radius:8px;padding:2px 8px;">2e match de suite contre ' + esc(A.court) + '</span>' : ''); }
     var h = '<div style="' + BOX + 'display:flex;align-items:center;gap:14px;">' + LG(me.logo) + '<div style="flex:1;min-width:0;">'
       + '<div style="font-size:18px;font-weight:900;line-height:1.3;">' + (nx.live ? '🔴 EN DIRECT · ' : '') + esc(new Date(nx.t).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: '2-digit', month: '2-digit' }) + ' · ' + new Date(nx.t).toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' })) + ' · ' + (nx.dom ? '🏠 ' + esc(me.court) + ' contre ' + esc(A.nom) : '✈️ ' + esc(me.court) + ' à ' + esc(A.nom)) + '</div>'
