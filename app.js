@@ -80406,6 +80406,10 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
        saisons) ni de ligue, et ça restait ainsi à chaque ouverture. On lance donc la lecture AUSSI sous Coéquipiers. */
     if (TB === 'pm') {   /* 20261231i : monté comme 👥 (tous les #g45-pm-z pas encore montés, nouvel essai si la fiche arrive tard) */
       var cfP = { cid: String(S.ctx.id), sp: S.ctx.sp, lg: S.ctx.lg, jo: c.jo || '', jn: c.jn || '', jm: c.jm || '', js: c.jsens || '', jl: c.jmin || '' }, essP = 0;
+      /* 20261231k (capture d'Antoine : ligne « Plus de 11,5 » choisie, mais 📋 SES 10 DERNIERS MATCHS = « Rebonds 5 ou + ») : c.jmin pouvait
+         rester d'un ancien choix hors des seuils (la liste affiche alors 11,5) et « Plus de » = c.jsens vide → on prend la VRAIE ligne
+         (jMinDe, comme le calcul des critères) et une ligne en ,5 = plus de / moins de. */
+      try { var lnP = jMinDe(c); if (lnP > 0) cfP.jl = String(lnP); if (lnP % 1) cfP.js = c.jsens === 'un' ? 'un' : 'ov'; } catch (e) {}
       var monterP = function () { var Ls = Array.prototype.slice.call(document.querySelectorAll('[id="g45-pm-z"]')).filter(function (e) { return !e.getAttribute('data-m'); });
         Ls.forEach(function (el) { el.setAttribute('data-m', '1'); window._g45PmMonter(el, cfP); }); if (!Ls.length && ++essP < 100) setTimeout(monterP, essP < 60 ? 250 : 1500); };
       setTimeout(monterP, 0);
