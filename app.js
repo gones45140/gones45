@@ -81016,9 +81016,13 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var F = {}; await Promise.all(Object.keys(cles).map(function (k) { var p = k.split('|'); return aLire(dir + '/' + p[0] + '/' + p[1] + '/joueurs/' + id + '.json').then(function (q) { F[k] = q; }); }));
     var L = E.map(function (e) {
       var q = F[e[0] + '|' + e[1]], mj = 0, v = CO.map(function () { return 0; });
-      ((q && q.m) || []).forEach(function (m) { if (!m || String(m[3]) !== String(e[2]) || !m[4] || !Object.keys(m[4]).length) return; mj++; CO.forEach(function (c2, i) { v[i] += c2[1](m[4]); }); });
+      /* 20261231a (Antoine, carrière de Gobert : « c'est le global, ça trie pas domicile / extérieur / global » → maquette « oui ») :
+         m[6] des feuilles = 'h' domicile / 'a' extérieur → mêmes cumuls PAR LIEU (z.h / z.a) ; le tableau choisit avec S.carLi. */
+      var z = { h: { mj: 0, v: CO.map(function () { return 0; }) }, a: { mj: 0, v: CO.map(function () { return 0; }) } };
+      ((q && q.m) || []).forEach(function (m) { if (!m || String(m[3]) !== String(e[2]) || !m[4] || !Object.keys(m[4]).length) return; mj++; CO.forEach(function (c2, i) { v[i] += c2[1](m[4]); });
+        var zz = z[m[6]]; if (zz) { zz.mj++; CO.forEach(function (c2, i) { zz.v[i] += c2[1](m[4]); }); } });
       if (!q || !q.m) mj = +e[4] || 0;   /* saison sans fichier : le nombre de matchs de la fiche carrière, stats inconnues */
-      return { lg: e[0], sa: String(e[1]), tid: String(e[2]), eq: String(e[3] || ''), mj: mj, v: v, ok: !!(q && q.m), t: +e[5] || 0 };
+      return { lg: e[0], sa: String(e[1]), tid: String(e[2]), eq: String(e[3] || ''), mj: mj, v: v, ok: !!(q && q.m), t: +e[5] || 0, z: z };
     }).sort(function (a, b) { return a.sa < b.sa ? 1 : a.sa > b.sa ? -1 : b.mj - a.mj; });
     return { n: car.n || '', L: L, sp: sp };
   }
@@ -81026,11 +81030,12 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   window.g45CrCar = function (id) {
     id = String(id || ''); var sp = S.ctx && S.ctx.sp;
     if (S.car && S.car.id === id) { S.car = null; return redessiner(); }   /* re-toucher le ＋ = fermer */
-    S.car = { id: id, sp: sp, en: 1 }; redessiner();
+    S.car = { id: id, sp: sp, en: 1 }; S.carLi = S.lieu === 'dom' ? 'h' : S.lieu === 'ext' ? 'a' : 'g'; redessiner();   /* 20261231a : lieu de la carte */
     carCalc(sp, id).then(function (r) { if (!S.car || S.car.id !== id) return; S.car = { id: id, sp: sp, r: r }; redessiner(); })
       .catch(function () { if (S.car && S.car.id === id) { S.car = { id: id, sp: sp, r: { err: 'Lecture des archives ratée, réessaie.' } }; redessiner(); } });
   };
   window.g45CrCarFermer = function () { S.car = null; redessiner(); };
+  window.g45CrCarLieu = function (li) { S.carLi = li; redessiner(); };   /* 20261231a : 🌍 / 🏠 / ✈️ */
   function carHtml() {
     var K = S.car; if (!K || !K.id || !S.ctx || K.sp !== S.ctx.sp) return '';
     var r = K.r || {}, CO = CARC[K.sp] || [], nm = r.n || '';
@@ -81042,6 +81047,11 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (K.en) return t + '<div style="font-size:15px;color:#f5c542;">⏳ Lecture des archives…</div></div>';
     if (r.err) return t + '<div style="font-size:15px;color:#fca5a5;">' + esc(r.err) + '</div></div>';
     var moy = function (x, n, c2) { return c2[2] ? (n ? (Math.round(x / n * 10) / 10).toString().replace('.', ',') : '–') : String(x); };
+    /* 20261231a : boutons 🌍 Global / 🏠 Domicile / ✈️ Extérieur ; une ligne = la saison vue depuis le lieu choisi (MJ + stats du lieu) */
+    var LI = S.carLi === 'h' || S.carLi === 'a' ? S.carLi : 'g';
+    var bL = function (k, tx) { var on = LI === k; return '<button type="button" onclick="g45CrCarLieu(\'' + k + '\')" style="flex:1;min-height:44px;padding:8px 6px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;color:#fff;border:2px solid ' + (on ? '#60a5fa;background:#2563eb;' : '#3a4560;background:#1a2238;') + '">' + tx + '</button>'; };
+    t += '<div style="display:flex;gap:6px;margin-bottom:10px;">' + bL('g', '🌍 Global') + bL('h', '🏠 Domicile') + bL('a', '✈️ Extérieur') + '</div>';
+    r = { n: r.n, sp: r.sp, L: (r.L || []).map(function (l) { if (LI === 'g' || !l.z) return l; var o = {}; for (var k in l) o[k] = l[k]; o.mj = l.ok ? l.z[LI].mj : 0; o.v = l.z[LI].v.slice(); return o; }) };
     t += '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;"><tr><th style="' + th + '">Saison</th><th style="' + th + '">Club</th><th style="' + th + '">MJ</th>'
       + CO.map(function (c2) { return '<th style="' + th + 'white-space:normal;">' + esc(c2[0]) + '</th>'; }).join('') + '</tr>';
     var T = { mj: 0, v: CO.map(function () { return 0; }) }, SAS = {};
@@ -81063,7 +81073,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var ns = Object.keys(SAS).length;
     t += '<tr style="background:#24262b;"><td style="' + td + '">Total</td><td style="' + td + '">' + ns + ' saison' + (ns > 1 ? 's' : '') + '</td><td style="' + td + '">' + T.mj + '</td>'
       + CO.map(function (c2, i) { return '<td style="' + td + '">' + moy(T.v[i], T.mj, c2) + '</td>'; }).join('') + '</tr></table></div>'
-      + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">Matchs gardés dans nos archives (saison + playoffs) · un transfert = une ligne par club' + (CO.some(function (c2) { return c2[2]; }) ? ' · stats = MOYENNE par match' : '') + '</div></div>';
+      + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;">' + (LI === 'h' ? '🏠 Matchs à domicile seulement · ' : LI === 'a' ? '✈️ Matchs à l\'extérieur seulement · ' : '') + 'Matchs gardés dans nos archives (saison + playoffs) · un transfert = une ligne par club' + (CO.some(function (c2) { return c2[2]; }) ? ' · stats = MOYENNE par match' : '') + '</div></div>';
     return t;
   }
   window.g45CrJoueur = function (id, slot) {   /* 20261021d : slot 1 / 2 / 3 ; retirer un joueur fait remonter les suivants */

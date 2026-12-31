@@ -109,7 +109,7 @@ serveur.listen(0, async () => {
       AF['hockey/zzi/2025-26/equipes/5.json'] = { m: [[Date.parse('2025-10-10T23:00:00Z'), '2025-10', 'H1', 'h', [3, 2]]] };
       /* 20261216g : 📜 Carrière (fiche carrière + 2 saisons, sélection Finlande) */
       AF['hockey/joueurs/k7.json'] = { n: 'Joueur 7', c: [['nhl', '2024-25', '30', 'Minnesota Wild', 2, 0, 0], ['nhl', '2024-25', '47838', 'Finland', 1, 0, 0], ['nhl', '2024-25', '110063', 'Metro', 1, 0, 0], ['nhl', '2025-26', '30', 'Minnesota Wild', 3, 0, 0]] };
-      AF['hockey/nhl/2025-26/joueurs/k7.json'] = { m: [[1, '2025-10', 'a1', '30', { J: 1, G: 2, A: 1 }], [2, '2025-10', 'a2', '30', { J: 1, G: 1 }], [3, '2025-10', 'a3', '30', { J: 1, A: 1 }], [4, '2025-10', 'a4', '30', null]] };
+      AF['hockey/nhl/2025-26/joueurs/k7.json'] = { m: [[1, '2025-10', 'a1', '30', { J: 1, G: 2, A: 1 }, null, 'h'], [2, '2025-10', 'a2', '30', { J: 1, G: 1 }, null, 'a'], [3, '2025-10', 'a3', '30', { J: 1, A: 1 }, null, 'a'], [4, '2025-10', 'a4', '30', null]] };
       AF['hockey/nhl/2024-25/joueurs/k7.json'] = { m: [[1, '2024-10', 'b1', '30', { J: 1, G: 1 }], [2, '2024-10', 'b2', '30', { J: 1, G: 1 }], [3, '2025-02', 'b3', '47838', { J: 1, G: 1, A: 1 }], [4, '2025-02', 'b4', '110063', { J: 1, G: 1 }]] };
       const k = Object.keys(AF).find((x) => u.indexOf('/cotes/' + x + '?') >= 0);
       return k ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(AF[k]) }) : r.fulfill({ status: 404, body: '' });
@@ -211,6 +211,9 @@ serveur.listen(0, async () => {
         /* 20261216g : ＋ Carrière sur chaque fiche → panneau 📜 (lignes par club et saison, sélection, total), re-toucher = fermer */
         window.g45CrCar('k7'); await new Promise((z) => setTimeout(z, 600));
         const Tk = window._g45CrHtml('Wild T', ctx).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        window.g45CrCarLieu('a'); const Tka = window._g45CrHtml('Wild T', ctx).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');   /* 20261231a */
+        window.g45CrCarLieu('h'); const Tkh = window._g45CrHtml('Wild T', ctx).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); window.g45CrCarLieu('g');
+        o.carLi = (/🌍 Global 🏠 Domicile ✈️ Extérieur/.test(Tk) && /25\/26 Minnesota Wild 2 1 1 2/.test(Tka) && /✈️ Matchs à l'extérieur seulement/.test(Tka) && /25\/26 Minnesota Wild 1 2 1 3/.test(Tkh)) || Tka.slice(Tka.indexOf('📜'), Tka.indexOf('📜') + 400);
         window.g45CrCar('k7'); const Tk2 = window._g45CrHtml('Wild T', ctx);
         o.crCar = (/g45CrCar\(/.test(Hg) && /📜 Carrière — Joueur 7/.test(Tk) && /25\/26 Minnesota Wild 3 3 2 5/.test(Tk) && /24\/25 Minnesota Wild 2 2 0 2/.test(Tk)
           && /24\/25 🇫🇮 Finlande \(4 Nations\) 1 1 1 2/.test(Tk) && /24\/25 ⭐ All-Star \(Metro\) 1 1 0 1/.test(Tk) && /Total 2 saisons 7 7 3 10/.test(Tk) && Tk2.indexOf('📜 Carrière') < 0) || Tk.slice(Tk.indexOf('📜'), Tk.indexOf('📜') + 500);
@@ -3715,6 +3718,7 @@ serveur.listen(0, async () => {
     ok('🔎 Duo → ses critères (+ ↩️ retour)', r.duoCr === true, r.duoCr);
     ok('👤 Critères : joueurs en boutons (saison, anciens, toucher)', r.crJg === true, r.crJg);
     ok('📜 Critères : ＋ Carrière d\'un joueur (archives, une ligne par club)', r.crCar === true, r.crCar);
+    ok('📜 Carrière : 🌍 Global / 🏠 Domicile / ✈️ Extérieur', r.carLi === true, r.carLi);
     ok('🏆 Loi des séries : cote titre de DÉBUT de saison (règle 50 contre 1)', r.loiF0 === true, r.loiF0);
     ok('👥 Fenêtre du match : joueurs des 2 équipes', r.jds === true, r.jds);
     ok('🎫 Ticket combiné → lignes du combiné', r.tkCombi === true, r.tkCombi);
