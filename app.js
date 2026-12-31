@@ -79860,17 +79860,23 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
           + '<td style="' + t10 + 'font-weight:700;color:#5aa9ff;">' + R10.best + '</td></tr>';
       }
     } catch (e) {}
+    /* 20261231w (capture Saison par saison Carolina, lignes 🚑 mélangées : « faudrait un fond pour différencier les années ? » → maquette
+       maq_saisons.png « OUI ») : une saison = un bloc (ligne de l'année + ses lignes 🚑), fonds alternés bleu foncé / bleu clair, barre bleue à
+       gauche, petit espace entre deux saisons, année plus grande. */
+    var iS = 0;
     D.saisons.forEach(function (s) {
       if (!s) return;
-      var td = 'padding:8px 4px;border-bottom:1px solid #1c2747;vertical-align:middle;', cs = CL ? '4' : '3', clT = '';
+      var bgS = (iS++ % 2) ? '#2a3b63' : '#1b2a4a';
+      h += '<tr><td colspan="' + (CL ? 5 : 4) + '" style="height:8px;padding:0;border:0;background:transparent;"></td></tr>';
+      var td = 'padding:8px 6px;vertical-align:middle;background:' + bgS + ';', cs = CL ? '4' : '3', clT = '', tdA = td + 'border-left:5px solid #4f7cff;font-size:17px;font-weight:900;';
       var sms = msS(c, s), XA = jAil(c, s), viaA = XA && sms === XA.a.ms;   /* 20261031g */
       var libS = lib(D.lg, s.an) + (viaA ? '<br><span style="font-size:13px;color:#f5c542;font-weight:700;">↪️ ' + esc(XA.a.club || 'autre club') + '</span>' : '');
-      if (!sms) { h += '<tr><td style="' + td + '">' + libS + '</td><td colspan="' + cs + '" style="' + td + 'color:#c9d3ee;">indisponible</td></tr>'; return; }
+      if (!sms) { h += '<tr><td style="' + tdA + '">' + libS + '</td><td colspan="' + cs + '" style="' + td + 'color:#c9d3ee;">indisponible</td></tr>'; return; }
       var ms = filtrer(sms);
       try { clT = usClubsHtml(c, ms); } catch (e) {}   /* 20261107m ; 20261107n : dans sa colonne */
-      if (!ms.length) { h += '<tr><td style="' + td + '">' + libS + '</td><td colspan="' + cs + '" style="' + td + 'color:#c9d3ee;">aucun match joué</td></tr>'; return; }
+      if (!ms.length) { h += '<tr><td style="' + tdA + '">' + libS + '</td><td colspan="' + cs + '" style="' + td + 'color:#c9d3ee;">aucun match joué</td></tr>'; return; }
       var R = calc(c, ms);
-      if (!R.n && XA && !viaA) { h += '<tr><td style="' + td + '">' + libS + '</td><td colspan="' + cs + '" style="' + td + 'color:#f5c542;">↪️ ' + esc(XA.j.n) + ' n\'était pas à ' + esc(S.nom) + (XA.a.club ? ' (' + esc(XA.a.club) + ')' : '') + '</td></tr>'; return; }   /* 20261031g : transfert */
+      if (!R.n && XA && !viaA) { h += '<tr><td style="' + tdA + '">' + libS + '</td><td colspan="' + cs + '" style="' + td + 'color:#f5c542;">↪️ ' + esc(XA.j.n) + ' n\'était pas à ' + esc(S.nom) + (XA.a.club ? ' (' + esc(XA.a.club) + ')' : '') + '</td></tr>'; return; }   /* 20261031g : transfert */
       if (!R.n) {
         /* 20261112i (Antoine, ✈️ + « Quand outsider » : 2026-27 « aucun match compté (critères joueur / feuille…) » → raison fausse) : on dit la vraie
            raison quand c'est le handicap du book (aucune ligne gardée, ou jamais favori / outsider cette saison). */
@@ -79880,11 +79886,11 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
           if (!aL.length) pq = 'aucune ligne de handicap du book gardée pour cette saison';
           else if (c.hf === 'o' && !aL.some(function (m) { return +m[7] > 0; })) pq = 'jamais outsider (ligne +) cette saison' + ({ dom: ' à domicile', ext: ' à l\'extérieur' }[S.lieu] || '') + ' : toujours favori';
           else if (c.hf === 'f' && !aL.some(function (m) { return +m[7] < 0; })) pq = 'jamais favori (ligne −) cette saison' + ({ dom: ' à domicile', ext: ' à l\'extérieur' }[S.lieu] || '') + ' : toujours outsider'; }
-        h += '<tr><td style="' + td + '">' + libS + '</td><td colspan="' + cs + '" style="' + td + 'color:#c9d3ee;">' + pq + '</td></tr>'; return; }   /* 20261021f : plus de « NaN % » */   /* 20261021f : plus de « NaN % » */
-      h += '<tr><td style="' + td + '">' + libS + '</td>' + (CL ? '<td style="' + td + '">' + (clT || '—') + '</td>' : '') + '<td style="' + td + '">' + nbV(R.ok) + '/' + nbV(R.n) + ' · ' + Math.round(100 * R.ok / R.n) + ' %' + cjR(R.ok, R.n) + '</td>'
+        h += '<tr><td style="' + tdA + '">' + libS + '</td><td colspan="' + cs + '" style="' + td + 'color:#c9d3ee;">' + pq + '</td></tr>'; return; }   /* 20261021f : plus de « NaN % » */   /* 20261021f : plus de « NaN % » */
+      h += '<tr><td style="' + tdA + '">' + libS + '</td>' + (CL ? '<td style="' + td + '">' + (clT || '—') + '</td>' : '') + '<td style="' + td + '">' + nbV(R.ok) + '/' + nbV(R.n) + ' · ' + Math.round(100 * R.ok / R.n) + ' %' + cjR(R.ok, R.n) + '</td>'
         + '<td style="' + td + 'font-weight:700;color:' + coul(R.pire) + ';">' + R.pire + '</td>'
         + '<td style="' + td + 'font-weight:700;color:#5aa9ff;">' + R.best + '</td></tr>';
-      if (!viaA) { var jrH = jRateHtml(c, ms); if (jrH) h += '<tr><td></td><td colspan="' + cs + '" style="padding:0 4px 8px;border-bottom:1px solid #1c2747;">' + jrH + '</td></tr>'; }   /* 20261230b */
+      if (!viaA) { var jrH = jRateHtml(c, ms); if (jrH) h += '<tr><td style="background:' + bgS + ';border-left:5px solid #4f7cff;"></td><td colspan="' + cs + '" style="padding:0 6px 10px;background:' + bgS + ';">' + jrH + '</td></tr>'; }   /* 20261230b */
     });
     DX.forEach(function (s) {   /* 20261110b : saisons mises de côté, barrées */
       if (!s) return; var sms = msS(c, s), ms = sms ? filtrer(sms) : [], R = ms.length ? calc(c, ms) : null, td = 'padding:8px 4px;border-bottom:1px solid #1c2747;color:#7d89a8;text-decoration:line-through;';
@@ -81557,9 +81563,13 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   function serNz(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, ' ').trim(); }
   function serClub(u) { var D = (typeof _g45UfDecoupe === 'function') ? _g45UfDecoupe(u.note) : { avant: '' }; return String(D.avant || '').replace(/🏟️?/g, '').replace(/[\s·,]+$/, '').replace(/^[\s·,]+/, '').trim(); }
   function serLegsJ(t, club) {   /* { res, ou, L, bts, te, TL, ad, AL, pj: 'g'|'a'|'p'|'' } ou null */
+    /* 20261231w (carte Aho ✈️ « Over 4.5 (prol. + TAB) + au moins un de (…) buteur » → « pari pas calculable (texte…) ») : le « + » de
+       « (prol. + TAB) » (écrit par les critères, c.otp) coupait le pari en une jambe « TAB) » inconnue → repéré, retiré, total du match au score FINAL. */
+    var OTP = /\(\s*prol[^)]*TAB\s*\)/i.test(String(t || ''));
+    if (OTP) t = String(t).replace(/\(\s*prol[^)]*TAB\s*\)/ig, ' ');
     var R = _g45AgConsigne(String(t || '').replace(/🌍|🏠|✈️?|🛫/g, ' '), true);
     if (!R || R.nobet || !R.opts.length) return null;
-    var c = { res: '', ou: '', L: 2.5, bts: '', te: '', TL: 2.5, ad: '', AL: 2.5, pj: '' }, ok = true;
+    var c = { res: '', ou: '', L: 2.5, bts: '', te: '', TL: 2.5, ad: '', AL: 2.5, pj: '', otp: OTP ? '1' : '' }, ok = true;
     R.opts[0].forEach(function (l) {
       if (l.k === 'vic' || l.k === 'vqr' || l.k === 'def' || l.k === 'per') c.res = l.k;
       else if (l.k === 'ov' || l.k === 'un') { c.ou = l.k; c.L = l.L; }
@@ -81575,7 +81585,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
   function serLibJ(c, hock) {
     var p = [];
     if (c.res) p.push(c.res === 'vn' ? 'Victoire ou nul' : c.res === 'nd' ? 'Nul ou défaite' : c.res === 'pn' ? 'Pas de nul' : c.res === 'vic' ? (hock ? 'Victoire (temps régl.)' : 'Victoire') : c.res === 'vqr' ? 'Vainqueur' : c.res === 'per' ? 'Perdant (prolong. comprise)' : (hock ? 'Défaite (temps régl.)' : 'Défaite'));
-    if (c.ou) p.push(c.ou === 'en' ? 'Over ' + c.L + ' et Under ' + c.LH : (c.ou === 'ov' ? 'Over ' : 'Under ') + c.L);
+    if (c.ou) p.push((c.ou === 'en' ? 'Over ' + c.L + ' et Under ' + c.LH : (c.ou === 'ov' ? 'Over ' : 'Under ') + c.L) + (c.otp ? ' (prol. + TAB)' : ''));
     if (c.bts) p.push('Les deux marquent : ' + c.bts);
     if (c.te) p.push('Buts équipe ' + (c.te === 'ov' ? 'Over ' : 'Under ') + c.TL);
     if (c.ad) p.push('Buts adversaire ' + (c.ad === 'ov' ? 'Over ' : 'Under ') + c.AL);
@@ -81595,7 +81605,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       if (c.res === 'per' && !(p < q)) return false;   /* 20261031n : Perdant = défaite prolongation / TAB compris */   /* 20261031m : hockey = défaite au temps réglementaire (nul → perdu), comme les critères et Winamax */
       var pR = ox ? Math.min(p, q) : p, qR = ox ? Math.min(p, q) : q;   /* 20261218i : double chance (temps réglementaire au hockey) */
       if (c.res === 'vn' && !(pR >= qR)) return false; if (c.res === 'nd' && !(pR <= qR)) return false; if (c.res === 'pn' && pR === qR) return false;
-      if (c.ou) { var T = ox ? 2 * Math.min(p, q) : p + q; if (T === c.L || (c.ou === 'en' && T === +c.LH)) return null; if (c.ou === 'en' ? !(T > c.L && T < +c.LH) : c.ou === 'ov' ? !(T > c.L) : !(T < c.L)) return false; }
+      if (c.ou) { var T = ox && !c.otp ? 2 * Math.min(p, q) : p + q;   /* 20261231w : (prol. + TAB) = score final */ if (T === c.L || (c.ou === 'en' && T === +c.LH)) return null; if (c.ou === 'en' ? !(T > c.L && T < +c.LH) : c.ou === 'ov' ? !(T > c.L) : !(T < c.L)) return false; }
       if (c.bts) { var b2 = p > 0 && q > 0; if ((c.bts === 'oui') !== b2) return false; }
       var pT = ox ? Math.min(p, q) : p, qT = ox ? Math.min(p, q) : q;   /* 20261028l : buts d'une équipe, hockey temps réglementaire */
       if (c.te) { if (pT === c.TL) return null; if (c.te === 'ov' ? !(pT > c.TL) : !(pT < c.TL)) return false; }
