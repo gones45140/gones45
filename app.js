@@ -78196,7 +78196,11 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     if (i < 0) return h + '<div style="margin-top:6px;color:#c9d3ee;">' + (adv ? 'Pas assez de matchs gardés pour cette équipe.' : 'Prochain match pas encore dans nos archives : choisis l\'adversaire.') + '</div></div>';
     var e = L[i], N = L.length, r = i + 1, f1 = function (x) { return x == null ? '—' : (+x).toFixed(1).replace('.', ','); };
     var moy = 0; L.forEach(function (x) { moy += x.s; }); moy /= N;
-    var vd = r <= 10 ? ['👍 plutôt facile', '#4ade80'] : r > N - 10 ? ['👎 plutôt dur', '#f87171'] : ['➖ dans la moyenne', '#f5c542'];
+    /* 20261231f (capture ⚖️ Gobert « Moins de 11,5 » sélectionné → « plutôt facile » : « ici c'est le moins qui est sélectionné donc plutôt
+       difficile, et plutôt facile avec le over ? ») : le verdict suit le SENS choisi (c.jsens 'un' = Moins de ; sinon Plus de / N ou +),
+       comme 🛡️ Adversaire de « Ton pari » (20261231d) : adversaire facile = bon pour le PLUS, mauvais pour le MOINS. */
+    var plusS = c.jsens !== 'un', fac = r <= 10, dur = r > N - 10, sensT = plusS ? 'ton PLUS' : 'ton MOINS';
+    var vd = !fac && !dur ? ['➖ dans la moyenne → ni pour ni contre ' + sensT, '#f5c542'] : (fac === plusS) ? ['👍 ' + (fac ? 'plutôt facile' : 'plutôt dur') + ' → bon pour ' + sensT, '#4ade80'] : ['👎 ' + (fac ? 'plutôt facile' : 'plutôt dur') + ' → mauvais pour ' + sensT, '#f87171'];
     h += '<div style="margin-top:6px;"><b>' + esc(e.nom) + '</b> encaisse <b>' + f1(e.s) + ' ' + esc(JLAB[c.jm] || c.jm) + ' / match</b> (<b>' + r + (r === 1 ? 'er' : 'e') + ' sur ' + N + '</b>, 1er = encaisse le plus)'
       + ' · ses 10 derniers : <b>' + f1(e.s10) + '</b> · moyenne NBA ' + f1(moy) + '</div>'
       + '<div style="margin-top:4px;font-size:16px;font-weight:900;color:' + vd[1] + ';">→ ' + vd[0] + '</div>'
