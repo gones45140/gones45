@@ -94963,14 +94963,18 @@ function _g45ScoreRedessiner() {
       var AUT = {}; await Promise.all(Object.keys(clubs).map(function (z) { var p = z.split('|'); return jget(base + p[0] + '/equipes/' + p[1] + '.json').then(function (E) { ((E && E.m) || []).forEach(function (m) { AUT[m[2]] = m; }); }); }));
       var JL = [];
       PJ.forEach(function (P, i) { ((P && P.m) || []).forEach(function (m) { if (!m[4] || !(cf.sp === 'soccer' ? (+m[4].TIT || +m[4].REM) : /^rugby/.test(cf.sp) ? (+m[4].N || +m[4].TIT || +m[4].REMP || +m[4].J) : (+m[4].J || +m[4].MIN))) return;   /* foot : J = carton jaune */ var e = par[m[2]] || AUT[m[2]]; if (!e || (pmUS(cf) && e[5] === 1)) return;
-        JL.push({ s: SA[i], t: m[0], eid: m[2], dom: m[6] === 'h', adv: String(e[7] || ''), v: Cs.J[cf.jm].reduce(function (a, q) { return a + (+m[4][q] || 0); }, 0) }); }); });
+        JL.push({ s: SA[i], t: m[0], mo: m[1], eid: m[2], dom: m[6] === 'h', adv: String(e[7] || ''), v: Cs.J[cf.jm].reduce(function (a, q) { return a + (+m[4][q] || 0); }, 0) }); }); });
       JL.sort(function (a, b) { return a.t - b.t; }); PAR.push(JL);
      }
      if (PAR.length === 1) R.J = PAR[0];
      else {   /* matchs où ils ont TOUS joué : v = total, vv = chacun */
       var IX = PAR.slice(1).map(function (L) { var o = {}; L.forEach(function (m) { o[m.eid] = m.v; }); return o; });
       R.J = PAR[0].filter(function (m) { return IX.every(function (o) { return o[m.eid] != null; }); }).map(function (m) { var vv = [m.v].concat(IX.map(function (o) { return o[m.eid]; }));
-        return { s: m.s, t: m.t, eid: m.eid, dom: m.dom, adv: m.adv, vv: vv, v: vv.reduce(function (a, x) { return a + x; }, 0) }; });
+        return { s: m.s, t: m.t, mo: m.mo, eid: m.eid, dom: m.dom, adv: m.adv, vv: vv, v: vv.reduce(function (a, x) { return a + x; }, 0) }; });
+      /* 20261231v — 📋 LEURS 10 DERNIERS MATCHS ENSEMBLE (maquette « oui » d'Antoine) : adversaire + score lus dans matchs/AAAA-MM.json */
+      var DX = {}, MOS = {}; R.J.slice(-40).forEach(function (m) { if (m.mo) MOS[m.s + '|' + m.mo] = 1; });
+      await Promise.all(Object.keys(MOS).map(function (z) { var q = z.split('|'); return jget(base + q[0] + '/matchs/' + q[1] + '.json').then(function (F) { if (F) Object.keys(F).forEach(function (e) { DX[e] = F[e]; }); }, function () {}); }));
+      R.J.forEach(function (m) { var x = DX[m.eid]; if (!x || !x.h || !x.a) return; var ho = String(x.h.id) === String(cf.cid); m.an = ho ? x.a.nom : x.h.nom; if (x.f) m.sc = ho ? x.f.h + '-' + x.f.a : x.f.a + '-' + x.f.h; });
      }
     }
     return R;
@@ -95040,7 +95044,16 @@ function _g45ScoreRedessiner() {
         tj += '<div>🛡️ ' + esc(A.court) + (BKP ? ' laisse <b>' + f1(rJ.e.s) + ' ' + esc(lbS) : ' encaisse <b>' + f1(rJ.e.s) + ' ' + Cp.u + ' / match') + '</b> (' + rJ.r + (rJ.r === 1 ? 'er' : 'e') + ' sur ' + rJ.N + ') → ' + (!fac && !dur ? '<b style="color:#f5c542;">➖ ni pour ni contre</b>' : (fac === plus ? '<b style="color:#4ade80;">👍 bon pour ton ' + (plus ? 'PLUS' : 'MOINS') + '</b>' : '<b style="color:#f87171;">👎 mauvais pour ton ' + (plus ? 'PLUS' : 'MOINS') + '</b>')) + '</div>'; }
       h += '<div style="' + BOX + '">' + tj + '</div></div>';
       /* bloc 👥 de « Ton pari » avec l'adversaire et la date du prochain match (absents du soir) */
-      if (MJ && ln && AVOK) h += '<div style="' + BOX + 'font-size:15px;">👥 Avec / sans un coéquipier et 📋 ses 10 derniers matchs : pour UN joueur à la fois → garde un seul joueur pour les voir.</div>';   /* 20261231u */
+      if (MJ) {   /* 20261231v — 📋 LEURS 10 DERNIERS MATCHS ENSEMBLE (lieu = sélecteur 🌍 / 🏠 / ✈️ de l'équipe) */
+        var d10 = JL.filter(function (m) { return lvP === 'g' || m.dom === (lvP === 'h'); }).slice(-10).reverse(), n10 = d10.filter(function (m) { return okV(m.v, m); }).length, cN = cf.jns.map(function (x) { return String(x).split(' ').pop(); });
+        h += '<div style="' + BOX + '"><div style="font-size:16px;font-weight:900;">📋 LEURS ' + d10.length + ' DERNIERS MATCHS ENSEMBLE' + (lvP === 'h' ? ' 🏠' : lvP === 'a' ? ' ✈️' : ' 🌍') + '</div>'
+          + (ln ? '<div style="font-size:14px;color:#c9d3ee;margin-top:4px;">ton pari : ' + (JX === 'cum' ? 'total' : JX === 'cha' ? 'chacun' : 'au moins un') + ' ' + esc(lab) + ' · <b style="color:#fff;">✅ ' + n10 + ' / ' + d10.length + '</b></div>' : '')
+          + (d10.length ? '<table style="width:100%;border-collapse:collapse;font-size:15px;margin-top:6px;color:#fff;"><tr style="color:#c9d3ee;font-size:13px;"><td>date</td><td>contre</td>' + cN.map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '<td>total</td><td></td></tr>'
+            + d10.map(function (m) { var g = okV(m.v, m); return '<tr style="border-top:1px solid #2c3550;"><td style="padding:5px 4px;">' + dD(m.t) + (m.s !== ya ? '/' + String(new Date(m.t).getFullYear()).slice(2) : '') + '</td><td>' + (m.dom ? '🏠 ' : '✈️ ') + esc(m.an || '…') + (m.sc ? ' <span style="color:#c9d3ee;font-size:13px;">' + m.sc + '</span>' : '') + '</td>'
+              + m.vv.map(function (x) { return '<td' + (JX !== 'cum' && ln ? ' style="color:' + (ok1(x) ? '#4ade80' : '#f87171') + ';"' : '') + '>' + x + '</td>'; }).join('') + '<td><b>' + m.v + '</b></td><td>' + (ln ? (g ? '✅' : '❌') : '') + '</td></tr>'; }).join('') + '</table>'
+            : '<div style="font-size:15px;margin-top:6px;">Aucun match ensemble ' + (lvP === 'h' ? 'à domicile' : lvP === 'a' ? 'à l\'extérieur' : '') + ' dans les archives.</div>')
+          + '</div>';
+        if (ln && AVOK) h += '<div style="' + BOX + 'font-size:15px;">👥 Avec / sans un coéquipier : pour UN joueur à la fois → garde un seul joueur pour le voir.</div>'; }
       else if (ln && AVOK) { try { var o = BKP ? { u: { type: 'equipe', sport: '🏀' }, nom: me.nom, jn: cf.jn, lab: cf.jn + ' ' + PMW[cf.jm] + ' ' + lab, adv: A.nom, date: pmJour(nx.t), lieu: nx.dom ? 'dom' : 'ext', _lieu: nx.dom ? 'dom' : 'ext' }
           : { u: { type: 'joueur', sport: Cp.e }, nom: cf.jn, lab: Cp.L[cf.jm] + (ln > 1 ? ' ' + ln + ' ou plus' : ''), adv: A.nom, date: pmJour(nx.t), _lg: cf.sp === 'soccer' ? cf.lg : '', lieu: nx.dom ? 'dom' : 'ext', _lieu: nx.dom ? 'dom' : 'ext' };   /* 20261231m : comme l'onglet 👥 (coeHtml) */
         h += absHtml(BKP ? o : { u: { sport: Cp.e }, nom: me.nom, adv: A.nom, date: pmJour(nx.t) }) + avHtml(o); } catch (e) {} }
