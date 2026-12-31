@@ -94622,16 +94622,21 @@ function _g45ScoreRedessiner() {
        mettre les derniers matchs en question ») : ses 10 derniers matchs avec le club (lieu choisi respecté), adversaire + score lus dans
        matchs/AAAA-MM.json des archives (n° du match), ce qu'il a fait, ✅ / ❌ pour ton pari, et si le coéquipier choisi a joué. ═══ */
     var dernHtml = function (cx) {
+      /* 20261231h (capture PC « SES 10 DERNIERS MATCHS » de Gobert, 🏠 et ✈️ mélangés : « il manque un petit sélecteur global / domicile /
+         extérieur » → maquette « oui ») : 🌍 / 🏠 / ✈️ (DLI par pari, g45AvLi) ; au départ = lieu du pari (o._lieu des critères, sinon o.lieu du formulaire). */
+      var lv = DLI[k] || (LI || (o.lieu === 'dom' ? 'h' : o.lieu === 'ext' ? 'a' : '') || 'g'), LD = lv === 'g' ? '' : lv;
+      var liB = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">' + [['g', '🌍 Global'], ['h', '🏠 Domicile'], ['a', '✈️ Extérieur']].map(function (z) { var on = z[0] === lv;
+        return '<button onclick="g45AvLi(' + ki + ',\'' + z[0] + '\')" style="min-height:44px;padding:6px 12px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;color:#fff;background:' + (on ? '#2563eb' : '#0d1322') + ';border:1px solid ' + (on ? '#6d9dff' : '#2c3550') + ';">' + z[1] + '</button>'; }).join('') + '</div>';
       var base = ARC + (FT ? 'cotes/foot/' + D.lg + '/' : BB ? 'cotes/baseball/mlb/' : HK ? 'cotes/hockey/nhl/' : NF ? 'cotes/football-us/nfl/' : 'cotes/basket/nba/'), R = [];
-      S.forEach(function (s) { ((D.F[s][id] && D.F[s][id].m) || []).forEach(function (r) { if (String(r[3]) === club && r[4] && joue(r[4]) && (!LI || r[6] === LI)) R.push([s, r]); }); });
-      R.sort(function (a, b) { return b[1][0] - a[1][0]; }); R = R.slice(0, 10); if (!R.length) return '';
+      S.forEach(function (s) { ((D.F[s][id] && D.F[s][id].m) || []).forEach(function (r) { if (String(r[3]) === club && r[4] && joue(r[4]) && (!LD || r[6] === LD)) R.push([s, r]); }); });
+      R.sort(function (a, b) { return b[1][0] - a[1][0]; }); R = R.slice(0, 10); if (!R.length) return '<div style="margin-top:10px;background:#1e2740;border-radius:10px;padding:10px;"><div style="font-size:15px;font-weight:900;">📋 SES DERNIERS MATCHS</div>' + liB + '<div style="font-size:14px;margin-top:6px;">Aucun match ' + (LD === 'h' ? 'à domicile' : LD === 'a' ? 'à l\'extérieur' : '') + ' dans les saisons gardées.</div></div>';
       var nG = 0, cxn = cx ? nm(cx).split(' ').pop() : '';
       var lig = R.map(function (z) { var s = z[0], r = z[1], Mm = avJ(base + s + '/matchs/' + r[1] + '.json'), x = Mm && Mm[r[2]], dom = r[6] === 'h';
         var adv = x && x.h && x.a ? (String(x.h.id) === club ? x.a.nom : x.h.nom) : '', sc = x && x.f ? (dom ? x.f.h + '-' + x.f.a : x.f.a + '-' + x.f.h) : '';
         var v = P.f(r[4]), g = ok(v); if (g) nG++;
         return '<tr style="border-top:1px solid #2c3550;"><td>' + new Date(r[0]).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit' }) + '</td><td>' + (dom ? '🏠' : '✈️') + ' ' + esc(adv || '…') + (sc ? ' <span style="color:#c9d3ee;font-size:13px;">' + sc + '</span>' : '') + '</td><td><b>' + String(Math.round(v * 10) / 10).replace('.', ',') + '</b></td><td>' + (g ? '✅' : '❌') + '</td>'
           + (cx ? '<td>' + (MA[s][cx] && MA[s][cx].has(r[2]) ? '<span style="color:#5ee08a;">✔ joué</span>' : '<span style="color:#ff8a8a;">— absent</span>') + '</td>' : '') + '</tr>'; }).join('');
-      return '<div style="margin-top:10px;background:#1e2740;border-radius:10px;padding:10px;"><div style="font-size:15px;font-weight:900;">📋 SES ' + R.length + ' DERNIERS MATCHS</div><div style="font-size:13px;color:#c9d3ee;margin-top:2px;">ton pari : ' + esc(P.l) + (LI === 'h' ? ' · 🏠 à domicile' : LI === 'a' ? ' · ✈️ à l\'extérieur' : '') + ' · <b style="color:#fff;">✅ ' + nG + ' / ' + R.length + '</b></div>'
+      return '<div style="margin-top:10px;background:#1e2740;border-radius:10px;padding:10px;"><div style="font-size:15px;font-weight:900;">📋 SES ' + R.length + ' DERNIERS MATCHS</div>' + liB + '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">ton pari : ' + esc(P.l) + (LD === 'h' ? ' · 🏠 à domicile' : LD === 'a' ? ' · ✈️ à l\'extérieur' : ' · 🌍 domicile + extérieur') + ' · <b style="color:#fff;">✅ ' + nG + ' / ' + R.length + '</b></div>'
         + '<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse;color:#fff;"><tr style="color:#c9d3ee;font-size:13px;"><td>date</td><td>contre</td><td>lui</td><td></td>' + (cx ? '<td>' + esc(cxn) + '</td>' : '') + '</tr>' + lig + '</table></div>';
     };
     if (FT || HK || NF || BB) {
@@ -94685,6 +94690,7 @@ function _g45ScoreRedessiner() {
     var sd = /-R$/.test(a) ? 1 : /-L$/.test(a) ? 3 : /^R/.test(a) ? 0 : /^L/.test(a) ? 4 : 2;   /* même ligne : droite (latéral, ailier) → axe droit → centre → axe gauche → gauche */
     return l * 10 + sd; }
   window.g45AvSel = function (i, x) { var k = AVK[i]; if (k == null) return; AVSEL[k] = x; avMaj(); };
+  var DLI = {}; window.g45AvLi = function (i, v) { var k = AVK[i]; if (k == null) return; DLI[k] = v; avMaj(); };   /* 20261231h : 🌍 / 🏠 / ✈️ de 📋 SES 10 DERNIERS MATCHS */
   /* 20261213h — 5 modifiable + rafraîchissement commun (« Ton pari » et onglet 👥 des critères) */
   var AVED = {}, AVV = 0, MONT = [];
   function av5Lire() { try { return JSON.parse(localStorage.getItem('g45_av5') || '{}') || {}; } catch (e) { return {}; } }
