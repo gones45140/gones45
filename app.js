@@ -94643,13 +94643,27 @@ function _g45ScoreRedessiner() {
       S.forEach(function (s) { ((D.F[s][id] && D.F[s][id].m) || []).forEach(function (r) { if (String(r[3]) === club && r[4] && joue(r[4]) && (!LD || r[6] === LD)) R.push([s, r]); }); });
       R.sort(function (a, b) { return b[1][0] - a[1][0]; }); R = R.slice(0, 10); if (!R.length) return '<div style="margin-top:10px;background:#1e2740;border-radius:10px;padding:10px;"><div style="font-size:15px;font-weight:900;">📋 SES DERNIERS MATCHS</div>' + liB + '<div style="font-size:14px;margin-top:6px;">Aucun match ' + (LD === 'h' ? 'à domicile' : LD === 'a' ? 'à l\'extérieur' : '') + ' dans les saisons gardées.</div></div>';
       var nG = 0, cxn = cx ? nm(cx).split(' ').pop() : '';
+      /* 20261231l (capture d'Antoine, colonne vide entourée : « faudrait mettre si c'était plutôt facile ou pas » → maquette maquette_facile.png
+         « oui ») : NBA, colonne 🛡️ = rang de l'adversaire cette saison pour ce que tu joues (pts / reb / passes qu'il laisse, _g45BxClasser,
+         1er = laisse le plus) : 1er-10e 👍 facile · 11e-20e ➖ moyen · 21e-30e 👎 dur. */
+      var RK = null, rkLab = '';
+      if (!FT && !HK && !NF && !BB && typeof _g45BxLire === 'function') { try {
+        var tK = String(o.lab || '').toLowerCase(), KK2 = [];
+        if (/point|\bpts\b/.test(tK)) KK2.push('PTS'); if (/rebond|\breb\b/.test(tK)) KK2.push('REB'); if (/passe|assist|\bast\b/.test(tK)) KK2.push('AST');
+        if (KK2.length) { var saK = _g45BxSaison(Date.now()), BK = ADVB[saK];
+          if (!BK) { ADVB[saK] = 'lec'; _g45BxLire(saK).then(function (x) { ADVB[saK] = x || { ms: [], av: [] }; }, function () { ADVB[saK] = { ms: [], av: [] }; }).then(function () { try { remonterAv(); } catch (e) {} }); BK = 'lec'; }
+          rkLab = KK2.map(function (q) { return { PTS: 'points', REB: 'rebonds', AST: 'passes' }[q]; }).join(' + ');
+          if (BK === 'lec') RK = 'lec'; else { var LK = _g45BxClasser(BK, KK2, 'all').sort(function (a, b) { return b.s - a.s; }); if (LK.length >= 10) { RK = { N: LK.length }; LK.forEach(function (e, q) { RK[String(e.id)] = q + 1; }); } }
+        } } catch (e) { RK = null; } }
+      var rkTd = function (aid) { if (!RK) return ''; if (RK === 'lec') return '<td style="color:#c9d3ee;">⏳</td>'; var r = RK[String(aid)]; if (!r) return '<td>—</td>';
+        var t = r <= 10 ? ['👍 facile', '#4ade80'] : r > RK.N - 10 ? ['👎 dur', '#f87171'] : ['➖ moyen', '#f5c542']; return '<td style="font-weight:800;color:' + t[1] + ';">' + t[0] + ' (' + r + (r === 1 ? 'er' : 'e') + ')</td>'; };
       var lig = R.map(function (z) { var s = z[0], r = z[1], Mm = avJ(base + s + '/matchs/' + r[1] + '.json'), x = Mm && Mm[r[2]], dom = r[6] === 'h';
         var adv = x && x.h && x.a ? (String(x.h.id) === club ? x.a.nom : x.h.nom) : '', sc = x && x.f ? (dom ? x.f.h + '-' + x.f.a : x.f.a + '-' + x.f.h) : '';
         var v = P.f(r[4]), g = ok(v); if (g) nG++;
-        return '<tr style="border-top:1px solid #2c3550;"><td>' + new Date(r[0]).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit' }) + '</td><td>' + (dom ? '🏠' : '✈️') + ' ' + esc(adv || '…') + (sc ? ' <span style="color:#c9d3ee;font-size:13px;">' + sc + '</span>' : '') + '</td><td><b>' + String(Math.round(v * 10) / 10).replace('.', ',') + '</b></td><td>' + (g ? '✅' : '❌') + '</td>'
+        return '<tr style="border-top:1px solid #2c3550;"><td>' + new Date(r[0]).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit' }) + '</td><td>' + (dom ? '🏠' : '✈️') + ' ' + esc(adv || '…') + (sc ? ' <span style="color:#c9d3ee;font-size:13px;">' + sc + '</span>' : '') + '</td>' + rkTd(x && x.h && x.a ? (String(x.h.id) === club ? x.a.id : x.h.id) : '') + '<td><b>' + String(Math.round(v * 10) / 10).replace('.', ',') + '</b></td><td>' + (g ? '✅' : '❌') + '</td>'
           + (cx ? '<td>' + (MA[s][cx] && MA[s][cx].has(r[2]) ? '<span style="color:#5ee08a;">✔ joué</span>' : '<span style="color:#ff8a8a;">— absent</span>') + '</td>' : '') + '</tr>'; }).join('');
       return '<div style="margin-top:10px;background:#1e2740;border-radius:10px;padding:10px;"><div style="font-size:15px;font-weight:900;">📋 SES ' + R.length + ' DERNIERS MATCHS</div>' + liB + '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">ton pari : ' + esc(P.l) + (LD === 'h' ? ' · 🏠 à domicile' : LD === 'a' ? ' · ✈️ à l\'extérieur' : ' · 🌍 domicile + extérieur') + ' · <b style="color:#fff;">✅ ' + nG + ' / ' + R.length + '</b></div>'
-        + '<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse;color:#fff;"><tr style="color:#c9d3ee;font-size:13px;"><td>date</td><td>contre</td><td>lui</td><td></td>' + (cx ? '<td>' + esc(cxn) + '</td>' : '') + '</tr>' + lig + '</table></div>';
+        + '<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse;color:#fff;"><tr style="color:#c9d3ee;font-size:13px;"><td>date</td><td>contre</td>' + (RK ? '<td>🛡️ ' + esc(rkLab) + ' laissés (rang /' + (RK.N || 30) + ')</td>' : '') + '<td>lui</td><td></td>' + (cx ? '<td>' + esc(cxn) + '</td>' : '') + '</tr>' + lig + '</table>' + (RK && RK !== 'lec' ? '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">🛡️ = rang de l\'adversaire cette saison (1er = laisse le plus) : 1er à 10e 👍 facile · 11e à ' + (RK.N - 10) + 'e ➖ moyen · ' + (RK.N - 9) + 'e à ' + RK.N + 'e 👎 dur</div>' : '') + '</div>';
     };
     if (FT || HK || NF || BB) {
       /* 20261214a : foot = les 3 coéquipiers dont l'absence change le plus le % de ton pari (au moins 3 matchs avec et 3 sans), puis celui choisi */
