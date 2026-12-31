@@ -606,6 +606,15 @@ serveur.listen(0, async () => {
           _g45BxLire = window._g45BxLire = bxF;
           o.advJ = (/1er sur 13/.test(aM) && /👎 contre ton pari/.test(aM) && /MOINS de 11,5/.test(aM) && /👍 pour ton pari/.test(aP)) || (aM + ' | ' + aP).slice(0, 500);
         } catch (e) { o.advJ = 'ERR ' + e.message; }
+        /* 20261231i : ➡️ Prochain match des critères (données posées en mémoire : prochain match, archives, 🛡️) */
+        try { const T = window._g45PmT, now = Date.now(), ya = (function () { const d = new Date(), y = d.getMonth() + 1 >= 7 ? d.getFullYear() : d.getFullYear() - 1; return y + '-' + String(y + 1).slice(2); })();
+          const M = [], J = []; for (let i = 0; i < 12; i++) { const t = now - (12 - i) * 2 * 864e5; M.push({ s: ya, t, eid: 'e' + i, dom: i % 2 === 0, moi: i < 7 ? 110 : 90, lui: 100, adv: i % 3 === 0 ? '7' : '9' }); J.push({ s: ya, t, dom: i % 2 === 0, adv: i % 3 === 0 ? '7' : '9', v: i % 3 === 0 ? 14 : 8 }); }
+          T.PMD['16|3032976|reb'] = { t: now, R: { nx: { t: now + 864e5, dom: true, moi: { id: '16', nom: 'Minnesota Timberwolves', court: 'Timberwolves', logo: '' }, adv: { id: '7', nom: 'Denver Nuggets', court: 'Nuggets', logo: '' } }, M, SA: [ya], J } };
+          const ms = []; for (let i = 0; i < 12; i++) for (let j = 0; j < 3; j++) { const b = {}, hI = i === 0 ? '7' : 'T' + i; b[hI] = { REB: 40, PTS: 100 }; b['X'] = { REB: 40 + (11 - i), PTS: 100 + (11 - i) }; ms.push({ id: i + '-' + j, t: j, h: hI, a: 'X', hn: 'Eq ' + i, an: 'Ixe', b }); }
+          const sa = typeof window._g45BxSaison === 'function' ? window._g45BxSaison(now) : ya; T.PMD['bx|' + sa] = { ms, av: [] };
+          const pmT = T.html({ cid: '16', sp: 'basketball', lg: 'nba', jo: '3032976', jn: 'Rudy Gobert', jm: 'reb', js: 'un', jl: '11.5' }).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+          o.pm = (/Timberwolves contre Denver Nuggets/.test(pmT) && /Forme : 5 V – 5 D sur les 10 derniers/.test(pmT) && /Face à Nuggets .*: 3 V – 1 D/.test(pmT) && /Contre Nuggets : 14 · 14 · 14 · 14 → moyenne 14,0/.test(pmT) && /✅ 0 \/ 4/.test(pmT) && /👎 mauvais pour ton MOINS/.test(pmT) && !/NaN|undefined/.test(pmT)) || pmT.slice(0, 700);
+        } catch (e) { o.pm = 'ERR ' + e.message; }
         /* 20261231b : 🇦🇺 NBL (basket australien) : tuile + saison « 2026-27 » + classement ESPN à children [] vide */
         o.nbl = (G45_SPORTS.filter(function (x) { return x.key === 'basketball'; })[0].groups[0].leagues.some(function (l) { return l.slug === 'nbl' && l.name === 'NBL'; })
           && _g45SgLabel('nbl', 2027) === '2026-27' && /Kings/.test(g45RenderStandings({ children: [], standings: { entries: [{ team: { displayName: 'Sydney Kings', shortDisplayName: 'Kings', id: '9' }, stats: [{ name: 'wins', value: 14 }, { name: 'losses', value: 8 }] }] } }, 2027, 'basketball', 'nbl'))) || 'nbl KO';
@@ -3733,6 +3742,7 @@ serveur.listen(0, async () => {
     ok('📜 Carrière : 🌍 Global / 🏠 Domicile / ✈️ Extérieur', r.carLi === true, r.carLi);
     ok('🇦🇺 NBL : tuile Basket + classement', r.nbl === true, r.nbl);
     ok('🛡️ Ton pari : adversaire selon le sens du pari', r.advJ === true, r.advJ);
+    ok('➡️ Critères : onglet Prochain match (équipe + joueur)', r.pm === true, r.pm);
     ok('🏆 Loi des séries : cote titre de DÉBUT de saison (règle 50 contre 1)', r.loiF0 === true, r.loiF0);
     ok('👥 Fenêtre du match : joueurs des 2 équipes', r.jds === true, r.jds);
     ok('🎫 Ticket combiné → lignes du combiné', r.tkCombi === true, r.tkCombi);
