@@ -80379,7 +80379,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var CoeF = !S.ctx && S.data[nom] && S.data[nom].tid && /^(fra|eng|esp|ita|ger|ned|por|bra|arg)\.\d$/.test(S.data[nom].lg || '') ? S.data[nom] : null;
     if (((S.ctx && ((S.ctx.sp === 'basketball' && S.ctx.lg === 'nba') || (S.ctx.sp === 'hockey' && S.ctx.lg === 'nhl') || (S.ctx.sp === 'football' && S.ctx.lg === 'nfl') || (S.ctx.sp === 'baseball' && S.ctx.lg === 'mlb' && window._G45_MLB_AV)) && S.ctx.id) || CoeF) && typeof window._g45CoeMonter === 'function') PAN.coe = '<div id="g45-coe-z"><div style="font-size:14px;color:#c9d3ee;padding:10px 0;">⏳</div></div>';
     /* 20261231i : ➡️ Prochain match (NBA d'abord ; module « Ton pari », _g45PmMonter) */
-    if (S.ctx && S.ctx.sp === 'basketball' && S.ctx.lg === 'nba' && S.ctx.id && typeof window._g45PmMonter === 'function') PAN.pm = (PAN.jou || '') /* 20261231j : choix du joueur ici aussi (capture d'Antoine) */ + '<div id="g45-pm-z"><div style="font-size:14px;color:#c9d3ee;padding:10px 0;">⏳</div></div>';
+    if (((S.ctx && S.ctx.id && /^(basketball\|nba|hockey\|nhl|football\|nfl|baseball\|mlb)$/.test(S.ctx.sp + '|' + S.ctx.lg)) || CoeF) && typeof window._g45PmMonter === 'function') PAN.pm =   /* 20261231m : + NHL / NFL / MLB / foot */ (PAN.jou || '') /* 20261231j : choix du joueur ici aussi (capture d'Antoine) */ + '<div id="g45-pm-z"><div style="font-size:14px;color:#c9d3ee;padding:10px 0;">⏳</div></div>';
     var NB = { res: (c.res ? 1 : 0) + (c.ec ? 1 : 0) + (c.ha ? 1 : 0) + (c.hb ? 1 : 0), buts: (c.ou ? 1 : 0) + (c.tb ? 1 : 0) + (c.qb ? 1 : 0) + (c.te ? 1 : 0) + (c.ad ? 1 : 0) + (c.bts ? 1 : 0) + (c.m1 ? 1 : 0) + (c.m2 ? 1 : 0), jou: joueurs(c).length ? 1 : 0,
       feu: ['fs', 'ts', 'as', 'cad', 'mt', 'mh', 'mp', 'bo'].filter(function (k) { return c[k]; }).length, ctx: c.pm ? 1 : 0, ess: rg() ? ['ess', 'esm', 'esb'].filter(function (k) { return c[k]; }).length : 0, tiers: hk() ? ['tqr', 'tqo', 'tqb', 'tqm', 'tqp'].filter(function (k) { return c[k]; }).length : 0, qt: qtOk() ? ['qtm', 'mtm', 'qgq'].filter(function (k) { return c[k]; }).length : 0 };
     var ONG = [['res', '🏁 Résultat'], ['buts', '⚽ ' + motUnite()], ['ess', '🏉 Essais'], ['tiers', '⏱️ Tiers-temps'], ['qt', '⏱️ Quart-temps'], ['jou', '👤 Joueurs'], ['coe', '👥 Coéquipiers'], ['feu', '🎯 Feuille'], ['ctx', '🔁 Contexte'], ['pm', '➡️ Prochain match']].filter(function (o) { return PAN[o[0]]; });
@@ -80405,11 +80405,11 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
        anticipé (20261213i) sautait la lecture des saisons ci-dessous → S.data[nom] jamais rempli → pas d'onglet Joueurs (il a besoin des
        saisons) ni de ligue, et ça restait ainsi à chaque ouverture. On lance donc la lecture AUSSI sous Coéquipiers. */
     if (TB === 'pm') {   /* 20261231i : monté comme 👥 (tous les #g45-pm-z pas encore montés, nouvel essai si la fiche arrive tard) */
-      var cfP = { cid: String(S.ctx.id), sp: S.ctx.sp, lg: S.ctx.lg, jo: c.jo || '', jn: c.jn || '', jm: c.jm || '', js: c.jsens || '', jl: c.jmin || '' }, essP = 0;
+      var cfP = { cid: String(CoeF ? CoeF.tid : S.ctx.id), sp: CoeF ? 'soccer' : S.ctx.sp, lg: CoeF ? CoeF.lg : S.ctx.lg, jo: c.jo || '', jn: c.jn || '', jm: c.jm || '', js: c.jsens || '', jl: c.jmin || '' }, essP = 0;
       /* 20261231k (capture d'Antoine : ligne « Plus de 11,5 » choisie, mais 📋 SES 10 DERNIERS MATCHS = « Rebonds 5 ou + ») : c.jmin pouvait
          rester d'un ancien choix hors des seuils (la liste affiche alors 11,5) et « Plus de » = c.jsens vide → on prend la VRAIE ligne
          (jMinDe, comme le calcul des critères) et une ligne en ,5 = plus de / moins de. */
-      try { var lnP = jMinDe(c); if (lnP > 0) cfP.jl = String(lnP); if (lnP % 1) cfP.js = c.jsens === 'un' ? 'un' : 'ov'; } catch (e) {}
+      try { var lnP = jMinDe(c); if (lnP > 0) cfP.jl = String(lnP); if (lnP % 1) cfP.js = c.jsens === 'un' ? 'un' : 'ov'; if (cfP.sp !== 'basketball') cfP.js = ''; /* 20261231m : hors NBA = « N ou plus » */ } catch (e) {}
       var monterP = function () { var Ls = Array.prototype.slice.call(document.querySelectorAll('[id="g45-pm-z"]')).filter(function (e) { return !e.getAttribute('data-m'); });
         Ls.forEach(function (el) { el.setAttribute('data-m', '1'); window._g45PmMonter(el, cfP); }); if (!Ls.length && ++essP < 100) setTimeout(monterP, essP < 60 ? 250 : 1500); };
       setTimeout(monterP, 0);
@@ -94655,15 +94655,19 @@ function _g45ScoreRedessiner() {
           rkLab = KK2.map(function (q) { return { PTS: 'points', REB: 'rebonds', AST: 'passes' }[q]; }).join(' + ');
           if (BK === 'lec') RK = 'lec'; else { var LK = _g45BxClasser(BK, KK2, 'all').sort(function (a, b) { return b.s - a.s; }); if (LK.length >= 10) { RK = { N: LK.length }; LK.forEach(function (e, q) { RK[String(e.id)] = q + 1; }); } }
         } } catch (e) { RK = null; } }
+      /* 20261231m : autres sports = buts / points ENCAISSÉS par l'adversaire cette saison (pmConc, fichiers d'équipes des archives) */
+      else if (typeof pmConc === 'function') { try { var cfD = { sp: FT ? 'soccer' : HK ? 'hockey' : NF ? 'football' : 'baseball', lg: FT ? D.lg : HK ? 'nhl' : NF ? 'nfl' : 'mlb' }, QD = pmConc(cfD);
+        RK = QD === 'lec' ? 'lec' : QD && QD.N ? QD : null; rkLab = (HK || FT ? 'buts' : 'points') + ' encaissés'; } catch (e) { RK = null; } }
+      var rkH = /encaissés$/.test(rkLab) ? rkLab : rkLab + ' laissés';
       var rkTd = function (aid) { if (!RK) return ''; if (RK === 'lec') return '<td style="color:#c9d3ee;">⏳</td>'; var r = RK[String(aid)]; if (!r) return '<td>—</td>';
-        var t = r <= 10 ? ['👍 facile', '#4ade80'] : r > RK.N - 10 ? ['👎 dur', '#f87171'] : ['➖ moyen', '#f5c542']; return '<td style="font-weight:800;color:' + t[1] + ';">' + t[0] + ' (' + r + (r === 1 ? 'er' : 'e') + ')</td>'; };
+        var tT = pmTiers(r, RK.N), t = tT === 'f' ? ['👍 facile', '#4ade80'] : tT === 'd' ? ['👎 dur', '#f87171'] : ['➖ moyen', '#f5c542']; return '<td style="font-weight:800;color:' + t[1] + ';">' + t[0] + ' (' + r + (r === 1 ? 'er' : 'e') + ')</td>'; };
       var lig = R.map(function (z) { var s = z[0], r = z[1], Mm = avJ(base + s + '/matchs/' + r[1] + '.json'), x = Mm && Mm[r[2]], dom = r[6] === 'h';
         var adv = x && x.h && x.a ? (String(x.h.id) === club ? x.a.nom : x.h.nom) : '', sc = x && x.f ? (dom ? x.f.h + '-' + x.f.a : x.f.a + '-' + x.f.h) : '';
         var v = P.f(r[4]), g = ok(v); if (g) nG++;
         return '<tr style="border-top:1px solid #2c3550;"><td>' + new Date(r[0]).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit' }) + '</td><td>' + (dom ? '🏠' : '✈️') + ' ' + esc(adv || '…') + (sc ? ' <span style="color:#c9d3ee;font-size:13px;">' + sc + '</span>' : '') + '</td>' + rkTd(x && x.h && x.a ? (String(x.h.id) === club ? x.a.id : x.h.id) : '') + '<td><b>' + String(Math.round(v * 10) / 10).replace('.', ',') + '</b></td><td>' + (g ? '✅' : '❌') + '</td>'
           + (cx ? '<td>' + (MA[s][cx] && MA[s][cx].has(r[2]) ? '<span style="color:#5ee08a;">✔ joué</span>' : '<span style="color:#ff8a8a;">— absent</span>') + '</td>' : '') + '</tr>'; }).join('');
       return '<div style="margin-top:10px;background:#1e2740;border-radius:10px;padding:10px;"><div style="font-size:15px;font-weight:900;">📋 SES ' + R.length + ' DERNIERS MATCHS</div>' + liB + '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">ton pari : ' + esc(P.l) + (LD === 'h' ? ' · 🏠 à domicile' : LD === 'a' ? ' · ✈️ à l\'extérieur' : ' · 🌍 domicile + extérieur') + ' · <b style="color:#fff;">✅ ' + nG + ' / ' + R.length + '</b></div>'
-        + '<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse;color:#fff;"><tr style="color:#c9d3ee;font-size:13px;"><td>date</td><td>contre</td>' + (RK ? '<td>🛡️ ' + esc(rkLab) + ' laissés (rang /' + (RK.N || 30) + ')</td>' : '') + '<td>lui</td><td></td>' + (cx ? '<td>' + esc(cxn) + '</td>' : '') + '</tr>' + lig + '</table>' + (RK && RK !== 'lec' ? '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">🛡️ = rang de l\'adversaire cette saison (1er = laisse le plus) : 1er à 10e 👍 facile · 11e à ' + (RK.N - 10) + 'e ➖ moyen · ' + (RK.N - 9) + 'e à ' + RK.N + 'e 👎 dur</div>' : '') + '</div>';
+        + '<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse;color:#fff;"><tr style="color:#c9d3ee;font-size:13px;"><td>date</td><td>contre</td>' + (RK ? '<td>🛡️ ' + esc(rkH) + ' (rang /' + (RK.N || 30) + ')</td>' : '') + '<td>lui</td><td></td>' + (cx ? '<td>' + esc(cxn) + '</td>' : '') + '</tr>' + lig + '</table>' + (RK && RK !== 'lec' ? '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">🛡️ = rang de l\'adversaire cette saison (1er = laisse le plus) : 1er à ' + Math.round(RK.N / 3) + 'e 👍 facile · ' + (Math.round(RK.N / 3) + 1) + 'e à ' + (RK.N - Math.round(RK.N / 3)) + 'e ➖ moyen · ' + (RK.N - Math.round(RK.N / 3) + 1) + 'e à ' + RK.N + 'e 👎 dur</div>' : '') + '</div>';
     };
     if (FT || HK || NF || BB) {
       /* 20261214a : foot = les 3 coéquipiers dont l'absence change le plus le % de ton pari (au moins 3 matchs avec et 3 sans), puis celui choisi */
@@ -94834,6 +94838,34 @@ function _g45ScoreRedessiner() {
   window.g45PmLi = function (cid, v) { PMLI[cid] = v; remonterAv(); };   /* 20261231j */
   var PMJ = { pts: ['PTS'], reb: ['REB'], ast: ['AST'], pa: ['PTS', 'AST'], pr: ['PTS', 'REB'], ra: ['REB', 'AST'], pra: ['PTS', 'REB', 'AST'] };
   var PMW = { pts: 'points', reb: 'rebonds', ast: 'passes', pa: 'points + passes', pr: 'points + rebonds', ra: 'rebonds + passes', pra: 'points + rebonds + passes' };
+  /* ═══ 20261231m — ➡️ PROCHAIN MATCH + 🛡️ pour les AUTRES SPORTS (Antoine : « go faire pareil sur les autres sports ») : NHL, NFL, MLB et
+     foot (championnats des critères). Mêmes archives (equipes/<id>.json, joueurs/<id>.json, rangement identique sondé le 31/12) ;
+     saisons civiles « 2026 » pour la MLB, le Brésil et l'Argentine. 🛡️ hors NBA = ce que l'adversaire ENCAISSE par match cette saison
+     (buts / points, score final des fichiers d'équipes, pmConc) : 1er tiers 👍 facile, dernier tiers 👎 dur. Joueur : rôles des critères
+     (NHL g / a / p, foot '' / pas / dec, NFL td / ptd, MLB hr / r), « N ou plus ». ═══ */
+  var PMSP = {
+    basketball: { b: 'cotes/basket/nba/', e: '🏀', u: 'pts', J: PMJ, W: PMW },
+    hockey: { b: 'cotes/hockey/nhl/', e: '🏒', u: 'buts', J: { g: ['G'], a: ['A'], p: ['G', 'A'] }, W: { g: 'buts', a: 'passes', p: 'points' }, L: { g: 'Buteur', a: 'Passeur', p: 'Points' } },
+    football: { b: 'cotes/football-us/nfl/', e: '🏈', u: 'pts', J: { td: ['rTD', 'reTD'], ptd: ['pTD'] }, W: { td: 'TD', ptd: 'passes de TD' }, L: { td: 'Marque un TD', ptd: 'TD à la passe' } },
+    baseball: { b: 'cotes/baseball/mlb/', e: '⚾', u: 'points', J: { hr: ['HR'], r: ['R'] }, W: { hr: 'home runs', r: 'points marqués' }, L: { hr: 'Home run', r: 'Points marqués' } },
+    soccer: { b: '', e: '⚽', u: 'buts', J: { '': ['G'], pas: ['A'], dec: ['G', 'A'] }, W: { '': 'buts', pas: 'passes décisives', dec: 'buts + passes' }, L: { '': 'Buteur', pas: 'Passeur', dec: 'Décisif' } }
+  };
+  function pmC(cf) { var P = PMSP[cf.sp]; if (!P) return null; return { b: cf.sp === 'soccer' ? 'cotes/foot/' + cf.lg + '/' : P.b, e: P.e, u: P.u, J: P.J, W: P.W, L: P.L || null }; }
+  function pmSaisons(cf) { var d = new Date(); if (cf.sp === 'baseball' || /^(bra|arg)\./.test(cf.lg || '')) { var Y = d.getFullYear(); return [Y, Y - 1, Y - 2, Y - 3].map(String); }
+    var y = d.getMonth() + 1 >= 7 ? d.getFullYear() : d.getFullYear() - 1; return [0, 1, 2, 3].map(function (i) { return (y - i) + '-' + String(y - i + 1).slice(2); }); }
+  var PMC = {};
+  function pmConc(cf) {   /* rang de ce que chaque équipe ENCAISSE cette saison (1er = encaisse le plus) */
+    var C = pmC(cf); if (!C) return null; var sa = pmSaisons(cf)[0], k = C.b + sa;
+    if (!PMC[k]) { PMC[k] = 'lec';
+      jget(ARC + C.b + sa + '/equipes.json').then(function (E) { var ids = Object.keys(E || {});
+        return Promise.all(ids.map(function (i) { return jget(ARC + C.b + sa + '/equipes/' + i + '.json').then(function (T) { var n = 0, t = 0;
+          ((T && T.m) || []).forEach(function (m) { if (!m || (cf.sp !== 'soccer' && m[5] === 1) || !Array.isArray(m[4]) || m[4][0] == null) return; n++; t += m[3] === 'h' ? m[4][1] : m[4][0]; });
+          return n >= 3 ? { id: String(i), nom: (E[i] || [])[0] || '', s: t / n } : null; }); })); })
+        .then(function (L) { L = (L || []).filter(Boolean).sort(function (a, b) { return b.s - a.s; }); var Rr = { N: L.length, L: L }; L.forEach(function (e, q) { Rr[e.id] = q + 1; }); PMC[k] = L.length >= 6 ? Rr : { N: 0, L: [] }; }, function () { PMC[k] = { N: 0, L: [] }; })
+        .then(function () { try { remonterAv(); } catch (e) {} }); }
+    return PMC[k];
+  }
+  function pmTiers(r, N) { var q = Math.round(N / 3); return r <= q ? 'f' : r > N - q ? 'd' : 'm'; }
   function pmJour(t) { return new Date(t).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }); }
   function pmProchain(sp, lg, id) {
     var k = sp + '|' + lg;
@@ -94858,20 +94890,20 @@ function _g45ScoreRedessiner() {
   }
   async function pmCharger(cf) {
     var nx = await pmProchain(cf.sp, cf.lg, cf.cid); if (!nx) return { err: 'aucun match dans les 7 jours' };
-    var ds = new Date(), y = ds.getMonth() + 1 >= 7 ? ds.getFullYear() : ds.getFullYear() - 1, SA = [0, 1, 2, 3].map(function (i) { return (y - i) + '-' + String(y - i + 1).slice(2); });
-    var base = ARC + 'cotes/basket/nba/';
+    var Cs = pmC(cf), SA = pmSaisons(cf);   /* 20261231m : tous sports */
+    var base = ARC + Cs.b;
     var EQ = await Promise.all(SA.map(function (s) { return jget(base + s + '/equipes/' + cf.cid + '.json'); }));
     var M = [], par = {};
-    EQ.forEach(function (E, i) { ((E && E.m) || []).forEach(function (m) { if (!m || m[5] === 1) return; par[m[2]] = m; if (Array.isArray(m[4]) && m[4].length === 2 && m[4][0] != null) M.push({ s: SA[i], t: m[0], eid: m[2], dom: m[3] === 'h', moi: m[3] === 'h' ? m[4][0] : m[4][1], lui: m[3] === 'h' ? m[4][1] : m[4][0], adv: String(m[7] || '') }); }); });
+    EQ.forEach(function (E, i) { ((E && E.m) || []).forEach(function (m) { if (!m || (cf.sp !== 'soccer' && m[5] === 1)) return; par[m[2]] = m; if (Array.isArray(m[4]) && m[4].length === 2 && m[4][0] != null) M.push({ s: SA[i], t: m[0], eid: m[2], dom: m[3] === 'h', moi: m[3] === 'h' ? m[4][0] : m[4][1], lui: m[3] === 'h' ? m[4][1] : m[4][0], adv: String(m[7] || '') }); }); });
     M.sort(function (a, b) { return a.t - b.t; });
     var R = { nx: nx, M: M, SA: SA, J: null };
-    if (cf.jo && PMJ[cf.jm]) {
+    if (cf.jo && Cs.J[cf.jm]) {
       var PJ = await Promise.all(SA.map(function (s) { return jget(base + s + '/joueurs/' + cf.jo + '.json'); })), clubs = {};
       PJ.forEach(function (P, i) { ((P && P.m) || []).forEach(function (m) { if (String(m[3]) !== String(cf.cid)) clubs[SA[i] + '|' + m[3]] = 1; }); });
       var AUT = {}; await Promise.all(Object.keys(clubs).map(function (z) { var p = z.split('|'); return jget(base + p[0] + '/equipes/' + p[1] + '.json').then(function (E) { ((E && E.m) || []).forEach(function (m) { AUT[m[2]] = m; }); }); }));
       var JL = [];
-      PJ.forEach(function (P, i) { ((P && P.m) || []).forEach(function (m) { if (!m[4] || !(+m[4].J || +m[4].MIN)) return; var e = par[m[2]] || AUT[m[2]]; if (!e || e[5] === 1) return;
-        JL.push({ s: SA[i], t: m[0], dom: m[6] === 'h', adv: String(e[7] || ''), v: PMJ[cf.jm].reduce(function (a, q) { return a + (+m[4][q] || 0); }, 0) }); }); });
+      PJ.forEach(function (P, i) { ((P && P.m) || []).forEach(function (m) { if (!m[4] || !(cf.sp === 'soccer' ? (+m[4].TIT || +m[4].REM) : (+m[4].J || +m[4].MIN))) return;   /* foot : J = carton jaune */ var e = par[m[2]] || AUT[m[2]]; if (!e || (cf.sp !== 'soccer' && e[5] === 1)) return;
+        JL.push({ s: SA[i], t: m[0], dom: m[6] === 'h', adv: String(e[7] || ''), v: Cs.J[cf.jm].reduce(function (a, q) { return a + (+m[4][q] || 0); }, 0) }); }); });
       JL.sort(function (a, b) { return a.t - b.t; }); R.J = JL;
     }
     return R;
@@ -94900,22 +94932,24 @@ function _g45ScoreRedessiner() {
     var lvP = PMLI[cf.cid] || (nx.dom ? 'h' : 'a'), hhT = M.filter(function (m) { return m.adv === A.id; });
     var hh = hhT.filter(function (m) { return lvP === 'g' || m.dom === (lvP === 'h'); }), wh = hh.filter(function (m) { return m.moi > m.lui; }).length;
     var liP = [['g', '🌍 Global'], ['h', '🏠 Domicile'], ['a', '✈️ Extérieur']].map(function (z) { var on = z[0] === lvP; return '<span onclick="g45PmLi(\'' + esc(cf.cid) + '\',\'' + z[0] + '\')" style="display:inline-flex;align-items:center;min-height:44px;cursor:pointer;padding:0 14px;border-radius:22px;margin:4px 6px 4px 0;font-size:15px;font-weight:800;color:#fff;background:' + (on ? '#2563eb' : '#141c33') + ';border:1px solid ' + (on ? '#6d9dff' : '#2a3a63') + ';">' + (on ? '✓ ' : '') + z[1] + '</span>'; }).join('');
-    var te = '<div style="font-size:16px;font-weight:900;margin-bottom:4px;">🏀 L\'ÉQUIPE</div><div style="font-size:15px;line-height:1.6;">'
+    var Cp = pmC(cf), BKP = cf.sp === 'basketball';   /* 20261231m */
+    var te = '<div style="font-size:16px;font-weight:900;margin-bottom:4px;">' + Cp.e + ' L\'ÉQUIPE</div><div style="font-size:15px;line-height:1.6;">'
       + (d10.length ? '<div>📈 Forme : ' + VD(w10, d10.length - w10) + ' sur les ' + d10.length + ' derniers' + (lieuC.length ? ' · ' + (nx.dom ? '🏠 à domicile' : '✈️ à l\'extérieur') + ' cette saison : ' + VD(wl, lieuC.length - wl) : '') + '</div>' : '')
-      + '<div style="margin-top:6px;">' + liP + '</div><div>⚔️ Face à ' + esc(A.court) + (lvP === 'h' ? ' 🏠 à domicile' : lvP === 'a' ? ' ✈️ à l\'extérieur' : ' 🌍 domicile + extérieur') + ' (4 saisons, playoffs compris) : ' + (hh.length ? VD(wh, hh.length - wh) + ' (' + Math.round(wh / hh.length * 100) + ' %)' : 'aucun match gardé') + '</div>';
+      + '<div style="margin-top:6px;">' + liP + '</div><div>⚔️ Face à ' + esc(A.court) + (lvP === 'h' ? ' 🏠 à domicile' : lvP === 'a' ? ' ✈️ à l\'extérieur' : ' 🌍 domicile + extérieur') + (cf.sp === 'soccer' ? ' (4 saisons gardées) : ' : ' (4 saisons, playoffs compris) : ') + (hh.length ? VD(wh, hh.length - wh) + ' (' + Math.round(wh / hh.length * 100) + ' %)' : 'aucun match gardé') + '</div>';
     var Bx = null, sa = typeof _g45BxSaison === 'function' ? _g45BxSaison(Date.now()) : ya;
-    if (typeof _g45BxLire === 'function') { var bk = 'bx|' + sa; if (!PMD[bk]) { PMD[bk] = 'lec'; _g45BxLire(sa).then(function (x) { PMD[bk] = x || { ms: [], av: [] }; }, function () { PMD[bk] = { ms: [], av: [] }; }).then(function () { remonterAv(); }); } Bx = PMD[bk] === 'lec' ? null : PMD[bk]; }
+    if (BKP && typeof _g45BxLire === 'function') { var bk = 'bx|' + sa; if (!PMD[bk]) { PMD[bk] = 'lec'; _g45BxLire(sa).then(function (x) { PMD[bk] = x || { ms: [], av: [] }; }, function () { PMD[bk] = { ms: [], av: [] }; }).then(function () { remonterAv(); }); } Bx = PMD[bk] === 'lec' ? null : PMD[bk]; }
     var rang = function (ks) { if (!Bx) return null; var L = _g45BxClasser(Bx, ks, 'all').sort(function (a, b) { return b.s - a.s; }); if (L.length < 10) return null; var i = -1; L.forEach(function (e, q) { if (e.id === A.id) i = q; }); return i < 0 ? null : { e: L[i], r: i + 1, N: L.length }; };
-    var rP = rang(['PTS']), rS = cf.jo && PMJ[cf.jm] && cf.jm !== 'pts' ? rang(PMJ[cf.jm]) : null, lbS = PMW[cf.jm] || '';
-    var facile = function (o) { return o.r <= 10 ? ' → <b style="color:#4ade80;">👍 plutôt facile</b>' : o.r > o.N - 10 ? ' → <b style="color:#f87171;">👎 plutôt dur</b>' : ' → <b style="color:#f5c542;">➖ dans la moyenne</b>'; };
-    if (rP) te += '<div>🛡️ ' + esc(A.court) + ' encaisse <b>' + f1(rP.e.s) + ' pts</b> / match (<b>' + rP.r + (rP.r === 1 ? 'er' : 'e') + '</b> sur ' + rP.N + ')' + (rS ? ' · laisse <b>' + f1(rS.e.s) + ' ' + esc(lbS) + '</b> (<b>' + rS.r + (rS.r === 1 ? 'er' : 'e') + '</b>)' : '') + facile(rS || rP) + '</div>';
-    else if (!Bx) te += '<div style="color:#c9d3ee;">🛡️ ⏳ lecture des feuilles de match…</div>';
+    var QC = BKP ? null : pmConc(cf), rangC = function () { if (!QC || QC === 'lec' || !QC.N) return null; var r = QC[String(A.id)]; return r ? { e: QC.L[r - 1], r: r, N: QC.N } : null; };
+    var rP = BKP ? rang(['PTS']) : rangC(), rS = BKP && cf.jo && PMJ[cf.jm] && cf.jm !== 'pts' ? rang(PMJ[cf.jm]) : null, lbS = Cp.W[cf.jm] || '';
+    var facile = function (o) { var t = pmTiers(o.r, o.N); return t === 'f' ? ' → <b style="color:#4ade80;">👍 plutôt facile</b>' : t === 'd' ? ' → <b style="color:#f87171;">👎 plutôt dur</b>' : ' → <b style="color:#f5c542;">➖ dans la moyenne</b>'; };
+    if (rP) te += '<div>🛡️ ' + esc(A.court) + ' encaisse <b>' + f1(rP.e.s) + ' ' + Cp.u + '</b> / match (<b>' + rP.r + (rP.r === 1 ? 'er' : 'e') + '</b> sur ' + rP.N + ')' + (rS ? ' · laisse <b>' + f1(rS.e.s) + ' ' + esc(lbS) + '</b> (<b>' + rS.r + (rS.r === 1 ? 'er' : 'e') + '</b>)' : '') + facile(rS || rP) + '</div>';
+    else if (BKP ? !Bx : QC === 'lec') te += '<div style="color:#c9d3ee;">🛡️ ⏳ lecture des ' + (BKP ? 'feuilles de match' : 'scores de la saison') + '…</div>';
     te += '</div>';
     if (hh.length) te += '<table style="width:100%;border-collapse:collapse;font-size:15px;margin-top:6px;color:#fff;"><tr style="color:#c9d3ee;font-size:13px;"><td>date</td><td>lieu</td><td>score</td><td></td></tr>'
       + hh.slice(-10).reverse().map(function (m) { var g = m.moi > m.lui; return '<tr style="border-top:1px solid #2c3550;"><td style="padding:5px 4px;">' + dD(m.t) + (m.s !== ya ? '/' + String(new Date(m.t).getFullYear()).slice(2) : '') + '</td><td>' + (m.dom ? '🏠 ' + esc(me.court) : '✈️ à ' + esc(A.court)) + '</td><td>' + m.moi + '-' + m.lui + '</td><td style="font-weight:900;color:' + (g ? '#4ade80' : '#f87171') + ';">' + (g ? '✅ V' : '❌ D') + '</td></tr>'; }).join('') + '</table>';
     h += '<div style="' + BOX + '">' + te + '</div>';
     /* joueur */
-    if (!cf.jo || !PMJ[cf.jm]) h += '<div style="' + BOX + 'font-size:15px;">👆 Touche un joueur en haut (points, rebonds, passes…) pour voir ses chiffres contre ' + esc(A.court) + '.</div>';
+    if (!cf.jo || !Cp.J[cf.jm]) h += '<div style="' + BOX + 'font-size:15px;">👆 Touche un joueur en haut (et ce qu\'il doit faire) pour voir ses chiffres contre ' + esc(A.court) + '.</div>';
     else {
       var JL = R.J || [], vs = JL.filter(function (m) { return m.adv === A.id && (lvP === 'g' || m.dom === (lvP === 'h')); }),   /* 20261231j : même lieu que le face-à-face */ lc = JL.filter(function (m) { return m.s === ya && m.dom === nx.dom; }), av = function (L) { return L.length ? L.reduce(function (a, m) { return a + m.v; }, 0) / L.length : null; };
       var ln = +cf.jl || 0, sens = cf.js === 'un' ? 'un' : cf.js === 'ov' ? 'ov' : 'n', okV = function (v) { return sens === 'un' ? v < ln : sens === 'ov' ? v > ln : v >= ln; };
@@ -94924,18 +94958,19 @@ function _g45ScoreRedessiner() {
       var tj = '<div style="font-size:16px;font-weight:900;margin-bottom:4px;">👤 LE JOUEUR · ' + esc(cf.jn || '') + ' · ' + esc(lbS) + ' <span style="font-size:13px;font-weight:400;color:#c9d3ee;">(choisi dans 👤 Joueurs)</span></div><div style="font-size:15px;line-height:1.6;">'
         + '<div>⚔️ Contre ' + esc(A.court) + (lvP === 'h' ? ' 🏠' : lvP === 'a' ? ' ✈️' : ' 🌍') + ' : ' + (v8.length ? '<b>' + v8.map(function (m) { return '<span style="color:' + (ln ? (okV(m.v) ? '#4ade80' : '#f87171') : '#fff') + ';">' + m.v + '</span>'; }).join(' · ') + '</b> → moyenne <b>' + f1(av(v8)) + '</b> (' + v8.length + ' dernier' + (v8.length > 1 ? 's' : '') + ')' + (ln ? ' · ton pari ' + esc(lab) + ' : <b>✅ ' + nOk + ' / ' + v8.length + '</b>' : '') : 'aucun match gardé contre eux') + '</div>'
         + (lc.length ? '<div>' + (nx.dom ? '🏠 À domicile' : '✈️ À l\'extérieur') + ' cette saison : moyenne <b>' + f1(av(lc)) + ' ' + esc(lbS) + '</b> (' + lc.length + ' matchs)</div>' : '');
-      var rJ = rang(PMJ[cf.jm]);
-      if (rJ) { var plus = sens !== 'un', fac = rJ.r <= 10, dur = rJ.r > rJ.N - 10;
-        tj += '<div>🛡️ ' + esc(A.court) + ' laisse <b>' + f1(rJ.e.s) + ' ' + esc(lbS) + '</b> (' + rJ.r + (rJ.r === 1 ? 'er' : 'e') + ' sur ' + rJ.N + ') → ' + (!fac && !dur ? '<b style="color:#f5c542;">➖ ni pour ni contre</b>' : (fac === plus ? '<b style="color:#4ade80;">👍 bon pour ton ' + (plus ? 'PLUS' : 'MOINS') + '</b>' : '<b style="color:#f87171;">👎 mauvais pour ton ' + (plus ? 'PLUS' : 'MOINS') + '</b>')) + '</div>'; }
+      var rJ = BKP ? rang(PMJ[cf.jm]) : rP;
+      if (rJ) { var plus = sens !== 'un', tJ = pmTiers(rJ.r, rJ.N), fac = tJ === 'f', dur = tJ === 'd';
+        tj += '<div>🛡️ ' + esc(A.court) + (BKP ? ' laisse <b>' + f1(rJ.e.s) + ' ' + esc(lbS) : ' encaisse <b>' + f1(rJ.e.s) + ' ' + Cp.u + ' / match') + '</b> (' + rJ.r + (rJ.r === 1 ? 'er' : 'e') + ' sur ' + rJ.N + ') → ' + (!fac && !dur ? '<b style="color:#f5c542;">➖ ni pour ni contre</b>' : (fac === plus ? '<b style="color:#4ade80;">👍 bon pour ton ' + (plus ? 'PLUS' : 'MOINS') + '</b>' : '<b style="color:#f87171;">👎 mauvais pour ton ' + (plus ? 'PLUS' : 'MOINS') + '</b>')) + '</div>'; }
       h += '<div style="' + BOX + '">' + tj + '</div></div>';
       /* bloc 👥 de « Ton pari » avec l'adversaire et la date du prochain match (absents du soir) */
-      if (ln) { try { var o = { u: { type: 'equipe', sport: '🏀' }, nom: me.nom, jn: cf.jn, lab: cf.jn + ' ' + PMW[cf.jm] + ' ' + lab, adv: A.nom, date: pmJour(nx.t), lieu: nx.dom ? 'dom' : 'ext', _lieu: nx.dom ? 'dom' : 'ext' };
-        h += absHtml(o) + avHtml(o); } catch (e) {} }
+      if (ln) { try { var o = BKP ? { u: { type: 'equipe', sport: '🏀' }, nom: me.nom, jn: cf.jn, lab: cf.jn + ' ' + PMW[cf.jm] + ' ' + lab, adv: A.nom, date: pmJour(nx.t), lieu: nx.dom ? 'dom' : 'ext', _lieu: nx.dom ? 'dom' : 'ext' }
+          : { u: { type: 'joueur', sport: Cp.e }, nom: cf.jn, lab: Cp.L[cf.jm] + (ln > 1 ? ' ' + ln + ' ou plus' : ''), adv: A.nom, date: pmJour(nx.t), _lg: cf.sp === 'soccer' ? cf.lg : '', lieu: nx.dom ? 'dom' : 'ext', _lieu: nx.dom ? 'dom' : 'ext' };   /* 20261231m : comme l'onglet 👥 (coeHtml) */
+        h += absHtml(BKP ? o : { u: { sport: Cp.e }, nom: me.nom, adv: A.nom, date: pmJour(nx.t) }) + avHtml(o); } catch (e) {} }
     }
     return h + '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">Archives 4 saisons · prochain match lu sur ESPN</div>';
   }
   window._g45PmMonter = function (el, cf) { if (!el) return; var m = MONT.filter(function (x) { return x.el === el; })[0]; if (!m) { m = { el: el }; MONT.push(m); } m.f = function () { try { el.innerHTML = pmHtml(cf); } catch (e) { el.innerHTML = '<div style="font-size:14px;color:#ffb13d;padding:10px 0;">⚠️ Prochain match : ' + esc(e.message) + '</div>'; } }; m.f(); };
-  window._g45PmT = { html: pmHtml, PMD: PMD, PMSB: PMSB };   /* tests */
+  window._g45PmT = { html: pmHtml, PMD: PMD, PMSB: PMSB, tiers: pmTiers, saisons: pmSaisons, C: pmC };   /* tests */
   /* 20261120x — 📚 : cotes DraftKings du match (même match ESPN que 🚑) → matchs semblables (window._g45FicheSembl) ; une fois / 30 min (SB) */
   var SB = {}, SBL = { hockey: 'nhl', basketball: 'nba', football: 'nfl' };
   function sembDe(o) {
