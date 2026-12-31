@@ -83274,7 +83274,12 @@ window._g45ClLogo = _g45ClLogo;
       /* Éléments posés en absolu dans la moitié droite (pastille / photo du joueur, écusson) = OBSTACLES : le vide s'arrête avant eux, et leur texte
          (initiales « LD ») ne compte pas comme fin de l'écriture. */
       var obst = [].filter.call(el.querySelectorAll('*'), function (x) { if (x === im || x.closest('.g45-cl-fil')) return false; var cs = getComputedStyle(x); if (cs.position !== 'absolute' || cs.display === 'none') return false; var r = x.getBoundingClientRect(); if (!r.width || r.left < R.left + R.width / 2) return false; if (r.left < lim) lim = r.left; return true; });
-      while ((n = w.nextNode())) { if (!/\S/.test(n.nodeValue)) continue; var pe = n.parentElement; if (obst.some(function (o) { return o.contains(pe); })) continue; rg.selectNodeContents(n); var r = rg.getBoundingClientRect(); if (r.width && r.right > maxR) maxR = r.right; }
+      /* 20261231x (capture PC « Paris filtrés » : plus aucun logo NBA / NHL — « pourquoi on a plus les logos des championnats ? ») : la colonne du
+         résultat à droite (✅ +3.60€ 5.00€) n'est pas en absolu → son texte comptait comme « fin de l'écriture » → vide ≈ 10 px → logo caché.
+         Texte ou image qui COMMENCE dans les 40 % de droite = colonne de droite : borne le vide au lieu de le remplir. */
+      var dr = R.left + R.width * 0.6;
+      [].forEach.call(el.querySelectorAll('img'), function (x) { if (x === im) return; var r = x.getBoundingClientRect(); if (r.width && r.left >= dr && r.left < lim) lim = r.left; });
+      while ((n = w.nextNode())) { if (!/\S/.test(n.nodeValue)) continue; var pe = n.parentElement; if (obst.some(function (o) { return o.contains(pe); })) continue; rg.selectNodeContents(n); var r = rg.getBoundingClientRect(); if (!r.width) continue; if (r.left >= dr) { if (r.left < lim) lim = r.left; continue; } if (r.right > maxR) maxR = r.right; }
       var vide = lim - maxR;
       if (vide < 104) { im.style.display = 'none'; return; }
       im.style.display = ''; im.style.left = Math.round(maxR - R.left + vide / 2) + 'px';
