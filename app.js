@@ -94960,8 +94960,12 @@ function _g45ScoreRedessiner() {
     var rang = function (ks) { if (!Bx) return null; var L = _g45BxClasser(Bx, ks, 'all').sort(function (a, b) { return b.s - a.s; }); if (L.length < 10) return null; var i = -1; L.forEach(function (e, q) { if (e.id === A.id) i = q; }); return i < 0 ? null : { e: L[i], r: i + 1, N: L.length }; };
     var QC = BKP ? null : pmConc(cf), rangC = function () { if (!QC || QC === 'lec' || !QC.N) return null; var r = QC[String(A.id)]; return r ? { e: QC.L[r - 1], r: r, N: QC.N } : null; };
     var rP = BKP ? rang(['PTS']) : rangC(), rS = BKP && cf.jo && PMJ[cf.jm] && cf.jm !== 'pts' ? rang(PMJ[cf.jm]) : null, lbS = Cp.W[cf.jm] || '';
+    /* 20261231p (Antoine : « plutôt dur pour le over et under ? ») : la ligne ÉQUIPE dit maintenant pour QUEL sens c'est dur / facile
+       (défense qui laisse peu = dur pour un PLUS, bon pour un MOINS). La ligne JOUEUR suivait déjà son sens. */
+    var facile2 = function (o) { var t = pmTiers(o.r, o.N), G = '<b style="color:#4ade80;">', R = '<b style="color:#f87171;">';
+      return t === 'f' ? ' → ' + G + '👍 facile pour un PLUS</b> · ' + R + '👎 dur pour un MOINS</b>' : t === 'd' ? ' → ' + R + '👎 dur pour un PLUS</b> · ' + G + '👍 bon pour un MOINS</b>' : ' → <b style="color:#f5c542;">➖ dans la moyenne</b>'; };
     var facile = function (o) { var t = pmTiers(o.r, o.N); return t === 'f' ? ' → <b style="color:#4ade80;">👍 plutôt facile</b>' : t === 'd' ? ' → <b style="color:#f87171;">👎 plutôt dur</b>' : ' → <b style="color:#f5c542;">➖ dans la moyenne</b>'; };
-    if (rP) te += '<div>🛡️ ' + esc(A.court) + ' encaisse <b>' + f1(rP.e.s) + ' ' + Cp.u + '</b> / match (<b>' + rP.r + (rP.r === 1 ? 'er' : 'e') + '</b> sur ' + rP.N + ')' + (rS ? ' · laisse <b>' + f1(rS.e.s) + ' ' + esc(lbS) + '</b> (<b>' + rS.r + (rS.r === 1 ? 'er' : 'e') + '</b>)' : '') + facile(rS || rP) + '</div>';
+    if (rP) te += '<div>🛡️ ' + esc(A.court) + ' encaisse <b>' + f1(rP.e.s) + ' ' + Cp.u + '</b> / match (<b>' + rP.r + (rP.r === 1 ? 'er' : 'e') + '</b> sur ' + rP.N + ')' + (rS ? ' · laisse <b>' + f1(rS.e.s) + ' ' + esc(lbS) + '</b> (<b>' + rS.r + (rS.r === 1 ? 'er' : 'e') + '</b>)' : '') + facile2(rS || rP) + '</div>';
     else if (BKP ? !Bx : QC === 'lec') te += '<div style="color:#c9d3ee;">🛡️ ⏳ lecture des ' + (BKP ? 'feuilles de match' : 'scores de la saison') + '…</div>';
     te += '</div>';
     if (hh.length) te += '<table style="width:100%;border-collapse:collapse;font-size:15px;margin-top:6px;color:#fff;"><tr style="color:#c9d3ee;font-size:13px;"><td>date</td><td>lieu</td><td>score</td><td></td></tr>'
