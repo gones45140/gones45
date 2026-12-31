@@ -89679,7 +89679,7 @@ window._g45MqPalHtml = function (pire, pd) {
    carte = date, match, score final (f, ajouté par le robot ; vert / jaune / rouge du point de vue de l'équipe choisie), 1N2, 3 joueurs les
    mieux cotés (buteur foot / NHL, TD NFL) ; « ▸ toutes les cotes » = handicap, total, les deux marquent, buts d'équipe, 10 joueurs.
    Cotes affichées selon le sélecteur DraftKings / estimée France (_g45DkMode). */
-window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'fra.1', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'uefa.champions', 'uefa.europa', 'uefa.europa.conf', 'nhl', 'nba', 'nfl',
+window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'nbl' /* 20261231b : 🇦🇺 NBL, 4 saisons rattrapées (805 matchs, sans cote) */, 'fra.1', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'uefa.champions', 'uefa.europa', 'uefa.europa.conf', 'nhl', 'nba', 'nfl',
   /* 20261031d : + ligues ESPN du mur (saisons CIVILES « 2026 » pour MLB, Brésil, Argentine, sélections) */
   'mlb', 'ned.1', 'por.1', 'fra.2', 'bra.1', 'arg.1', 'fifa.friendly', 'uefa.nations', 'fifa.worldq.uefa', 'fifa.world', 'uefa.euro',
   'uefa.euroq', 'conmebol.america', 'caf.nations', 'caf.nations_qual', 'fifa.worldq.conmebol', 'fifa.worldq.caf', 'fifa.worldq.afc', 'fifa.worldq.concacaf', 'fifa.worldq.ofc', 'concacaf.gold', 'concacaf.nations.league', 'afc.asian.cup'];   /* 20261113j */
