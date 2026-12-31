@@ -80418,6 +80418,8 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
        saisons) ni de ligue, et ça restait ainsi à chaque ouverture. On lance donc la lecture AUSSI sous Coéquipiers. */
     if (TB === 'pm') {   /* 20261231i : monté comme 👥 (tous les #g45-pm-z pas encore montés, nouvel essai si la fiche arrive tard) */
       var cfP = { cid: String(CoeF ? CoeF.tid : S.ctx.id), sp: CoeF ? 'soccer' : S.ctx.sp, lg: CoeF ? CoeF.lg : S.ctx.lg, jo: c.jo || '', jn: c.jn || '', jm: c.jm || '', js: c.jsens || '', jl: c.jmin || '' }, essP = 0;
+      /* 20261231u (Antoine, Wemby + Harper cumulé 47,5 : « l'impression que seul Wemby est pris en compte ») : tous les joueurs choisis + le mode */
+      try { var JP = joueurs(c); if (JP.length > 1) { cfP.jos = JP.map(function (x) { return String(x.id); }); cfP.jns = JP.map(function (x) { return x.n; }); cfP.jx = c.jx || 'un'; } } catch (e) {}
       /* 20261231k (capture d'Antoine : ligne « Plus de 11,5 » choisie, mais 📋 SES 10 DERNIERS MATCHS = « Rebonds 5 ou + ») : c.jmin pouvait
          rester d'un ancien choix hors des seuils (la liste affiche alors 11,5) et « Plus de » = c.jsens vide → on prend la VRAIE ligne
          (jMinDe, comme le calcul des critères) et une ligne en ,5 = plus de / moins de. */
@@ -94954,18 +94956,27 @@ function _g45ScoreRedessiner() {
     M.sort(function (a, b) { return a.t - b.t; });
     var R = { nx: nx, M: M, SA: SA, J: null };
     if (cf.jo && Cs.J[cf.jm] && cf.lg !== 'khl') {
-      var PJ = await Promise.all(SA.map(function (s) { return jget(base + s + '/joueurs/' + cf.jo + '.json'); })), clubs = {};
+     var JOS = (cf.jos && cf.jos.length > 1) ? cf.jos : [cf.jo], PAR = [];   /* 20261231u : 1 à 5 joueurs */
+     for (var jq = 0; jq < JOS.length; jq++) {
+      var PJ = await Promise.all(SA.map(function (s) { return jget(base + s + '/joueurs/' + JOS[jq] + '.json'); })), clubs = {};
       PJ.forEach(function (P, i) { ((P && P.m) || []).forEach(function (m) { if (String(m[3]) !== String(cf.cid)) clubs[SA[i] + '|' + m[3]] = 1; }); });
       var AUT = {}; await Promise.all(Object.keys(clubs).map(function (z) { var p = z.split('|'); return jget(base + p[0] + '/equipes/' + p[1] + '.json').then(function (E) { ((E && E.m) || []).forEach(function (m) { AUT[m[2]] = m; }); }); }));
       var JL = [];
       PJ.forEach(function (P, i) { ((P && P.m) || []).forEach(function (m) { if (!m[4] || !(cf.sp === 'soccer' ? (+m[4].TIT || +m[4].REM) : /^rugby/.test(cf.sp) ? (+m[4].N || +m[4].TIT || +m[4].REMP || +m[4].J) : (+m[4].J || +m[4].MIN))) return;   /* foot : J = carton jaune */ var e = par[m[2]] || AUT[m[2]]; if (!e || (pmUS(cf) && e[5] === 1)) return;
-        JL.push({ s: SA[i], t: m[0], dom: m[6] === 'h', adv: String(e[7] || ''), v: Cs.J[cf.jm].reduce(function (a, q) { return a + (+m[4][q] || 0); }, 0) }); }); });
-      JL.sort(function (a, b) { return a.t - b.t; }); R.J = JL;
+        JL.push({ s: SA[i], t: m[0], eid: m[2], dom: m[6] === 'h', adv: String(e[7] || ''), v: Cs.J[cf.jm].reduce(function (a, q) { return a + (+m[4][q] || 0); }, 0) }); }); });
+      JL.sort(function (a, b) { return a.t - b.t; }); PAR.push(JL);
+     }
+     if (PAR.length === 1) R.J = PAR[0];
+     else {   /* matchs où ils ont TOUS joué : v = total, vv = chacun */
+      var IX = PAR.slice(1).map(function (L) { var o = {}; L.forEach(function (m) { o[m.eid] = m.v; }); return o; });
+      R.J = PAR[0].filter(function (m) { return IX.every(function (o) { return o[m.eid] != null; }); }).map(function (m) { var vv = [m.v].concat(IX.map(function (o) { return o[m.eid]; }));
+        return { s: m.s, t: m.t, eid: m.eid, dom: m.dom, adv: m.adv, vv: vv, v: vv.reduce(function (a, x) { return a + x; }, 0) }; });
+     }
     }
     return R;
   }
   function pmHtml(cf) {
-    var k = cf.cid + '|' + (cf.jo || '') + '|' + (cf.jm || ''), X = PMD[k];
+    var k = cf.cid + '|' + ((cf.jos && cf.jos.length > 1) ? cf.jos.join('+') : (cf.jo || '')) + '|' + (cf.jm || ''), X = PMD[k];
     if (!X || (Date.now() - X.t > 30 * 60e3 && !X.en)) { PMD[k] = X = { t: Date.now(), en: 1, R: X && X.R }; pmCharger(cf).then(function (R) { PMD[k] = { t: Date.now(), R: R }; }, function () { PMD[k] = { t: Date.now(), R: { err: 'réseau' } }; }).then(function () { remonterAv(); }); }
     var R = X.R; if (!R) return '<div style="font-size:15px;color:#c9d3ee;padding:10px 0;">⏳ Lecture du prochain match…</div>';
     if (R.err) return '<div style="' + BOX + 'font-size:15px;">➡️ Prochain match : ' + esc(R.err) + '.</div>';
@@ -95013,18 +95024,24 @@ function _g45ScoreRedessiner() {
     else if (!cf.jo || !Cp.J[cf.jm]) h += '<div style="' + BOX + 'font-size:15px;">👆 Touche un joueur en haut (et ce qu\'il doit faire) pour voir ses chiffres contre ' + esc(A.court) + '.</div>';
     else {
       var JL = R.J || [], vs = JL.filter(function (m) { return m.adv === A.id && (lvP === 'g' || m.dom === (lvP === 'h')); }),   /* 20261231j : même lieu que le face-à-face */ lc = JL.filter(function (m) { return m.s === ya && m.dom === nx.dom; }), av = function (L) { return L.length ? L.reduce(function (a, m) { return a + m.v; }, 0) / L.length : null; };
-      var ln = +cf.jl || 0, sens = cf.js === 'un' ? 'un' : cf.js === 'ov' ? 'ov' : 'n', okV = function (v) { return sens === 'un' ? v < ln : sens === 'ov' ? v > ln : v >= ln; };
+      var ln = +cf.jl || 0, sens = cf.js === 'un' ? 'un' : cf.js === 'ov' ? 'ov' : 'n', ok1 = function (v) { return sens === 'un' ? v < ln : sens === 'ov' ? v > ln : v >= ln; };
+      /* 20261231u : plusieurs joueurs → ➕ cumulé = le total ; double chance = au moins un ; chacun = tous */
+      var MJ = !!(cf.jos && cf.jos.length > 1), JX = MJ ? (cf.jx === 'cum' ? 'cum' : cf.jx === 'cha' ? 'cha' : 'un') : '';
+      var okV = function (v, m) { if (!MJ || JX === 'cum' || !m || !m.vv) return ok1(v); return JX === 'un' ? m.vv.some(ok1) : m.vv.every(ok1); };
+      var vTx = function (m) { return MJ && JX !== 'cum' && m.vv ? m.vv.join('/') : String(m.v); };
+      if (MJ) cf = Object.assign({}, cf, { jn: cf.jns.map(function (x) { return String(x).split(' ').pop(); }).join(' + ') + (JX === 'cum' ? ' (total)' : JX === 'cha' ? ' (chacun)' : ' (au moins un)') });
       var lab = sens === 'un' ? 'moins de ' + String(ln).replace('.', ',') : sens === 'ov' ? 'plus de ' + String(ln).replace('.', ',') : ln + ' ou plus';
-      var v8 = vs.slice(-8).reverse(), nOk = v8.filter(function (m) { return okV(m.v); }).length;
+      var v8 = vs.slice(-8).reverse(), nOk = v8.filter(function (m) { return okV(m.v, m); }).length;
       var tj = '<div style="font-size:16px;font-weight:900;margin-bottom:4px;">👤 LE JOUEUR · ' + esc(cf.jn || '') + ' · ' + esc(lbS) + ' <span style="font-size:13px;font-weight:400;color:#c9d3ee;">(choisi dans 👤 Joueurs)</span></div><div style="font-size:15px;line-height:1.6;">'
-        + '<div>⚔️ Contre ' + esc(A.court) + (lvP === 'h' ? ' 🏠' : lvP === 'a' ? ' ✈️' : ' 🌍') + ' : ' + (v8.length ? '<b>' + v8.map(function (m) { return '<span style="color:' + (ln ? (okV(m.v) ? '#4ade80' : '#f87171') : '#fff') + ';">' + m.v + '</span>'; }).join(' · ') + '</b> → moyenne <b>' + f1(av(v8)) + '</b> (' + v8.length + ' dernier' + (v8.length > 1 ? 's' : '') + ')' + (ln ? ' · ton pari ' + esc(lab) + ' : <b>✅ ' + nOk + ' / ' + v8.length + '</b>' : '') : 'aucun match gardé contre eux') + '</div>'
-        + (lc.length ? '<div>' + (nx.dom ? '🏠 À domicile' : '✈️ À l\'extérieur') + ' cette saison : moyenne <b>' + f1(av(lc)) + ' ' + esc(lbS) + '</b> (' + lc.length + ' matchs)</div>' : '');
+        + '<div>⚔️ Contre ' + esc(A.court) + (lvP === 'h' ? ' 🏠' : lvP === 'a' ? ' ✈️' : ' 🌍') + ' : ' + (v8.length ? '<b>' + v8.map(function (m) { return '<span style="color:' + (ln ? (okV(m.v, m) ? '#4ade80' : '#f87171') : '#fff') + ';">' + vTx(m) + '</span>'; }).join(' · ') + '</b> → moyenne <b>' + f1(av(v8)) + '</b> (' + v8.length + ' dernier' + (v8.length > 1 ? 's' : '') + ')' + (ln ? ' · ton pari ' + esc(lab) + ' : <b>✅ ' + nOk + ' / ' + v8.length + '</b>' : '') : 'aucun match gardé contre eux') + '</div>'
+        + (lc.length ? '<div>' + (nx.dom ? '🏠 À domicile' : '✈️ À l\'extérieur') + ' cette saison : moyenne <b>' + f1(av(lc)) + ' ' + esc(lbS) + (MJ ? ' à eux deux' : '') + '</b> (' + lc.length + ' matchs' + (MJ ? ' ensemble' : '') + ')</div>' : '');
       var rJ = BKP ? rang(PMJ[cf.jm]) : rP;
       if (rJ) { var plus = sens !== 'un', tJ = pmTiers(rJ.r, rJ.N), fac = tJ === 'f', dur = tJ === 'd';
         tj += '<div>🛡️ ' + esc(A.court) + (BKP ? ' laisse <b>' + f1(rJ.e.s) + ' ' + esc(lbS) : ' encaisse <b>' + f1(rJ.e.s) + ' ' + Cp.u + ' / match') + '</b> (' + rJ.r + (rJ.r === 1 ? 'er' : 'e') + ' sur ' + rJ.N + ') → ' + (!fac && !dur ? '<b style="color:#f5c542;">➖ ni pour ni contre</b>' : (fac === plus ? '<b style="color:#4ade80;">👍 bon pour ton ' + (plus ? 'PLUS' : 'MOINS') + '</b>' : '<b style="color:#f87171;">👎 mauvais pour ton ' + (plus ? 'PLUS' : 'MOINS') + '</b>')) + '</div>'; }
       h += '<div style="' + BOX + '">' + tj + '</div></div>';
       /* bloc 👥 de « Ton pari » avec l'adversaire et la date du prochain match (absents du soir) */
-      if (ln && AVOK) { try { var o = BKP ? { u: { type: 'equipe', sport: '🏀' }, nom: me.nom, jn: cf.jn, lab: cf.jn + ' ' + PMW[cf.jm] + ' ' + lab, adv: A.nom, date: pmJour(nx.t), lieu: nx.dom ? 'dom' : 'ext', _lieu: nx.dom ? 'dom' : 'ext' }
+      if (MJ && ln && AVOK) h += '<div style="' + BOX + 'font-size:15px;">👥 Avec / sans un coéquipier et 📋 ses 10 derniers matchs : pour UN joueur à la fois → garde un seul joueur pour les voir.</div>';   /* 20261231u */
+      else if (ln && AVOK) { try { var o = BKP ? { u: { type: 'equipe', sport: '🏀' }, nom: me.nom, jn: cf.jn, lab: cf.jn + ' ' + PMW[cf.jm] + ' ' + lab, adv: A.nom, date: pmJour(nx.t), lieu: nx.dom ? 'dom' : 'ext', _lieu: nx.dom ? 'dom' : 'ext' }
           : { u: { type: 'joueur', sport: Cp.e }, nom: cf.jn, lab: Cp.L[cf.jm] + (ln > 1 ? ' ' + ln + ' ou plus' : ''), adv: A.nom, date: pmJour(nx.t), _lg: cf.sp === 'soccer' ? cf.lg : '', lieu: nx.dom ? 'dom' : 'ext', _lieu: nx.dom ? 'dom' : 'ext' };   /* 20261231m : comme l'onglet 👥 (coeHtml) */
         h += absHtml(BKP ? o : { u: { sport: Cp.e }, nom: me.nom, adv: A.nom, date: pmJour(nx.t) }) + avHtml(o); } catch (e) {} }
     }
