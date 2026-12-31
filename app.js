@@ -80319,6 +80319,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var PGJ = !!(CUR0 && Object.keys(CUR0).length >= 8);
       h += '<div style="font-size:15px;font-weight:800;margin:14px 0 2px;padding-top:8px;border-top:1px solid #2a3a63;">👤 Joueurs</div>';
       if (UU.enCours) h += '<div id="g45cr-up" style="font-size:14px;color:#f5c542;margin:4px 0;">⏳ Feuilles de match : ' + (UU.f || 0) + ' / ' + (UU.n || '…') + ' (la 1re fois seulement)</div>';
+      else if (man && S.autoLire && S.autoLire === S.nom) { S.autoLire = null; setTimeout(function () { try { window.g45CrUsLire(); } catch (e) {} }, 60); h += '<div style="font-size:14px;color:#f5c542;margin:4px 0;">⏳ Lecture des feuilles de match…</div>'; }   /* 20261231s */
       else if (man) h += b(false, '📥 Lire les feuilles de match des ' + nbS() + ' saisons (' + man + ' matchs, la 1re fois seulement)', 'g45CrUsLire()');
       if (window._g45JouMemSeule) h += '<div style="font-size:13px;color:#f5c542;margin:4px 0;">📱 Mémoire de l\'appareil pleine : les feuilles ne sont gardées que pour cette session (il faudra les relire à la prochaine ouverture).</div>';
       if (LJ.length) {
@@ -82350,7 +82351,9 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var a = serNz(P.nom), b = serNz(nom); if (!(a && b && (a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0))) return;
     window._g45CrPre = null;
     var c = null;
-    if (P.j) { c = combo0(); c.res = ''; c.jo = String(P.j.id); c.jn = P.j.n; c.jm = P.j.jm; c.jmin = String(P.j.min || 1); c = norm(c); }
+    if (P.j) { c = combo0(); c.res = ''; c.jo = String(P.j.id); c.jn = P.j.n; c.jm = P.j.jm; c.jmin = String(P.j.min || 1); if (P.j.sens) c.jsens = P.j.sens; c = norm(c);
+      S.autoLire = nom;   /* 20261231s : feuilles de match lues tout de suite (sinon « 📥 Lire les feuilles » et le joueur n'apparaît pas) */
+      try { var tb0 = localStorage.getItem('g45_cr_tab') || 'res'; if (['jou', 'pm', 'coe'].indexOf(tb0) < 0) localStorage.setItem('g45_cr_tab', 'jou'); } catch (e) {} }
     else c = serCombo(P.t, nom);
     if (c) { S.combos = [c]; S.a = 0; }
     S.lieu = P.lieu || 'tout'; S.ov = S.ov || {}; S.ov[nom] = 1;
@@ -82373,6 +82376,26 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
             if (!id) { var cd = Object.keys(J).filter(function (x) { var m = String(J[x][0] || '').trim().split(/\s+/); return nz(m[m.length - 1]) === fN && nz(m[0]).charAt(0) === iN; }); if (cd.length === 1) id = cd[0]; } }
         } catch (e) {}
         if (id) pre.j = { id: id, n: u.n, jm: jm, min: +mn };
+      } else {
+        /* 20261231s (Antoine, carte Prochaines 24 h « Wembanyama (reb + passes) moins de 15,5 » → 🔎 Critères : « pourquoi ça me choisit pas direct le
+           critère ? ») : seul le hockey était pré-rempli. + NBA / NFL / MLB : rôle et ligne lus dans le texte du pari, joueur dans joueurs.json. */
+        var sp0 = String(u.sport || ''), tx2 = String(q.t || '').toLowerCase().replace(/\s+/g, ' '), jm2 = null, base = null, d2 = new Date(), y2 = d2.getMonth() >= 6 ? d2.getFullYear() : d2.getFullYear() - 1, sa = [y2 + '-' + String(y2 + 1).slice(2)];
+        var pl = /pts ?\+ ?reb ?\+ ?pass|points ?\+ ?rebonds ?\+ ?passes|\bpra\b/, ptsR = /pts ?\+ ?reb|points ?\+ ?rebonds/, ptsA = /pts ?\+ ?pass|points ?\+ ?passes/, rA = /reb(onds)? ?\+ ?pass/;
+        if (sp0.indexOf('🏀') >= 0) { base = 'basket/nba/'; jm2 = pl.test(tx2) ? 'pra' : ptsR.test(tx2) ? 'pr' : ptsA.test(tx2) ? 'pa' : rA.test(tx2) ? 'ra' : /3 ?pts|3 ?points|trois points|paniers? à 3/.test(tx2) ? 'tp' : /rebond|\breb\b/.test(tx2) ? 'reb' : /passe|\bast\b/.test(tx2) ? 'ast' : /point|\bpts\b/.test(tx2) ? 'pts' : null; }
+        else if (sp0.indexOf('🏈') >= 0) { base = 'football-us/nfl/'; jm2 = /passe/.test(tx2) ? 'ptd' : /td|touchdown/.test(tx2) ? 'td' : null; }
+        else if (sp0.indexOf('⚾') >= 0) { base = 'baseball/mlb/'; sa = [String(d2.getFullYear()), String(d2.getFullYear() - 1)]; jm2 = /home ?run|\bhr\b/.test(tx2) ? 'hr' : /point/.test(tx2) ? 'r' : null; }
+        var nb = (tx2.match(/(\d+(?:[.,]\d)?)/g) || []).pop(), ln2 = nb ? +nb.replace(',', '.') : 1, sens2 = /moins|under/.test(tx2) ? 'un' : 'ov';
+        if (base && jm2) {
+          try {
+            var nz2 = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, ''); }, J2 = null;
+            for (var si = 0; si < sa.length && !J2; si++) J2 = await fetch('https://raw.githubusercontent.com/gones45140/gones45-archives/main/cotes/' + base + sa[si] + '/joueurs.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+            var id2 = null;
+            if (J2) { var m0 = nz2(u.n), pN2 = String(u.n).trim().split(/\s+/), fN2 = nz2(pN2[pN2.length - 1]), iN2 = nz2(pN2[0]).charAt(0);
+              id2 = Object.keys(J2).filter(function (x) { return nz2(J2[x][0]) === m0; })[0];
+              if (!id2) { var cd2 = Object.keys(J2).filter(function (x) { var mm = String(J2[x][0] || '').trim().split(/\s+/); return nz2(mm[mm.length - 1]) === fN2 && nz2(mm[0]).charAt(0) === iN2; }); if (cd2.length === 1) id2 = cd2[0]; } }
+            if (id2) pre.j = { id: id2, n: J2[id2][0] || u.n, jm: jm2, min: ln2, sens: ln2 % 1 ? sens2 : '' };
+          } catch (e) {}
+        }
       }
     }
     window._g45CrPre = pre;
