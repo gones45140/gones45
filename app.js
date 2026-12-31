@@ -81911,6 +81911,9 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     } catch (e) {} }
     if (!vis && jv && jv.fan) vis = jv.fan;
     if (jv && (jv.cut || jv.thumb) && u.type === 'joueur') cut = jv.cut || jv.thumb;
+    /* 20261231g (capture Cockpit PC « Rudy Gobert 🏠 contre Denver » sans photo : « rudy a pas sa photo ? ») : TheSportsDB sans photo → photo ESPN
+       u.phE (posée par _g45PhEspRemplir depuis les archives), comme les cartes du MUR (20261120q). */
+    if (!cut && u.type === 'joueur' && u.phE) cut = u.phE;
     try { logo = u.type === 'joueur' && typeof _g45JoueurClubLogo === 'function' ? (_g45JoueurClubLogo(u) || '') : ((typeof g45LogoUrlDe === 'function' && g45LogoUrlDe(n)) || u.logoUrl || ''); } catch (e) {}
     return { c: u.color || '', img: ok(img), vis: ok(vis), cut: ok(cut), logo: ok(logo) };
   }
