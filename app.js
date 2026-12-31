@@ -100159,3 +100159,120 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     try { _renderGenericDetail = window._renderGenericDetail; } catch (e) {}
   }
 })();
+
+/* ═══ 20270101a — 📊 STATS DES JOUEURS sous les paris TERMINÉS (lignes « Paris filtrés », capture 31/12 d'Antoine : « faudrait indiquer les
+   stats des joueurs » → maquette maq_stats.png, vrais chiffres Wemby / Draisaitl / McDavid / Barkov → « oui ») :
+   carte JOUEUR du mur (u.type 'joueur', « A ou B » = plusieurs joueurs), pari réglé, NBA / NHL / NFL : match ESPN retrouvé par la date (jour de
+   Paris + la veille, heure US) et les noms d'équipe écrits sur la ligne, feuille summary → bande sombre sous le texte du pari :
+   « 📊 Wembanyama : 31 pts · 13 reb · 3 passes = 47 ✅ (moins de 48,5) ». ✅ / ❌ seulement quand c'est sûr (buteur / passeur / point NHL,
+   total NBA d'UN joueur avec une ligne, TD NFL) ; sinon les chiffres seuls. SONDE 01/01 : NBA boxscore labels MIN PTS … REB AST TO STL BLK ;
+   NHL forwards / defenses G A SOG (Draisaitl 0 G 1 A = archives) ; NFL passing / rushing / receiving YDS TD REC. Match fini = chiffres figés →
+   gardés (g45_bxst_<eid>|noms). Seulement les lignes visibles à l'écran (2 lectures à la fois). ═══ */
+(function () {
+  if (window._g45StOn) return; window._g45StOn = 1;
+  try { if (typeof _G45_CACHE_PREFIXES !== 'undefined' && _G45_CACHE_PREFIXES.indexOf('g45_bxst_') < 0) _G45_CACHE_PREFIXES.push('g45_bxst_'); } catch (e) {}
+  var nz = function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var spDe = function (h) { var s = String(h.sport || '') + ' ' + String(h.comp || '');
+    if (/🏀|\bNBA\b|national basketball/i.test(s) && !/WNBA/i.test(s)) return ['basketball', 'nba'];
+    if (/🏒|\bNHL\b|national hockey/i.test(s)) return ['hockey', 'nhl'];
+    if (/🏈|\bNFL\b|national football/i.test(s)) return ['football', 'nfl'];
+    return null; };
+  var nomsDe = function (h) { return String(h.n || '').split(/\s+ou\s+|\s+et\s+|\s*,\s*|\s*\/\s*/i).map(function (x) { return x.trim(); }).filter(function (x) { return x.split(' ').length >= 2; }); };
+  var court = function (n) { var p = String(n).split(' '); return p.length > 1 ? p.slice(1).join(' ') : n; };
+  /* ligne du pari : « Plus de 48,5 » / « Moins de 48,5 » / Over / Under */
+  var ligneDe = function (t) { var m = String(t).match(/(plus de|moins de|over|under)\s*(\d+(?:[.,]\d+)?)/i); return m ? { s: /moins|under/i.test(m[1]) ? 'un' : 'ov', L: parseFloat(m[2].replace(',', '.')) } : null; };
+  /* bande HTML à partir des stats lues ; P = [{ n, s: { LABEL: valeur } }] */
+  function bande(sp, type, P) {
+    var t = String(type || '').toLowerCase(), seul = P.length === 1, morceaux = [];
+    P.forEach(function (p) {
+      var s = p.s || {}, v = function (k) { var x = parseFloat(String(s[k] == null ? '' : s[k]).split('-')[0]); return isNaN(x) ? 0 : x; }, txt = '', ok = null;
+      if (!p.s) { morceaux.push('<b>' + esc(court(p.n)) + '</b> : pas sur la feuille'); return; }
+      if (sp === 'basketball') {
+        var K = [['PTS', 'pts', /point|\bpts\b/], ['REB', 'reb', /rebond|\breb\b/], ['AST', 'passes', /passe|assist|\bast\b/]], X = [['3PT', 'à 3 pts', /3 ?pts|trois|3pt|panier.? a 3/], ['STL', 'interc.', /intercep|\bstl\b/], ['BLK', 'contres', /\bcontres?\b(?! [A-Z])|\bblk\b/]];
+        var L = K.map(function (k) { return v(k[0]) + ' ' + k[1]; }).concat(X.filter(function (k) { return k[2].test(t); }).map(function (k) { return v(k[0]) + ' ' + k[1]; }));
+        txt = L.join(' · ');
+        var pris = K.concat(X).filter(function (k) { return k[2].test(t); }), ln = ligneDe(type);
+        if (seul && ln && pris.length) { var tot = pris.reduce(function (a, k) { return a + v(k[0]); }, 0); ok = ln.s === 'un' ? tot < ln.L : tot > ln.L;
+          if (pris.length > 1) txt += ' = <b>' + tot + '</b>'; txt += ' <span style="color:' + (ok ? '#4ade80' : '#f87171') + ';font-weight:900;">' + (ok ? '✅' : '❌') + ' (' + (ln.s === 'un' ? 'moins' : 'plus') + ' de ' + String(ln.L).replace('.', ',') + ')</span>'; ok = 'fait'; }
+      } else if (sp === 'hockey') {
+        var g = v('G'), a = v('A'); txt = g + ' but' + (g > 1 ? 's' : '') + ' · ' + a + ' passe' + (a > 1 ? 's' : '') + (/\btirs?\b|shot/.test(t) ? ' · ' + v('SOG') + ' tirs' : '');
+        if (/point/.test(t) && !/buteur|passeur/.test(t)) { txt += ' = <b>' + (g + a) + ' point' + (g + a > 1 ? 's' : '') + '</b>'; ok = g + a >= 1; }
+        else if (/buteur|marque/.test(t)) ok = g >= 1; else if (/passeur|passe/.test(t)) ok = a >= 1;
+      } else if (sp === 'football') {
+        var Q = []; if (s.pYDS != null) Q.push(v('pYDS') + ' yds à la passe · ' + v('pTD') + ' TD');
+        if (s.rYDS != null) Q.push(v('rYDS') + ' yds à la course · ' + v('rTD') + ' TD'); if (s.reYDS != null) Q.push(v('REC') + ' réc. · ' + v('reYDS') + ' yds · ' + v('reTD') + ' TD');
+        txt = Q.join(' · ') || 'aucune stat'; if (/touchdown|\btd\b/.test(t)) ok = v('rTD') + v('reTD') >= 1;
+      }
+      if (ok === true || ok === false) txt += ' <span style="color:' + (ok ? '#4ade80' : '#f87171') + ';font-weight:900;">' + (ok ? '✅' : '❌') + '</span>';
+      morceaux.push('<b>' + esc(court(p.n)) + '</b> : ' + txt);
+    });
+    return '<div class="g45-st" style="background:#0d1322;border:1px solid #3a4d80;border-radius:8px;padding:6px 12px;margin:5px 0 3px;font-size:15px;line-height:1.5;color:#fff;font-weight:600;display:inline-block;max-width:100%;">📊 ' + morceaux.join(' &nbsp;·&nbsp; ') + '</div>';
+  }
+  window._g45StBande = bande;   /* tests */
+  /* lecture ESPN */
+  var SB = {}, SM = {};
+  var ymd = function (d) { return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); };
+  var tableau = function (sp, dt) { var k = sp.join('/') + dt; if (!SB[k]) SB[k] = fetch('https://site.api.espn.com/apis/site/v2/sports/' + sp[0] + '/' + sp[1] + '/scoreboard?dates=' + dt).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return (j && j.events) || []; }).catch(function () { delete SB[k]; return []; }); return SB[k]; };
+  var feuille = function (sp, eid) { var k = sp.join('/') + eid; if (!SM[k]) SM[k] = fetch('https://site.api.espn.com/apis/site/v2/sports/' + sp[0] + '/' + sp[1] + '/summary?event=' + eid).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { delete SM[k]; return null; }); return SM[k]; };
+  var statsDe = function (sp, J, noms) {
+    var out = {}, A = [];
+    (((J && J.boxscore) || {}).players || []).forEach(function (T) { (T.statistics || []).forEach(function (st) { var lb = st.labels || [], nm = String(st.name || '');
+      (st.athletes || []).forEach(function (a) { var dn = (a.athlete && a.athlete.displayName) || '', o = {};
+        lb.forEach(function (l, i) { var x = (a.stats || [])[i]; if (sp[0] === 'football') { var p = { passing: 'p', rushing: 'r', receiving: 're' }[nm]; if (!p) return; if (l === 'YDS' || l === 'TD') o[p + l] = x; if (l === 'REC') o.REC = x; } else o[l] = x; });
+        A.push({ n: dn, o: o }); }); }); });
+    noms.forEach(function (n) { var z = nz(n), p = z.split(' '), m = A.filter(function (a) { return nz(a.n) === z; });
+      if (!m.length) m = A.filter(function (a) { var q = nz(a.n).split(' '); return q[q.length - 1] === p[p.length - 1] && q[0][0] === p[0][0]; });
+      if (m.length) { var o = {}; m.forEach(function (x) { Object.keys(x.o).forEach(function (k) { if (o[k] == null) o[k] = x.o[k]; }); }); out[n] = o; } });
+    return out; };
+  async function chercher(h, el) {
+    var sp = spDe(h), noms = nomsDe(h); if (!sp || !noms.length || !h.date) return null;
+    var ck = 'g45_bxst_' + h.id + '|' + noms.join('+');
+    try { var c = JSON.parse(localStorage.getItem(ck) || 'null'); if (c) return c; } catch (e) {}
+    var d = new Date(String(h.date).slice(0, 10) + 'T12:00:00'); if (isNaN(d)) return null;
+    var dv = new Date(d.getTime() - 864e5), L = (await tableau(sp, ymd(d))).concat(await tableau(sp, ymd(dv)));
+    var tx = nz((el.textContent || '') + ' ' + (h.target || '')), best = null, bs = 0;
+    L.forEach(function (e) { var co = (e.competitions && e.competitions[0]) || {}, n = 0; if (!((co.status || {}).type || {}).completed) return;
+      (co.competitors || []).forEach(function (x) { var t = x.team || {}; if ((t.displayName && tx.indexOf(nz(t.displayName)) >= 0) || (t.shortDisplayName && t.shortDisplayName.length > 3 && tx.indexOf(nz(t.shortDisplayName)) >= 0)) n++; });
+      if (n > bs) { bs = n; best = e; } });
+    if (!best) return null;
+    var J = await feuille(sp, best.id); if (!J) return null;
+    var S = statsDe(sp, J, noms); if (!Object.keys(S).length) return null;
+    var R = { sp: sp[0], P: noms.map(function (n) { return { n: n, s: S[n] || null }; }) };
+    try { localStorage.setItem(ck, JSON.stringify(R)); } catch (e) {}
+    return R;
+  }
+  var parId = function (id) { var L = ((window.state && state.a) || []).concat((window.state && state.h) || []); for (var i = 0; i < L.length; i++) if (L[i] && String(L[i].id) === String(id)) return L[i]; return null; };
+  var joueur = function (h) { var u = ((window.state && state.u) || []).filter(function (x) { return x && x.n === h.n; })[0]; return !!(u && (u.type === 'joueur' || /joueur/i.test(String(u.type || '')))); };
+  /* où poser : sous la boîte qui contient le texte du pari (bande sombre de la ligne), sinon sous le bloc de texte */
+  var poser = function (el, h, R) {
+    if (el.querySelector('.g45-st')) return;
+    var ty = String(h.type || '').slice(0, 18), cible = null;
+    if (ty) [].forEach.call(el.querySelectorAll('*'), function (x) { if (!cible && x.children.length < 6 && (x.textContent || '').indexOf(ty) >= 0 && ![].some.call(x.children, function (c) { return (c.textContent || '').indexOf(ty) >= 0 && c.tagName !== 'BR'; })) cible = x; });
+    if (!cible) return;
+    var b = cible; for (var x = cible; x && x !== el; x = x.parentElement) { var bg = getComputedStyle(x).backgroundColor; if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) { b = x; break; } }
+    var w = document.createElement('div'); w.innerHTML = bande(R.sp, h.type, R.P); var n = w.firstChild;
+    if (b.parentElement) b.parentElement.insertBefore(n, b.nextSibling);
+  };
+  window._g45StPoser = function (el, h, R) { return poser(el, h, R); };   /* tests */
+  var file = [], actifs = 0, faits = {};
+  /* 1 lecture = 1 fonction (sinon les 2 lectures en parallèle partageaient la même variable q → stats d'un pari posées sur un autre) */
+  var lire1 = function (q) { actifs++; chercher(q.h, q.el).then(function (R) { faits[q.h.id] = R || 0; }, function () { faits[q.h.id] = 0; }).then(function () { actifs--; planifier(); tourner(); }); };
+  var tourner = function () { while (actifs < 2 && file.length) lire1(file.shift()); };
+  var passe = function () {
+    [].forEach.call(document.querySelectorAll('div[data-aid][onclick*="openBetEdit"]'), function (el) {
+      if (el.querySelector('.g45-st')) return;
+      var h = parId(el.getAttribute('data-aid')); if (!h || h.win == null || h.isCombi || !joueur(h) || !spDe(h)) return;
+      var r = el.getBoundingClientRect(); if (!r.width || r.bottom < -400 || r.top > innerHeight + 600) return;
+      var R = faits[h.id];
+      if (R) { try { poser(el, h, R); } catch (e) {} return; }
+      if (R === 0 || el.getAttribute('data-g45st') === h.id) return;
+      el.setAttribute('data-g45st', h.id); file.push({ h: h, el: el }); });
+    tourner();
+  };
+  var minut = false;
+  var planifier = function () { if (minut) return; minut = true; setTimeout(function () { minut = false; try { passe(); } catch (e) {} }, 120); };
+  var brancher = function () { if (!document.body) return false; new MutationObserver(function (M) { if (M.every(function (m) { return m.addedNodes.length && !m.removedNodes.length && [].every.call(m.addedNodes, function (n) { return n.classList && n.classList.contains('g45-st'); }); })) return; planifier(); }).observe(document.body, { childList: true, subtree: true });
+    addEventListener('scroll', planifier, { passive: true, capture: true }); planifier(); return true; };
+  if (!brancher()) document.addEventListener('DOMContentLoaded', brancher);
+})();

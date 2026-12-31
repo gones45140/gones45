@@ -1634,6 +1634,10 @@ serveur.listen(0, async () => {
         o.clogo = (!!img && /leagues\/500\/nhl\.png/.test(img.src) && large.getAttribute('data-g45cl') === '1' && !etroit.getAttribute('data-g45cl') && _g45ClLogo('Liga Portugal') === '' && _g45ClLogo('Ligue des Champions') === ''
           && /nba\.png/.test(_g45ClLogo('NBA'))) || JSON.stringify({ img: img && img.src, et: !!etroit.querySelector('img.g45-cl-fil') });
         large.remove(); etroit.remove(); state.a = state.a.filter(x => x.id !== 'cl1');
+        /* 20270101a : 📊 stats des joueurs sous les paris terminés */
+        const sb1 = _g45StBande('basketball', 'Performance points + rebonds + passes Moins de 48,5', [{ n: 'Victor Wembanyama', s: { PTS: '31', REB: '13', AST: '3' } }]);
+        const sb2 = _g45StBande('hockey', 'Over 1.5 + Buteur', [{ n: 'Leon Draisaitl', s: { G: '0', A: '1' } }, { n: 'Connor McDavid', s: { G: '1', A: '2' } }]);
+        o.stJou = (/= <b>47<\/b>.*✅ \(moins de 48,5\)/.test(sb1) && /Draisaitl<\/b> : 0 but · 1 passe .*❌/.test(sb2) && /McDavid<\/b> : 1 but · 2 passes .*✅/.test(sb2)) || (sb1 + ' | ' + sb2);
       } catch (e) { o.clogo = 'erreur : ' + e.message; }
       try {
         /* 20261015d : cotes en direct (règles du marché + texte) sur l'exemple Roma 3-1 Real (Roma reçoit). */
@@ -3812,6 +3816,7 @@ serveur.listen(0, async () => {
     ok('Mur limité à 15 sur bet45', r.mur === true, r.mur);
     ok('Mur de départ bet45', r.mur2 === true, r.mur2);
     ok('Logo de la compétition (PC)', r.clogo === true, r.clogo);
+    ok('📊 Stats des joueurs sous les paris terminés', r.stJou === true, r.stJou);
     ok('Cotes en direct (règles)', r.cdir === true, r.cdir);
     ok('Bank : bookmakers / banques', r.bank === true, r.bank);
     ok('Menu + en portrait', r.plusp === true, r.plusp);
