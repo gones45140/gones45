@@ -77957,7 +77957,8 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
     var JN = joueurs(c).map(function (x) { return x.n; }), JM = { pas: 'passeur', dec: 'décisif', dbl: 'doublé', tri: 'triplé' }[c.jm] || 'buteur';
     if (S.ctx && typeof _g45JouCfg === 'function' && _g45JouCfg(S.ctx.sp)) { var RJ = _g45JouCfg(S.ctx.sp).roles.filter(function (r) { return r.k === c.jm; })[0]; JM = (RJ ? RJ.lab.toLowerCase() : '') + (RJ && RJ.seuils ? ' ' + (c.jsens === 'un' ? 'moins' : 'plus') + ' de ' + (c.jbk && bkOk() ? 'la ligne du book' : String(jMinDe(c)).replace('.', ',')) : (jMinDe(c) > 1 ? ' (' + jMinDe(c) + ' ou +)' : '')); }   /* 20261022i ; 20261103h : ligne du book */
     if (JN.length === 1) p.push(JN[0] + ' ' + JM);
-    else if (JN.length > 1) p.push(c.jx === 'un' ? 'au moins un de (' + JN.join(', ') + ') ' + JM : /^c\d/.test(c.jx) ? 'buts cumulés de ' + JN.join(' + ') + ' +' + c.jx.slice(1, 2) + ',' + c.jx.slice(2) : JN.join(' et ') + ' ' + JM + 's');   /* 20261125f (capture Top stratégies « buts cumulés de Jordan Staal + Seth Jarvis +h,a ») : /^c/ attrapait aussi « cha » (Chacun) → /^c\d/ (cumul c15…) */
+    else if (JN.length > 1 && c.jx === 'cum') p.push('total ' + JN.join(' + ') + ' ' + JM.replace('la ligne du book', String(jMinDe(c)).replace('.', ',')));   /* 20261231r */
+    else if (JN.length > 1) p.push(c.jx === 'un' ? 'au moins un de (' + JN.join(', ') + ') ' + JM : /^c\d/.test(c.jx) ? 'buts cumulés de ' + JN.join(' + ') + ' +' + c.jx.slice(1, 2) + ',' + c.jx.slice(2) : JN.join(' et ') + ' ' + JM + (/\d/.test(JM) ? '' : 's'));   /* 20261231r : plus de « 4,5s » */   /* 20261125f (capture Top stratégies « buts cumulés de Jordan Staal + Seth Jarvis +h,a ») : /^c/ attrapait aussi « cha » (Chacun) → /^c\d/ (cumul c15…) */
     if (JN.length && rg() && c.jtit) p.push('titulaire seulement');   /* 20261103k */
     if (c.fs) p.push('Tirs du match ' + (c.fs === 'ov' ? 'Over ' : 'Under ') + c.FL);
     if (c.ts) p.push('Tirs équipe ' + (c.ts === 'ov' ? 'Over ' : 'Under ') + c.TSL);
@@ -78075,7 +78076,8 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var okJ = function (v) { return c.jm === 'pas' ? v.a > 0 : c.jm === 'dec' ? v.g + v.a > 0 : c.jm === 'dbl' ? v.g >= 2 : c.jm === 'tri' ? v.g >= 3 : v.g > 0; };
       if (S.ctx) { var jmi = jMinDe(c), jLg = jmi % 1 !== 0; okJ = function (v) { var x = v[c.jm] || 0; return jLg ? (c.jsens === 'un' ? x < jmi : x > jmi) : x >= jmi; }; }
       if (S.ctx && c.jbk && bkOk()) { okJ = function (v, i) { var x = v[c.jm] || 0, L = bkL(P[i].id, m, c.jm); return c.jsens === 'un' ? x < L : x > L; }; }   /* 20261103h : ligne du book de CE match */   /* 20261030e : ligne X,5 (NBA) plus de / moins de */   /* 20261022i : sports US / rugby */
-      if (P.length === 1 || c.jx === 'cha') { if (!V.every(function (v, i) { return okJ(v, i); })) return false; }
+      if (S.ctx && P.length > 1 && c.jx === 'cum') { var jmC = jMinDe(c), sC = 0; V.forEach(function (v) { sC += +(v[c.jm] || 0); }); if (!(jmC % 1 ? (c.jsens === 'un' ? sC < jmC : sC > jmC) : sC >= jmC)) return false; }   /* 20261231r : total du duo */
+      else if (P.length === 1 || c.jx === 'cha') { if (!V.every(function (v, i) { return okJ(v, i); })) return false; }
       else if (c.jx === 'un') { if (!V.some(function (v, i) { return okJ(v, i); })) return false; }
       else { var sg = 0; V.forEach(function (v) { sg += v.g; }); if (!(sg > +c.jx.slice(1, 2) + 0.5)) return false; }
     }
@@ -78207,9 +78209,12 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       + '<div style="margin-top:4px;font-size:13px;color:#c9d3ee;">Saison ' + sa + ' · somme des joueurs adverses (feuilles de match de nos archives)' + (o.advAuto && adv === o.advAuto ? ' · prochain match' + (o.advDom ? ' (🏠)' : ' (✈️)') : '') + '</div></div>';
     return h;
   }
+  /* 20261231r (Antoine, capture book « Nombre de rebonds pris par le duo : Wembanyama & Harper + de 16,5 » : « il manque en cumulé ? ») :
+     jx 'cum' = TOTAL des 2 (ou 3…) joueurs comparé à la ligne → lignes du rôle allongées (max × nombre de joueurs). */
+  function jSeuCum(c, SE) { if (!SE || !c || c.jx !== 'cum' || !c.jo2) return SE; var nJ = joueurs(c).length || 2; return _g45BkLignes(parseInt(SE[0], 10) || 0, Math.round(parseFloat(SE[SE.length - 1]) * nJ)); }
   function jMinDe(c) {   /* 20261030e : « Combien » ramené aux seuils du rôle (NBA 10 / 15 / 20…) même avant le 1er dessin de l'onglet */
     var CF = S.ctx && typeof _g45JouCfg === 'function' ? _g45JouCfg(S.ctx.sp) : null, R = CF ? (CF.roles.filter(function (r) { return r.k === c.jm; })[0] || CF.roles[0]) : null;
-    var SE = R && R.seuils; if (SE && SE.indexOf(String(c.jmin)) < 0) return +(R.def || SE[0]); return +c.jmin || 1;
+    var SE = jSeuCum(c, R && R.seuils); if (SE && SE.indexOf(String(c.jmin)) < 0) return +(R.def || SE[0]); return +c.jmin || 1;
   }
   function usIdxs(D) { var C = S.ctx; return (D.saisons || []).map(function (sa) { return sa ? _g45JouLire(jCle(C.sp, C.lg, sa.an, C.id)) : null; }); }
   function usManque(D) {
@@ -80229,7 +80234,7 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
       var CF = _g45JouCfg(S.ctx.sp), RL = CF.roles;
       if (!RL.some(function (r) { return r.k === c.jm; })) c.jm = RL[0].k;
       if (!c.jmin) c.jmin = '1';
-      var RJS = RL.filter(function (r) { return r.k === c.jm; })[0] || {}, SEU = RJS.seuils || ['1', '2', '3'];   /* 20261030e : seuils NBA */
+      var RJS = RL.filter(function (r) { return r.k === c.jm; })[0] || {}, SEU = jSeuCum(c, RJS.seuils) || ['1', '2', '3'];   /* 20261030e : seuils NBA */
       if (SEU.indexOf(String(c.jmin)) < 0) c.jmin = RJS.def || SEU[0];
       S.uiI = usIdxs(D);
       var UU = S.ui[nom] || {}, man = usManque(D), TOT = {};
@@ -80323,7 +80328,8 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
             + '<select onchange="g45CrSet(\'jmin\',this.value)" style="background:#16213f;color:#fff;border:1px solid #6d9dff;border-radius:8px;padding:7px 10px;font-size:15px;font-weight:700;margin:0 6px 6px 0;">' + SEU.map(function (n) { return '<option value="' + n + '"' + (String(c.jmin) === n ? ' selected' : '') + '>' + n.replace('.', ',') + '</option>'; }).join('') + '</select>'
             : lab('Combien') + SEU.map(function (n) { return b(String(c.jmin) === n, n + ' ou +', "g45CrSet('jmin','" + n + "')"); }).join(''))
             );   /* 20261025m */
-        if (c.jo2) h += lab('Avec ' + joueurs(c).length + ' joueurs') + b(c.jx === 'un', 'Au moins un (double chance)', "g45CrSet('jx','un')") + b(c.jx !== 'un', 'Chacun', "g45CrSet('jx','cha')");   /* 20261127n : double chance en 1er */
+        if (c.jo2) h += lab('Avec ' + joueurs(c).length + ' joueurs') + b(c.jx === 'un', 'Au moins un (double chance)', "g45CrSet('jx','un')") + b(c.jx !== 'un' && c.jx !== 'cum', 'Chacun', "g45CrSet('jx','cha')")
+          + (RJS.seuils ? b(c.jx === 'cum', '➕ Cumulé (total des ' + joueurs(c).length + ')', "g45CrSet('jx','cum')") : '');   /* 20261231r */   /* 20261127n : double chance en 1er */
         if (rg()) h += lab('Compter') + b(!c.jtit, 'Tous ses matchs', "g45CrSet('jtit','')") + b(!!c.jtit, 'Titulaire seulement', "g45CrSet('jtit','1')")
           + ((c.jm === 'pts' || c.jtit) ? '<div style="font-size:13px;color:#c9d3ee;margin:2px 0 4px;">Points et titulaires : feuilles archivées seulement (Top 14, Champions Cup, Six Nations, NRL).</div>' : '');   /* 20261103k */
       } else if (!UU.enCours) h += '<div style="font-size:13px;color:#c9d3ee;margin:4px 0;">' + (rg() && !UU.ar ? '⏳ Feuilles de match archivées…' : 'Lis d\'abord les feuilles de match : la liste des joueurs vient de là.') + '</div>';
