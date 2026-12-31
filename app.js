@@ -91279,7 +91279,8 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'nbl
   var loiNz = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); };
   function loiIxCharger() {
     if (LOI.ixEnCours || (LOI.ix && Date.now() - LOI.ixT < 12 * 3600e3)) return;
-    if (!LOI.ix) { try { var c0 = JSON.parse(localStorage.getItem('g45loiEq1') || 'null'); if (c0 && c0.L) { LOI.ix = c0.L; LOI.ixT = c0.t || 0; if (Date.now() - LOI.ixT < 12 * 3600e3) return; } } catch (e) {} }
+    if (!LOI.ix) { try { var c0 = JSON.parse(localStorage.getItem('g45loiEq1') || 'null'); if (c0 && c0.L && !c0.L.some(function (x) { return x[1] === 'nbl'; })) c0.t = 0;   /* 20261231e : liste gardée d'avant la NBL (« Cairns taipans » → Aucune équipe trouvée) → relue tout de suite */
+      if (c0 && c0.L) { LOI.ix = c0.L; LOI.ixT = c0.t || 0; if (Date.now() - LOI.ixT < 12 * 3600e3) return; } } catch (e) {} }
     LOI.ixEnCours = true;
     fetch('https://raw.githubusercontent.com/gones45140/gones45-archives/main/loi/equipes.json?h=' + Math.floor(Date.now() / 36e5), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
