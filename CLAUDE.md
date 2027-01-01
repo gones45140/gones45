@@ -1,7 +1,7 @@
 # CLAUDE.md — GONES45 / BET45
 
 Lis ce fichier EN ENTIER avant toute action (il est court exprès). Le détail de tout l'historique est dans HISTORIQUE.md
-(à chercher avec grep, jamais à lire en entier). Mis à jour le 31/10/2026 (version déployée : 20270101c, même app.js sur gones45 et fenotte45).
+(à chercher avec grep, jamais à lire en entier). Mis à jour le 31/10/2026 (version déployée : 20270101d, même app.js sur gones45 et fenotte45).
 
 ## 1. Le projet
 
@@ -102,6 +102,7 @@ Index des zones (fonction d'entrée → mot à chercher dans HISTORIQUE.md) :
 - Agenda (dans le monde du Cockpit depuis 20261104m, #ck-ag) `loadCalendrier` (`_agSuivis`, `_agJou`, `_agPalier`, cache 'ag1'), cotes `_g45AgCotes`
 - Ticket `_g45TicketIa` / `_g45TicketRemplir` / `_g45TicketRemplirCockpit` / `_g45TkRacines`
 - Paris : comptabilité `_g45BetEffetTotal` / `_g45BetAppliquer` (seule source de vérité), cartes « en cours » (data-g45ec), synchro `_g45PushBetsGithub` / `_g45BetsFusion` ; 📊 stats des joueurs sous les paris terminés `_g45StBande` (20270101a)
+- 🧩 Bankrolls séparées (mode spécial state.bkOn, 20270101d) `_g45Mb` / `g45MbChoisir` (sélecteur case BANKROLL, choix par appareil g45_bkSel), paris h.bk, state.bks
 - Mur / accueil `_g45AccRegrouper`, cartes joueur `_g45JoueurVisLire`, logos `g45LogoUrlDe`, fond `_g45FondLogo`, limite bet45 `_g45MurLimite`
 - 🎲 Projection BET45 NBA (fenêtre de match avant-match, archives, 20261222h) `_g45PjProjeter` / `_g45PjHtml` / `_g45PjPoser`
 - Tendances `g45TrRun` / `_g45TrRender`, officielles `_g45TrOffHtml` (robot .github/scripts/tendances.mjs), sélection du jour `_g45TrSelHtml`, 🏁 Cockpit BET45 `_g45CkHtml` (Cockpit d'Antoine PUBLIÉ par gones dans données/cockpit_bet45.json `ckPublier`, lu par bet45 ; cartes du mur qui jouent, séries u.psL de « 🔄 Calculer mes séries » `g45SerLancer`, Outils → Équipes), 📊 Bilans `_g45BilHtml` (gones, sélecteur Officiel / Test / Pause par pari → données/robot_reglages.json { etat } lu par le robot ; test / pause suivis dans J.pz)

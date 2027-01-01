@@ -87753,7 +87753,7 @@ window._g45AgJouUs = async function (nowTs) {
     if (n && !/^tennis$/i.test(n)) { var i = document.getElementById('tennis-search-input'); if (i) i.value = n; searchTennisPlayer(n); }
   };
   window.g45TjChoisir = function (n) { var i = document.getElementById('tennis-search-input'); if (i) i.value = n; searchTennisPlayer(n); };
-  window.g45TjAn = function (y) { J.an = +y || AN0; poserBarre(); if (J.nom) searchTennisPlayer(J.nom); };
+  window.g45TjAn = function (y) { J.an = +y || AN0; J.anX = 1; poserBarre(); if (J.nom) searchTennisPlayer(J.nom); };
   window.g45TjTous = function (b) { var d = b && b.previousElementSibling; if (d) { d.style.display = 'block'; b.remove(); } };
 
   var dateFr = function (t) { try { return new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
@@ -87780,6 +87780,13 @@ window._g45AgJouUs = async function (nowTs) {
       ms = await window._g45TnSaison(lg, P.id, an, function (f, n) { msg('⏳ Saison ' + an + ' de ' + esc(nom) + ' : ' + f + ' / ' + n + ' matchs'); }) || [];
       if (!ms.length && !P.lg && !E) { lg = 'wta'; ms = await window._g45TnSaison(lg, P.id, an) || []; }
     } catch (e) {}
+    /* 20270101d (1er janvier : « Aucun match ESPN pour la saison 2027 » pour tout le monde) : saison en cours encore vide et année non choisie
+       à la main → on montre la saison d'avant (le sélecteur garde le choix de l'année). */
+    if (!J.anX && an === AN0 && !window._g45TjCalc(ms, an).L.length) {
+      try { var ms2 = await window._g45TnSaison(lg, P.id, an - 1, function (f, n) { msg('⏳ Saison ' + (an - 1) + ' de ' + esc(nom) + ' : ' + f + ' / ' + n + ' matchs'); }) || [];
+        if (window._g45TjCalc(ms2, an - 1).L.length) { ms = ms2; an = an - 1; } } catch (e) {}
+      if (J.jeton !== jeton) return;
+    }
     if (J.jeton !== jeton) return;
     var F = await fiche(P.id), pr = {};
     try { pr = await window._g45TnProfil(P.id) || {}; } catch (e) {}
@@ -100289,4 +100296,149 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
   var brancher = function () { if (!document.body) return false; new MutationObserver(function (M) { if (M.every(function (m) { return m.addedNodes.length && !m.removedNodes.length && [].every.call(m.addedNodes, function (n) { return n.classList && n.classList.contains('g45-st'); }); })) return; try { passe(); } catch (e) {} }).observe(document.body, { childList: true, subtree: true });
     addEventListener('scroll', planifier, { passive: true, capture: true }); planifier(); return true; };
   if (!brancher()) document.addEventListener('DOMContentLoaded', brancher);
+})();
+
+/* ═══ 20270101d — 🧩 MODE BANKROLLS SÉPARÉES (Antoine 01/01 : « on a notre bk générale mais je veux la séparer en plusieurs bk ; ça serait un mode
+   spécial » ; Jp33 (Discord) a 2 bankrolls Bet-Analytix, tennis + multisport → « chaque bk pourra rentrer son csv ») — maquettes maq_bk2 / maq_bk3
+   → « oui ». COUPÉ par défaut (state.bkOn) : l'appli reste comme avant.
+   • state.bks = [{ id, n (nom), d (départ €), t (date) }] ; un pari porte h.bk = id de sa bankroll (sans h.bk = 🎯 Reste).
+   • Solde d'une bankroll = départ + effet de ses paris, calculé par _g45BetEffetTotal (la MÊME règle que la comptabilité : en cours −m, gagné
+     +m×c−m, perdu −m, freebet = gain seul). La Générale ne change pas (soldes des bookmakers) ; 🎯 Reste = Générale − les bankrolls.
+   • Case BANKROLL du Mur : sélecteur (choix gardé PAR APPAREIL, g45_bkSel : Antoine reste en Générale, ses amis prennent la leur) → les cases
+     BANKROLL / BÉNÉFICE / mois suivent la bankroll choisie. Capital en haut à droite = toujours la Générale.
+   • Formulaires (simple, montante, combiné) : liste « Bankroll » ; import Bet-Analytix : « dans quelle bankroll ? » (existante ou nouvelle avec
+     son départ) → les paris importés y sont rangés. Outils → Backup & Config : interrupteur + liste (renommer, changer le départ, supprimer). ═══ */
+(function () {
+  if (window._g45MbOn) return; window._g45MbOn = 1;
+  var S = function () { return (typeof state !== 'undefined' && state) ? state : null; };
+  var on = function () { var s = S(); return !!(s && s.bkOn); };
+  var L = function () { var s = S(); if (!s) return []; if (!Array.isArray(s.bks)) s.bks = []; return s.bks; };
+  var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var r2 = function (x) { return Math.round((+x || 0) * 100) / 100; };
+  var eur = function (x) { return r2(x).toFixed(2) + ' €'; };
+  var sgn = function (x) { return (x >= 0 ? '+' : '') + r2(x).toFixed(2) + ' €'; };
+  var num = function (v) { var x = parseFloat(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.')); return isNaN(x) ? null : x; };
+  var parId = function (id) { return L().filter(function (b) { return b.id === id; })[0] || null; };
+  var sel = function () { if (!on()) return ''; var v = ''; try { v = localStorage.getItem('g45_bkSel') || ''; } catch (e) {} return (v === 'reste' || parId(v)) ? v : ''; };
+  var nomDe = function (v) { return v === 'reste' ? '🎯 Reste' : v ? '💰 ' + ((parId(v) || {}).n || '?') : '🌍 Générale'; };
+  var dans = function (h, v) { if (!h) return false; if (v === 'reste') return !h.bk || !parId(h.bk); return h.bk === v; };
+  var tous = function () { var s = S() || {}; return (s.a || []).map(function (h) { return [h, 'a']; }).concat((s.h || []).map(function (h) { return [h, 'h']; })); };
+  var general = function () { var s = S(); return Object.values((s && s.b) || {}).reduce(function (a, v) { var n = parseFloat(v); return a + (isNaN(n) ? 0 : n); }, 0); };
+  var solde = function (id) {
+    var b = parId(id); if (!b) return 0; var t = +b.d || 0;
+    tous().forEach(function (p) { if (p[0] && p[0].bk === id) { try { t += (_g45BetEffetTotal(p[0], p[1]) || {}).b || 0; } catch (e) {} } });
+    return r2(t); };
+  var reste = function () { return r2(general() - L().reduce(function (a, b) { return a + solde(b.id); }, 0)); };
+  var soldeDe = function (v) { return v === 'reste' ? reste() : solde(v); };
+  var benDe = function (v) { return r2(((S() || {}).a || []).reduce(function (a, h) { if (!dans(h, v) || h.isPending) return a; var m = parseFloat(h.m) || 0, c = parseFloat(h.cote) || 0; return a + (h.win ? m * c - m : -m); }, 0)); };
+  var depDe = function (v) { var min = ''; tous().forEach(function (p) { if (!dans(p[0], v)) return; var x = String(p[0].date || '').slice(0, 10); if (/^\d{4}-\d{2}-\d{2}$/.test(x) && (!min || x < min)) min = x; });
+    if (!min && v !== 'reste') min = String((parId(v) || {}).t || ''); return min; };
+  var auj = function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  var sauver = function () { try { save(); } catch (e) { try { render(); } catch (e2) {} } };
+  /* création : nom + départ (pris dans le Reste : la Générale ne bouge pas) */
+  var creer = function (dep0) {
+    var n = prompt('💰 Nom de la nouvelle bankroll (ex. Tennis, Multisport, Foot) :', ''); if (n == null || !String(n).trim()) return null;
+    var d = dep0 != null ? dep0 : num(prompt('💶 Montant de départ de « ' + String(n).trim() + ' » (€) :', '0')); if (d == null) d = 0;
+    var b = { id: 'bk' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n: String(n).trim().slice(0, 30), d: r2(d), t: auj() };
+    L().push(b); sauver(); return b.id; };
+  window._g45Mb = { solde: solde, reste: reste, ben: benDe, general: general, creer: creer, sel: sel, soldeDe: soldeDe };
+  window.g45MbChoisir = function (v) {
+    if (v === '__new') { var id = creer(); v = id || sel(); }
+    try { localStorage.setItem('g45_bkSel', v || ''); } catch (e) {}
+    try { render(); } catch (e) { try { window._g45MoisKpi(); } catch (e2) {} } try { formes(); } catch (e) {} };   /* render : la case BANKROLL revient à la Générale */
+  var SEL_CSS = 'background:#0d1322;color:#fff;border:2px solid #4f7cff;border-radius:6px;padding:4px 8px;font:inherit;font-size:15px;font-weight:800;max-width:60%;cursor:pointer;';
+  var options = function (v) {
+    var o = '<option value="">🌍 Générale — ' + eur(general()) + '</option>';
+    L().forEach(function (b) { o += '<option value="' + esc(b.id) + '">💰 ' + esc(b.n) + ' — ' + eur(solde(b.id)) + '</option>'; });
+    o += '<option value="reste">🎯 Reste — ' + eur(reste()) + '</option><option value="__new">➕ Nouvelle bankroll…</option>';
+    return o; };
+  /* Mur : les 3 cases */
+  function kpis() {
+    var cap = document.getElementById('d-cap'), be = document.getElementById('d-ben'); if (!cap || !be) return;
+    var boxC = cap.parentElement, boxB = be.parentElement, lbB = boxB.querySelector('.kpi-l'), mk = document.getElementById('g45-mois-kpi');
+    var sl = document.getElementById('g45-bk-sel'), sub = document.getElementById('g45-bk-sub');
+    if (lbB && !lbB.hasAttribute('data-g45l0')) lbB.setAttribute('data-g45l0', lbB.textContent);
+    if (!on()) { if (sl) sl.remove(); if (sub) sub.remove(); if (lbB) lbB.textContent = lbB.getAttribute('data-g45l0'); return; }
+    if (!sl) { sl = document.createElement('select'); sl.id = 'g45-bk-sel'; sl.setAttribute('style', SEL_CSS + 'position:absolute;top:8px;right:8px;z-index:2;');
+      sl.onchange = function () { window.g45MbChoisir(sl.value); }; if (getComputedStyle(boxC).position === 'static') boxC.style.position = 'relative'; boxC.appendChild(sl); }
+    var v = sel(), o = options(v); if (sl.getAttribute('data-o') !== o) { sl.innerHTML = o; sl.setAttribute('data-o', o); } sl.value = v;
+    if (!v) { if (sub) sub.remove(); if (lbB) lbB.textContent = lbB.getAttribute('data-g45l0'); return; }
+    var nm = v === 'reste' ? 'Reste' : (parId(v) || {}).n || '';
+    cap.textContent = eur(soldeDe(v));
+    if (!sub) { sub = document.createElement('div'); sub.id = 'g45-bk-sub'; sub.style.cssText = 'font-size:14px;font-weight:700;color:#cfd8ff;margin-top:6px;'; cap.parentNode.appendChild(sub); }
+    sub.textContent = (v === 'reste' ? '' : 'départ ' + eur((parId(v) || {}).d) + ' · ') + 'sur ' + eur(general());
+    var bn = benDe(v); be.innerText = (typeof fmt === 'function') ? fmt(bn) : sgn(bn); be.style.color = bn >= 0 ? 'var(--g)' : 'var(--r)';
+    if (lbB) lbB.textContent = lbB.getAttribute('data-g45l0') + ' · ' + nm;
+    var dp = document.getElementById('g45-ben-dep'), d0 = depDe(v); if (dp) dp.textContent = d0 ? 'depuis le ' + d0.split('-').reverse().join('/') : '';
+    if (mk && typeof window._g45MoisCalc === 'function') { var R = window._g45MoisCalc(((S() || {}).a || []).filter(function (h) { return dans(h, v); }));
+      mk.innerHTML = '<div class="kpi-l">' + R.mois + ' · ' + esc(nm) + '</div><div class="kpi-v" style="color:' + (R.ben >= 0 ? 'var(--g)' : 'var(--r)') + ';">' + sgn(R.ben) + '</div>'
+        + '<div style="font-size:14px;font-weight:700;color:#fff;margin-top:6px;">' + R.n + ' pari' + (R.n > 1 ? 's' : '') + (R.n ? ' · ' + R.pc + ' % ✅' : '') + '</div>'; }
+  }
+  window._g45MbKpis = kpis;
+  /* formulaires : liste « Bankroll » sous le bookmaker */
+  var FORM = { n: 'n-book', c: 'c-book', k: 'combi-book' };
+  function formes() {
+    Object.keys(FORM).forEach(function (z) {
+      var bk = document.getElementById(FORM[z]); if (!bk) return; var fg = bk.closest('.fg') || bk.parentElement, id = 'g45-bkf-' + z, w = document.getElementById(id);
+      if (!on()) { if (w) w.closest('.fg').remove(); return; }
+      if (!w) { var d = document.createElement('div'); d.className = 'fg'; d.innerHTML = '<label class="fl" style="font-size:14px;color:#fff;">💰 Bankroll</label><select id="' + id + '" class="fi" style="font-size:15px;"></select>';
+        fg.parentNode.insertBefore(d, fg.nextSibling); w = d.querySelector('select'); w.setAttribute('data-v', sel() === 'reste' ? '' : sel()); w.onchange = function () { w.setAttribute('data-v', w.value); }; }
+      var o = '<option value="">🎯 Reste (aucune)</option>' + L().map(function (b) { return '<option value="' + esc(b.id) + '">💰 ' + esc(b.n) + '</option>'; }).join('');
+      if (w.getAttribute('data-o') !== o) { w.innerHTML = o; w.setAttribute('data-o', o); }
+      var dv = w.getAttribute('data-v') || ''; w.value = parId(dv) ? dv : ''; });
+  }
+  /* Outils → Backup & Config */
+  function outils() {
+    var bt = document.querySelector('button[onclick="importBetAnalytix()"]'); if (!bt) return;
+    var P = document.getElementById('g45-mb-outils');
+    if (!P) { P = document.createElement('div'); P.id = 'g45-mb-outils'; P.style.cssText = 'margin-top:10px;background:#0d1322;border:1px solid #3a4d80;border-radius:8px;padding:10px 12px;color:#fff;font-size:15px;'; bt.parentNode.insertBefore(P, bt.nextSibling); }
+    var h = '<label style="display:flex;align-items:center;gap:10px;font-weight:800;cursor:pointer;"><input type="checkbox" ' + (on() ? 'checked' : '') + ' onchange="g45MbMode(this.checked)" style="width:20px;height:20px;">🧩 Mode bankrolls séparées</label>'
+      + '<div style="font-size:14px;color:#cfd8ff;margin-top:4px;">Coupé = l\'appli comme avant. Allumé = ta Générale découpée en bankrolls (sélecteur dans la case BANKROLL du Mur).</div>';
+    if (on()) {
+      h += L().map(function (b) { return '<div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;"><b style="flex:1;min-width:140px;">💰 ' + esc(b.n) + ' — ' + eur(solde(b.id)) + '</b><span style="font-size:14px;color:#cfd8ff;">départ ' + eur(b.d) + '</span>'
+        + '<button onclick="g45MbModif(\'' + b.id + '\')" style="font-size:14px;padding:4px 10px;border-radius:6px;border:1px solid #3a4d80;background:#1b2a4a;color:#fff;cursor:pointer;">✏️ Modifier</button>'
+        + '<button onclick="g45MbSuppr(\'' + b.id + '\')" style="font-size:14px;padding:4px 10px;border-radius:6px;border:1px solid #7f1d1d;background:#2a1114;color:#fff;cursor:pointer;">🗑</button></div>'; }).join('')
+        + '<div style="margin-top:8px;font-weight:700;">🎯 Reste — ' + eur(reste()) + ' <span style="font-size:14px;color:#cfd8ff;">(Générale ' + eur(general()) + ')</span></div>'
+        + (reste() < -0.005 ? '<div style="margin-top:6px;font-size:14px;font-weight:700;color:#fbbf24;">⚠️ Tes bankrolls dépassent la Générale (= soldes de tes bookmakers) : mets à jour tes soldes dans Banques.</div>' : '')
+        + '<button onclick="g45MbChoisir(\'__new\')" style="margin-top:8px;font-size:15px;font-weight:800;padding:7px 12px;border-radius:8px;border:2px dashed #4f7cff;background:none;color:#fff;cursor:pointer;">➕ Nouvelle bankroll</button>';
+    }
+    if (P.innerHTML !== h) P.innerHTML = h;
+  }
+  window.g45MbMode = function (x) { var s = S(); if (!s) return; s.bkOn = !!x; sauver(); try { render(); } catch (e) {} try { outils(); formes(); window._g45MoisKpi(); } catch (e) {} };
+  window.g45MbModif = function (id) { var b = parId(id); if (!b) return; var n = prompt('Nom :', b.n); if (n == null) return; var d = num(prompt('Départ (€) :', String(b.d).replace('.', ','))); if (String(n).trim()) b.n = String(n).trim().slice(0, 30); if (d != null) b.d = r2(d); sauver(); outils(); };
+  window.g45MbSuppr = function (id) { var b = parId(id); if (!b) return; if (!confirm('Supprimer la bankroll « ' + b.n + ' » ?\nSes paris restent (ils passent dans 🎯 Reste).')) return;
+    var s = S(); s.bks = L().filter(function (x) { return x.id !== id; }); tous().forEach(function (p) { if (p[0] && p[0].bk === id) delete p[0].bk; }); sauver(); outils(); };
+  /* les nouveaux paris prennent la bankroll choisie dans leur formulaire */
+  var ids = function () { var o = {}; tous().forEach(function (p) { if (p[0]) o[p[0].id] = 1; }); return o; };
+  var marquer = function (avant, z) { if (!on()) return; var w = document.getElementById('g45-bkf-' + z), v = w && w.value; if (!v || !parId(v)) return; var n = 0;
+    tous().forEach(function (p) { if (p[0] && !avant[p[0].id] && !p[0].bk) { p[0].bk = v; n++; } }); if (n) sauver(); };
+  var env = function (nom, zDe) { var f0 = window[nom]; if (typeof f0 !== 'function') return;
+    var f = function () { var av = on() ? ids() : null, r = f0.apply(this, arguments); if (av) { var z = zDe(arguments); try { marquer(av, z); } catch (e) {} } return r; };
+    Object.keys(f0).forEach(function (k) { f[k] = f0[k]; }); window[nom] = f; try { if (nom === 'pari') pari = f; else if (nom === 'saveCombi') saveCombi = f; else if (nom === 'saveCombiPending') saveCombiPending = f; } catch (e) {} };
+  env('pari', function (a) { return a[0] ? 'c' : 'n'; }); env('saveCombi', function () { return 'k'; }); env('saveCombiPending', function () { return 'k'; });
+  /* import Bet-Analytix : « dans quelle bankroll ? » */
+  var i0 = window.importBetAnalytix;
+  if (typeof i0 === 'function') window.importBetAnalytix = importBetAnalytix = function () {
+    if (!on()) return i0.apply(this, arguments);
+    var ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;display:flex;align-items:center;justify-content:center;';
+    ov.innerHTML = '<div style="background:#1b2a4a;border:1px solid #3a4d80;border-radius:12px;padding:18px;min-width:280px;max-width:92%;color:#fff;font-size:16px;">'
+      + '<div style="font-size:18px;font-weight:900;margin-bottom:10px;">📊 Dans quelle bankroll ranger ce fichier ?</div>'
+      + L().map(function (b) { return '<button data-bk="' + esc(b.id) + '" style="display:block;width:100%;margin-top:8px;padding:10px;border-radius:8px;border:1px solid #4f7cff;background:#0d1322;color:#fff;font-size:16px;font-weight:800;cursor:pointer;">💰 ' + esc(b.n) + '</button>'; }).join('')
+      + '<button data-bk="__new" style="display:block;width:100%;margin-top:8px;padding:10px;border-radius:8px;border:2px dashed #4f7cff;background:none;color:#fff;font-size:16px;font-weight:800;cursor:pointer;">➕ Nouvelle bankroll (nom + départ)</button>'
+      + '<button data-bk="" style="display:block;width:100%;margin-top:8px;padding:10px;border-radius:8px;border:1px solid #3a4d80;background:none;color:#cfd8ff;font-size:15px;cursor:pointer;">Annuler</button></div>';
+    document.body.appendChild(ov); var self = this, args = arguments;
+    ov.onclick = function (e) { var t = e.target.closest('button'); if (!t && e.target !== ov) return; ov.remove(); var v = t ? t.getAttribute('data-bk') : ''; if (!v) return;
+      if (v === '__new') { v = creer(); if (!v) return; }
+      var av = {}; ((S() || {}).a || []).forEach(function (h) { if (h) av[h.id] = 1; });
+      /* la question « bankroll de départ » de l'import n'a plus lieu d'être : le départ est celui de la bankroll */
+      var p0 = window.prompt; window.prompt = function () { window.prompt = p0; return ''; };
+      var s0 = window.save, fini = false, fin = function () { if (fini) return; fini = true; if (window.save === s1) window.save = s0; try { if (save === s1) save = s0; } catch (e) {} };
+      var s1 = function () { var n = 0; ((S() || {}).a || []).forEach(function (h) { if (h && !av[h.id] && h.source === 'bet-analytix' && !h.bk) { h.bk = v; n++; } }); var r = s0.apply(this, arguments); if (n) fin(); return r; };
+      window.save = s1; try { save = s1; } catch (e) {} setTimeout(fin, 600000);
+      try { i0.apply(self, args); } catch (e) { window.prompt = p0; fin(); } };
+  };
+  /* branchements : après chaque dessin des cases (render → _g45MoisKpi) */
+  var mk0 = window._g45MoisKpi;
+  window._g45MoisKpi = function () { var r; try { if (typeof mk0 === 'function') r = mk0.apply(this, arguments); } catch (e) {} try { kpis(); } catch (e) {} try { formes(); } catch (e) {} try { outils(); } catch (e) {} return r; };
+  try { window._g45MoisKpi(); } catch (e) {}
 })();

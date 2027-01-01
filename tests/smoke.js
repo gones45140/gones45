@@ -1634,6 +1634,21 @@ serveur.listen(0, async () => {
         o.clogo = (!!img && /leagues\/500\/nhl\.png/.test(img.src) && large.getAttribute('data-g45cl') === '1' && !etroit.getAttribute('data-g45cl') && _g45ClLogo('Liga Portugal') === '' && _g45ClLogo('Ligue des Champions') === ''
           && /nba\.png/.test(_g45ClLogo('NBA'))) || JSON.stringify({ img: img && img.src, et: !!etroit.querySelector('img.g45-cl-fil') });
         large.remove(); etroit.remove(); state.a = state.a.filter(x => x.id !== 'cl1');
+        /* 20270101d : 🧩 bankrolls séparées — pari simple rangé dans la bankroll choisie, solde = départ + effet, Générale inchangée */
+        try {
+          window.prompt = () => ''; const g0 = _g45Mb.general(); g45MbMode(true);
+          state.bks = [{ id: 'bkT', n: 'Tennis', d: 100, t: '2027-01-01' }]; render();
+          const wf = document.getElementById('g45-bkf-n'); wf.value = 'bkT'; wf.dispatchEvent(new Event('change'));
+          const bk2 = document.getElementById('n-book'); state.b[bk2.value] = 1000;
+          document.getElementById('n-team').value = 'Test BK'; document.getElementById('n-mise').value = '2'; document.getElementById('n-cote').value = '1.5';
+          pari(false); const P2 = state.h[0];
+          const ok1 = P2 && P2.bk === 'bkT' && _g45Mb.solde('bkT') === 98;
+          g45MbChoisir('bkT'); const cap2 = document.getElementById('d-cap').textContent;
+          g45MbChoisir(''); const cap3 = document.getElementById('d-cap').textContent;
+          o.mbk = (ok1 && cap2 === '98.00 €' && cap3 !== cap2 && !!document.getElementById('g45-bk-sel')) || JSON.stringify([P2 && P2.bk, _g45Mb.solde('bkT'), cap2, cap3]);
+          state.h = state.h.filter(x => x !== P2); state.bks = []; g45MbMode(false); render();
+          o.mbk = o.mbk === true && !document.getElementById('g45-bk-sel') ? true : o.mbk;
+        } catch (e) { o.mbk = 'erreur : ' + e.message; }
         /* 20270101a : 📊 stats des joueurs sous les paris terminés */
         const sb1 = _g45StBande('basketball', 'Performance points + rebonds + passes Moins de 48,5', [{ n: 'Victor Wembanyama', s: { PTS: '31', REB: '13', AST: '3' } }]);
         const sb2 = _g45StBande('hockey', 'Over 1.5 + Buteur', [{ n: 'Leon Draisaitl', s: { G: '0', A: '1' } }, { n: 'Connor McDavid', s: { G: '1', A: '2' } }]);
@@ -2898,7 +2913,8 @@ serveur.listen(0, async () => {
         await searchTennisPlayer('Arthur Fils');
         g45TjSf('dur'); const tSf = box.textContent; g45TjSf('tout');
         const t = box.textContent, id = JSON.parse(localStorage.getItem('g45tnid1_arthurfils') || '{}').id;
-        const Cc = _g45TjCalc([M(true, 1, 'dur'), { t: new Date(an - 1, 5, 1).getTime(), w: false, sf: 'dur' }], an);
+        const an1 = new Date(now - 864e5).getFullYear();   /* 20270101d : le 1er janvier, « hier » est dans l'année d'avant */
+        const Cc = _g45TjCalc([M(true, 1, 'dur'), { t: new Date(an1 - 1, 5, 1).getTime(), w: false, sf: 'dur' }], an1);
         window.fetch = sf; window._g45TnSaison = sv; window._g45TnProfil = sp; window._g45TnEloJ = sj; box.remove(); localStorage.removeItem('g45tnid1_arthurfils');
         o.tnJoueur = (tcOk && /Sinner/.test(barre) && /Sabalenka/.test(barre) && !/Paire/.test(barre) && id === '3' && /Arthur Fils/.test(t) && /22 ans/.test(t) && /N°2 Elo ATP/.test(t)
           && /5victoires/.test(t.replace(/\s/g, '')) && /71 %/.test(t) && /Salle/.test(t) && /bat Adv 1/.test(t) && /voir les 7 matchs/.test(t) && !/Tavily|Stats issues du web/.test(t)
@@ -3817,6 +3833,7 @@ serveur.listen(0, async () => {
     ok('Mur de départ bet45', r.mur2 === true, r.mur2);
     ok('Logo de la compétition (PC)', r.clogo === true, r.clogo);
     ok('📊 Stats des joueurs sous les paris terminés', r.stJou === true, r.stJou);
+    ok('🧩 Bankrolls séparées (pari rangé, solde, sélecteur)', r.mbk === true, r.mbk);
     ok('Cotes en direct (règles)', r.cdir === true, r.cdir);
     ok('Bank : bookmakers / banques', r.bank === true, r.bank);
     ok('Menu + en portrait', r.plusp === true, r.plusp);
