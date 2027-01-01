@@ -289,7 +289,8 @@ async function publishBilan(silencieux) {
     if (r1 && r1.error) throw r1.error;
     await sb.from('paris').delete().eq('user_id', _sbUser.id);
     if (mode === 'tout') {
-      var parisToInsert = (state.a || []).filter(function (h) { return !h.isPending; }).slice(0, 100).map(function (h) {
+      /* 20270101g : TOUS les paris réglés (Antoine : « no limite »), envoyés par paquets de 500 */
+      var parisToInsert = (state.a || []).filter(function (h) { return !h.isPending; }).map(function (h) {
         return {
           user_id: _sbUser.id,
           match: _g45SocTitre(h),
@@ -305,7 +306,7 @@ async function publishBilan(silencieux) {
           created_at: _parseDateFr(h.date || '', h.heure)
         };
       });
-      if (parisToInsert.length) await sb.from('paris').insert(parisToInsert);
+      for (var _pq = 0; _pq < parisToInsert.length; _pq += 500) { var _ri = await sb.from('paris').insert(parisToInsert.slice(_pq, _pq + 500)); if (_ri && _ri.error) throw _ri.error; }
     }
     try { localStorage.setItem(_G45_SOC_SIG, _g45SocSig(bilan)); localStorage.setItem(_G45_SOC_DER, String(Date.now())); } catch (e) {}
   } catch (e) {
@@ -420,7 +421,7 @@ async function renderSocialConnected() {
   var der = 0; try { der = parseInt(localStorage.getItem(_G45_SOC_DER) || '0', 10) || 0; } catch (e) {}
   var etat = mode === 'non' ? '<span style="font-size:13px;color:#c9d3ee;font-weight:700;">🔒 Non partagé</span>'
     : '<span style="font-size:13px;color:#3ddf78;font-weight:700;">🟢 Publié automatiquement' + (der ? ' · ' + _g45SocIlYa(new Date(der).toISOString()).txt : '') + '</span>';
-  var h = '<div style="max-width:600px;margin:0 auto;padding:14px;">';
+  var h = '<div style="max-width:1180px;margin:0 auto;padding:14px;">';   /* 20270101g : toute la largeur (capture d\'Antoine : « peut prendre l\'espace vide ») */
   h += '<div style="' + _G45_SOC_CARTE + '">'
     + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">'
     + '<div><div style="font-size:17px;font-weight:800;color:#fff;">👤 ' + _g45SocEsc(_sbProfil ? _sbProfil.pseudo : '?') + '</div>'
@@ -510,7 +511,7 @@ async function loadFriendsFeed(suiviIds) {
       + _g45SocPastilles(b.courbe)
       + (b.courbe && b.courbe.length > 1 ? '<div style="height:110px;position:relative;margin-top:10px;"><canvas id="curve-' + b.user_id + '"></canvas></div>' : '')
       + '<div style="display:flex;gap:6px;margin-top:10px;">'
-      + '<button onclick="viewFriendBets(\'' + b.user_id + '\')" style="flex:1;padding:9px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">🎟️ Voir ses paris</button>'
+      + '<button onclick="g45SocPote(\'' + b.user_id + '\')" style="flex:1;padding:9px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">📊 Voir son bilan</button>'
       + '<button onclick="unfollow(\'' + b.user_id + '\')" style="padding:9px 12px;border-radius:8px;border:1px solid rgba(255,107,107,.35);background:rgba(255,69,69,.08);color:#ff9a9a;font-size:13px;cursor:pointer;">Ne plus suivre</button></div>'
       + '<div id="bets-' + b.user_id + '" style="margin-top:8px;"></div></div>';
   });
@@ -570,3 +571,119 @@ async function unfollow(suiviId) {
   renderSocialConnected();
 }
 
+
+/* ═══ 20270101g — 👤 PAGE D'UN POTE « COMME MON BILAN » (Antoine 01/01, captures Social + maquette maq_social « oui comme sur la maquette ») :
+   « Voir son bilan » ouvre une page pleine largeur : en-tête (← Social, pseudo, publié il y a…, Ne plus suivre), onglets 📊 Son bilan /
+   🕒 Ses paris. Son bilan = Performance (mêmes cases bilibox que le Bilan), Évolution des gains 1S / 1M / 1A / Tout (calculée sur ses paris
+   datés ; sinon sa courbe publiée), Bénéfice / Réussite par sport, Séries & Streaks. Ses paris = MÊMES cartes que « Paris filtrés »
+   (_g45BetRowMini d'app.js, clic retiré : ce ne sont pas mes paris), regroupées par jour. Tous ses paris sont lus (par pages de 1000), la
+   publication n'a plus de limite de 100. ═══ */
+var _g45SocPoteCh = [], _g45SocPoteD = null;
+function _g45SocPoteVersPari(p, i) {
+  var d = new Date(p.created_at), ok = !isNaN(d.getTime()), z = function (n) { return (n < 10 ? '0' : '') + n; };
+  var t = String(p.type || ''), fb = /freebet/i.test(t);
+  return { id: 'pote_' + i, n: p.match || p.pronostic || 'Pari', type: String(p.pronostic || '').trim() || t.replace(/^Freebet · /, ''), cote: parseFloat(p.cote) || 0, m: parseFloat(p.mise) || 0,
+    win: p.statut === 'gagne', sport: p.sport || '', b: p.bookmaker || '', comp: p.competition || '', isFreebet: fb, isCombi: /combin/i.test(t),
+    date: ok ? d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) : '', heure: ok ? z(d.getHours()) + ':' + z(d.getMinutes()) : '', _t: ok ? d.getTime() : 0 };
+}
+function _g45SocPoteGain(h) { var m = h.m, c = h.cote; return h.win ? (h.isFreebet ? m * (c - 1) : m * c - m) : (h.isFreebet ? 0 : -m); }
+async function g45SocPote(userId) {
+  var el = document.getElementById('t-social'); if (!el) return;
+  el.innerHTML = '<div style="text-align:center;padding:40px;color:#fff;font-size:15px;">⏳ Chargement de son bilan…</div>';
+  var sb = sbClient(), b = null, P = [];
+  try { var r = await sb.from('bilans').select('*').eq('user_id', userId).maybeSingle(); b = r && r.data; } catch (e) {}
+  try {
+    for (var de = 0; de < 20000; de += 1000) {
+      var q = await sb.from('paris').select('*').eq('user_id', userId).order('created_at', { ascending: false }).range(de, de + 999);
+      var L = (q && q.data) || []; P = P.concat(L); if (L.length < 1000) break;
+    }
+  } catch (e) {}
+  _g45SocPoteD = { id: userId, b: b || { pseudo: '?' }, paris: P.map(_g45SocPoteVersPari), onglet: 'bilan', per: 'tout' };
+  _g45SocPoteDessiner();
+}
+function g45SocPoteOnglet(o) { if (_g45SocPoteD) { _g45SocPoteD.onglet = o; _g45SocPoteDessiner(); } }
+function g45SocPotePer(p) { if (_g45SocPoteD) { _g45SocPoteD.per = p; _g45SocPoteDessiner(); } }
+function _g45SocPoteDessiner() {
+  var D = _g45SocPoteD, el = document.getElementById('t-social'); if (!D || !el) return;
+  _g45SocPoteCh.forEach(function (c) { try { c.destroy(); } catch (e) {} }); _g45SocPoteCh = [];
+  var b = D.b, A = D.paris, q = b.updated_at ? _g45SocIlYa(b.updated_at) : { frais: 0, txt: '' };
+  var onglet = function (k, lib) { return '<button class="gtab' + (D.onglet === k ? ' on' : '') + '" onclick="g45SocPoteOnglet(\'' + k + '\')" style="font-size:15px;padding:11px;">' + lib + '</button>'; };
+  var h = '<div style="max-width:1180px;margin:0 auto;padding:14px;">'
+    + '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:rgba(11,16,26,.86);border:1px solid rgba(77,132,255,.45);border-radius:14px;padding:14px 16px;margin-bottom:12px;">'
+    + '<button onclick="renderSocialConnected()" style="background:#1c2540;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 15px;font-size:15px;font-weight:800;cursor:pointer;">← Social</button>'
+    + '<div style="flex:1;min-width:160px;"><div style="font-size:24px;font-weight:900;color:#fff;">👤 ' + _g45SocEsc(b.pseudo) + '</div>'
+    + '<div style="font-size:14px;color:#fff;">' + (q.txt ? (q.frais ? '🟢' : '🟠') + ' Publié ' + q.txt : '') + (b.bankroll ? ' · capital ' + _g45SocN(parseFloat(b.bankroll).toFixed(2)) + ' €' : '') + '</div></div>'
+    + '<button onclick="if(confirm(\'Ne plus suivre ce pote ?\'))unfollow(\'' + D.id + '\')" style="background:rgba(255,80,80,.18);color:#fff;border:1px solid rgba(255,107,107,.6);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;">Ne plus suivre</button></div>'
+    + '<div class="gtabs" style="margin-bottom:12px;">' + onglet('bilan', '📊 Son bilan') + onglet('paris', '🕒 Ses paris (' + A.length + ')') + '</div>';
+  if (D.onglet === 'paris') h += '<div style="background:rgba(11,16,26,.9);border:1px solid rgba(77,132,255,.32);border-radius:12px;padding:6px 10px 10px;">' + _g45SocPoteParis(A) + '</div>';
+  else h += _g45SocPoteBilan(D, b, A);
+  h += '</div>';
+  el.innerHTML = h;
+  if (D.onglet !== 'paris') _g45SocPoteGraphes(D, b, A);
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function _g45SocPoteParis(A) {
+  if (!A.length) return '<div style="text-align:center;padding:20px;color:#fff;font-size:14px;">Ton pote partage son bilan, pas le détail de ses paris.</div>';
+  var jours = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'], par = {}, ordre = [];
+  A.slice().sort(function (x, y) { return y._t - x._t; }).forEach(function (h) { var k = h.date || 'Inconnu'; if (!par[k]) { par[k] = []; ordre.push(k); } par[k].push(h); });
+  var carte = function (h) { var c = ''; try { c = _g45BetRowMini(h); } catch (e) { c = ''; } return c.replace(/ onclick="[^"]*"/, ' style_pote="1"').replace(/data-aid="[^"]*"/, ''); };
+  return ordre.map(function (k) {
+    var L = par[k], t = L.reduce(function (s, h) { return s + _g45SocPoteGain(h); }, 0), lab = k;
+    var dp = k.split('-'); if (dp.length === 3) { var dt = new Date(+dp[0], +dp[1] - 1, +dp[2]); lab = jours[dt.getDay()] + ' ' + (+dp[2]) + '/' + dp[1] + '/' + dp[0]; }
+    return '<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(11,16,26,.8);border-radius:8px;padding:8px 12px;margin:12px 0 5px;font-size:14px;font-weight:800;">'
+      + '<span style="color:#fff;">' + lab + '</span><span style="color:' + (t >= 0 ? '#1ed760' : '#ff4545') + ';">' + (t >= 0 ? '+' : '') + t.toFixed(2) + ' €</span></div>' + L.map(carte).join('');
+  }).join('');
+}
+function _g45SocPoteBilan(D, b, A) {
+  var n = A.length, ben, wr, roi;
+  if (n) { var g = A.reduce(function (s, h) { return s + _g45SocPoteGain(h); }, 0), mi = A.reduce(function (s, h) { return s + (h.isFreebet ? 0 : h.m); }, 0);
+    ben = g; wr = A.filter(function (h) { return h.win; }).length / n * 100; roi = mi ? g / mi * 100 : 0; }
+  else { ben = parseFloat(b.benefice) || 0; wr = parseFloat(b.win_rate) || 0; roi = parseFloat(b.roi) || 0; n = b.nb_paris || 0; }
+  var box = function (l, v, c) { return '<div class="bilibox"><div class="bilibox-l" style="font-size:13px;">' + l + '</div><div class="bilibox-v" style="font-size:24px;color:' + c + ';">' + v + '</div></div>'; };
+  var per = function (k, l) { return '<button onclick="g45SocPotePer(\'' + k + '\')" class="gtab' + (D.per === k ? ' on' : '') + '" style="font-size:14px;">' + l + '</button>'; };
+  var sec = function (t) { return '<div class="sec">' + t + '</div>'; };
+  var h = sec('Performance') + '<div class="bili2">' + box('Bénéfice', (ben >= 0 ? '+' : '') + ben.toFixed(2) + ' €', ben >= 0 ? 'var(--g)' : 'var(--r)') + box('Réussite', Math.round(wr) + ' %', '#fff')
+    + box('ROI', (roi >= 0 ? '+' : '') + roi.toFixed(1) + ' %', roi >= 0 ? 'var(--g)' : 'var(--r)') + box('Paris', n, '#fff') + '</div>'
+    + sec('Évolution des gains') + (A.length ? '<div class="gtabs" style="margin-bottom:8px;">' + per('1s', '1S') + per('1m', '1M') + per('1a', '1A') + per('tout', 'Tout') + '</div>' : '')
+    + '<div class="gchart"><div class="gchart-area" style="height:260px;position:relative;"><canvas id="pote-courbe"></canvas></div></div>';
+  if (A.length) {
+    h += sec('Bénéfice par sport') + '<div class="gchart"><div class="gchart-area" style="height:240px;position:relative;"><canvas id="pote-sp-ben"></canvas></div></div>'
+      + sec('Réussite par sport') + '<div class="gchart"><div class="gchart-area" style="height:240px;position:relative;"><canvas id="pote-sp-wr"></canvas></div></div>';
+    var S = A.slice().sort(function (x, y) { return x._t - y._t; }), cur = 1, cw = S[S.length - 1].win, bw = 0, wl = 0, tw = 0, tl = 0;
+    for (var i = S.length - 2; i >= 0; i--) { if (S[i].win === cw) cur++; else break; }
+    S.forEach(function (x) { if (x.win) { tw++; tl = 0; } else { tl++; tw = 0; } if (tw > bw) bw = tw; if (tl > wl) wl = tl; });
+    var mo = new Date().toISOString().slice(0, 7), M = S.filter(function (x) { return x.date.slice(0, 7) === mo; }), mw = M.filter(function (x) { return x.win; }).length;
+    h += sec('Séries & Streaks') + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' + [
+      ['🔥 Série en cours', cur + '× ' + (cw ? '✅ Victoire' : '❌ Défaite'), cw ? 'var(--g)' : 'var(--r)'], ['📈 Meilleure série W', bw + '× ✅', 'var(--g)'],
+      ['📉 Pire série L', wl + '× ❌', 'var(--r)'], ['📅 Ce mois', mw + 'W / ' + (M.length - mw) + 'L', '#fff']].map(function (x) {
+      return '<div style="padding:12px;background:var(--s1);border-radius:var(--r6);text-align:center;"><div style="font-size:13px;color:#fff;margin-bottom:4px;">' + x[0] + '</div><div style="font-size:18px;font-weight:800;color:' + x[2] + ';">' + x[1] + '</div></div>'; }).join('') + '</div>';
+  }
+  return h;
+}
+function _g45SocPoteGraphes(D, b, A) {
+  if (typeof Chart !== 'function') return;
+  var blanc = { color: '#fff', font: { size: 13, weight: '700' } }, grille = { color: 'rgba(255,255,255,.08)' };
+  var ca = document.getElementById('pote-courbe');
+  if (ca) {
+    var lab = [], val = [];
+    if (A.length) {
+      var S = A.slice().sort(function (x, y) { return x._t - y._t; }), cum = 0, dep = { '1s': 7, '1m': 31, '1a': 366 }[D.per], lim = dep ? Date.now() - dep * 864e5 : 0;
+      S.forEach(function (x) { cum += _g45SocPoteGain(x); if (x._t >= lim) { lab.push(x.date ? x.date.slice(8, 10) + '/' + x.date.slice(5, 7) : ''); val.push(+cum.toFixed(2)); } });
+    } else (b.courbe || []).forEach(function (v, i) { lab.push(String(i + 1)); val.push(v); });
+    var fin = val.length ? val[val.length - 1] - (val[0] || 0) : 0, col = (A.length ? val[val.length - 1] : fin) >= 0 ? '#1ed760' : '#ff4545';
+    var g = ca.getContext('2d').createLinearGradient(0, 0, 0, 260); g.addColorStop(0, col + '55'); g.addColorStop(1, col + '05');
+    _g45SocPoteCh.push(new Chart(ca, { type: 'line', data: { labels: lab, datasets: [{ data: val, borderColor: col, backgroundColor: g, fill: true, tension: .35, pointRadius: 0, borderWidth: 2.5 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: Object.assign({ maxTicksLimit: 7 }, blanc), grid: { display: false } }, y: { ticks: Object.assign({ callback: function (v) { return v + '€'; } }, blanc), grid: grille } } } }));
+  }
+  var sp = {}; A.forEach(function (x) { var k = x.sport || 'Autre'; var o = sp[k] = sp[k] || { b: 0, n: 0, w: 0 }; o.b += _g45SocPoteGain(x); o.n++; if (x.win) o.w++; });
+  var noms = { '⚽': 'Football', '🏀': 'Basket', '🎾': 'Tennis', '🏈': 'NFL', '⚾': 'Baseball', '🏒': 'Hockey', '🏉': 'Rugby', '🏉🇦🇺': 'NRL', '🏎': 'F1', '🥊': 'MMA', '🚴': 'Cyclisme' };
+  var K = Object.keys(sp).sort(function (x, y) { return sp[y].b - sp[x].b; }), L = K.map(function (k) { return noms[k] ? k + ' ' + noms[k] : k; });
+  var bar = function (id, data, cols, suf) { var c = document.getElementById(id); if (!c) return;
+    _g45SocPoteCh.push(new Chart(c, { type: 'bar', data: { labels: L, datasets: [{ data: data, backgroundColor: cols, borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (i) { return i.raw + suf; } } } },
+        scales: { x: { ticks: blanc, grid: { display: false } }, y: { ticks: Object.assign({ callback: function (v) { return v + suf; } }, blanc), grid: grille } } } })); };
+  bar('pote-sp-ben', K.map(function (k) { return +sp[k].b.toFixed(2); }), K.map(function (k) { return sp[k].b >= 0 ? '#1ea653' : '#c8353f'; }), ' €');
+  var pal = ['#1ea653', '#b8892a', '#c8353f', '#3d6bd1', '#8446c4'];
+  bar('pote-sp-wr', K.map(function (k) { return +(sp[k].w / sp[k].n * 100).toFixed(1); }), K.map(function (k, i) { return pal[i % pal.length]; }), ' %');
+}
+window.g45SocPote = g45SocPote; window.g45SocPoteOnglet = g45SocPoteOnglet; window.g45SocPotePer = g45SocPotePer;
