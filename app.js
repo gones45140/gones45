@@ -100341,7 +100341,7 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     var d = dep0 != null ? dep0 : num(prompt('💶 Montant de départ de « ' + String(n).trim() + ' » (€) :', '0')); if (d == null) d = 0;
     var b = { id: 'bk' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n: String(n).trim().slice(0, 30), d: r2(d), t: auj() };
     L().push(b); sauver(); return b.id; };
-  window._g45Mb = { solde: solde, reste: reste, ben: benDe, general: general, creer: creer, sel: sel, soldeDe: soldeDe };
+  window._g45Mb = { solde: solde, reste: reste, ben: benDe, general: general, creer: creer, sel: sel, soldeDe: soldeDe, dans: dans, parId: parId };
   window.g45MbChoisir = function (v) {
     if (v === '__new') { var id = creer(); v = id || sel(); }
     try { localStorage.setItem('g45_bkSel', v || ''); } catch (e) {}
@@ -100441,4 +100441,34 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
   var mk0 = window._g45MoisKpi;
   window._g45MoisKpi = function () { var r; try { if (typeof mk0 === 'function') r = mk0.apply(this, arguments); } catch (e) {} try { kpis(); } catch (e) {} try { formes(); } catch (e) {} try { outils(); } catch (e) {} return r; };
   try { window._g45MoisKpi(); } catch (e) {}
+})();
+
+/* ═══ 20270101e — 🧩 BANKROLLS SÉPARÉES : TOUTE LA PAGE STATS SUIT LA BANKROLL CHOISIE (captures 01/01 d'Antoine, Tennis choisi : « c'est bon sauf
+   la partie du bas qui calcule tout » — Évolution bankroll 598 paris, courbes par équipe, radar, bénéfice par mois / sport, réussite, types,
+   séries). 1) filteredA (source de _bilanSrc et de la liste « Paris filtrés ») ne garde que les paris de la bankroll choisie ; 2) les graphiques
+   qui lisent state.a en direct (courbes par équipe, radar, répartition / bénéfice par type) voient, le temps de leur dessin, state.a réduit à
+   cette bankroll (remis aussitôt ; un save() demandé pendant ce temps est fait APRÈS la remise, jamais sur la liste réduite) ; 3) Évolution
+   bankroll part du départ de la bankroll (state.start_bk prêté le temps du dessin). Générale (ou mode coupé) : rien ne change. ═══ */
+(function () {
+  if (window._g45MbStOn || !window._g45Mb) return; window._g45MbStOn = 1;
+  var M = window._g45Mb;
+  var fa0 = window.filteredA;
+  if (typeof fa0 === 'function') window.filteredA = filteredA = function () { var r = fa0.apply(this, arguments), v = M.sel(); return v && Array.isArray(r) ? r.filter(function (h) { return M.dans(h, v); }) : r; };
+  var prete = function (f0, depart) { return function () {
+    var v = M.sel(); if (!v || typeof state === 'undefined' || !state) return f0.apply(this, arguments);
+    var a0 = state.a, sb0 = state.start_bk, s0 = window.save, dem = null;
+    state.a = (a0 || []).filter(function (h) { return M.dans(h, v); });
+    if (depart) state.start_bk = v === 'reste' ? sb0 : (+(M.parId(v) || {}).d || 0);
+    window.save = function () { dem = arguments; }; try { save = window.save; } catch (e) {}
+    try { return f0.apply(this, arguments); }
+    finally { state.a = a0; state.start_bk = sb0; window.save = s0; try { save = s0; } catch (e) {} if (dem) try { s0.apply(window, dem); } catch (e) {} }
+  }; };
+  [['renderGlobalChart', 1], ['renderMultiCurveChart'], ['renderRadarChart'], ['renderChartTypeBen'], ['renderChartTypeDonut']].forEach(function (x) {
+    var f0 = window[x[0]]; if (typeof f0 !== 'function') return; var f = prete(f0, x[1]); Object.keys(f0).forEach(function (k) { f[k] = f0[k]; });
+    window[x[0]] = f;
+    try { if (x[0] === 'renderGlobalChart') renderGlobalChart = f; else if (x[0] === 'renderMultiCurveChart') renderMultiCurveChart = f; else if (x[0] === 'renderRadarChart') renderRadarChart = f;
+      else if (x[0] === 'renderChartTypeBen') renderChartTypeBen = f; else if (x[0] === 'renderChartTypeDonut') renderChartTypeDonut = f; } catch (e) {} });
+  /* changer de bankroll → la page Stats se redessine si elle est ouverte */
+  var ch0 = window.g45MbChoisir;
+  if (typeof ch0 === 'function') window.g45MbChoisir = function () { var r = ch0.apply(this, arguments); try { if (typeof renderGlobalCharts === 'function') renderGlobalCharts(); } catch (e) {} try { if (typeof renderArchive === 'function') renderArchive(); } catch (e) {} return r; };
 })();
