@@ -5803,6 +5803,14 @@ function importBetAnalytix() {
       }
 
       var headers = parseCSVLine(lines[0]);
+      /* 20270101m — EXPORT BET-ANALYTIX EN FRANÇAIS (fichiers de Jp, 01/01 : « 0 paris importés, 7 lignes ignorées ») : titres français
+         (Intitulé du pari, Cote, Mise, Etat…), dates JJ/MM/AAAA HH:MM, états Gagné / Perdu / En attente / Remboursé / Annulé. Les titres sont
+         ramenés aux noms anglais attendus plus bas ; l'export anglais ne change pas. */
+      var _baFr = { 'intitulé du pari': 'Label', 'intitule du pari': 'Label', 'cote': 'Odds', 'mise': 'Stake', 'etat': 'State', 'état': 'State',
+        'compétition': 'Competition', 'competition': 'Competition', 'catégorie': 'Category', 'categorie': 'Category', 'commentaire': 'Comment',
+        'bonus de gain': 'Bonus', 'pari gratuit': 'Freebet', 'cashout': 'Cashout', 'date': 'Date', 'type': 'Type', 'sport': 'Sport', 'bookmaker': 'Bookmaker' };
+      headers = headers.map(function (x) { var k = String(x || '').replace(/^\uFEFF/, '').replace(/^"|"$/g, '').trim(); return _baFr[k.toLowerCase()] || k; });
+      var _baRb = 0;
       var idxDate=headers.indexOf('Date'), idxType=headers.indexOf('Type'),
           idxSport=headers.indexOf('Sport'), idxLabel=headers.indexOf('Label'),
           idxOdds=headers.indexOf('Odds'), idxStake=headers.indexOf('Stake'),
@@ -5827,6 +5835,7 @@ function importBetAnalytix() {
         if(cols.length < 5) { skipped++; return; }
 
         var dateStr = cols[idxDate]||'';
+        var _baDm = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(.*)$/.exec(dateStr.trim()); if (_baDm) dateStr = _baDm[3] + '-' + ('0' + _baDm[2]).slice(-2) + '-' + ('0' + _baDm[1]).slice(-2) + _baDm[4];
         var betType = cols[idxType]||'';
         var label   = cols[idxLabel]||'';
         var odds    = parseFloat(cols[idxOdds])||1;
@@ -5848,6 +5857,9 @@ function importBetAnalytix() {
         var odds    = parseFloat(cols[idxOdds])||1;
         var stake   = parseFloat(cols[idxStake])||0;
         var state2  = cols[idxState]||''; // W/L/V
+        var _baSt = String(state2).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
+        if (_baSt === 'REMBOURSE' || _baSt === 'ANNULE') { _baRb++; return; }   /* comme « Annuler ce pari » de l'appli : ni gain ni perte, pas gardé */
+        state2 = ({ 'GAGNE': 'W', 'PERDU': 'L', 'EN ATTENTE': 'P', 'EN COURS': 'P', 'CASH OUT': 'CASH' })[_baSt] || _baSt;
         var book    = cols[idxBook]||'';
         var sport   = cols[idxSport]||'Football';
         var comp    = cols[idxComp]||'';
@@ -5881,6 +5893,7 @@ function importBetAnalytix() {
         else if(sportLower.indexOf('hockey')>=0||sportLower.indexOf('nhl')>=0) sportIco='🏒';
         else if(sportLower.indexOf('baseball')>=0||sportLower.indexOf('mlb')>=0) sportIco='⚾';
         else if(sportLower.indexOf('rugby')>=0) sportIco='🏉';
+        if(/football us|football am|nfl/.test(sportLower)) sportIco='🏈';
 
         // Parser la date
         var dateParts = dateStr.split(' ');
@@ -6001,6 +6014,7 @@ function importBetAnalytix() {
         if(_baMaj) msg += '\n🔄 '+_baMaj+' paris en cours mis à jour avec leur résultat';
         if(_baDbl) msg += '\n♻️ '+_baDbl+' paris déjà présents (non recopiés)';
         if(defaultBook) msg += '\n📚 Book appliqué : '+defaultBook;
+        if(_baRb) msg += '\n↩️ '+_baRb+' paris remboursés / annulés (ni gain ni perte, non gardés)';
         if(skipped) msg += '\n⏭ '+skipped+' lignes ignorées (en cours ou invalides)';
         if(bkDepart > 0) {
           var profit = state.a.filter(function(h){return h.source==='bet-analytix';}).reduce(function(acc,h){return acc+(h.win?(h.m*h.cote-h.m):-h.m);},0);
@@ -13677,6 +13691,14 @@ function importBetAnalytix() {
       }
 
       var headers = parseCSVLine(lines[0]);
+      /* 20270101m — EXPORT BET-ANALYTIX EN FRANÇAIS (fichiers de Jp, 01/01 : « 0 paris importés, 7 lignes ignorées ») : titres français
+         (Intitulé du pari, Cote, Mise, Etat…), dates JJ/MM/AAAA HH:MM, états Gagné / Perdu / En attente / Remboursé / Annulé. Les titres sont
+         ramenés aux noms anglais attendus plus bas ; l'export anglais ne change pas. */
+      var _baFr = { 'intitulé du pari': 'Label', 'intitule du pari': 'Label', 'cote': 'Odds', 'mise': 'Stake', 'etat': 'State', 'état': 'State',
+        'compétition': 'Competition', 'competition': 'Competition', 'catégorie': 'Category', 'categorie': 'Category', 'commentaire': 'Comment',
+        'bonus de gain': 'Bonus', 'pari gratuit': 'Freebet', 'cashout': 'Cashout', 'date': 'Date', 'type': 'Type', 'sport': 'Sport', 'bookmaker': 'Bookmaker' };
+      headers = headers.map(function (x) { var k = String(x || '').replace(/^\uFEFF/, '').replace(/^"|"$/g, '').trim(); return _baFr[k.toLowerCase()] || k; });
+      var _baRb = 0;
       var idxDate=headers.indexOf('Date'), idxType=headers.indexOf('Type'),
           idxSport=headers.indexOf('Sport'), idxLabel=headers.indexOf('Label'),
           idxOdds=headers.indexOf('Odds'), idxStake=headers.indexOf('Stake'),
@@ -13701,6 +13723,7 @@ function importBetAnalytix() {
         if(cols.length < 5) { skipped++; return; }
 
         var dateStr = cols[idxDate]||'';
+        var _baDm = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(.*)$/.exec(dateStr.trim()); if (_baDm) dateStr = _baDm[3] + '-' + ('0' + _baDm[2]).slice(-2) + '-' + ('0' + _baDm[1]).slice(-2) + _baDm[4];
         var betType = cols[idxType]||'';
         var label   = cols[idxLabel]||'';
         var odds    = parseFloat(cols[idxOdds])||1;
@@ -13722,6 +13745,9 @@ function importBetAnalytix() {
         var odds    = parseFloat(cols[idxOdds])||1;
         var stake   = parseFloat(cols[idxStake])||0;
         var state2  = cols[idxState]||''; // W/L/V
+        var _baSt = String(state2).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
+        if (_baSt === 'REMBOURSE' || _baSt === 'ANNULE') { _baRb++; return; }   /* comme « Annuler ce pari » de l'appli : ni gain ni perte, pas gardé */
+        state2 = ({ 'GAGNE': 'W', 'PERDU': 'L', 'EN ATTENTE': 'P', 'EN COURS': 'P', 'CASH OUT': 'CASH' })[_baSt] || _baSt;
         var book    = cols[idxBook]||'';
         var sport   = cols[idxSport]||'Football';
         var comp    = cols[idxComp]||'';
@@ -13755,6 +13781,7 @@ function importBetAnalytix() {
         else if(sportLower.indexOf('hockey')>=0||sportLower.indexOf('nhl')>=0) sportIco='🏒';
         else if(sportLower.indexOf('baseball')>=0||sportLower.indexOf('mlb')>=0) sportIco='⚾';
         else if(sportLower.indexOf('rugby')>=0) sportIco='🏉';
+        if(/football us|football am|nfl/.test(sportLower)) sportIco='🏈';
 
         // Parser la date
         var dateParts = dateStr.split(' ');
@@ -13875,6 +13902,7 @@ function importBetAnalytix() {
         if(_baMaj) msg += '\n🔄 '+_baMaj+' paris en cours mis à jour avec leur résultat';
         if(_baDbl) msg += '\n♻️ '+_baDbl+' paris déjà présents (non recopiés)';
         if(defaultBook) msg += '\n📚 Book appliqué : '+defaultBook;
+        if(_baRb) msg += '\n↩️ '+_baRb+' paris remboursés / annulés (ni gain ni perte, non gardés)';
         if(skipped) msg += '\n⏭ '+skipped+' lignes ignorées (en cours ou invalides)';
         if(bkDepart > 0) {
           var profit = state.a.filter(function(h){return h.source==='bet-analytix';}).reduce(function(acc,h){return acc+(h.win?(h.m*h.cote-h.m):-h.m);},0);
