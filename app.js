@@ -2448,7 +2448,7 @@ function renderSportFilter(){
   var used=new Set(state.a.map(function(h){return h.sport||'';}));
   var sf=$i('sport-filter');if(!sf)return;
   sf.innerHTML=sports.filter(function(s){return s==='ALL'||used.has(s);}).map(function(s){
-    return '<button class="sfbtn'+(bilanSport===s?' on':'')+'" onclick="bilanSport=\''+s+'\';renderBilanTab()">'+s+' '+labels[s]+'</button>';
+    return _g45SpBtn(s, labels[s]);   /* 20270101f : plusieurs sports / « Sauf » */
   }).join('');
   try{
     var mf=$i('month-filter');
@@ -2506,7 +2506,7 @@ function filteredA(){
   else if(bilanMode==='simple')base=base.filter(function(h){return !h.isS&&!h.isFlash&&!h.isCombi&&!h.meth;});
   else if(bilanMode==='combi')base=base.filter(function(h){return h.isCombi;});
   else if(bilanMode==='flash')base=base.filter(function(h){return h.isFlash;});
-  var filtered = bilanSport==='ALL'?base:base.filter(function(h){return h.sport===bilanSport;});
+  var filtered = bilanSport==='ALL'?base:base.filter(function(h){return _g45SpOk(h);});
   if(bilanMonth!=='ALL') filtered=filtered.filter(function(h){ var k=_hMonthKey(h); return bilanMonth.length===4 ? k.slice(0,4)===bilanMonth : k===bilanMonth; });
   if(window._bilanBkFilter) filtered=filtered.map(function(h){return (typeof _g45RpPart==='function')?_g45RpPart(h,window._bilanBkFilter):(h.b===window._bilanBkFilter?h:null);}).filter(Boolean);   /* 20261202r : pari réparti → la part de CE book */
    if(window._bilanType&&window._bilanType!=='all') filtered=filtered.filter(function(h){return _normType(h.type)===window._bilanType;});
@@ -3688,7 +3688,7 @@ function renderBilanMois(){
     if(mode==='flash')return h.isFlash;
     return true;
   });
-  if(bilanSport&&bilanSport!=='ALL')paris=paris.filter(function(h){return h.sport===bilanSport;});
+  if(bilanSport&&bilanSport!=='ALL')paris=paris.filter(function(h){return _g45SpOk(h);});
   // Récupérer aussi l'année précédente pour les comparaisons
   var mois=getMoisData(paris,_bilanMoisYear);
   var moisPrev=getMoisData(paris,_bilanMoisYear-1);
@@ -11324,7 +11324,7 @@ function renderSportFilter(){
   var used=new Set(state.a.map(function(h){return h.sport||'';}));
   var sf=$i('sport-filter');if(!sf)return;
   sf.innerHTML=sports.filter(function(s){return s==='ALL'||used.has(s);}).map(function(s){
-    return '<button class="sfbtn'+(bilanSport===s?' on':'')+'" onclick="bilanSport=\''+s+'\';renderBilanTab()">'+s+' '+labels[s]+'</button>';
+    return _g45SpBtn(s, labels[s]);   /* 20270101f : plusieurs sports / « Sauf » */
   }).join('');
   try{
     var mf=$i('month-filter');
@@ -11366,7 +11366,7 @@ function filteredA(){
   else if(bilanMode==='simple')base=base.filter(function(h){return !h.isS&&!h.isFlash&&!h.isCombi&&!h.meth;});
   else if(bilanMode==='combi')base=base.filter(function(h){return h.isCombi;});
   else if(bilanMode==='flash')base=base.filter(function(h){return h.isFlash;});
-  var filtered = bilanSport==='ALL'?base:base.filter(function(h){return h.sport===bilanSport;});
+  var filtered = bilanSport==='ALL'?base:base.filter(function(h){return _g45SpOk(h);});
   if(bilanMonth!=='ALL') filtered=filtered.filter(function(h){ var k=_hMonthKey(h); return bilanMonth.length===4 ? k.slice(0,4)===bilanMonth : k===bilanMonth; });
   if(window._bilanBkFilter) filtered=filtered.map(function(h){return (typeof _g45RpPart==='function')?_g45RpPart(h,window._bilanBkFilter):(h.b===window._bilanBkFilter?h:null);}).filter(Boolean);   /* 20261202r : pari réparti → la part de CE book */
    if(window._bilanType&&window._bilanType!=='all') filtered=filtered.filter(function(h){return _normType(h.type)===window._bilanType;});
@@ -12199,7 +12199,7 @@ function renderBilanMois(){
     if(mode==='flash')return h.isFlash;
     return true;
   });
-  if(bilanSport&&bilanSport!=='ALL')paris=paris.filter(function(h){return h.sport===bilanSport;});
+  if(bilanSport&&bilanSport!=='ALL')paris=paris.filter(function(h){return _g45SpOk(h);});
   // Récupérer aussi l'année précédente pour les comparaisons
   var mois=getMoisData(paris,_bilanMoisYear);
   var moisPrev=getMoisData(paris,_bilanMoisYear-1);
@@ -39311,7 +39311,7 @@ window.renderBilanTypeFilter=renderBilanTypeFilter;
 function _bilanComps(){
   var base=(state.a||[]);
   // limiter au sport courant pour garder la liste courte
-  if(typeof bilanSport!=='undefined' && bilanSport!=='ALL'){ base=base.filter(function(h){return h.sport===bilanSport;}); }
+  if(typeof bilanSport!=='undefined' && bilanSport!=='ALL'){ base=base.filter(function(h){return _g45SpOk(h);}); }
   var set={};
   base.forEach(function(h){ var c=((h.comp||'').trim())||'(sans)'; set[c]=1; });
   return Object.keys(set).sort(function(a,b){
@@ -39351,7 +39351,7 @@ window._bilanComps=_bilanComps;
    gabarit que les filtres Type/Competition juste au-dessus. */
 function _bilanBooks(){
   var base=(state.a||[]);
-  if(typeof bilanSport!=='undefined' && bilanSport!=='ALL'){ base=base.filter(function(h){return h.sport===bilanSport;}); }
+  if(typeof bilanSport!=='undefined' && bilanSport!=='ALL'){ base=base.filter(function(h){return _g45SpOk(h);}); }
   var set={};
   base.forEach(function(h){ if(h.b) set[h.b]=1; if(Array.isArray(h.rp)) h.rp.forEach(function(l){ if(l&&l.b) set[l.b]=1; }); });   /* 20261202r : books des tickets répartis */
   return Object.keys(set).sort(function(a,b){ return (bki(a).n||a).localeCompare(bki(b).n||b,'fr'); });
@@ -61327,6 +61327,7 @@ function _g45BilBarreFiltres(){
   if(window._bilanType && window._bilanType!=='all') resume.push(window._bilanType);
   if(window._bilanComp && window._bilanComp!=='all') resume.push(window._bilanComp);
   if(window._bilanBkFilter) resume.push((typeof bki==='function'?(bki(window._bilanBkFilter).n||window._bilanBkFilter):window._bilanBkFilter));
+  try{ var _spR=_g45SpResume(); if(_spR) resume.unshift(_spR); }catch(e){}   /* 20270101f */
   if(typeof bilanMonth!=='undefined' && bilanMonth!=='ALL') resume.push(bilanMonth);
   var nb=0; try{ nb=filteredA().length; }catch(e){}
   b.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;'
@@ -100472,3 +100473,37 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
   var ch0 = window.g45MbChoisir;
   if (typeof ch0 === 'function') window.g45MbChoisir = function () { var r = ch0.apply(this, arguments); try { if (typeof renderGlobalCharts === 'function') renderGlobalCharts(); } catch (e) {} try { if (typeof renderArchive === 'function') renderArchive(); } catch (e) {} return r; };
 })();
+
+/* ═══ 20270101f — FILTRE SPORT À PLUSIEURS CHOIX + « 🚫 SAUF » (Antoine 01/01 : « si je veux faire all in sport sans compter le tennis ou faire
+   une sélection de 2 sports ? » → proposition « OUI ») : chaque bouton s'allume / s'éteint ; « 🚫 Sauf » inverse (tout sauf les sports
+   touchés, boutons rouges barrés) ; « Tous » remet à zéro. bilanSport garde sa forme : 'ALL' ou les sports joints par « | » (un seul sport
+   = comme avant) ; tous les tests h.sport===bilanSport passent par _g45SpOk(h). window._g45SpSauf = mode Sauf. ═══ */
+function _g45SpListe(){ return (typeof bilanSport==='undefined'||!bilanSport||bilanSport==='ALL') ? [] : String(bilanSport).split('|'); }
+function _g45SpOk(h){
+  var l=_g45SpListe(); if(!l.length) return true;
+  var dedans=l.indexOf((h&&h.sport)||'')>=0;
+  return window._g45SpSauf ? !dedans : dedans;
+}
+function _g45SpBtn(s, lab){
+  var l=_g45SpListe(), sauf=!!window._g45SpSauf;
+  if(s==='ALL'){
+    return '<button class="sfbtn'+(l.length?'':' on')+'" onclick="g45SpTouche(\'ALL\')">'+s+' '+lab+'</button>'
+      +'<button class="sfbtn'+(sauf?' on':'')+'" onclick="g45SpTouche(\'__sauf\')" style="'+(sauf?'border-color:#ff5a5a!important;color:#fff!important;background:rgba(200,40,40,.6)!important;':'')+'">🚫 Sauf</button>';
+  }
+  var on=l.indexOf(s)>=0;
+  var st=on&&sauf?' style="border-color:#ff5a5a!important;background:rgba(200,40,40,.6)!important;color:#fff!important;text-decoration:line-through;text-decoration-thickness:2px;"':'';
+  return '<button class="sfbtn'+(on?' on':'')+'"'+st+' onclick="g45SpTouche(\''+s+'\')">'+(on&&sauf?'❌ ':'')+s+' '+lab+'</button>';
+}
+function g45SpTouche(s){
+  var l=_g45SpListe();
+  if(s==='ALL'){ l=[]; window._g45SpSauf=false; }
+  else if(s==='__sauf'){ window._g45SpSauf=!window._g45SpSauf; }
+  else { var i=l.indexOf(s); if(i>=0) l.splice(i,1); else l.push(s); }
+  bilanSport = l.length ? l.join('|') : 'ALL';
+  try{ renderBilanTab(); }catch(e){}
+}
+function _g45SpResume(){
+  var l=_g45SpListe(); if(!l.length) return window._g45SpSauf ? '' : '';
+  return window._g45SpSauf ? 'tout sauf '+l.join(' ') : l.join(' + ');
+}
+window._g45SpOk=_g45SpOk; window.g45SpTouche=g45SpTouche; window._g45SpBtn=_g45SpBtn; window._g45SpResume=_g45SpResume;
