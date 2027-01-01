@@ -100620,6 +100620,20 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     window[x[0]] = f;
     try { if (x[0] === 'renderGlobalChart') renderGlobalChart = f; else if (x[0] === 'renderMultiCurveChart') renderMultiCurveChart = f; else if (x[0] === 'renderRadarChart') renderRadarChart = f;
       else if (x[0] === 'renderChartTypeBen') renderChartTypeBen = f; else if (x[0] === 'renderChartTypeDonut') renderChartTypeDonut = f; } catch (e) {} });
+  /* 20270101x (Antoine : « je crois que son bilan archive à Jp mélange toutes les bk ») : 🕒 Archive (et son « Par mois ») ne suivait pas la
+     bankroll choisie → le temps du dessin, state.a ET state.h (paris en cours, montrés dans l'Archive) réduits à cette bankroll, remis aussitôt
+     (save() demandé pendant ce temps : fait après la remise). Les boutons de l'Archive agissent par id → rien ne change pour eux. */
+  var preteAr = function (f0) { var f = function () {
+    if (typeof state === 'undefined' || !state) return f0.apply(this, arguments);
+    var v = M.sel(); if (!v) return f0.apply(this, arguments);
+    var a0 = state.a, h0 = state.h, s0 = window.save, dem = null, ok = function (h) { return M.dans(h, v); };
+    state.a = (a0 || []).filter(ok); state.h = (h0 || []).filter(ok);
+    window.save = function () { dem = arguments; }; try { save = window.save; } catch (e) {}
+    try { return f0.apply(this, arguments); }
+    finally { state.a = a0; state.h = h0; window.save = s0; try { save = s0; } catch (e) {} if (dem) try { s0.apply(window, dem); } catch (e) {} }
+  }; Object.keys(f0).forEach(function (k) { f[k] = f0[k]; }); return f; };
+  ['renderArchive', 'renderArchMois'].forEach(function (nom) { var f0 = window[nom]; if (typeof f0 !== 'function' || f0._g45MbAr) return; var f = preteAr(f0); f._g45MbAr = 1; window[nom] = f;
+    try { if (nom === 'renderArchive') renderArchive = f; else renderArchMois = f; } catch (e) {} });
   /* changer de bankroll → la page Stats se redessine si elle est ouverte */
   var ch0 = window.g45MbChoisir;
   if (typeof ch0 === 'function') window.g45MbChoisir = function () { var r = ch0.apply(this, arguments); try { if (typeof renderGlobalCharts === 'function') renderGlobalCharts(); } catch (e) {} try { if (typeof renderArchive === 'function') renderArchive(); } catch (e) {} return r; };
