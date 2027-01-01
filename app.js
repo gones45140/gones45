@@ -5926,6 +5926,8 @@ function importBetAnalytix() {
         var _baK = _baCle(dateOnly, timeOnly, targetClean || label, stake), _baL = _baAv[_baK];
         if (_baL && _baL.length) {
           var _baE = _baL.shift();
+          /* 20270101l : pari déjà là mais SANS bankroll (importé avant le mode, capture Jp 01/01 « les résultats ne se sont pas enregistrés ») → l'enveloppe du mode bankrolls le range dans la bankroll choisie */
+          if (window._g45BaVus) window._g45BaVus.push(_baE);
           if (_baE.isPending && !isPending) { ['n', 'cote', 'win', 'isCashout', 'isPending', 'isFreebet', 'notes', 'comp'].forEach(function (c) { _baE[c] = pari[c]; }); _baMaj++; }
           else _baDbl++;
           if (pari.isCombi) _baE.sousParis = [];
@@ -13798,6 +13800,8 @@ function importBetAnalytix() {
         var _baK = _baCle(dateOnly, timeOnly, targetClean || label, stake), _baL = _baAv[_baK];
         if (_baL && _baL.length) {
           var _baE = _baL.shift();
+          /* 20270101l : pari déjà là mais SANS bankroll (importé avant le mode, capture Jp 01/01 « les résultats ne se sont pas enregistrés ») → l'enveloppe du mode bankrolls le range dans la bankroll choisie */
+          if (window._g45BaVus) window._g45BaVus.push(_baE);
           if (_baE.isPending && !isPending) { ['n', 'cote', 'win', 'isCashout', 'isPending', 'isFreebet', 'notes', 'comp'].forEach(function (c) { _baE[c] = pari[c]; }); _baMaj++; }
           else _baDbl++;
           if (pari.isCombi) _baE.sousParis = [];
@@ -100468,11 +100472,11 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     document.body.appendChild(ov); var self = this, args = arguments;
     ov.onclick = function (e) { var t = e.target.closest('button'); if (!t && e.target !== ov) return; ov.remove(); var v = t ? t.getAttribute('data-bk') : ''; if (!v) return;
       if (v === '__new') { v = creer(); if (!v) return; }
-      var av = {}; ((S() || {}).a || []).forEach(function (h) { if (h) av[h.id] = 1; });
+      var av = {}; ((S() || {}).a || []).forEach(function (h) { if (h) av[h.id] = 1; }); window._g45BaVus = [];
       /* la question « bankroll de départ » de l'import n'a plus lieu d'être : le départ est celui de la bankroll */
       var p0 = window.prompt; window.prompt = function () { window.prompt = p0; return ''; };
       var s0 = window.save, fini = false, fin = function () { if (fini) return; fini = true; if (window.save === s1) window.save = s0; try { if (save === s1) save = s0; } catch (e) {} };
-      var s1 = function () { var n = 0; ((S() || {}).a || []).forEach(function (h) { if (h && !av[h.id] && h.source === 'bet-analytix' && !h.bk) { h.bk = v; n++; } }); var r = s0.apply(this, arguments); if (n) fin(); return r; };
+      var s1 = function () { var n = 0; ((S() || {}).a || []).forEach(function (h) { if (h && !av[h.id] && h.source === 'bet-analytix' && !h.bk) { h.bk = v; n++; } }); (window._g45BaVus || []).forEach(function (h) { if (h && !h.bk) { h.bk = v; n++; } }); window._g45BaVus = []; var r = s0.apply(this, arguments); if (n) fin(); return r; };
       window.save = s1; try { save = s1; } catch (e) {} setTimeout(fin, 600000);
       try { i0.apply(self, args); } catch (e) { window.prompt = p0; fin(); } };
   };
