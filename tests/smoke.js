@@ -1649,6 +1649,16 @@ serveur.listen(0, async () => {
           state.h = state.h.filter(x => x !== P2); state.bks = []; g45MbMode(false); render();
           o.mbk = o.mbk === true && !document.getElementById('g45-bk-sel') ? true : o.mbk;
         } catch (e) { o.mbk = 'erreur : ' + e.message; }
+        /* 20270101p : 🎾 onglets tennis de « Ton pari » (Match / Sets / Jeux) */
+        try {
+          const sp = document.getElementById('p-sport'), tm = document.getElementById('n-team'), sp0 = sp.value, tm0 = tm.value;
+          sp.value = '🎾'; tm.value = 'Sinner'; window._g45TpDessiner('n');
+          const bx = document.getElementById('mm-types-simple'), labs = () => [...bx.querySelectorAll('.g45tp-b')].map((b) => b.getAttribute('data-t'));
+          const a0 = labs(); window.g45TpTab('n', 2); const a2 = labs(); window.g45TpTab('n', 0);
+          o.tnTp = (bx.getAttribute('data-g45tp') === 'tennis' && a0.indexOf('Sinner gagne le 1er set') >= 0 && a2.indexOf('Jeux du match : 22 jeux ou plus') >= 0
+            && !a2.some((t) => /over|plus de/i.test(t))) || JSON.stringify([bx.getAttribute('data-g45tp'), a0, a2]).slice(0, 300);
+          sp.value = sp0; tm.value = tm0; window._g45TpDessiner('n');
+        } catch (e) { o.tnTp = 'erreur : ' + e.message; }
         /* 20270101a : 📊 stats des joueurs sous les paris terminés */
         const sb1 = _g45StBande('basketball', 'Performance points + rebonds + passes Moins de 48,5', [{ n: 'Victor Wembanyama', s: { PTS: '31', REB: '13', AST: '3' } }]);
         const sb2 = _g45StBande('hockey', 'Over 1.5 + Buteur', [{ n: 'Leon Draisaitl', s: { G: '0', A: '1' } }, { n: 'Connor McDavid', s: { G: '1', A: '2' } }]);
@@ -3834,6 +3844,7 @@ serveur.listen(0, async () => {
     ok('Logo de la compétition (PC)', r.clogo === true, r.clogo);
     ok('📊 Stats des joueurs sous les paris terminés', r.stJou === true, r.stJou);
     ok('🧩 Bankrolls séparées (pari rangé, solde, sélecteur)', r.mbk === true, r.mbk);
+    ok('🎾 Ton pari : onglets tennis (Match / Sets / Jeux)', r.tnTp === true, r.tnTp);
     ok('Cotes en direct (règles)', r.cdir === true, r.cdir);
     ok('Bank : bookmakers / banques', r.bank === true, r.bank);
     ok('Menu + en portrait', r.plusp === true, r.plusp);

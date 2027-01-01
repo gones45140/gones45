@@ -96330,7 +96330,7 @@ window._g45FaF = (function () {
    Choix incompatibles : GRISÉS (maquette « plus de rouge barré »), aussi dans l'ancienne liste (_g45MmCouleurs).
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
-  var S = { qgh: { c: 0, n: 0 }, nbJ: { c: 1, n: 1 }, tab: { c: 0, n: 0 }, ln: { c: {}, n: {} }, ti: { c: 1, n: 1 }, st: { c: 'pts', n: 'pts' }, jn: { c: null, n: null }, sp: { c: '', n: '' } };
+  var S = { bo: { c: '3', n: '3' }, qgh: { c: 0, n: 0 }, nbJ: { c: 1, n: 1 }, tab: { c: 0, n: 0 }, ln: { c: {}, n: {} }, ti: { c: 1, n: 1 }, st: { c: 'pts', n: 'pts' }, jn: { c: null, n: null }, sp: { c: '', n: '' } };
   var Z = {
     c: { types: 'mm-types', sport: 'c-sport', lieu: 'c-lieu', adv: 'c-target', mise: 'c-mise', rows: function () { return typeof mmRows !== 'undefined' ? mmRows : []; }, render: function () { if (typeof renderMmRows === 'function') renderMmRows(); }, ajout: function () { if (typeof addMmRow === 'function') addMmRow(); } },
     n: { types: 'mm-types-simple', sport: 'p-sport', lieu: 'n-lieu', adv: 'n-analysis', mise: 'n-mise', rows: function () { return typeof mmRowsSimple !== 'undefined' ? mmRowsSimple : []; }, render: function () { if (typeof renderMmRowsSimple === 'function') renderMmRowsSimple(); }, ajout: function () { if (typeof addMmRowSimple === 'function') addMmRowSimple(); } }
@@ -96349,6 +96349,7 @@ window._g45FaF = (function () {
     if (s.indexOf('🎿') === 0) return 'bia';
     if (s.indexOf('🚗') === 0) return 'wrc';
     if (s.indexOf('🏊') === 0) return 'nat';
+    if (s.indexOf('🎾') === 0) return 'tennis';   /* 20270101p : onglets tennis (maquette validée 01/01) */
     return '';
   }
   function carte(z) {   /* carte du mur choisie (Cockpit) */
@@ -96386,7 +96387,8 @@ window._g45FaF = (function () {
     hockey: { m: [3.5, 4.5, 5.5, 6.5, 7.5], e: [0.5, 1.5, 2.5, 3.5, 4.5], ti: [0.5, 1.5, 2.5], hc: ['-2.5', '-1.5', '+1.5', '+2.5'], tirs: [1.5, 2.5, 3.5, 4.5] },
     basket: { m: 224.5, e: 112.5, hc: '-5.5', j: 19.5 },
     nfl: { m: 44.5, e: 21.5, hc: '-3.5', yd: 59.5, ptd: [0.5, 1.5, 2.5] },
-    rugby: { m: 45.5, e: 24.5, hc: '-7.5', es: [2.5, 3.5, 4.5, 5.5, 6.5], ese: [0.5, 1.5, 2.5, 3.5], pp: 9.5 }
+    rugby: { m: 45.5, e: 24.5, hc: '-7.5', es: [2.5, 3.5, 4.5, 5.5, 6.5], ese: [0.5, 1.5, 2.5, 3.5], pp: 9.5 },
+    tennis: { tj: 21.5, jj: 12.5, ac: 4.5, hc: '-3.5' }
   };
   var STATS = { basket: [['pts', 'points', 'points'], ['reb', 'rebonds', 'rebonds'], ['ast', 'passes', 'passes'], ['tp', 'paniers à 3 pts', 'paniers à 3 pts'], ['pr', 'pts + reb', 'pts + reb'], ['pa', 'pts + passes', 'pts + passes'], ['ra', 'reb + passes', 'reb + passes'], ['pra', 'pts + reb + passes', 'pts + reb + passes']] };
   var TABS = {
@@ -96397,7 +96399,8 @@ window._g45FaF = (function () {
     rugby: ['🏆 Résultat', '🏉 Points', '🏉 Essais', '👤 Joueur'],
     f1: ['🏁 Pilote', '🏎️ Écurie'],
     moto: ['🏍️ Pilote', '🏁 Écurie'], cyc: ['🚴 Coureur', '👥 Équipe'], ski: ['⛷️ Skieur', '🌍 Nation'],
-    bia: ['🎿 Biathlète', '🌍 Nation'], wrc: ['🚗 Pilote', '🏁 Constructeur'], nat: ['🏊 Nageur', '🌍 Nation']
+    bia: ['🎿 Biathlète', '🌍 Nation'], wrc: ['🚗 Pilote', '🏁 Constructeur'], nat: ['🏊 Nageur', '🌍 Nation'],
+    tennis: ['🏆 Match', '🎾 Sets', '🔢 Jeux']
   };
   /* ── libellés (voir l'en-tête : jamais de mot qui tromperait le règlement auto) ── */
   function lib(z, k, a) {
@@ -96426,6 +96429,8 @@ window._g45FaF = (function () {
       case 'jb': return sp === 'foot' ? jNu(a.nu, a.mot) : jp(a.mot);
       case 'jl': return (!j && joueursForm(z).length > 1) ? ou(a.l, a.o, a.mot, a.pl) + (modeJ(z) === 'et' ? ' (chacun)' : ' (au moins un)') : jp(ou(a.l, a.o, a.mot, a.pl));
       case 'fe': return a.lab + ' : ' + ou(a.l, a.o, a.mot);
+      case 'tn': return a.lab + ' : ' + ou(a.l, a.o, a.mot, a.pl);   /* 20270101p tennis : « Jeux du match : 22 jeux ou plus » (jamais over / plus de) */
+      case 'tnhc': { var th = String(a.l).replace(',', '.').trim(); return eq + ' handicap jeux ' + (/^[+-]/.test(th) ? th : (+th > 0 ? '+' + th : th)).replace('.', ','); }
       case 'ti': return tiers(a.t) + ' : ' + a.v;
       case 'tib': return tiers(a.t) + ' : ' + ou(a.l, a.o, 'but');
       case 'es': return 'Essais du match : ' + ou(a.l, a.o, 'essai').replace(/ essais?/, '');
@@ -96687,6 +96692,25 @@ window._g45FaF = (function () {
       return champJoueur(z) + grille(z, [['jb', { mot: 'marque un TD' }, '🏈 Marque un TD'], ['jb', { mot: 'marque le 1er TD' }, '⭐ 1er TD du match']], 2)
         + ligne(z, 'ptd', '🎯 TD à la passe', Lp.ptd, 'jl', { mot: 'TD à la passe', pl: 'TD à la passe' }) + ligne(z, 'yd', '📏 Yards', Lp.yd, 'jl', { mot: 'yard' });
     }
+    /* ═══ 20270101p — 🎾 TENNIS (capture d'Antoine, Pari → Tennis : « c'est pas bon », la liste du foot Nul / Buts / Mi-temps ; maquette maq_tennis
+       → « ok pour le tennis maquette »). 3 onglets : Match, Sets (2 ou 3 sets gagnants), Jeux. Les paris tennis se règlent à la main : libellés
+       clairs, « N … ou plus / N … max » comme les autres sports (jamais « over », « plus de »). Le joueur parié = champ équipe du formulaire. ═══ */
+    if (sp === 'tennis') {
+      var t1 = function (x) { return ['type', { t: x[0] }, x[1], x[2]]; };
+      if (tab === 0) return grille(z, [t1(['Victoire', 'Victoire']), t1([eq + ' gagne le 1er set', 'Gagne le 1er set']), t1([eq + ' gagne au moins 1 set', 'Gagne au moins 1 set']),
+        t1(['Défaite', 'Défaite']), t1([eq + ' perd le 1er set', 'Perd le 1er set']), t1(['Tie-break dans le match : 1 ou plus', 'Tie-break dans le match', '1 ou plus'])]);
+      if (tab === 1) { var b5 = S.bo[z] === '5', sc = b5 ? ['3-0', '3-1', '3-2', '2-3', '1-3', '0-3'] : ['2-0', '2-1', '1-2', '0-2'];
+        return puces(z, 'bo', [['3', '2 sets gagnants'], ['5', '3 sets gagnants (Grand Chelem)']], 'Format')
+          + fam('Score exact en sets (' + eq + ' en premier)') + grille(z, sc.map(function (x) { return t1(['Score en sets : ' + eq + ' ' + x, x]); }), b5 ? 3 : 4)
+          + fam('Nombre de sets') + grille(z, (b5 ? [3, 4, 5] : [2, 3]).map(function (n) { return t1(['Match en ' + n + ' sets', 'Match en ' + n + ' sets']); }), b5 ? 3 : 2); }
+      var cur = S.ln[z].thc; if (cur == null) cur = S.ln[z].thc = Lp.hc;
+      return '<div class="g45tp-l"><span class="g45tp-lt">⚖️ Handicap jeux</span><input class="g45tp-in" inputmode="decimal" value="' + vf(cur) + '" onchange="g45TpLn(\'' + z + '\',\'thc\',this.value,1)">'
+          + bouton(z, 'tnhc', { l: cur }, 'Ajouter').replace('class="g45tp-b"', 'class="g45tp-b g45tp-ou"') + '</div>'
+          + '<div style="font-size:13px;color:#c9d3ee;margin:2px 0 4px">HC −3,5 = gagne avec 4 jeux d\'écart ou + · HC +3,5 = perd de 3 jeux max</div>'
+        + ligne(z, 'tj', '🔢 Jeux du match', Lp.tj, 'tn', { lab: 'Jeux du match', mot: 'jeu', pl: 'jeux' })
+        + ligne(z, 'jj', '👤 Jeux de ' + eq, Lp.jj, 'tn', { lab: eq, mot: 'jeu', pl: 'jeux' })
+        + ligne(z, 'ac', '🅰️ Aces de ' + eq, Lp.ac, 'tn', { lab: eq, mot: 'ace' });
+    }
     if (sp === 'rugby') {
       if (tab === 0) return res([['Victoire'], ['Nul'], ['Défaite'], ['Domicile ou nul'], ['Extérieur ou nul']])
         + hcLigne(z, Lp.hc)
@@ -96862,15 +96886,16 @@ window._g45FaF = (function () {
   function dessiner(z) {
     var box = document.getElementById(Z[z].types); if (!box) return;
     var sp = sportDe(z);
-    if (!sp) { if (box.getAttribute('data-g45tp')) { box.removeAttribute('data-g45tp'); box.style.display = ''; } return; }   /* autres sports : ancienne liste */
+    if (!sp) { try { var ic0 = document.getElementById(z === 'c' ? 'c-comp' : 'n-comp'); if (ic0 && ic0.hasAttribute('data-g45ph')) ic0.placeholder = ic0.getAttribute('data-g45ph'); } catch (e) {} if (box.getAttribute('data-g45tp')) { box.removeAttribute('data-g45tp'); box.style.display = ''; } return; }   /* autres sports : ancienne liste */
     css();
     if (S.sp[z] !== sp) { S.sp[z] = sp; S.tab[z] = 0; }
     R[z] = [];
     var T = TABS[sp], tab = S.tab[z] || 0;
-    var h = '<div class="g45tp-tabs"' + (T.length === 2 ? ' style="grid-template-columns:repeat(2,minmax(0,1fr));"' : '') + '>' + T.map(function (t, i) { return '<button type="button" class="g45tp-tab' + (i === tab ? ' on' : '') + '" onclick="g45TpTab(\'' + z + '\',' + i + ')">' + esc(t) + '</button>'; }).join('') + '</div>'
+    var h = '<div class="g45tp-tabs"' + (T.length < 4 ? ' style="grid-template-columns:repeat(' + T.length + ',minmax(0,1fr));"' : '') + '>' + T.map(function (t, i) { return '<button type="button" class="g45tp-tab' + (i === tab ? ' on' : '') + '" onclick="g45TpTab(\'' + z + '\',' + i + ')">' + esc(t) + '</button>'; }).join('') + '</div>'
       + contenu(z, sp, tab)
       + '<button type="button" class="g45tp-autre" onclick="g45TpAutre(\'' + z + '\')">✍️ Autre pari (écrire à la main)</button>';
     box.setAttribute('data-g45tp', sp); box.style.display = 'block';
+    try { var ic = document.getElementById(z === 'c' ? 'c-comp' : 'n-comp'); if (ic) { if (!ic.hasAttribute('data-g45ph')) ic.setAttribute('data-g45ph', ic.placeholder || ''); ic.placeholder = sp === 'tennis' ? 'Tournoi…' : ic.getAttribute('data-g45ph'); } } catch (e) {}   /* 20270101p */
     box.innerHTML = h;
     bouton_enr(z);
   }
