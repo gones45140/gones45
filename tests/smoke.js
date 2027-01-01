@@ -1649,6 +1649,10 @@ serveur.listen(0, async () => {
           state.h = state.h.filter(x => x !== P2); state.bks = []; g45MbMode(false); render();
           o.mbk = o.mbk === true && !document.getElementById('g45-bk-sel') ? true : o.mbk;
         } catch (e) { o.mbk = 'erreur : ' + e.message; }
+        /* 20270101v : 📋 plusieurs paris depuis une capture (boutons + fonctions) */
+        try { if (typeof window._g45MpPoser === 'function') window._g45MpPoser();
+          o.mpB = (typeof window._g45MpLire === 'function' && typeof window.g45MpEnr === 'function' && !!document.getElementById('g45-mpb')) || JSON.stringify([typeof window._g45MpLire, !!document.getElementById('g45-mpb'), !!document.getElementById('g45-tkb-mm-sel-simple')]);
+        } catch (e) { o.mpB = 'erreur : ' + e.message; }
         /* 20270101p : 🎾 onglets tennis de « Ton pari » (Match / Sets / Jeux) */
         try {
           const sp = document.getElementById('p-sport'), tm = document.getElementById('n-team'), sp0 = sp.value, tm0 = tm.value;
@@ -3844,6 +3848,7 @@ serveur.listen(0, async () => {
     ok('Logo de la compétition (PC)', r.clogo === true, r.clogo);
     ok('📊 Stats des joueurs sous les paris terminés', r.stJou === true, r.stJou);
     ok('🧩 Bankrolls séparées (pari rangé, solde, sélecteur)', r.mbk === true, r.mbk);
+    ok('📋 Plusieurs paris depuis une capture (boutons)', r.mpB === true, r.mpB);
     ok('🎾 Ton pari : onglets tennis (Match / Sets / Jeux)', r.tnTp === true, r.tnTp);
     ok('Cotes en direct (règles)', r.cdir === true, r.cdir);
     ok('Bank : bookmakers / banques', r.bank === true, r.bank);

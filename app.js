@@ -98612,6 +98612,7 @@ window._g45TicketRemplirCombi = function (o) {
     window.addEventListener(typ, function (e) {
       if (!zone(e.target)) return;
       var fs = images(typ === 'paste' ? e.clipboardData : e.dataTransfer); if (!fs.length) return;
+      if (window._g45MpOn && typeof window._g45MpLire === 'function') { e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation(); window._g45MpLire(fs[0]); return; }   /* 20270101v : mode 📋 Plusieurs paris */
       var z = (typeof _g45TicketCockpit === 'function' && _g45TicketCockpit()) ? 'c' : 'n';
       /* 20261202z (« le problème : il remplace le ticket et ne l'ajoute pas ») : un 2e collage dans les 15 min après un ticket lu (pari pas
          encore validé) → la répartition s'ouvre avec le 1er ticket (gardé par _g45TkDernier) et le nouveau s'AJOUTE, sans re-remplir le pari. */
@@ -100654,3 +100655,146 @@ function _g45SpResume(){
   return window._g45SpSauf ? 'tout sauf '+l.join(' ') : l.join(' + ');
 }
 window._g45SpOk=_g45SpOk; window.g45SpTouche=g45SpTouche; window._g45SpBtn=_g45SpBtn; window._g45SpResume=_g45SpResume;
+
+/* ═══ 20270101v — 📋 PLUSIEURS PARIS DEPUIS UNE CAPTURE (Jp : « implémenter plusieurs paris depuis un screen » → Antoine : « il voudrait
+   plusieurs paris différents et les rentrer en screen » ; maquette maq_multi → « OUI », consommation IA expliquée → « OUI »).
+   Bouton « 📋 Plusieurs paris » dans la zone « Colle ici » (3e mode, à côté de 🎫 / 🎫🎫) et « 📋 Lire plusieurs paris » sous
+   « 📷 Lire un ticket » (Pari → Simple). UNE lecture IA (même modèle vision Groq gratuit que _g45TicketIa) rend la liste des paris
+   (clés courtes : sortie limitée à 1000 tokens / minute pour tout le monde → 10 paris au plus, max_tokens 900). Fenêtre de vérification :
+   bankroll (mode bankrolls), bookmaker, une ligne par pari (coche, cote, mise, état), puis « ✅ Enregistrer ». Argent = _g45BetAppliquer
+   (seule source de vérité) : en cours → state.h (mise retirée, comme pari()), gagné / perdu → state.a (réglé). Paris simples (isS faux). ═══ */
+(function () {
+  if (window._g45MpOn0) return; window._g45MpOn0 = 1;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var num = function (v) { var x = parseFloat(String(v == null ? '' : v).replace(/[^\d.,-]/g, '').replace(',', '.')); return isNaN(x) ? 0 : x; };
+  var MAX = 10, L = [], BK = '', BOOK = '';
+  window._g45MpOn = false;
+  var SP = function (s) { s = String(s || '').toLowerCase();
+    return /tennis/.test(s) ? '🎾' : /basket|nba/.test(s) ? '🏀' : /hockey|nhl|khl/.test(s) ? '🏒' : /baseball|mlb/.test(s) ? '⚾' : /nfl|foot.*us|am[ée]ricain/.test(s) ? '🏈'
+      : /rugby/.test(s) ? '🏉' : /f1|formule/.test(s) ? '🏎' : /mma|ufc|boxe/.test(s) ? '🥊' : /cycl|v[ée]lo/.test(s) ? '🚴' : /biathlon/.test(s) ? '🎿' : '⚽'; };
+  async function lireIa(url) {
+    var cle = (typeof g45IaCle === 'function') ? g45IaCle() : '', h = { 'Content-Type': 'application/json' }; if (cle) h.Authorization = 'Bearer ' + cle;
+    var consigne = 'Cette capture montre PLUSIEURS paris sportifs différents (liste de paris d\'un bookmaker, d\'un tipster ou d\'un tableau). '
+      + 'Réponds UNIQUEMENT par un JSON, sans texte autour, au plus ' + MAX + ' paris, dans l\'ordre de la capture :\n'
+      + '{"p":[{"e":"équipe ou joueur sur qui porte le pari","a":"adversaire ou null","t":"le pari en français court (ex : Victoire Sinner, Sinner gagne le 1er set, Plus de 22,5 jeux, Moins de 2,5 buts)",'
+      + '"s":"sport (tennis, football, basket, hockey…)","c":"compétition ou null","co":cote (nombre avec un point),"m":mise en euros ou null,'
+      + '"et":"en_cours, gagne, perdu ou null","d":"AAAA-MM-JJ ou null","h":"HH:MM ou null"}],"b":"nom du bookmaker ou null"}\n'
+      + 'Un pari = une ligne ; un combiné = UN pari (t = ses sélections jointes par « + », co = cote totale). Rien d\'inventé : null si absent. '
+      + 'Dates au format français jour/mois ; nous sommes le ' + new Date().toISOString().slice(0, 10) + '.';
+    var r = await fetch(g45IaUrl(), { method: 'POST', headers: h, body: JSON.stringify({
+      model: (typeof g45GroqModeleVision === 'function') ? g45GroqModeleVision() : 'qwen/qwen3.6-27b', max_tokens: 900, temperature: 0,
+      messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: url } }, { type: 'text', text: consigne }] }] }) });
+    var d = await r.json();
+    if (r.status === 429) throw new Error('occupee');
+    var txt = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+    if (!txt) throw new Error((d && d.error && (d.error.message || d.error.type)) || ('réponse vide ' + r.status));
+    txt = String(txt).replace(/<think>[\s\S]*?<\/think>/g, '').replace(/```json|```/g, '');
+    var a = txt.indexOf('{'), b = txt.lastIndexOf('}'); if (a < 0 || b < a) throw new Error('pas de JSON');
+    return JSON.parse(txt.slice(a, b + 1));
+  }
+  /* réponse de l'IA → lignes de la fenêtre (date au plus près d'aujourd'hui si jour / mois inversés) */
+  function lignes(o) {
+    var auj = new Date(), defM = num(($('n-mise') || {}).value) || 0;
+    var dt = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); if (!m) return auj.toISOString().slice(0, 10);
+      var a = new Date(+m[1], +m[2] - 1, +m[3]), b = new Date(+m[1], +m[3] - 1, +m[2]); if (+m[3] <= 12 && Math.abs(b - auj) < Math.abs(a - auj)) return m[1] + '-' + m[3] + '-' + m[2]; return s; };
+    return ((o && o.p) || []).slice(0, MAX).filter(function (x) { return x && (x.t || x.e); }).map(function (x) {
+      var et = String(x.et || '').toLowerCase();
+      return { on: true, e: String(x.e || '').trim(), a: String(x.a || '').trim(), t: String(x.t || '').trim(), sp: SP(x.s), c: String(x.c || '').trim(),
+        co: num(x.co), m: num(x.m) || defM, et: /gagn/.test(et) ? 'w' : /perd/.test(et) ? 'l' : 'p', d: dt(x.d), h: /^\d{1,2}:\d{2}$/.test(String(x.h || '')) ? x.h : '' };
+    });
+  }
+  function books() { return Object.keys((typeof state !== 'undefined' && state && state.b) || {}); }
+  function bkOn() { return !!(window._g45Mb && state && state.bkOn && Array.isArray(state.bks) && state.bks.length); }
+  function fenetre() {
+    var ov = $('g45-mp-ov'); if (!ov) { ov = document.createElement('div'); ov.id = 'g45-mp-ov'; ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99999;overflow-y:auto;padding:16px;'; document.body.appendChild(ov); }
+    var nb = L.filter(function (x) { return x.on; }).length, B = books();
+    var chip = function (id, t, on, fn) { return '<button onclick="' + fn + '(\'' + id + '\')" style="padding:8px 14px;border-radius:10px;cursor:pointer;color:#fff;font-size:15px;font-weight:800;border:2px solid ' + (on ? '#f0b020' : 'rgba(77,132,255,.5)') + ';background:' + (on ? '#2a2410' : '#0d1322') + ';">' + t + '</button>'; };
+    var inp = 'background:#1c2540;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:7px;font-size:15px;font-weight:800;';
+    var h = '<div style="max-width:900px;margin:0 auto;background:#121a2e;border:2px solid #4f7cff;border-radius:14px;padding:14px;color:#fff;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div style="font-size:19px;font-weight:900;color:#f0b020;">📋 ' + L.length + ' pari' + (L.length > 1 ? 's' : '') + ' trouvé' + (L.length > 1 ? 's' : '') + '</div>'
+      + '<button onclick="g45MpFermer()" style="background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 12px;font-size:15px;cursor:pointer;">✕</button></div>'
+      + '<div style="font-size:14px;margin:4px 0 8px;">Vérifie chaque ligne, décoche ce que tu ne veux pas, puis enregistre.</div>';
+    if (bkOn()) h += '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0;"><span style="font-size:16px;font-weight:800;">💰 Bankroll :</span>'
+      + state.bks.map(function (b) { return chip(b.id, (/tennis/i.test(b.n) ? '🎾 ' : '💰 ') + esc(b.n), BK === b.id, 'g45MpBk'); }).join('') + chip('', '🎯 Reste', !BK, 'g45MpBk') + '</div>';
+    h += '<div style="display:flex;gap:8px;align-items:center;margin:8px 0;"><span style="font-size:16px;font-weight:800;">🏦 Bookmaker :</span><select onchange="g45MpBook(this.value)" style="' + inp + '">'
+      + (B.length ? '' : '<option value="">(aucun compte dans Bank)</option>') + B.map(function (b) { return '<option' + (b === BOOK ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select>'
+      + (BOOK ? '<span style="font-size:14px;">solde ' + (parseFloat(state.b[BOOK]) || 0).toFixed(2) + ' €</span>' : '') + '</div>';
+    L.forEach(function (x, i) {
+      h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#0d1322;border-radius:10px;padding:10px;margin-top:8px;' + (x.on ? '' : 'opacity:.55;') + '">'
+        + '<input type="checkbox" ' + (x.on ? 'checked' : '') + ' onchange="g45MpMaj(' + i + ',\'on\',this.checked)" style="width:22px;height:22px;">'
+        + '<div style="flex:1;min-width:180px;"><input value="' + esc(x.t) + '" onchange="g45MpMaj(' + i + ',\'t\',this.value)" style="' + inp + 'width:100%;box-sizing:border-box;">'
+        + '<div style="font-size:14px;margin-top:4px;">' + x.sp + ' ' + esc([x.c, x.e + (x.a ? ' vs ' + x.a : '')].filter(Boolean).join(' · ')) + (x.d ? ' · ' + x.d.slice(8, 10) + '/' + x.d.slice(5, 7) : '') + '</div></div>'
+        + '<label style="font-size:14px;font-weight:800;">@ <input value="' + (x.co || '') + '" inputmode="decimal" onchange="g45MpMaj(' + i + ',\'co\',this.value)" style="' + inp + 'width:64px;"></label>'
+        + '<label style="font-size:14px;font-weight:800;"><input value="' + (x.m || '') + '" inputmode="decimal" onchange="g45MpMaj(' + i + ',\'m\',this.value)" style="' + inp + 'width:64px;"> €</label>'
+        + '<select onchange="g45MpMaj(' + i + ',\'et\',this.value)" style="' + inp + '">' + [['p', '⏳ En cours'], ['w', '✅ Gagné'], ['l', '❌ Perdu']].map(function (o) { return '<option value="' + o[0] + '"' + (x.et === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>';
+    });
+    if (!L.length) h += '<div style="padding:16px;text-align:center;font-size:15px;">Aucun pari lu sur la capture.</div>';
+    h += '<div id="g45-mp-msg" style="margin-top:8px;font-size:15px;font-weight:800;color:#ff8080;"></div>'
+      + '<button onclick="g45MpEnr()" ' + (nb ? '' : 'disabled') + ' style="width:100%;margin-top:10px;padding:13px;border:0;border-radius:10px;background:' + (nb ? '#1ea653' : '#444c66') + ';color:#fff;font-size:17px;font-weight:900;cursor:pointer;">✅ Enregistrer ' + (nb > 1 ? 'les ' + nb + ' paris cochés' : nb ? 'le pari coché' : '') + '</button></div>';
+    ov.innerHTML = h;
+  }
+  window.g45MpFermer = function () { var o = $('g45-mp-ov'); if (o) o.remove(); };
+  window.g45MpBk = function (v) { BK = v; fenetre(); };
+  window.g45MpBook = function (v) { BOOK = v; fenetre(); };
+  window.g45MpMaj = function (i, k, v) { var x = L[i]; if (!x) return; x[k] = (k === 'co' || k === 'm') ? num(v) : v; if (k !== 't') fenetre(); };
+  window.g45MpEnr = function () {
+    var S = L.filter(function (x) { return x.on; }), msg = $('g45-mp-msg');
+    if (!BOOK) { msg.textContent = '⚠️ Choisis le bookmaker (ajoute-le dans Bank s\'il manque).'; return; }
+    var mal = S.filter(function (x) { return !(x.co > 1) || !(x.m > 0); }); if (mal.length) { msg.textContent = '⚠️ Cote ou mise manquante sur « ' + (mal[0].t || mal[0].e) + ' ».'; return; }
+    /* même règle que pari() : l'argent des mises doit être sur le compte */
+    var tot = S.reduce(function (s, x) { return s + x.m; }, 0), so = parseFloat(state.b[BOOK]) || 0;
+    if (tot > so + 0.005) { msg.textContent = '⚠️ Solde ' + BOOK + ' : ' + so.toFixed(2) + ' € pour ' + tot.toFixed(2) + ' € de mises (mets à jour Bank).'; return; }
+    var now = new Date(), t = now.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    S.forEach(function (x, i) {
+      var p = { id: String(Date.now() + i), n: 'SIMPLE', target: x.e && x.a ? x.e + ' vs ' + x.a : (x.e || x.a || x.c || 'Pari simple'), eq: '', b: BOOK, l: 1, m: x.m, cote: x.co, isS: false,
+        isFlash: false, isFreebet: false, isLay: false, t: t, sport: x.sp, type: x.t || '-', comp: x.c, heure: x.h, date: x.d, notes: '📋 Lu sur une capture (plusieurs paris)', domicile: '', notif: true };
+      if (BK) p.bk = BK;
+      if (x.et === 'p') { state.h.unshift(p); _g45BetAppliquer(p, 'h', 1); }
+      else { p.win = x.et === 'w'; p.debrief = ''; state.a.unshift(p); _g45BetAppliquer(p, 'a', 1); }
+    });
+    try { save(); } catch (e) {} try { if (typeof updMise === 'function') updMise(); } catch (e) {} try { render(); } catch (e) {}
+    window.g45MpFermer(); window._g45MpOn = false; poser();
+    try { if (typeof toast === 'function') toast('✅ ' + S.length + ' pari' + (S.length > 1 ? 's' : '') + ' enregistré' + (S.length > 1 ? 's' : '')); } catch (e) {}
+  };
+  window._g45MpLire = function (f) {
+    if (!f) return; var rd = new FileReader();
+    rd.onload = async function (ev) {
+      var av = document.createElement('div'); av.style.cssText = 'position:fixed;bottom:96px;left:16px;right:16px;background:rgba(0,0,0,.92);color:#fff;padding:12px 14px;border-radius:10px;font-size:16px;font-weight:800;z-index:99999;text-align:center;border:1px solid #4f7cff;';
+      av.textContent = '🧠 Lecture des paris… ⏳'; document.body.appendChild(av);
+      try { var o = await lireIa(ev.target.result); av.remove(); L = lignes(o);
+        var B = books(), lu = String((o && o.b) || '').toLowerCase(); BOOK = B.filter(function (b) { return lu && b.toLowerCase().indexOf(lu.split(/\s/)[0]) >= 0; })[0] || ($('n-book') || {}).value || B[0] || '';
+        BK = ''; try { var w = $('g45-bkf-n'); BK = w ? (w.value || '') : ''; } catch (e) {}
+        fenetre();
+      } catch (e) { av.textContent = e && e.message === 'occupee' ? '⏳ IA occupée, réessaie dans 1 minute' : '❌ Capture illisible (' + String((e && e.message) || '').slice(0, 60) + ')'; setTimeout(function () { av.remove(); }, 5000); }
+    };
+    rd.readAsDataURL(f);
+  };
+  window.g45MpChoisir = function () {
+    var inp = $('g45-mp-fichier');
+    if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'g45-mp-fichier'; inp.style.display = 'none';
+      inp.onchange = function () { var f = inp.files && inp.files[0]; inp.value = ''; window._g45MpLire(f); }; document.body.appendChild(inp); }
+    inp.click();
+  };
+  window.g45MpMode = function () { var v = !window._g45MpOn; if (v && window._g45TkMulti && typeof window.g45TkMode === 'function') window.g45TkMode(0); window._g45MpOn = v; poser();
+    try { if (typeof toast === 'function') toast(window._g45MpOn ? '📋 Plusieurs paris : colle une capture, tous ses paris seront lus' : '🎫 1 ticket'); } catch (e) {} };
+  /* boutons : 3e mode de la zone « Colle ici » + bouton sous « 📷 Lire un ticket » (Simple) */
+  function poser() {
+    document.querySelectorAll('.g45-tk-ban .g45-tk-mode').forEach(function (r) {
+      var b = r.parentNode.querySelector('.g45-mp-b'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'g45-mp-b';
+        b.setAttribute('onclick', "event.stopPropagation();g45MpMode();var z=document.getElementById('pc-note');if(z)z.focus();"); r.insertAdjacentElement('afterend', b); }
+      var on = !!window._g45MpOn;
+      b.style.cssText = 'display:block;width:100%;margin-top:5px;padding:5px 4px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;color:#fff;border:' + (on ? '2px solid #f0b020' : '1px solid rgba(255,255,255,.25)') + ';background:' + (on ? '#2a2410' : 'transparent') + ';';
+      if (b.textContent !== '📋 Plusieurs paris') b.textContent = '📋 Plusieurs paris';
+      if (on) Array.prototype.forEach.call(r.querySelectorAll('button'), function (x) { x.style.borderColor = 'rgba(255,255,255,.25)'; x.style.background = 'transparent'; });
+    });
+    var t = $('g45-tkb-mm-sel-simple');
+    if (t && !$('g45-mpb')) { var b2 = document.createElement('button'); b2.id = 'g45-mpb'; b2.type = 'button'; b2.onclick = window.g45MpChoisir; b2.textContent = '📋 Lire plusieurs paris (1 capture)';
+      b2.style.cssText = 'display:block;width:100%;margin:-4px 0 10px;padding:10px 12px;border:2px solid #4f8cff;border-radius:10px;background:#1b2a52;color:#fff;font-size:15px;font-weight:800;cursor:pointer;';
+      t.insertAdjacentElement('afterend', b2); }
+  }
+  window._g45MpPoser = poser;
+  /* toucher 🎫 1 ticket / 🎫🎫 Plusieurs coupe le mode 📋 */
+  var tm0 = window.g45TkMode; if (typeof tm0 === 'function') window.g45TkMode = function () { window._g45MpOn = false; var r = tm0.apply(this, arguments); poser(); return r; };
+  setInterval(poser, 1500); setTimeout(poser, 2200);
+})();
