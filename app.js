@@ -3179,7 +3179,7 @@ function render(){
   // Bénéfice = toujours calculé depuis les paris de l'archive
   var ben = 0;
   if(state.a && state.a.length > 0) {
-    ben = state.a.reduce(function(acc,h){ return acc + (h.win ? (h.m*h.cote - h.m) : -h.m); }, 0);
+    ben = state.a.reduce(function(acc,h){ if(h&&h.isPending) return acc; /* 20270101q : un pari « en attente » importé n'est ni gagné ni perdu */ return acc + (h.win ? (h.m*h.cote - h.m) : -h.m); }, 0);
   } else {
     ben = total - (state.start_bk||0);
   }
@@ -11724,7 +11724,7 @@ function render(){
   // Bénéfice = toujours calculé depuis les paris de l'archive
   var ben = 0;
   if(state.a && state.a.length > 0) {
-    ben = state.a.reduce(function(acc,h){ return acc + (h.win ? (h.m*h.cote - h.m) : -h.m); }, 0);
+    ben = state.a.reduce(function(acc,h){ if(h&&h.isPending) return acc; /* 20270101q : un pari « en attente » importé n'est ni gagné ni perdu */ return acc + (h.win ? (h.m*h.cote - h.m) : -h.m); }, 0);
   } else {
     ben = total - (state.start_bk||0);
   }
@@ -100557,12 +100557,17 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
   if (window._g45MbStOn || !window._g45Mb) return; window._g45MbStOn = 1;
   var M = window._g45Mb;
   var fa0 = window.filteredA;
-  if (typeof fa0 === 'function') window.filteredA = filteredA = function () { var r = fa0.apply(this, arguments), v = M.sel(); return v && Array.isArray(r) ? r.filter(function (h) { return M.dans(h, v); }) : r; };
+  /* 20270101q (capture Bilan de Jp, multisports : bénéfice −44,26 € au lieu de −29,26 €, 21 paris, 29 %) : les paris « En attente » importés de
+     Bet-Analytix (state.a, isPending) étaient comptés PERDUS dans tout le Bilan (3 × 5 €). Le Bilan et ses graphiques ne gardent que les paris
+     réglés, avec ou sans bankroll choisie (les paris en attente restent visibles dans l'Archive, en jaune). */
+  var regle = function (h) { return h && !h.isPending; };
+  if (typeof fa0 === 'function') window.filteredA = filteredA = function () { var r = fa0.apply(this, arguments), v = M.sel(); return Array.isArray(r) ? r.filter(function (h) { return regle(h) && (!v || M.dans(h, v)); }) : r; };
   var prete = function (f0, depart) { return function () {
-    var v = M.sel(); if (!v || typeof state === 'undefined' || !state) return f0.apply(this, arguments);
+    if (typeof state === 'undefined' || !state) return f0.apply(this, arguments);
+    var v = M.sel(); if (!v && !(state.a || []).some(function (h) { return h && h.isPending; })) return f0.apply(this, arguments);
     var a0 = state.a, sb0 = state.start_bk, s0 = window.save, dem = null;
-    state.a = (a0 || []).filter(function (h) { return M.dans(h, v); });
-    if (depart) state.start_bk = v === 'reste' ? sb0 : (+(M.parId(v) || {}).d || 0);
+    state.a = (a0 || []).filter(function (h) { return regle(h) && (!v || M.dans(h, v)); });
+    if (depart && v) state.start_bk = v === 'reste' ? sb0 : (+(M.parId(v) || {}).d || 0);
     window.save = function () { dem = arguments; }; try { save = window.save; } catch (e) {}
     try { return f0.apply(this, arguments); }
     finally { state.a = a0; state.start_bk = sb0; window.save = s0; try { save = s0; } catch (e) {} if (dem) try { s0.apply(window, dem); } catch (e) {} }
