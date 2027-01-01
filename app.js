@@ -100494,7 +100494,7 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
       var bk = document.getElementById(FORM[z]); if (!bk) return; var fg = bk.closest('.fg') || bk.parentElement, id = 'g45-bkf-' + z, w = document.getElementById(id);
       if (!on()) { if (w) w.closest('.fg').remove(); return; }
       if (!w) { var d = document.createElement('div'); d.className = 'fg'; d.innerHTML = '<label class="fl" style="font-size:14px;color:#fff;">💰 Bankroll</label><select id="' + id + '" class="fi" style="font-size:15px;"></select>';
-        fg.parentNode.insertBefore(d, fg.nextSibling); w = d.querySelector('select'); w.setAttribute('data-v', sel() === 'reste' ? '' : sel()); w.onchange = function () { w.setAttribute('data-v', w.value); }; }
+        fg.parentNode.insertBefore(d, fg.nextSibling); w = d.querySelector('select'); w.setAttribute('data-v', sel() === 'reste' ? '' : sel()); w.onchange = function () { w.setAttribute('data-v', w.value); w.setAttribute('data-t', '1'); }; }
       var o = '<option value="">🎯 Reste (aucune)</option>' + L().map(function (b) { return '<option value="' + esc(b.id) + '">💰 ' + esc(b.n) + '</option>'; }).join('');
       if (w.getAttribute('data-o') !== o) { w.innerHTML = o; w.setAttribute('data-o', o); }
       if (!w.hasAttribute('data-t')) w.setAttribute('data-v', sel() === 'reste' ? '' : (sel() || ''));   /* 20270101t : suit le Mur tant qu'on n'a pas touché la bande */
