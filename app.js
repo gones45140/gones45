@@ -39090,7 +39090,9 @@ function openBetEdit(id){
   function esc(v){ return (v==null?'':(''+v)).replace(/"/g,'&quot;'); }
   var resSel = f.pending
     ? '<select id="be-res" style="'+ins+'"><option value="p">⏳ En cours</option><option value="w">✅ Gagné</option><option value="l">❌ Perdu</option></select>'
-    : '<select id="be-res" style="'+ins+'"><option value="w"'+(b.win?' selected':'')+'>✅ Gagné</option><option value="l"'+(!b.win?' selected':'')+'>❌ Perdu</option></select>';
+    : b.isPending   /* 20270101o (capture Antoine : pari « En attente » importé de Bet-Analytix → l'éditeur proposait Perdu par défaut) */
+    ? '<select id="be-res" style="'+ins+'"><option value="q" selected>⏳ En attente</option><option value="w">✅ Gagné</option><option value="l">❌ Perdu</option></select>'
+    : '<select id="be-res" style="'+ins+'"><option value="w"'+(b.win?' selected':'')+'>✅ Gagné</option><option value="l"'+(!b.win?' selected':'')+'>❌ Perdu</option>'+(b.source==='bet-analytix'?'<option value="q">⏳ En attente</option>':'')+'</select>';   /* 20270101o : un pari importé passé « Perdu » par erreur peut revenir en attente */
   ov.innerHTML='<div style="background:#141a2e;border-radius:16px 16px 0 0;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;padding:16px 16px 26px;">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><div style="font-size:14px;font-weight:800;color:var(--t1);">✏️ Modifier le pari</div><button onclick="var o=document.getElementById(\'bet-edit-ov\');if(o)o.remove();" style="background:none;border:none;color:var(--t3);font-size:20px;cursor:pointer;">✕</button></div>'
     +'<div style="display:flex;gap:8px;"><div style="flex:1;">'+fld('Heure','<input id="be-heure" value="'+esc(b.heure)+'" placeholder="19:00" style="'+ins+'">')+'</div><div style="flex:1.3;">'+fld('Date','<input id="be-date" type="date" value="'+esc(b.date)+'" style="'+ins+'">')+'</div></div>'
@@ -39251,6 +39253,8 @@ function saveBetEdit(id){
     if(nowPending){
       b.isPending=true; delete b.win;
       state.a.splice(f.idx,1); if(!state.h) state.h=[]; state.h.push(b);
+    } else if(res==='q'){
+      b.isPending=true;   /* 20270101o : reste en attente (aucun effet sur le solde, comme avant) */
     } else {
       b.win=win; b.isPending=false;
     }
@@ -41717,7 +41721,9 @@ function _g45BetRowMini(h){
      pratique quasi toujours tranchee, mais le 3e etat est gere si une entree
      y arrive sans resultat — sans lui, `h.win?...:-mise` aurait affiche un
      pari en cours comme une perte, ce qui est faux. */
-  var etat=(h.win==null)?'pending':(h.win?'win':'lose');
+  /* 20270101o (capture Jp, Par bookmaker → Pinnacle : paris tennis « En attente » du CSV Bet-Analytix affichés ROUGES) : un pari de l'archive
+     marqué isPending (import Bet-Analytix) est EN COURS, même si win vaut false. */
+  var etat=(h.win==null||h.isPending)?'pending':(h.win?'win':'lose');
   var etatColor=etat==='win'?'#1ed760':(etat==='lose'?'#ff4545':'#f0b020');
   var gain=etat==='win'?(mise*cote-mise):(etat==='lose'?-mise:0);
   var resIcon=etat==='win'?'✅':(etat==='lose'?'❌':'🟡');
@@ -41733,6 +41739,8 @@ function _g45BetRowMini(h){
      combines dans le bon ordre par `pari()`. */
   var isSimple=(h.n==='SIMPLE');
   var adversaire=(h.target&&h.target!=='-'&&!isSimple)?h.target:'';
+  /* 20270101o : import Bet-Analytix sans catégorie → n = target = l'intitulé (« Cobolli vs Cobolli ») : pas d'adversaire répété */
+  if(adversaire && String(adversaire).trim().toLowerCase()===String(h.n||'').trim().toLowerCase()) adversaire='';
   var titre=isSimple?(h.target&&h.target!=='-'?h.target:(h.n||'—')):(h.n||h.target||'—');
   var typeTxt=h.type||'';
   if(/^victoire\b/i.test(typeTxt) && titre.toLowerCase().indexOf(' vs ')===-1){
