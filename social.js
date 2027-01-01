@@ -626,7 +626,7 @@ function _g45SocPoteDessiner() {
     + '<button onclick="renderSocialConnected()" style="background:#1c2540;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 15px;font-size:15px;font-weight:800;cursor:pointer;">← Social</button>'
     + '<div style="flex:1;min-width:160px;"><div style="font-size:24px;font-weight:900;color:#fff;">👤 ' + _g45SocEsc(b.pseudo) + '</div>'
     + '<div style="font-size:14px;color:#fff;">' + (q.txt ? (q.frais ? '🟢' : '🟠') + ' Publié ' + q.txt : '') + (b.bankroll ? ' · capital ' + _g45SocN(parseFloat(b.bankroll).toFixed(2)) + ' €' : '') + _g45SocPoteSolde(D) + '</div></div>'
-    + '<button onclick="if(confirm(\'Ne plus suivre ce pote ?\'))unfollow(\'' + D.id + '\')" style="background:rgba(255,80,80,.18);color:#fff;border:1px solid rgba(255,107,107,.6);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;">Ne plus suivre</button></div>'
+    + (D.lien && _g45SocSuivis.indexOf(D.id) < 0 ? '' : '<button onclick="if(confirm(\'Ne plus suivre ce pote ?\'))unfollow(\'' + D.id + '\')" style="background:rgba(255,80,80,.18);color:#fff;border:1px solid rgba(255,107,107,.6);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;">Ne plus suivre</button>') + '</div>'   /* 20270101s : caché pour un pote ouvert par lien et pas encore suivi */
     + '<div class="gtabs" style="margin-bottom:12px;">' + onglet('bilan', '📊 Son bilan') + onglet('paris', '🕒 Ses paris (' + A.length + ')') + '</div>' + _g45SocPoteBande(D);
   if (D.onglet === 'paris') h += '<div style="background:rgba(11,16,26,.9);border:1px solid rgba(77,132,255,.32);border-radius:12px;padding:6px 10px 10px;">' + _g45SocPoteParis(A) + '</div>';
   else h += _g45SocPoteBilan(D, b, A);
@@ -780,3 +780,84 @@ function _g45SocPoteSolde(D) {
   return ' · ' + (/tennis/i.test(k.n) ? '🎾 ' : '💰 ') + _g45SocEsc(k.n) + ' : <b>' + _g45SocN(s.toFixed(2)) + ' €</b>';
 }
 window.g45SocPoteBk = g45SocPoteBk;
+
+/* ═══ 20270101s — 🔗 PARTAGER MA BANKROLL (Jp : « comment partager le lien de la bk ? » ; maquette maq_partage → « oui », texte « colle-le où tu
+   veux » : Jp est sur Telegram) : carte de Social → « 🔗 Partager ma bankroll » (Toutes / chaque bankroll publiée) → lien
+   <adresse de l'appli>?pote=<pseudo>&bk=<id>. Téléphone : menu de partage du système (navigator.share : Telegram, SMS…) ; PC : lien copié.
+   Caché si le partage est « 🔒 Rien » (rien n'est publié, le lien n'ouvrirait rien). Chez l'ami : le lien est gardé (sessionStorage, la
+   connexion peut passer avant), l'onglet Social s'ouvre, puis la page du pote, déjà sur la bankroll, avec un bandeau et « ➕ Suivre » (caché
+   s'il le suit déjà). Le lien porte le pseudo (lisible) : si le pote change de pseudo, l'ancien lien ne trouve plus personne (message). ═══ */
+(function () {
+  var CLE = 'g45_pote_lien';
+  try {
+    var q = new URLSearchParams(location.search), p = q.get('pote');
+    if (p) { sessionStorage.setItem(CLE, JSON.stringify({ p: p, bk: q.get('bk') || '' }));
+      q.delete('pote'); q.delete('bk'); var rest = q.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); }
+  } catch (e) {}
+  var attente = function () { try { return JSON.parse(sessionStorage.getItem(CLE) || 'null'); } catch (e) { return null; } };
+  /* à l'arrivée par un lien : ouvrir Social dès que l'appli est prête */
+  if (attente()) {
+    var essais = 0, t = setInterval(function () {
+      if (++essais > 60) { clearInterval(t); return; }
+      if (document.readyState !== 'complete' || typeof showTab !== 'function' || !document.getElementById('t-social')) return;
+      clearInterval(t);
+      setTimeout(function () { try { showTab('t-social', document.querySelector('.ni[onclick*="t-social"]') || document.getElementById('btn-plus-menu')); loadSocialTab(); } catch (e) {} }, 1200);
+    }, 500);
+  }
+  var choix = '';
+  window.g45SocLienBk = function (v) { choix = v; var b = document.getElementById('g45-lien-bloc'); if (b) b.outerHTML = bloc(); };
+  function lien() { var ps = _sbProfil ? _sbProfil.pseudo : ''; return location.origin + location.pathname + '?pote=' + encodeURIComponent(ps) + (choix ? '&bk=' + encodeURIComponent(choix) : ''); }
+  function bloc(msg) {
+    var K = (typeof _g45SocBks === 'function' && _g45SocBks()) || [];
+    if (choix && !K.some(function (k) { return k.id === choix; })) choix = '';
+    var ic = function (n) { return /tennis/i.test(n) ? '🎾 ' : '💰 '; };
+    var chip = function (k, t) { var on = choix === k;
+      return '<button onclick="g45SocLienBk(\'' + String(k).replace(/[^\w-]/g, '') + '\')" style="flex:1;min-width:90px;padding:10px 6px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:800;color:#fff;border:' + (on ? '2px solid #f0b020' : '1px solid rgba(255,255,255,.2)') + ';background:' + (on ? '#2a2410' : 'rgba(11,16,29,.85)') + ';">' + t + '</button>'; };
+    var h = '<div id="g45-lien-bloc"><div style="font-size:14px;font-weight:800;color:#fff;margin:12px 0 6px;">🔗 ' + (K.length ? 'Partager ma bankroll' : 'Partager mon bilan') + '</div>';
+    if (K.length) h += '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + chip('', 'Toutes') + K.map(function (k) { return chip(k.id, ic(k.n) + _g45SocEsc(k.n)); }).join('') + '</div>';
+    h += '<button onclick="g45SocLienPartager()" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:2px solid #4f7cff;background:#1b2a52;color:#fff;font-size:16px;font-weight:900;cursor:pointer;">🔗 Partager le lien</button>';
+    if (msg) h += '<div style="margin-top:8px;padding:9px;border-radius:8px;background:rgba(30,215,96,.15);border:1px solid #1ed760;color:#fff;font-size:14px;font-weight:800;text-align:center;">' + msg + '</div>'
+      + '<div style="font-size:13px;color:#fff;background:#0d1322;border-radius:6px;padding:7px;margin-top:6px;word-break:break-all;user-select:all;">' + _g45SocEsc(lien()) + '</div>';
+    return h + '</div>';
+  }
+  window.g45SocLienPartager = async function () {
+    var u = lien(), ok = '✅ Lien copié — colle-le où tu veux';
+    var tel = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
+    if (tel && navigator.share) { try { await navigator.share({ title: 'BET45', text: 'Mon bilan BET45', url: u }); ok = '✅ Lien partagé'; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    else { try { await navigator.clipboard.writeText(u); } catch (e) { ok = '👇 Copie le lien ci-dessous (appui long ou Ctrl+C)'; } }
+    var b = document.getElementById('g45-lien-bloc'); if (b) b.outerHTML = bloc(ok);
+  };
+  /* bloc posé sous « Ce que tes potes voient » ; lien en attente → page du pote */
+  var rc0 = renderSocialConnected;
+  renderSocialConnected = window.renderSocialConnected = async function () {
+    var r = await rc0.apply(this, arguments);
+    try { var pub = document.getElementById('btn-publish'); if (pub && !document.getElementById('g45-lien-bloc')) pub.insertAdjacentHTML('afterend', bloc()); } catch (e) {}
+    var A = attente(); if (A) { try { sessionStorage.removeItem(CLE); } catch (e) {} ouvrir(A); }
+    return r;
+  };
+  async function ouvrir(A) {
+    var sb = sbClient(), prof = null;
+    try { var q = await sb.from('profils').select('id,pseudo').eq('pseudo', A.p).maybeSingle(); prof = q && q.data; } catch (e) {}
+    if (!prof) { var m = document.getElementById('social-search-msg'); if (m) { m.style.color = 'var(--r)'; m.innerText = 'Lien : aucun pote « ' + A.p + ' » (pseudo changé ?)'; } return; }
+    if (_sbUser && prof.id === _sbUser.id) return;
+    await g45SocPote(prof.id);
+    if (_g45SocPoteD && _g45SocPoteD.id === prof.id) { _g45SocPoteD.lien = 1; _g45SocPoteD.bk = String(A.bk || '').replace(/[^\w-]/g, ''); _g45SocPoteDessiner(); }
+  }
+  window.g45SocLienSuivre = async function () {
+    var D = _g45SocPoteD; if (!D || !_sbUser) return;
+    try { var r = await sbClient().from('abonnements').insert({ follower_id: _sbUser.id, suivi_id: D.id }); if (!r.error || r.error.code === '23505') _g45SocSuivis.push(D.id); } catch (e) {}
+    _g45SocPoteDessiner();
+  };
+  /* bandeau jaune en tête de la page du pote ouverte par un lien */
+  var bd0 = _g45SocPoteBande;
+  _g45SocPoteBande = function (D) {
+    var h = bd0.apply(this, arguments); if (!D || !D.lien) return h;
+    var K = _g45SocPoteBksDe(D) || [], k = K.filter(function (x) { return String(x.id) === String(D.bk || ''); })[0];
+    var tit = (k ? (/tennis/i.test(k.n) ? '🎾 ' : '💰 ') + 'Bankroll ' + _g45SocEsc(k.n) + ' de ' : '📊 Bilan de ') + _g45SocEsc(D.b.pseudo);
+    var suivi = _g45SocSuivis.indexOf(D.id) >= 0;
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:linear-gradient(90deg,#2a2410,#1b2a52);border:2px solid #f0b020;border-radius:12px;padding:12px 14px;margin-bottom:12px;">'
+      + '<span style="font-size:16px;font-weight:800;color:#fff;">' + tit + '</span>'
+      + (suivi ? '<span style="font-size:14px;font-weight:800;color:#1ed760;">✅ Tu le suis</span>' : '<button onclick="g45SocLienSuivre()" style="padding:9px 14px;border-radius:10px;border:none;background:#1ea653;color:#fff;font-size:15px;font-weight:900;cursor:pointer;">➕ Suivre</button>')
+      + '</div>' + h;
+  };
+})();
