@@ -95203,7 +95203,8 @@ function _g45ScoreRedessiner() {
       + '<div style="font-size:15px;margin-top:8px;">' + (o.lab ? '✅ <b>' + esc(o.lab) + '</b>' : '<span style="color:#c9d3ee;">Coche un pari à gauche</span>') + '</div>'
       + '<div style="font-size:15px;margin-top:4px;">Cote <b>' + (o.cote ? f2(o.cote) : '—') + '</b> · Mise <b>' + (o.mise ? f2(o.mise) + ' €' : '—') + '</b></div>'
       + '<div style="font-size:15px;margin-top:4px;"><span style="display:inline-block;padding:2px 8px;border-radius:7px;font-size:14px;font-weight:800;color:#0b101d;background:' + M[1] + ';">' + M[0] + '</span>' + esc(pal)
-      + (o.cote && o.mise ? ' · Gain possible <b style="color:#1ed760;">' + f2(o.mise * o.cote) + ' €</b>' : '') + '</div></div>';
+      + (o.cote && o.mise ? ' · Gain possible <b style="color:#1ed760;">' + f2(o.mise * o.cote) + ' €</b>' : '') + '</div>'
+      + (typeof window._g45MbPill === 'function' ? window._g45MbPill() : '') + '</div>';   /* 20270101t : bankroll du pari (mode bankrolls) */
   }
   var BLG = null;   /* 20261122m : moyennes de buts par championnat (robot gones45-archives, loi/buts_ligues.json), lues une fois par heure */
   function butsLigues() {
@@ -100496,7 +100497,38 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
         fg.parentNode.insertBefore(d, fg.nextSibling); w = d.querySelector('select'); w.setAttribute('data-v', sel() === 'reste' ? '' : sel()); w.onchange = function () { w.setAttribute('data-v', w.value); }; }
       var o = '<option value="">🎯 Reste (aucune)</option>' + L().map(function (b) { return '<option value="' + esc(b.id) + '">💰 ' + esc(b.n) + '</option>'; }).join('');
       if (w.getAttribute('data-o') !== o) { w.innerHTML = o; w.setAttribute('data-o', o); }
-      var dv = w.getAttribute('data-v') || ''; w.value = parId(dv) ? dv : ''; });
+      if (!w.hasAttribute('data-t')) w.setAttribute('data-v', sel() === 'reste' ? '' : (sel() || ''));   /* 20270101t : suit le Mur tant qu'on n'a pas touché la bande */
+      var dv = w.getAttribute('data-v') || ''; w.value = parId(dv) ? dv : '';
+      w.closest('.fg').style.display = 'none'; });   /* 20270101t : liste du bas cachée, le choix se fait dans la bande jaune (bande()) */
+    bande();
+  }
+  /* ═══ 20270101t — 💰 BANDE « BANKROLL DE CE PARI » EN HAUT DU FORMULAIRE (capture Antoine : « bien envie de rajouter une sélection pour sa
+     bankroll à choisir » ; maquette maq_bkform → « oui ») : la liste 💰 Bankroll était en bas, après le bookmaker, et passait inaperçue.
+     Bande jaune sous les onglets Cockpit / Simple / Combiné / Surebet : un bouton par bankroll (+ 🎯 Reste) avec son solde ; un toucher
+     règle les listes cachées des 3 formulaires (g45-bkf-n / c / k, toujours lues par marquer()). Par défaut : la bankroll du Mur. Le
+     récap « 🎫 TON PARI » montre la bankroll (_g45MbPill). Mode bankrolls coupé → pas de bande. ═══ */
+  var choixF = function () { var w = document.getElementById('g45-bkf-n') || document.getElementById('g45-bkf-c') || document.getElementById('g45-bkf-k'); var v = w ? (w.getAttribute('data-v') || '') : ''; return parId(v) ? v : ''; };
+  window._g45MbPill = function () { if (!on()) return ''; var v = choixF(), b = parId(v), n = b ? b.n : 'Reste';
+    return '<div class="g45-mb-pill" style="margin-top:8px;"><span style="display:inline-block;padding:3px 10px;border-radius:8px;border:1px solid #f0b020;background:#2a2410;color:#fff;font-size:15px;font-weight:800;">'
+      + (b ? (/tennis/i.test(n) ? '🎾 ' : '💰 ') + 'Bankroll ' + esc(n) : '🎯 Reste (aucune bankroll)') + '</span></div>'; };
+  window.g45MbForm = function (v) {
+    v = parId(v) ? v : '';
+    Object.keys(FORM).forEach(function (z) { var w = document.getElementById('g45-bkf-' + z); if (w) { w.setAttribute('data-v', v); w.setAttribute('data-t', '1'); w.value = v; } });
+    bande(); var P = window._g45MbPill(); Array.prototype.forEach.call(document.querySelectorAll('.g45-mb-pill'), function (x) { x.outerHTML = P; });
+  };
+  function bande() {
+    var tog = (document.getElementById('btn-simp') || {}).parentNode, B = document.getElementById('g45-mb-bande');
+    if (!on() || !tog || !L().length) { if (B) B.remove(); return; }
+    if (!B) { B = document.createElement('div'); B.id = 'g45-mb-bande'; tog.parentNode.insertBefore(B, tog.nextSibling); }
+    var v = choixF();
+    var chip = function (id, t, solde) { var onb = v === id;
+      return '<button onclick="g45MbForm(\'' + id + '\')" style="padding:8px 14px;border-radius:10px;cursor:pointer;color:#fff;text-align:left;border:2px solid ' + (onb ? '#f0b020' : 'rgba(77,132,255,.5)') + ';background:' + (onb ? '#2a2410' : '#0d1322') + ';">'
+        + '<div style="font-size:15px;font-weight:800;">' + t + '</div><div style="font-size:13px;font-weight:700;">' + eur(solde) + '</div></button>'; };
+    var h = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(11,16,26,.9);border:2px solid #f0b020;border-radius:12px;padding:10px 12px;margin:0 0 12px;">'
+      + '<span style="font-size:16px;font-weight:800;color:#fff;margin-right:4px;">💰 Bankroll de ce pari :</span>'
+      + L().map(function (b) { return chip(b.id, (/tennis/i.test(b.n) ? '🎾 ' : '💰 ') + esc(b.n), soldeDe(b.id)); }).join('')
+      + chip('', '🎯 Reste', reste()) + '</div>';
+    if (B.innerHTML !== h) B.innerHTML = h;
   }
   /* Outils → Backup & Config */
   function outils() {
