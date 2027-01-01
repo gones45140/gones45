@@ -76189,7 +76189,10 @@ async function _g45CarteComplements(h, nm, lg) {
           if (v) u = (v.thumb && r2(v.thumb)) || (v.cut && r2(v.cut)) || '';
         }
       } catch (e) {}
-      if (u) { try { lg.j[n] = await _g45CarteLogoData(u); } catch (e) {} }
+      /* 20270101w (cartes partagées Lehkonen / Wembanyama en initiales ; console d'Antoine : photo "" alors que la photo ESPN des archives se lit) :
+         les deux recherches tournent EN MÊME TEMPS → celle-ci (TheSportsDB, souvent refusée en lecture cors) finissait après et écrasait la
+         photo ESPN par "". Une photo vide n'écrase plus jamais une photo trouvée. */
+      if (u) { try { var dJ = await _g45CarteLogoData(u); if (dJ || !lg.j[n]) lg.j[n] = dJ || lg.j[n] || ''; } catch (e) {} }
     })());
   });
   /* 20261108c (cartes partagées Colorado – Nashville « COL / NAS » et Adam Fox « ADA / PHI » en initiales, pas de photo) : 1) joueur NHL / NBA / NFL
