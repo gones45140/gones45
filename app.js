@@ -83242,11 +83242,13 @@ window._g45ClLogo = _g45ClLogo;
 (function () {
   var parId = function (id) {
     var L = ((window.state && state.a) || []).concat((window.state && state.h) || []);
+    /* 20270101i (capture Social « manque le logo du championnat ») : les cartes d'un POTE (social.js, data-pote) cherchent leur pari dans ses paris lus */
+    if (window._g45SocPoteD && window._g45SocPoteD.paris) L = L.concat(window._g45SocPoteD.paris);
     for (var i = 0; i < L.length; i++) if (L[i] && String(L[i].id) === String(id)) return L[i];
     return null;
   };
   var passe = function () {
-    var els = document.querySelectorAll('div[data-aid][onclick*="openBetEdit"]:not([data-g45cl])');
+    var els = document.querySelectorAll('div[data-aid][onclick*="openBetEdit"]:not([data-g45cl]), div[data-aid][data-pote]:not([data-g45cl])');
     [].forEach.call(els, function (el) {
       if (el.offsetWidth < 700) return;                       /* étroit (téléphone) : on n'y touche pas, ni ne le marque (rotation possible) */
       var h = parId(el.getAttribute('data-aid'));

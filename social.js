@@ -580,7 +580,7 @@ async function unfollow(suiviId) {
    datés ; sinon sa courbe publiée), Bénéfice / Réussite par sport, Séries & Streaks. Ses paris = MÊMES cartes que « Paris filtrés »
    (_g45BetRowMini d'app.js, clic retiré : ce ne sont pas mes paris), regroupées par jour. Tous ses paris sont lus (par pages de 1000), la
    publication n'a plus de limite de 100. ═══ */
-var _g45SocPoteCh = [], _g45SocPoteD = null;
+var _g45SocPoteCh = [], _g45SocPoteD = null;   /* window._g45SocPoteD lu par le logo du championnat (app.js 20270101i) */
 function _g45SocPoteVersPari(p, i) {
   var d = new Date(p.created_at), ok = !isNaN(d.getTime()), z = function (n) { return (n < 10 ? '0' : '') + n; };
   var t = String(p.type || ''), fb = /freebet/i.test(t);
@@ -600,7 +600,7 @@ async function g45SocPote(userId) {
       var L = (q && q.data) || []; P = P.concat(L); if (L.length < 1000) break;
     }
   } catch (e) {}
-  _g45SocPoteD = { id: userId, b: b || { pseudo: '?' }, paris: P.map(_g45SocPoteVersPari), onglet: 'bilan', per: 'tout' };
+  window._g45SocPoteD = _g45SocPoteD = { id: userId, b: b || { pseudo: '?' }, paris: P.map(_g45SocPoteVersPari), onglet: 'bilan', per: 'tout' };
   _g45SocPoteDessiner();
 }
 function g45SocPoteOnglet(o) { if (_g45SocPoteD) { _g45SocPoteD.onglet = o; _g45SocPoteDessiner(); } }
@@ -628,7 +628,7 @@ function _g45SocPoteParis(A) {
   if (!A.length) return '<div style="text-align:center;padding:20px;color:#fff;font-size:14px;">Ton pote partage son bilan, pas le détail de ses paris.</div>';
   var jours = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'], par = {}, ordre = [];
   A.slice().sort(function (x, y) { return y._t - x._t; }).forEach(function (h) { var k = h.date || 'Inconnu'; if (!par[k]) { par[k] = []; ordre.push(k); } par[k].push(h); });
-  var carte = function (h) { var c = ''; try { c = _g45BetRowMini(h); } catch (e) { c = ''; } return c.replace(/ onclick="[^"]*"/, ' style_pote="1"').replace(/data-aid="[^"]*"/, ''); };
+  var carte = function (h) { var c = ''; try { c = _g45BetRowMini(h); } catch (e) { c = ''; } return c.replace(/ onclick="[^"]*"/, ' data-pote="1"'); };   /* 20270101i : data-aid gardé (logo du championnat), clic retiré */
   return ordre.map(function (k) {
     var L = par[k], t = L.reduce(function (s, h) { return s + _g45SocPoteGain(h); }, 0), lab = k;
     var dp = k.split('-'); if (dp.length === 3) { var dt = new Date(+dp[0], +dp[1] - 1, +dp[2]); lab = jours[dt.getDay()] + ' ' + (+dp[2]) + '/' + dp[1] + '/' + dp[0]; }
