@@ -91612,7 +91612,7 @@ window._G45_ARCH_LG = ['khl' /* 20261106m : archive KHL (robot khl.yml) */, 'nbl
         if (bcp.classList.contains('on') && !engVu && tp && tp.style.display !== 'none') { try { swBet('simple'); } catch (e) {} }
         if (engVu) { var ss2 = $('sub-strat'); if (ss2 && ss2.style.display === 'none') { try { swBet('strat'); } catch (e) {} ss2.style.display = 'block'; } } }
       var nav = document.querySelector('nav.nav'), bp = nav && nav.querySelector('button.ni[onclick*="t-paris"]'), b = $('g45-ni-ck');
-      if (nav && bp && !b) { b = document.createElement('button'); b.id = 'g45-ni-ck'; b.className = 'ni'; b.setAttribute('onclick', 'g45CkOuvrir(this)'); b.innerHTML = '<span>🏁</span>Cockpit'; bp.insertAdjacentElement('afterend', b); }
+      if (nav && bp && !b) { b = document.createElement('button'); b.id = 'g45-ni-ck'; b.className = 'ni'; b.setAttribute('onclick', 'g45CkOuvrir(this)'); b.innerHTML = '<span>🏁</span>Cockpit'; (nav.querySelector('button.ni[onclick*="t-bank"]') || bp).insertAdjacentElement('afterend', b); }   /* 20270101r : après 📈 Bilan / 🏦 Bank (raccourcis sous Pari) */
       if (b) b.style.display = '';   /* 20261106a : toujours là (vitrine si coupé) */
       Array.prototype.forEach.call(document.querySelectorAll('button.ni[onclick*="t-cal"]'), function (x) { x.style.display = 'none'; });   /* 20261104m : Agenda dans le monde du Cockpit */
       if (!actif()) { var p = $('t-cockpit'); if (p && p.style.display !== 'none' && !($('ck-vit') && $('ck-vit').style.display === '')) vitrine(); }   /* 20261106a : coupé pendant qu'on y est → page de présentation */
@@ -100465,6 +100465,13 @@ window._g45BandListeSerie = _g45BandListeSerie; window._g45BandListeParis = _g45
     if (!on()) { if (sl) sl.remove(); if (sub) sub.remove(); if (lbB) lbB.textContent = lbB.getAttribute('data-g45l0'); return; }
     if (!sl) { sl = document.createElement('select'); sl.id = 'g45-bk-sel'; sl.setAttribute('style', SEL_CSS + 'position:absolute;top:8px;right:8px;z-index:2;');
       sl.onchange = function () { window.g45MbChoisir(sl.value); }; if (getComputedStyle(boxC).position === 'static') boxC.style.position = 'relative'; boxC.appendChild(sl); }
+    /* 20270101r (capture téléphone de Jp : le sélecteur « 💰 multisp… » posé en haut à droite cachait « BANKROLL » et le montant) : case étroite
+       (< 380 px, téléphone) → sélecteur sur sa propre ligne, pleine largeur, entre le titre et le montant ; case large (PC) → inchangé. */
+    var etroit = boxC.clientWidth > 0 && boxC.clientWidth < 380;
+    if (etroit) { sl.style.position = 'static'; sl.style.display = 'block'; sl.style.width = '100%'; sl.style.maxWidth = '100%'; sl.style.margin = '6px 0';
+      if (sl.nextSibling !== cap) boxC.insertBefore(sl, cap); }
+    else { sl.style.position = 'absolute'; sl.style.display = ''; sl.style.width = ''; sl.style.maxWidth = '60%'; sl.style.margin = '';
+      if (boxC.lastChild !== sl) boxC.appendChild(sl); }
     var v = sel(), o = options(v); if (sl.getAttribute('data-o') !== o) { sl.innerHTML = o; sl.setAttribute('data-o', o); } sl.value = v;
     if (!v) { if (sub) sub.remove(); if (lbB) lbB.textContent = lbB.getAttribute('data-g45l0'); return; }
     var nm = v === 'reste' ? 'Reste' : (parId(v) || {}).n || '';

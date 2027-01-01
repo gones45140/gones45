@@ -1361,6 +1361,10 @@
 <nav class="nav">
   <button class="ni on" onclick="showTab('t-dash',this)"><span>🥧</span>Mur</button>
   <button class="ni" onclick="showTab('t-paris',this)"><span>⚽</span>Pari</button>
+  <!-- 20270101r (Antoine : « la personne qui connaît pas le site cherche bilan et bank » → « bilan et bank à mettre aussi ») : raccourcis du menu
+       de gauche (PC) vers les sous-onglets Bilan / Bank de Pari ; sur téléphone ils sont dans « + Plus ». -->
+  <button class="ni pc-only" onclick="showPariSub('t-bilan');var t=this;setTimeout(function(){document.querySelectorAll('.ni').forEach(function(x){x.classList.toggle('on',x===t);});},0);"><span>📈</span>Bilan</button>
+  <button class="ni pc-only" onclick="showPariSub('t-bank');var t=this;setTimeout(function(){document.querySelectorAll('.ni').forEach(function(x){x.classList.toggle('on',x===t);});},0);"><span>🏦</span>Bank</button>
   <button class="ni" onclick="showTab('t-compet',this);loadCompetTab();"><span>🏆</span>Compétitions</button>
   <button class="ni" onclick="showTab('t-suivies',this);loadSuiviesTab()"><span>⭐</span>Suivies</button>
   <button class="ni" onclick="showTab('t-cal',this);loadCalendrier()"><span>📅</span>Agenda</button>
@@ -1380,6 +1384,8 @@
   <!-- MENU PLUS MOBILE -->
   <div id="plus-menu" style="display:none;position:fixed;bottom:68px;right:0;left:0;background:var(--s1);border-top:1px solid var(--b2);z-index:300;padding:8px 0;max-height:calc(100vh - 88px);overflow-y:auto;-webkit-overflow-scrolling:touch;">
     <div>
+      <button onclick="togglePlusMenu();showPariSub('t-bilan');" style="display:flex;align-items:center;gap:12px;padding:13px 16px;width:100%;background:none;border:none;border-bottom:1px solid var(--b1);color:var(--t1);font-size:13px;font-weight:600;cursor:pointer;text-align:left;"><span style="font-size:17px;">📈</span>Bilan</button>
+      <button onclick="togglePlusMenu();showPariSub('t-bank');" style="display:flex;align-items:center;gap:12px;padding:13px 16px;width:100%;background:none;border:none;border-bottom:1px solid var(--b1);color:var(--t1);font-size:13px;font-weight:600;cursor:pointer;text-align:left;"><span style="font-size:17px;">🏦</span>Bank</button>
       <button onclick="showTab('t-outils',$i('btn-plus-menu'));togglePlusMenu();" style="display:flex;align-items:center;gap:12px;padding:13px 16px;width:100%;background:none;border:none;border-bottom:1px solid var(--b1);color:var(--t1);font-size:13px;font-weight:600;cursor:pointer;text-align:left;"><span style="font-size:17px;">🔧</span>Outils</button>
       <button onclick="showTab('t-social',$i('btn-plus-menu'));togglePlusMenu();loadSocialTab();" style="display:flex;align-items:center;gap:12px;padding:13px 16px;width:100%;background:none;border:none;border-bottom:1px solid var(--b1);color:var(--t1);font-size:13px;font-weight:600;cursor:pointer;text-align:left;"><span style="font-size:17px;">🤝</span>Social</button>
       <button onclick="showTab('t-stats',$i('btn-plus-menu'));togglePlusMenu();loadStatsTab();" style="display:flex;align-items:center;gap:12px;padding:13px 16px;width:100%;background:none;border:none;border-bottom:1px solid var(--b1);color:var(--t1);font-size:13px;font-weight:600;cursor:pointer;text-align:left;"><span style="font-size:17px;">🧠</span>Stats</button>
@@ -1394,8 +1400,8 @@
      worker servaient indefiniment l'ancien fichier sur mobile : rouvrir
      l'application ne changeait rien puisque l'URL demandee etait la meme.
      A INCREMENTER A CHAQUE DEPLOIEMENT, comme sur fenotte45. -->
-<script src="app.js?v=20270101q"></script>
-<script src="social.js?v=20270101q"></script>
+<script src="app.js?v=20270101r"></script>
+<script src="social.js?v=20270101r"></script>
 
 
 

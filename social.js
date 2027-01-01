@@ -596,7 +596,7 @@ function _g45SocPoteVersPari(p, i) {
   var d = new Date(p.created_at), ok = !isNaN(d.getTime()), z = function (n) { return (n < 10 ? '0' : '') + n; };
   var t = String(p.type || ''), fb = /freebet/i.test(t);
   return { id: 'pote_' + i, n: p.match || p.pronostic || 'Pari', type: String(p.pronostic || '').trim() || t.replace(/^Freebet · /, ''), cote: parseFloat(p.cote) || 0, m: parseFloat(p.mise) || 0,
-    win: p.statut === 'gagne', sport: p.sport || '', b: p.bookmaker || '', comp: p.competition || '', isFreebet: fb, isCombi: /combin/i.test(t), bk: p.bk || '',
+    win: p.statut === 'gagne', sport: p.sport || '', b: p.bookmaker || '', comp: p.competition || '', isFreebet: fb, isCombi: /combin/i.test(t), bk: p.bk || '', ty: t.replace(/^Freebet · /, ''),
     date: ok ? d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) : '', heure: ok ? z(d.getHours()) + ':' + z(d.getMinutes()) : '', _t: ok ? d.getTime() : 0 };
 }
 function _g45SocPoteGain(h) { var m = h.m, c = h.cote; return h.win ? (h.isFreebet ? m * (c - 1) : m * c - m) : (h.isFreebet ? 0 : -m); }
@@ -662,6 +662,12 @@ function _g45SocPoteBilan(D, b, A) {
   if (A.length) {
     h += sec('Bénéfice par sport') + '<div class="gchart"><div class="gchart-area" style="height:240px;position:relative;"><canvas id="pote-sp-ben"></canvas></div></div>'
       + sec('Réussite par sport') + '<div class="gchart"><div class="gchart-area" style="height:240px;position:relative;"><canvas id="pote-sp-wr"></canvas></div></div>';
+    /* 20270101r (capture Antoine : « il manque beaucoup de graphisme » → proposition des 5 graphiques de son propre Bilan calculables avec ce
+       que le pote publie → « OUI ») : 📅 par mois, 🏦 par bookmaker, 🕸️ radar / 🍩 répartition / 💶 bénéfice par type de pari. Profit par
+       équipe impossible (les équipes ne sont pas publiées). Mêmes filtres (bankroll, période non) que le reste de la page. */
+    var zone = function (id, t, hh) { return sec(t) + '<div class="gchart"><div class="gchart-area" style="height:' + (hh || 240) + 'px;position:relative;"><canvas id="' + id + '"></canvas></div></div>'; };
+    h += zone('pote-mois', '📅 Bénéfice par mois') + zone('pote-book', '🏦 Par bookmaker') + zone('pote-radar', '🕸️ Radar types de paris', 300)
+      + zone('pote-tdon', '🍩 Répartition par type de pari', 280) + zone('pote-tben', '💶 Bénéfice par type de pari', 300);
     var S = A.slice().sort(function (x, y) { return x._t - y._t; }), cur = 1, cw = S[S.length - 1].win, bw = 0, wl = 0, tw = 0, tl = 0;
     for (var i = S.length - 2; i >= 0; i--) { if (S[i].win === cw) cur++; else break; }
     S.forEach(function (x) { if (x.win) { tw++; tl = 0; } else { tl++; tw = 0; } if (tw > bw) bw = tw; if (tl > wl) wl = tl; });
@@ -698,6 +704,40 @@ function _g45SocPoteGraphes(D, b, A) {
   bar('pote-sp-ben', K.map(function (k) { return +sp[k].b.toFixed(2); }), K.map(function (k) { return sp[k].b >= 0 ? '#1ea653' : '#c8353f'; }), ' €');
   var pal = ['#1ea653', '#b8892a', '#c8353f', '#3d6bd1', '#8446c4'];
   bar('pote-sp-wr', K.map(function (k) { return +(sp[k].w / sp[k].n * 100).toFixed(1); }), K.map(function (k, i) { return pal[i % pal.length]; }), ' %');
+  /* 20270101r : les 5 graphiques en plus (voir _g45SocPoteBilan) */
+  var grp = function (cle) { var o = {}; A.forEach(function (x) { var k = cle(x) || 'Autre'; var r = o[k] = o[k] || { b: 0, n: 0, w: 0 }; r.b += _g45SocPoteGain(x); r.n++; if (x.win) r.w++; }); return o; };
+  var barre = function (id, o, ordre, horiz) { var c = document.getElementById(id); if (!c) return; var k = Object.keys(o);
+    k.sort(ordre || function (x, y) { return o[y].b - o[x].b; });
+    _g45SocPoteCh.push(new Chart(c, { type: 'bar', data: { labels: k.map(function (x) { return x.length > 28 ? x.slice(0, 27) + '…' : x; }), datasets: [{ data: k.map(function (x) { return +o[x].b.toFixed(2); }),
+      backgroundColor: k.map(function (x) { return o[x].b >= 0 ? '#1ea653' : '#c8353f'; }), borderRadius: 6 }] },
+      options: { indexAxis: horiz ? 'y' : 'x', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: function (i) { var r = o[k[i.dataIndex]]; return i.raw + ' € · ' + r.n + ' pari' + (r.n > 1 ? 's' : '') + ' · ' + Math.round(r.w / r.n * 100) + ' %'; } } } },
+        scales: { x: { ticks: horiz ? Object.assign({ callback: function (v) { return v + ' €'; } }, blanc) : blanc, grid: horiz ? grille : { display: false } },
+          y: { ticks: horiz ? blanc : Object.assign({ callback: function (v) { return v + ' €'; } }, blanc), grid: horiz ? { display: false } : grille } } } })); };
+  var MO = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  var om = grp(function (x) { return x.date ? x.date.slice(0, 7) : ''; }), omL = {};
+  Object.keys(om).sort().forEach(function (k) { omL[/^\d{4}-\d{2}$/.test(k) ? MO[+k.slice(5) - 1] + ' ' + k.slice(2, 4) : k] = om[k]; });
+  barre('pote-mois', omL, function () { return 0; });
+  barre('pote-book', grp(function (x) { return x.b || 'Sans bookmaker'; }));
+  /* types : même regroupement que le Bilan (_normType, cotes retirées) ; 8 types les plus joués, le reste en « Autres » */
+  /* vrai type publié (colonne paris.type : Simple / Combiné / type BET45) ; pas le pronostic, qui est le libellé du pari pour un import Bet-Analytix */
+  var tn = function (x) { var t = x.isCombi ? 'Combiné' : String(x.ty || x.type || ''); try { if (typeof _normType === 'function') t = _normType(t) || t; } catch (e) {} return t || 'Simple'; };
+  var ot = grp(tn), tk = Object.keys(ot).sort(function (x, y) { return ot[y].n - ot[x].n; });
+  if (tk.length > 8) { var au = { b: 0, n: 0, w: 0 }; tk.slice(7).forEach(function (k) { au.b += ot[k].b; au.n += ot[k].n; au.w += ot[k].w; delete ot[k]; }); ot['Autres'] = au; tk = tk.slice(0, 7).concat('Autres'); }
+  if (tk.length < 2) ['pote-radar', 'pote-tdon', 'pote-tben'].forEach(function (id) { var c = document.getElementById(id); if (c) { c.parentNode.style.height = 'auto'; c.parentNode.innerHTML = '<div style="padding:18px;text-align:center;color:#fff;font-size:14px;">'
+    + 'Ses paris n\'ont pas de type de pari (tous « ' + _g45SocEsc(tk[0] || 'Simple') + ' »).</div>'; } });
+  var coupe = function (x) { return x.length > 22 ? x.slice(0, 21) + '…' : x; };
+  var cr = document.getElementById('pote-radar');
+  if (cr && tk.length >= 3) _g45SocPoteCh.push(new Chart(cr, { type: 'radar', data: { labels: tk.map(coupe), datasets: [{ label: 'Réussite', data: tk.map(function (k) { return Math.round(ot[k].w / ot[k].n * 100); }),
+    borderColor: '#4f7cff', backgroundColor: 'rgba(79,124,255,.25)', pointBackgroundColor: '#fff', borderWidth: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (i) { var r = ot[tk[i.dataIndex]]; return i.raw + ' % · ' + r.n + ' pari' + (r.n > 1 ? 's' : ''); } } } },
+      scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: 'rgba(255,255,255,.15)' }, angleLines: { color: 'rgba(255,255,255,.15)' }, pointLabels: { color: '#fff', font: { size: 13, weight: '700' } } } } } }));
+  else if (cr) cr.parentNode.style.height = 'auto', cr.parentNode.innerHTML = '<div style="padding:30px;text-align:center;color:#fff;font-size:14px;">Il faut au moins 3 types de paris différents.</div>';
+  var cd = document.getElementById('pote-tdon'), dpal = ['#4f7cff', '#1ea653', '#f0b020', '#c8353f', '#8446c4', '#19b3c4', '#e0609a', '#8a94b0'];
+  if (cd) _g45SocPoteCh.push(new Chart(cd, { type: 'doughnut', data: { labels: tk.map(coupe), datasets: [{ data: tk.map(function (k) { return ot[k].n; }), backgroundColor: tk.map(function (k, i) { return dpal[i % dpal.length]; }), borderColor: '#0d1322', borderWidth: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { legend: { position: cd.parentNode.clientWidth < 520 ? 'bottom' : 'right', labels: { color: '#fff', font: { size: 13, weight: '700' }, boxWidth: 14 } },
+      tooltip: { callbacks: { label: function (i) { return i.label + ' : ' + i.raw + ' pari' + (i.raw > 1 ? 's' : ''); } } } } } }));
+  barre('pote-tben', ot, null, true);
 }
 window.g45SocPote = g45SocPote; window.g45SocPoteOnglet = g45SocPoteOnglet; window.g45SocPotePer = g45SocPotePer;
 
