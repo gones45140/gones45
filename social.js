@@ -272,7 +272,7 @@ function _g45SocSig(b) {
   var a = (state.a || []), t = a.length ? String(a[0].id || '') + (a[0].win ? 'w' : 'l') : '';
   /* 20270101h : « tous » = marque de la publication SANS limite de 100 → la signature change une fois après la mise à jour et la
      publication automatique renvoie tout seule la liste complète (Antoine : « moi ça publie tout seul »). */
-  return [b.benefice, b.nb_paris, b.win_rate, b.roi, t, _g45SocPartage(), 'tous'].join('|');
+  return [b.benefice, b.nb_paris, b.win_rate, b.roi, t, _g45SocPartage(), 'tous', 'bk' + _g45SocBksTxt()].join('|');
 }
 async function publishBilan(silencieux) {
   var sb = sbClient();
@@ -283,11 +283,16 @@ async function publishBilan(silencieux) {
   if (btn) { btn.disabled = true; btn.style.opacity = '.6'; btn.innerText = '⏳ Publication...'; }
   var bilan = computeMyBilan();
   try {
-    var r1 = await sb.from('bilans').upsert({
+    var _ligne = {
       user_id: _sbUser.id, pseudo: _sbProfil.pseudo, bankroll: bilan.bankroll, benefice: bilan.benefice,
       win_rate: bilan.win_rate, nb_paris: bilan.nb_paris, roi: bilan.roi, courbe: bilan.courbe,
       updated_at: new Date().toISOString()
-    });
+    };
+    /* 20270101j : bankrolls séparées publiées (bilans.bks, paris.bk). Colonnes ajoutées à la main par Antoine (SQL Editor) : tant qu'elles
+       n'existent pas, Supabase refuse → on republie SANS (jamais de publication cassée). */
+    var _bkOk = _g45SocBkCol !== false, _bks = _g45SocBks();
+    var r1 = await sb.from('bilans').upsert(_bkOk ? Object.assign({ bks: _bks }, _ligne) : _ligne);
+    if (r1 && r1.error && _bkOk && _g45SocErrCol(r1.error)) { _g45SocBkCol = false; _bkOk = false; r1 = await sb.from('bilans').upsert(_ligne); }
     if (r1 && r1.error) throw r1.error;
     await sb.from('paris').delete().eq('user_id', _sbUser.id);
     if (mode === 'tout') {
@@ -305,10 +310,16 @@ async function publishBilan(silencieux) {
           competition: h.comp || '',
           type: (h.isFreebet ? 'Freebet · ' : '') + (h.isCombi ? 'Combiné' : (h.type || 'Simple')),
           ref: (h.id ? String(h.id).slice(-8).toUpperCase() : ''),
-          created_at: _parseDateFr(h.date || '', h.heure)
+          created_at: _parseDateFr(h.date || '', h.heure),
+          bk: h.bk ? String(h.bk) : null
         };
       });
-      for (var _pq = 0; _pq < parisToInsert.length; _pq += 500) { var _ri = await sb.from('paris').insert(parisToInsert.slice(_pq, _pq + 500)); if (_ri && _ri.error) throw _ri.error; }
+      if (!_bkOk) parisToInsert.forEach(function (x) { delete x.bk; });
+      for (var _pq = 0; _pq < parisToInsert.length; _pq += 500) {
+        var _ri = await sb.from('paris').insert(parisToInsert.slice(_pq, _pq + 500));
+        if (_ri && _ri.error && _bkOk && _g45SocErrCol(_ri.error)) { _g45SocBkCol = false; _bkOk = false; parisToInsert.forEach(function (x) { delete x.bk; }); _ri = await sb.from('paris').insert(parisToInsert.slice(_pq, _pq + 500)); }
+        if (_ri && _ri.error) throw _ri.error;
+      }
     }
     try { localStorage.setItem(_G45_SOC_SIG, _g45SocSig(bilan)); localStorage.setItem(_G45_SOC_DER, String(Date.now())); } catch (e) {}
   } catch (e) {
@@ -585,7 +596,7 @@ function _g45SocPoteVersPari(p, i) {
   var d = new Date(p.created_at), ok = !isNaN(d.getTime()), z = function (n) { return (n < 10 ? '0' : '') + n; };
   var t = String(p.type || ''), fb = /freebet/i.test(t);
   return { id: 'pote_' + i, n: p.match || p.pronostic || 'Pari', type: String(p.pronostic || '').trim() || t.replace(/^Freebet · /, ''), cote: parseFloat(p.cote) || 0, m: parseFloat(p.mise) || 0,
-    win: p.statut === 'gagne', sport: p.sport || '', b: p.bookmaker || '', comp: p.competition || '', isFreebet: fb, isCombi: /combin/i.test(t),
+    win: p.statut === 'gagne', sport: p.sport || '', b: p.bookmaker || '', comp: p.competition || '', isFreebet: fb, isCombi: /combin/i.test(t), bk: p.bk || '',
     date: ok ? d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) : '', heure: ok ? z(d.getHours()) + ':' + z(d.getMinutes()) : '', _t: ok ? d.getTime() : 0 };
 }
 function _g45SocPoteGain(h) { var m = h.m, c = h.cote; return h.win ? (h.isFreebet ? m * (c - 1) : m * c - m) : (h.isFreebet ? 0 : -m); }
@@ -608,15 +619,15 @@ function g45SocPotePer(p) { if (_g45SocPoteD) { _g45SocPoteD.per = p; _g45SocPot
 function _g45SocPoteDessiner() {
   var D = _g45SocPoteD, el = document.getElementById('t-social'); if (!D || !el) return;
   _g45SocPoteCh.forEach(function (c) { try { c.destroy(); } catch (e) {} }); _g45SocPoteCh = [];
-  var b = D.b, A = D.paris, q = b.updated_at ? _g45SocIlYa(b.updated_at) : { frais: 0, txt: '' };
+  var b = D.b, A = _g45SocPoteFiltre(D), q = b.updated_at ? _g45SocIlYa(b.updated_at) : { frais: 0, txt: '' };
   var onglet = function (k, lib) { return '<button class="gtab' + (D.onglet === k ? ' on' : '') + '" onclick="g45SocPoteOnglet(\'' + k + '\')" style="font-size:15px;padding:11px;">' + lib + '</button>'; };
   var h = '<div style="max-width:1180px;margin:0 auto;padding:14px;">'
     + '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:rgba(11,16,26,.86);border:1px solid rgba(77,132,255,.45);border-radius:14px;padding:14px 16px;margin-bottom:12px;">'
     + '<button onclick="renderSocialConnected()" style="background:#1c2540;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 15px;font-size:15px;font-weight:800;cursor:pointer;">← Social</button>'
     + '<div style="flex:1;min-width:160px;"><div style="font-size:24px;font-weight:900;color:#fff;">👤 ' + _g45SocEsc(b.pseudo) + '</div>'
-    + '<div style="font-size:14px;color:#fff;">' + (q.txt ? (q.frais ? '🟢' : '🟠') + ' Publié ' + q.txt : '') + (b.bankroll ? ' · capital ' + _g45SocN(parseFloat(b.bankroll).toFixed(2)) + ' €' : '') + '</div></div>'
+    + '<div style="font-size:14px;color:#fff;">' + (q.txt ? (q.frais ? '🟢' : '🟠') + ' Publié ' + q.txt : '') + (b.bankroll ? ' · capital ' + _g45SocN(parseFloat(b.bankroll).toFixed(2)) + ' €' : '') + _g45SocPoteSolde(D) + '</div></div>'
     + '<button onclick="if(confirm(\'Ne plus suivre ce pote ?\'))unfollow(\'' + D.id + '\')" style="background:rgba(255,80,80,.18);color:#fff;border:1px solid rgba(255,107,107,.6);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;">Ne plus suivre</button></div>'
-    + '<div class="gtabs" style="margin-bottom:12px;">' + onglet('bilan', '📊 Son bilan') + onglet('paris', '🕒 Ses paris (' + A.length + ')') + '</div>';
+    + '<div class="gtabs" style="margin-bottom:12px;">' + onglet('bilan', '📊 Son bilan') + onglet('paris', '🕒 Ses paris (' + A.length + ')') + '</div>' + _g45SocPoteBande(D);
   if (D.onglet === 'paris') h += '<div style="background:rgba(11,16,26,.9);border:1px solid rgba(77,132,255,.32);border-radius:12px;padding:6px 10px 10px;">' + _g45SocPoteParis(A) + '</div>';
   else h += _g45SocPoteBilan(D, b, A);
   h += '</div>';
@@ -689,3 +700,43 @@ function _g45SocPoteGraphes(D, b, A) {
   bar('pote-sp-wr', K.map(function (k) { return +(sp[k].w / sp[k].n * 100).toFixed(1); }), K.map(function (k, i) { return pal[i % pal.length]; }), ' %');
 }
 window.g45SocPote = g45SocPote; window.g45SocPoteOnglet = g45SocPoteOnglet; window.g45SocPotePer = g45SocPotePer;
+
+/* ═══ 20270101j — 🧩 BANKROLLS D'UN POTE (Antoine : « pour Jp et ses 2 bk, ça se passe comment pour un ami qui veut le voir par bk » ; maquette
+   maq_bkpote → « oui ») : le pote publie ses bankrolls (bilans.bks [{id, n, d}]) et la bankroll de chaque pari (paris.bk). Sur sa page, bande
+   « 💰 Bankroll : Toutes · 🎾 Tennis · ⚽ Multisport (· 🎯 Reste si des paris n'en ont pas) » ; bilan, courbe, stats et « Ses paris » suivent ;
+   solde de la bankroll choisie à côté du capital (départ + gains de ses paris réglés publiés). Pas de bankrolls → pas de bande. ═══ */
+var _g45SocBkCol = null;
+function _g45SocErrCol(e) { var t = String((e && (e.message || e.details || e.hint)) || '') + ' ' + String((e && e.code) || ''); return /bks?\b|column|colonne|schema cache|PGRST204|42703/i.test(t); }
+function _g45SocBks() {
+  try { if (typeof state === 'undefined' || !state || !state.bkOn || !Array.isArray(state.bks) || !state.bks.length) return null;
+    return state.bks.map(function (k) { return { id: String(k.id), n: String(k.n || ''), d: parseFloat(k.d) || 0 }; }); } catch (e) { return null; }
+}
+function _g45SocBksTxt() { var k = _g45SocBks(); return k ? k.map(function (x) { return x.id + x.n + x.d; }).join(',') : ''; }
+function _g45SocPoteBksDe(D) { var k = D && D.b && D.b.bks; if (typeof k === 'string') { try { k = JSON.parse(k); } catch (e) { k = null; } } return Array.isArray(k) && k.length ? k : null; }
+function _g45SocPoteFiltre(D) {
+  var K = _g45SocPoteBksDe(D), v = D.bk || ''; if (!K || !v) return D.paris;
+  var ids = K.map(function (x) { return String(x.id); });
+  return D.paris.filter(function (h) { return v === 'reste' ? !(h.bk && ids.indexOf(String(h.bk)) >= 0) : String(h.bk || '') === v; });
+}
+function g45SocPoteBk(v) { if (_g45SocPoteD) { _g45SocPoteD.bk = v; _g45SocPoteDessiner(); } }
+function _g45SocPoteBande(D) {
+  var K = _g45SocPoteBksDe(D); if (!K) return '';
+  var ids = K.map(function (x) { return String(x.id); }), v = D.bk || '';
+  var nb = function (f) { return D.paris.filter(f).length; };
+  var nReste = nb(function (h) { return !(h.bk && ids.indexOf(String(h.bk)) >= 0); });
+  var chip = function (k, t) { var on = v === k;
+    return '<button onclick="g45SocPoteBk(\'' + k + '\')" style="padding:11px 16px;border-radius:12px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;border:2px solid ' + (on ? '#f5c542' : 'rgba(77,132,255,.5)') + ';background:' + (on ? 'rgba(245,197,66,.18)' : 'rgba(11,16,26,.85)') + ';">' + t + '</button>'; };
+  var ic = function (n) { return /tennis/i.test(n) ? '🎾 ' : /multi|foot/i.test(n) ? '⚽ ' : '💰 '; };
+  var h = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(11,16,26,.88);border:1px solid rgba(77,132,255,.4);border-radius:12px;padding:12px 14px;margin-bottom:12px;">'
+    + '<span style="font-size:16px;font-weight:800;color:#fff;margin-right:4px;">💰 Bankroll :</span>' + chip('', 'Toutes · ' + D.paris.length + ' paris');
+  K.forEach(function (k) { h += chip(String(k.id).replace(/[^\w-]/g, ''), ic(k.n) + _g45SocEsc(k.n) + ' · ' + nb(function (x) { return String(x.bk || '') === String(k.id); }) + ' paris · départ ' + _g45SocN((+k.d || 0).toFixed(0)) + ' €'); });
+  if (nReste) h += chip('reste', '🎯 Reste · ' + nReste + ' paris');
+  return h + '</div>';
+}
+function _g45SocPoteSolde(D) {
+  var K = _g45SocPoteBksDe(D), v = D.bk || ''; if (!K || !v || v === 'reste') return '';
+  var k = K.filter(function (x) { return String(x.id) === v; })[0]; if (!k) return '';
+  var s = (+k.d || 0) + _g45SocPoteFiltre(D).reduce(function (t, h) { return t + _g45SocPoteGain(h); }, 0);
+  return ' · ' + (/tennis/i.test(k.n) ? '🎾 ' : '💰 ') + _g45SocEsc(k.n) + ' : <b>' + _g45SocN(s.toFixed(2)) + ' €</b>';
+}
+window.g45SocPoteBk = g45SocPoteBk;
