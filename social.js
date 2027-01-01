@@ -270,7 +270,9 @@ function _g45SocTitre(h) {
 }
 function _g45SocSig(b) {
   var a = (state.a || []), t = a.length ? String(a[0].id || '') + (a[0].win ? 'w' : 'l') : '';
-  return [b.benefice, b.nb_paris, b.win_rate, b.roi, t, _g45SocPartage()].join('|');
+  /* 20270101h : « tous » = marque de la publication SANS limite de 100 → la signature change une fois après la mise à jour et la
+     publication automatique renvoie tout seule la liste complète (Antoine : « moi ça publie tout seul »). */
+  return [b.benefice, b.nb_paris, b.win_rate, b.roi, t, _g45SocPartage(), 'tous'].join('|');
 }
 async function publishBilan(silencieux) {
   var sb = sbClient();
