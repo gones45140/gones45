@@ -5815,6 +5815,13 @@ function importBetAnalytix() {
       if(!state.a) state.a = [];
 
       var lastCombined = null; // garde le dernier pari Combined pour y attacher les sous-paris
+      /* 20270101k — IMPORT RÉPÉTÉ SANS DOUBLON (Jp, 01/01 : « une mise à jour par quinzaine via CSV, je n'aurais pas le temps de saisir
+         chaque pari »). Avant, réimporter un fichier recopiait tous ses paris. Maintenant un pari Bet-Analytix DÉJÀ là (même date + heure,
+         même match sans le score, même mise) n'est pas recopié ; s'il était EN COURS et que le fichier donne son résultat, le résultat est
+         mis à jour (pari importé = historique, aucun effet sur le solde, comme avant). Comptage : deux paris identiques du fichier restent deux. */
+      var _baCle = function (d, hr, lb, m) { return [d || '', hr || '', String(lb || '').replace(/\d+\s*[-–]\s*\d+/g, '').toLowerCase().replace(/[^0-9a-zà-ÿ]+/g, ''), (+m || 0).toFixed(2)].join('|'); };
+      var _baAv = {}, _baMaj = 0, _baDbl = 0;
+      state.a.forEach(function (h) { if (h && h.source === 'bet-analytix') { var k = _baCle(h.date, h.heure, h.target, h.m); (_baAv[k] = _baAv[k] || []).push(h); } });
       lines.slice(1).forEach(function(line) {
         var cols = parseCSVLine(line);
         if(cols.length < 5) { skipped++; return; }
@@ -5916,6 +5923,15 @@ function importBetAnalytix() {
           source: 'bet-analytix'
         };
 
+        var _baK = _baCle(dateOnly, timeOnly, targetClean || label, stake), _baL = _baAv[_baK];
+        if (_baL && _baL.length) {
+          var _baE = _baL.shift();
+          if (_baE.isPending && !isPending) { ['n', 'cote', 'win', 'isCashout', 'isPending', 'isFreebet', 'notes', 'comp'].forEach(function (c) { _baE[c] = pari[c]; }); _baMaj++; }
+          else _baDbl++;
+          if (pari.isCombi) _baE.sousParis = [];
+          lastCombined = pari.isCombi ? _baE : null;
+          return;
+        }
         state.a.push(pari);
         imported++;
         // Si c'est un combiné, le mémoriser pour attacher les sous-paris suivants
@@ -5980,6 +5996,8 @@ function importBetAnalytix() {
         render && render();
 
         var msg = '✅ '+imported+' paris importés depuis Bet-Analytix !';
+        if(_baMaj) msg += '\n🔄 '+_baMaj+' paris en cours mis à jour avec leur résultat';
+        if(_baDbl) msg += '\n♻️ '+_baDbl+' paris déjà présents (non recopiés)';
         if(defaultBook) msg += '\n📚 Book appliqué : '+defaultBook;
         if(skipped) msg += '\n⏭ '+skipped+' lignes ignorées (en cours ou invalides)';
         if(bkDepart > 0) {
@@ -13669,6 +13687,13 @@ function importBetAnalytix() {
       if(!state.a) state.a = [];
 
       var lastCombined = null; // garde le dernier pari Combined pour y attacher les sous-paris
+      /* 20270101k — IMPORT RÉPÉTÉ SANS DOUBLON (Jp, 01/01 : « une mise à jour par quinzaine via CSV, je n'aurais pas le temps de saisir
+         chaque pari »). Avant, réimporter un fichier recopiait tous ses paris. Maintenant un pari Bet-Analytix DÉJÀ là (même date + heure,
+         même match sans le score, même mise) n'est pas recopié ; s'il était EN COURS et que le fichier donne son résultat, le résultat est
+         mis à jour (pari importé = historique, aucun effet sur le solde, comme avant). Comptage : deux paris identiques du fichier restent deux. */
+      var _baCle = function (d, hr, lb, m) { return [d || '', hr || '', String(lb || '').replace(/\d+\s*[-–]\s*\d+/g, '').toLowerCase().replace(/[^0-9a-zà-ÿ]+/g, ''), (+m || 0).toFixed(2)].join('|'); };
+      var _baAv = {}, _baMaj = 0, _baDbl = 0;
+      state.a.forEach(function (h) { if (h && h.source === 'bet-analytix') { var k = _baCle(h.date, h.heure, h.target, h.m); (_baAv[k] = _baAv[k] || []).push(h); } });
       lines.slice(1).forEach(function(line) {
         var cols = parseCSVLine(line);
         if(cols.length < 5) { skipped++; return; }
@@ -13770,6 +13795,15 @@ function importBetAnalytix() {
           source: 'bet-analytix'
         };
 
+        var _baK = _baCle(dateOnly, timeOnly, targetClean || label, stake), _baL = _baAv[_baK];
+        if (_baL && _baL.length) {
+          var _baE = _baL.shift();
+          if (_baE.isPending && !isPending) { ['n', 'cote', 'win', 'isCashout', 'isPending', 'isFreebet', 'notes', 'comp'].forEach(function (c) { _baE[c] = pari[c]; }); _baMaj++; }
+          else _baDbl++;
+          if (pari.isCombi) _baE.sousParis = [];
+          lastCombined = pari.isCombi ? _baE : null;
+          return;
+        }
         state.a.push(pari);
         imported++;
         // Si c'est un combiné, le mémoriser pour attacher les sous-paris suivants
@@ -13834,6 +13868,8 @@ function importBetAnalytix() {
         render && render();
 
         var msg = '✅ '+imported+' paris importés depuis Bet-Analytix !';
+        if(_baMaj) msg += '\n🔄 '+_baMaj+' paris en cours mis à jour avec leur résultat';
+        if(_baDbl) msg += '\n♻️ '+_baDbl+' paris déjà présents (non recopiés)';
         if(defaultBook) msg += '\n📚 Book appliqué : '+defaultBook;
         if(skipped) msg += '\n⏭ '+skipped+' lignes ignorées (en cours ou invalides)';
         if(bkDepart > 0) {
