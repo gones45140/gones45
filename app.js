@@ -68880,6 +68880,7 @@ function _g45InstAppareil() {
    (fenotte45, tag apk-v1, publiée par Antoine le 11/10, sha256 identique) ; « latest/download » = toujours la dernière release.
    telecharger/bet45.apk retiré du site. Adresse externe → pas de HEAD (CORS refusé par github.com) : disponible d'office. */
 var _G45_APK = 'https://github.com/gones45140/fenotte45/releases/latest/download/bet45.apk';
+var _G45_APK_SECOURS = 'https://github.com/gones45140/fenotte45/releases/download/apk-secours-v1/bet45-secours.apk';   /* 20270102d */
 async function g45InstPoser() {
   try {
     if (!_g45InstSurBet45() || _g45InstDejaInstalle()) return;
@@ -68905,6 +68906,20 @@ async function g45InstPoser() {
     } else {
       corps = txt('Dans <b>Chrome</b> ou <b>Edge</b> : clique sur l\'icône <b>« Installer »</b> au bout de la barre d\'adresse (ou menu ⋮ → « Installer BET45 »). BET45 s\'ouvre dans sa propre fenêtre.');
     }
+    /* 20270102d (maquette validée « oui » par Antoine) : 🆘 SECOURS quand bet45.fr est bloqué (box SFR, Jp33).
+       Android → APK fr.bet45.secours (ouvre bet45.pages.dev), release apk-secours-v1 de fenotte45 : lien FIXE par tag,
+       surtout pas « latest » (réservé à l'APK principale bet45.apk). PC / iPhone → l'adresse bet45.pages.dev
+       (cachée si on y est déjà). */
+    var sec = '';
+    if (app === 'android') {
+      sec = '<div style="font-size:14px;font-weight:800;color:#fff;">🆘 Appli de secours</div>'
+        + txt('bet45.fr ne s\'ouvre pas chez toi (box SFR…) ? Installe l\'appli de secours : <b>même compte, mêmes paris</b>.')
+        + '<a href="' + _G45_APK_SECOURS + '" download="BET45-Secours.apk" data-g45-direct="1" style="display:block;text-align:center;margin-top:8px;padding:11px 14px;border-radius:10px;background:#ff8a1f;color:#fff;font-size:14px;font-weight:800;text-decoration:none;">⬇️ Télécharger BET45 Secours</a>';
+    } else if (!/\.pages\.dev$/i.test(location.hostname)) {
+      sec = '<div style="font-size:14px;font-weight:800;color:#fff;">🆘 Adresse de secours</div>'
+        + txt('bet45.fr ne s\'ouvre pas chez toi (box SFR…) ? Utilise <a href="https://bet45.pages.dev/" style="color:#ffb15c;font-weight:800;text-decoration:none;">bet45.pages.dev</a> : même compte, mêmes paris.');
+    }
+    if (sec) corps += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);">' + sec + '</div>';
     el.innerHTML = '<div style="font-size:14px;font-weight:800;color:#fff;">📲 Installer BET45</div>' + corps;
   } catch (e) {}
 }
