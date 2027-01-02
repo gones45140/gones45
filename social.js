@@ -817,10 +817,26 @@ window.g45SocPoteBk = g45SocPoteBk;
     if (K.length) h += '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + chip('', 'Toutes') + K.map(function (k) { return chip(k.id, ic(k.n) + _g45SocEsc(k.n)); }).join('') + '</div>';
     h += '<button onclick="g45SocLienPartager()" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:2px solid #4f7cff;background:#1b2a52;color:#fff;font-size:16px;font-weight:900;cursor:pointer;">🔗 Partager le lien</button>';
     if (msg) h += '<div style="margin-top:8px;padding:9px;border-radius:8px;background:rgba(30,215,96,.15);border:1px solid #1ed760;color:#fff;font-size:14px;font-weight:800;text-align:center;">' + msg + '</div>'
-      + '<div style="font-size:13px;color:#fff;background:#0d1322;border-radius:6px;padding:7px;margin-top:6px;word-break:break-all;user-select:all;">' + _g45SocEsc(lien()) + '</div>';
+      + '<div style="font-size:13px;color:#fff;background:#0d1322;border-radius:6px;padding:7px;margin-top:6px;word-break:break-all;user-select:all;">' + (texteDeux() ? _g45SocEsc(texteDeux()).replace(/\n/g, '<br>') : _g45SocEsc(lien())) + '</div>';
     return h + '</div>';
   }
+  /* 20270102h (Antoine : « OUI », Jp33 partage son bilan sur Telegram et SFR bloque bet45.fr) : sur BET45, le message partagé contient
+     les DEUX adresses — bet45.fr et l'adresse de secours bet45.pages.dev (Cloudflare Pages, même appli, mêmes comptes). Partage en
+     texte seul (sans url à part : Telegram l'ajouterait une 2e fois). Ailleurs (gones) : inchangé. */
+  function texteDeux() {
+    if (!/(^|\.)bet45(\.fr|(-app)?\.pages\.dev)$/i.test(location.hostname)) return '';
+    var q = lien().replace(/^[^?]*/, '');
+    return 'Mon bilan BET45 : https://bet45.fr/' + q + '\n📶 Chez SFR : https://bet45.pages.dev/' + q;
+  }
   window.g45SocLienPartager = async function () {
+    var t2 = texteDeux();
+    if (t2) {
+      var ok2 = '✅ Message copié (2 liens) — colle-le où tu veux', tel2 = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
+      if (tel2 && navigator.share) { try { await navigator.share({ title: 'BET45', text: t2 }); ok2 = '✅ Message partagé (2 liens)'; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      else { try { await navigator.clipboard.writeText(t2); } catch (e) { ok2 = '👇 Copie le message ci-dessous (appui long ou Ctrl+C)'; } }
+      var b2 = document.getElementById('g45-lien-bloc'); if (b2) b2.outerHTML = bloc(ok2);
+      return;
+    }
     var u = lien(), ok = '✅ Lien copié — colle-le où tu veux';
     var tel = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
     if (tel && navigator.share) { try { await navigator.share({ title: 'BET45', text: 'Mon bilan BET45', url: u }); ok = '✅ Lien partagé'; } catch (e) { if (e && e.name === 'AbortError') return; } }

@@ -95168,10 +95168,11 @@ function _g45ScoreRedessiner() {
       var iaX = '';
       try { iaX = ('Du point de vue de ' + me.nom + ' (' + (nx.dom ? 'reçoit' : 'se déplace') + ') : ' + te.replace(liP, ' ').replace(/<\/(div|tr)>|<br\s*\/?>/gi, ' | ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').replace(/(\s*\|\s*)+/g, ' | ').trim()).slice(0, 1800); } catch (e) {}
       var iaH = nx.dom ? me.nom : A.nom, iaA = nx.dom ? A.nom : me.nom, iaB = 'g45pmia-' + nx.eid, iaQ = function (x) { return esc(String(x == null ? '' : x)).replace(/"/g, '&quot;'); };
-      h += '<div style="' + BOX + '"><button onclick="g45PmIa(this)" data-fn="' + (cf.sp === 'soccer' ? 'm' : 'u') + '" data-eid="' + iaQ(nx.eid) + '" data-lg="' + iaQ(cf.lg) + '" data-sport="' + iaQ(cf.sp) + '" data-comp="' + iaQ(cf.lg) + '" data-date="' + iaQ(new Date(nx.t).toISOString()) + '" data-h="' + iaQ(iaH) + '" data-a="' + iaQ(iaA) + '" data-x="' + iaQ(iaX) + '" data-box="' + iaB + '" style="width:100%;box-sizing:border-box;font-size:15px;font-weight:800;padding:13px 12px;border-radius:10px;cursor:pointer;border:1.5px solid rgba(176,124,214,.7);background:rgba(176,124,214,.16);color:#e3c8f7;">🧠 Les 3 avis IA du prochain match</button>'
+      h += '<div style="' + BOX + '"><button onclick="g45PmIa(this)" data-fn="' + (cf.sp === 'soccer' ? 'm' : 'u') + '" data-eid="' + iaQ(nx.eid) + '" data-lg="' + iaQ(cf.lg) + '" data-sport="' + iaQ(cf.sp) + '" data-comp="' + iaQ(cf.lg) + '" data-date="' + iaQ(new Date(nx.t).toISOString()) + '" data-h="' + iaQ(iaH) + '" data-a="' + iaQ(iaA) + '" data-x="\u0001IAX\u0001" data-box="' + iaB + '" style="width:100%;box-sizing:border-box;font-size:15px;font-weight:800;padding:13px 12px;border-radius:10px;cursor:pointer;border:1.5px solid rgba(176,124,214,.7);background:rgba(176,124,214,.16);color:#e3c8f7;">🧠 Les 3 avis IA du prochain match</button>'
         + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;text-align:center;">Touche le bouton : les 3 avis s\'ouvrent juste en dessous, comme dans la fenêtre de match.</div>'
         + '<div id="' + iaB + '" data-g45pmia="1" style="margin-top:10px;"></div></div>';
     }
+    var iaJ0 = h.length;   /* 20270102h : début des blocs joueur / 👥 (relus plus bas pour l'IA) */
     /* joueur */
     if (cf.lg === 'khl') h += '<div style="' + BOX + 'font-size:15px;">👤 Joueurs KHL : pas de feuilles de match joueur gardées dans les archives (équipe seulement).</div>';   /* 20261231o */
     else if (!cf.jo || !Cp.J[cf.jm]) h += '<div style="' + BOX + 'font-size:15px;">👆 Touche un joueur en haut (et ce qu\'il doit faire) pour voir ses chiffres contre ' + esc(A.court) + '.</div>';
@@ -95206,6 +95207,14 @@ function _g45ScoreRedessiner() {
       else if (ln && AVOK) { try { var o = BKP ? { u: { type: 'equipe', sport: '🏀' }, nom: me.nom, jn: cf.jn, lab: cf.jn + ' ' + PMW[cf.jm] + ' ' + lab, adv: A.nom, date: pmJour(nx.t), lieu: nx.dom ? 'dom' : 'ext', _lieu: nx.dom ? 'dom' : 'ext' }
           : { u: { type: 'joueur', sport: Cp.e }, nom: cf.jn, lab: Cp.L[cf.jm] + (ln > 1 ? ' ' + ln + ' ou plus' : ''), adv: A.nom, date: pmJour(nx.t), _lg: cf.sp === 'soccer' ? cf.lg : '', lieu: nx.dom ? 'dom' : 'ext', _lieu: nx.dom ? 'dom' : 'ext' };   /* 20261231m : comme l'onglet 👥 (coeHtml) */
         h += absHtml(BKP ? o : { u: { sport: Cp.e }, nom: me.nom, adv: A.nom, date: pmJour(nx.t) }) + avHtml(o); } catch (e) {} }
+    }
+    /* 20270102h (Antoine : « pour les joueurs fais en sorte que les IA y aient accès ») : le texte des blocs JOUEUR (ses matchs contre
+       l'adversaire, sa moyenne au même lieu, la ligne de son pari) et 👥 (absents, avec / sans) rejoint data-x du bouton 🧠. */
+    if (h.indexOf('\u0001IAX\u0001') >= 0) {
+      var iaJ = '';
+      try { iaJ = h.slice(iaJ0).replace(/<(select|button)[\s\S]*?<\/\1>/gi, ' ').replace(/<\/(div|tr)>|<br\s*\/?>/gi, ' | ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').replace(/(\s*\|\s*)+/g, ' | ').replace(/^[\s|]+|[\s|]+$/g, '').slice(0, 1500); } catch (e) {}
+      if (/👆 Touche un joueur/.test(iaJ)) iaJ = '';
+      h = h.replace('\u0001IAX\u0001', iaQ((typeof iaX === 'string' ? iaX : '') + (iaJ ? ' || JOUEUR ET EFFECTIF (' + (cf.jn || 'joueur choisi') + ') : ' + iaJ : '')));
     }
     return h + '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">Archives 4 saisons · prochain match lu sur ' + (cf.lg === 'khl' ? 'khl.ru' : 'ESPN') + '</div>';
   }
