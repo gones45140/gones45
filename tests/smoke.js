@@ -2621,6 +2621,8 @@ serveur.listen(0, async () => {
         const ty = document.getElementById('ip-types'), T = (ty.textContent || '').replace(/\s/g, ''); _g45TypesPeindre();
         const col = [...ty.querySelectorAll('.typct')].map(e => e.style.color).join('|');
         g45SetLieuF('Test PSG', ''); state.u = u0; state.a = a0;
+        /* 20270102i : ticket Winamax « Mi-temps - Nombre de buts Moins de 1,5 » → la mi-temps reste (avant : « Under 1.5 » = tout le match) */
+        o.tkMt = (_g45TypeMots('Mi-temps - Nombre de buts Moins de 1,5', 'Brighton', 'Manchester United') === 'Mi-temps - Nombre de buts Moins de 1,5' && _g45TypeMots('1re mi-temps Brighton mène', 'Brighton', 'Manchester United') === '1re mi-temps mène' && _g45TypeMots('Nombre de buts Moins de 2,5', 'Brighton', 'X') === 'Under 2.5') || _g45TypeMots('Mi-temps - Nombre de buts Moins de 1,5', 'Brighton', 'Manchester United');
         o.lieuF = (_g45TypeMots('Colorado Avalanche gagne', 'Colorado Avalanche', 'Nashville') === 'Victoire' && _g45TypeMots('Nombre de buts de Edmonton Oilers Plus de 1,5 + Les 2 équipes marquent Oui', 'Edmonton Oilers', 'Boston Bruins') === 'Buts de Edmonton Oilers Plus de 1,5 + BTS Oui' && _g45TypeMots('Résultat + Moins de 3,5 buts', 'PSG') === 'Victoire + Under 3.5' && /Lieu:Tous4🌍Global1🏠Domicile2✈️Extérieur1/.test(ch) && /VictoireUnder3\.5|Victoire\+Under3\.5/.test(T) && !/Résultat/.test(T) && /rgb\(30, 215, 96\)|rgb\(255, 90, 90\)/.test(col)) || JSON.stringify({ ch, T, col });
       } catch (e) { o.lieuF = 'erreur : ' + e.message; }
       /* 20261029a — critères : redessin dans la zone VISIBLE quand une fiche cachée a aussi #g45cr */
@@ -3787,6 +3789,7 @@ serveur.listen(0, async () => {
     ok('🇦🇺 NBL : tuile Basket + classement', r.nbl === true, r.nbl);
     ok('🛡️ Ton pari : adversaire selon le sens du pari', r.advJ === true, r.advJ);
     ok('➡️ Critères : onglet Prochain match (équipe + joueur)', r.pm === true, r.pm);
+    ok('🎫 Ticket : pari de MI-TEMPS gardé tel quel', r.tkMt === true, r.tkMt);
     ok('🧠 Prochain match : bouton des 3 avis IA (+ archives pour l\'IA)', r.pmIa === true, r.pmIa);
     ok('➡️ Prochain match : autres sports (NHL / KHL / NFL / MLB / foot / rugby / NBL)', r.pmSp === true, r.pmSp);
     ok('🏆 Loi des séries : cote titre de DÉBUT de saison (règle 50 contre 1)', r.loiF0 === true, r.loiF0);

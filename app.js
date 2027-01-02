@@ -39335,6 +39335,9 @@ function _g45TypeMots(t, eq, adv){
   var _par=0, _rw=''; for(var _i=0;_i<raw.length;_i++){ var _c=raw.charAt(_i); if(_c==='(') _par++; else if(_c===')') _par=Math.max(0,_par-1); _rw+=(_c==='+'&&_par>0)?'\u0001':_c; }
   var legs=_rw.split(/\s*\+\s*/).filter(Boolean).map(function(l){ return l.replace(/\s*\u0001\s*/g,' + '); }).map(function(l){
     if(/ou nul|double chance/.test(nz(l))) return l.trim();   /* double chance : le nom de l'équipe dit laquelle */
+    /* 20270102i (ticket Winamax « Mi-temps - Nombre de buts Moins de 1,5 » lu « Under 1.5 » = tout le match !) : une jambe de MI-TEMPS /
+       PÉRIODE / TIERS / QUART-TEMPS garde ses mots (sinon elle serait jugée sur le score final) ; seuls les noms d'équipes partent. */
+    if(/mi[- ]?temps|\bperiode\b|\btiers\b|quart[- ]?temps|\bpause\b|\b(1|2|3|4)(re|er|e|eme)\s+(mt|set|manche)\b/.test(nz(l))){ [eq,adv].forEach(function(n){ if(n&&String(n).trim().length>=3) l=_g45TypeSansEquipe(l,n); }); return l.replace(/^[\s:·-]+/,'').trim(); }
     /* 20261230e (ticket Winamax Boston – Edmonton « Nombre de buts de Edmonton Oilers Plus de 1,5 » lu « Over 1.5 » = total du match) :
        buts D'UNE équipe reconnus AVANT d'enlever le nom → gardés avec le nom (« Buts de Edmonton Oilers Plus de 1,5 ») : la carte en cours
        (hkPari, temps réglementaire) et les critères (_g45AgConsigne jambe 'teq') savent les lire. Avant, le nom partait → total du match. */
@@ -74629,6 +74632,11 @@ window._g45TicketMatch = async function (o, cockpit) {
         [/liga|laliga/, 'esp.1'], [/serie a/, 'ita.1'], [/bundesliga/, 'ger.1'], [/eredivisie/, 'ned.1'], [/liga portugal|primeira/, 'por.1'], [/mls/, 'usa.1']];
       CM.forEach(function (c) { if (c[0].test(co)) L.push(['soccer', c[1]]); });
       try { var lg0 = typeof espnLeagueOf === 'function' ? espnLeagueOf(eq) : null; if (lg0 && !L.some(function (x) { return x[1] === lg0; })) L.push(['soccer', lg0]); } catch (e) {}
+      /* 20270102i (ticket Winamax Brighton – Manchester United : heure + championnat à remplir à la main) : « Brighton » absent de
+         ESPN_TEAM_LEAGUE → aucune ligue → rien cherché. On essaie aussi la ligue de l'ADVERSAIRE (Manchester United → eng.1), puis, si
+         toujours rien, les grands championnats (scoreboard léger, 2 jours) : le match doit contenir l'équipe ET l'adversaire lus. */
+      try { var lg1 = (typeof espnLeagueOf === 'function' && o.adversaire) ? espnLeagueOf(o.adversaire) : null; if (lg1 && !L.some(function (x) { return x[1] === lg1; })) L.push(['soccer', lg1]); } catch (e) {}
+      if (!L.length) ['eng.1', 'fra.1', 'esp.1', 'ita.1', 'ger.1', 'uefa.champions', 'uefa.europa', 'eng.2', 'fra.2', 'por.1', 'ned.1'].forEach(function (x) { L.push(['soccer', x]); });
     }
     if (!L.length) return;
     var d0 = /^\d{4}-\d{2}-\d{2}$/.test(String(o.date || '')) ? new Date(o.date + 'T12:00:00') : new Date();
