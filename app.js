@@ -77805,7 +77805,10 @@ window._g45AideBoutonsPoser = _g45AideBoutonsPoser;
         if (pj && !enCours && /✅ gagné/.test(pj) && typeof _G45_AV_SEP !== 'undefined') {
           var tyE = String((typeof g45TypeSansCote === 'function' ? g45TypeSansCote(h.type) : h.type) || '');
           var famE = String(joueursV(h)).split(/\s+(?:ou|et)\s+|,\s*/).map(function (x) { return String(x).trim().split(/\s+/).slice(-1)[0].toLowerCase(); }).filter(function (x) { return x.length > 2; });
-          var restE = tyE.split(_G45_AV_SEP).filter(function (x) { var t = x.toLowerCase(); return x.trim() && !/buteur|passeur|pointeur|marqueur|passe d|au moins un/.test(t) && !famE.some(function (f) { return t.indexOf(f) >= 0; }); });
+          /* 20270102a (capture Wembanyama « Performance passes + rebonds Moins de 15,5 », Terminé, 11 ✅ mais carte pas verte) : le « + » d'une stat
+             COMBINÉE du joueur coupait le type en 2 « jambes » ; « Performance passes » passait pour une jambe d'équipe illisible → « gagné » retiré.
+             Rebonds / passes / performance / total du joueur = stats du joueur, jamais une jambe d'équipe. */
+          var restE = tyE.split(_G45_AV_SEP).filter(function (x) { var t = x.toLowerCase(); return x.trim() && !/buteur|passeur|pointeur|marqueur|passe d|au moins un|rebond|\bpasses?\b|\breb\b|performance|total du joueur/.test(t) && !famE.some(function (f) { return t.indexOf(f) >= 0; }); });
           if (restE.length) {
             var vE = hkPari ? hkPari(restE.join(' + ')) : _g45AvPari(restE.join(' + '), moiDom, hs, as);   /* 20261229a : hockey au temps réglementaire */
             if (vE === false) pj = pj.replace(' ✅ gagné', ' ✅') + ' · ❌ perdu';
