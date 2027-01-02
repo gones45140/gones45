@@ -2914,7 +2914,7 @@ serveur.listen(0, async () => {
         window.fetch = async (u) => ({ ok: true, json: async () => (/search\/v2/.test(String(u)) ? { results: [{ contents: [{ uid: 's:850~a:3', displayName: 'Arthur Fils', link: { web: 'https://www.espn.com/tennis/player/_/id/3' } }] }] }
           : /athletes\/3$/.test(String(u)) ? { displayName: 'Arthur Fils', flag: { href: 'https://x/fra.png' } } : {}) });
         window._g45TnProfil = async () => ({ age: 22, main: 'droitier' });
-        const M = (w, j, s) => ({ id: 'q' + j, t: now - j * 864e5, tr: 'Open ' + j, sf: s, w, an: 'Adv ' + j, sc: '6-4 6-4' });
+        const M = (w, j, s) => ({ id: 'q' + j, t: now - j * 60e3, tr: 'Open ' + j,   /* 20270102a : minutes et non jours (le 2 janvier, 7 matchs tombaient dans l'année d'avant) */ sf: s, w, an: 'Adv ' + j, sc: '6-4 6-4' });
         window._g45TnSaison = async (lg, id) => id === '3' ? [M(true, 1, 'salle'), M(false, 2, 'dur'), M(true, 3, 'dur'), M(true, 4, 'terre'), M(true, 5, 'dur'), M(true, 6, 'dur'), M(false, 7, 'dur'), Object.assign(M(true, 8, 'dur'), { an: 'Bye' })] : [];
         const box = document.createElement('div'); document.body.appendChild(box);
         await loadTennisSaisons(box, 'TENNIS');
@@ -2927,7 +2927,7 @@ serveur.listen(0, async () => {
         await searchTennisPlayer('Arthur Fils');
         g45TjSf('dur'); const tSf = box.textContent; g45TjSf('tout');
         const t = box.textContent, id = JSON.parse(localStorage.getItem('g45tnid1_arthurfils') || '{}').id;
-        const an1 = new Date(now - 864e5).getFullYear();   /* 20270101d : le 1er janvier, « hier » est dans l'année d'avant */
+        const an1 = new Date(now - 60e3).getFullYear();   /* 20270101d : le 1er janvier, « hier » est dans l'année d'avant */
         const Cc = _g45TjCalc([M(true, 1, 'dur'), { t: new Date(an1 - 1, 5, 1).getTime(), w: false, sf: 'dur' }], an1);
         window.fetch = sf; window._g45TnSaison = sv; window._g45TnProfil = sp; window._g45TnEloJ = sj; box.remove(); localStorage.removeItem('g45tnid1_arthurfils');
         o.tnJoueur = (tcOk && /Sinner/.test(barre) && /Sabalenka/.test(barre) && !/Paire/.test(barre) && id === '3' && /Arthur Fils/.test(t) && /22 ans/.test(t) && /N°2 Elo ATP/.test(t)
