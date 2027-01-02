@@ -619,7 +619,7 @@ serveur.listen(0, async () => {
         /* 20270102e : 🧠 les 3 avis IA dans le Prochain match (bouton seulement si le match ESPN est connu, KHL jamais) */
         try { const T = window._g45PmT, k = '16|3032976|reb', R0 = T.PMD[k].R, cf = { cid: '16', sp: 'basketball', lg: 'nba', jo: '3032976', jn: 'Rudy Gobert', jm: 'reb', js: 'un', jl: '11.5' };
           const sans = T.html(cf); R0.nx.eid = '401999'; const avec = T.html(cf); delete R0.nx.eid;
-          o.pmIa = !/g45pmia-/.test(sans) && /g45PmIa\(this\)/.test(avec) && /data-fn="u"/.test(avec) && typeof window.g45PmIa === 'function' && /data-box="g45pmia-401999"/.test(avec) && /data-h="Minnesota Timberwolves"/.test(avec) && /data-a="Denver Nuggets"/.test(avec) && /Les 3 avis IA du prochain match/.test(avec) || ('sans=' + /g45pmia-/.test(sans) + ' avec=' + avec.slice(0, 200));
+          o.pmIa = !/g45pmia-/.test(sans) && /g45PmIa\(this\)/.test(avec) && /data-fn="u"/.test(avec) && typeof window.g45PmIa === 'function' && /data-box="g45pmia-401999"/.test(avec) && /data-h="Minnesota Timberwolves"/.test(avec) && /data-a="Denver Nuggets"/.test(avec) && /Les 3 avis IA du prochain match/.test(avec) && /data-x="Du point de vue de Minnesota Timberwolves \(reçoit\) : [^"]*Forme : 5 V – 5 D sur les 10 derniers[^"]*Face à Nuggets/.test(avec) && !/data-x="[^"]*[<>]/.test(avec) && (window.__pmX = (avec.match(/data-x="([^"]*)"/) || [])[1], true) || ('sans=' + /g45pmia-/.test(sans) + ' avec=' + avec.slice(0, 200));
         } catch (e) { o.pmIa = 'ERR ' + e.message; }
         /* 20261231m : autres sports (tiers facile / dur, saisons civiles MLB / Brésil, archives foot) */
         try { const T = window._g45PmT; o.pmSp = (T.tiers(3, 32) === 'f' && T.tiers(25, 32) === 'd' && T.tiers(16, 32) === 'm' && T.tiers(6, 18) === 'f' && T.tiers(13, 18) === 'd' && T.tiers(10, 30) === 'f' && T.tiers(21, 30) === 'd'
@@ -3787,7 +3787,7 @@ serveur.listen(0, async () => {
     ok('🇦🇺 NBL : tuile Basket + classement', r.nbl === true, r.nbl);
     ok('🛡️ Ton pari : adversaire selon le sens du pari', r.advJ === true, r.advJ);
     ok('➡️ Critères : onglet Prochain match (équipe + joueur)', r.pm === true, r.pm);
-    ok('🧠 Prochain match : bouton des 3 avis IA', r.pmIa === true, r.pmIa);
+    ok('🧠 Prochain match : bouton des 3 avis IA (+ archives pour l\'IA)', r.pmIa === true, r.pmIa);
     ok('➡️ Prochain match : autres sports (NHL / KHL / NFL / MLB / foot / rugby / NBL)', r.pmSp === true, r.pmSp);
     ok('🏆 Loi des séries : cote titre de DÉBUT de saison (règle 50 contre 1)', r.loiF0 === true, r.loiF0);
     ok('👥 Fenêtre du match : joueurs des 2 équipes', r.jds === true, r.jds);

@@ -32885,6 +32885,8 @@ async function g45LoadMatchAI(btn){
   var facts=[];
   var _neutral=/coupe du monde|world cup|mondial|euro\b|championnat d'europe|copa am|copa america|can\b|coupe d'afrique|africa cup|gold cup|nations league finals|olymp|jeux olympiques|club world cup|supercoupe|super cup|finale/i.test(comp||'');
   facts.push('Match: '+hN+(_neutral?' vs ':' (domicile) vs ')+aN+(_neutral?'':' (extérieur)')+(comp?(' — '+comp):'')+(iso?(' — le '+iso.slice(0,10)):''));
+  /* 20270102g : chiffres des ARCHIVES BET45 (4 saisons) passés par le bouton 🧠 de ➡️ Prochain match (data-x, g45PmIa) — l'IA ne lisait que la fiche ESPN. */
+  try { if (btn.dataset.x) facts.push('ARCHIVES BET45 (4 saisons gardées, chiffres vérifiés — à utiliser en priorité) : ' + btn.dataset.x); } catch (e) {}
   if(_neutral) facts.push('TERRAIN NEUTRE : ce match se joue sur terrain neutre (aucune des deux équipes ne reçoit). Il n\'y a PAS d\'avantage du terrain. Les libellés "1"/"2" désignent seulement la 1re et la 2e équipe, pas domicile/extérieur.');
   /* Avis déjà gardés (6 h, 29/09) : inutile de rappeler Sofascore / The Odds
      API (quotas) pour des faits qui ne serviront pas. « Relancer » force. */
@@ -34379,6 +34381,8 @@ async function g45LoadUsAI(btn){
   var facts=[];
   var _neutU=(sp!=='tennis'&&sp!=='mma') && /coupe du monde|world cup|super bowl|final four|all-?star|neutral/i.test((btn.dataset.tour||'')+' '+lg);
   facts.push('Match '+(LG[lg]||LGS[sp]||lg.toUpperCase())+' : '+hN+((sp==='tennis'||sp==='mma'||_neutU)?' vs ':' (domicile) vs ')+aN+((sp==='tennis'||sp==='mma'||_neutU)?'':' (extérieur)')+(iso?(' — le '+String(iso).slice(0,10)):''));
+  /* 20270102g : chiffres des ARCHIVES BET45 (4 saisons) passés par le bouton 🧠 de ➡️ Prochain match (data-x, g45PmIa) — l'IA ne lisait que la fiche ESPN. */
+  try { if (btn.dataset.x) facts.push('ARCHIVES BET45 (4 saisons gardées, chiffres vérifiés — à utiliser en priorité) : ' + btn.dataset.x); } catch (e) {}
   if(_neutU) facts.push('TERRAIN NEUTRE : aucune des deux équipes ne reçoit, il n\'y a PAS d\'avantage du terrain.');
   if(sp==='mma'){
     var _wc=btn.dataset.wc||'', _rds=btn.dataset.rounds||'';
@@ -95159,8 +95163,12 @@ function _g45ScoreRedessiner() {
        6 h partagée : rien n'est appelé tant qu'on ne touche pas). eid = le match ESPN du scoreboard (KHL : pas d'ESPN → pas de bouton).
        La boîte garde ses avis quand l'onglet se redessine (_g45PmMonter la remet en place). */
     if (nx.eid && cf.lg !== 'khl') {
+      /* 20270102g : le texte du bloc ÉQUIPE de l'écran (archives 4 saisons : forme, domicile / extérieur, face-à-face + ses 10 derniers,
+         ce que l'adversaire encaisse, repos) part aussi à l'IA, lignes gardées, boutons Global / Domicile / Extérieur retirés. */
+      var iaX = '';
+      try { iaX = ('Du point de vue de ' + me.nom + ' (' + (nx.dom ? 'reçoit' : 'se déplace') + ') : ' + te.replace(liP, ' ').replace(/<\/(div|tr)>|<br\s*\/?>/gi, ' | ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').replace(/(\s*\|\s*)+/g, ' | ').trim()).slice(0, 1800); } catch (e) {}
       var iaH = nx.dom ? me.nom : A.nom, iaA = nx.dom ? A.nom : me.nom, iaB = 'g45pmia-' + nx.eid, iaQ = function (x) { return esc(String(x == null ? '' : x)).replace(/"/g, '&quot;'); };
-      h += '<div style="' + BOX + '"><button onclick="g45PmIa(this)" data-fn="' + (cf.sp === 'soccer' ? 'm' : 'u') + '" data-eid="' + iaQ(nx.eid) + '" data-lg="' + iaQ(cf.lg) + '" data-sport="' + iaQ(cf.sp) + '" data-comp="' + iaQ(cf.lg) + '" data-date="' + iaQ(new Date(nx.t).toISOString()) + '" data-h="' + iaQ(iaH) + '" data-a="' + iaQ(iaA) + '" data-box="' + iaB + '" style="width:100%;box-sizing:border-box;font-size:15px;font-weight:800;padding:13px 12px;border-radius:10px;cursor:pointer;border:1.5px solid rgba(176,124,214,.7);background:rgba(176,124,214,.16);color:#e3c8f7;">🧠 Les 3 avis IA du prochain match</button>'
+      h += '<div style="' + BOX + '"><button onclick="g45PmIa(this)" data-fn="' + (cf.sp === 'soccer' ? 'm' : 'u') + '" data-eid="' + iaQ(nx.eid) + '" data-lg="' + iaQ(cf.lg) + '" data-sport="' + iaQ(cf.sp) + '" data-comp="' + iaQ(cf.lg) + '" data-date="' + iaQ(new Date(nx.t).toISOString()) + '" data-h="' + iaQ(iaH) + '" data-a="' + iaQ(iaA) + '" data-x="' + iaQ(iaX) + '" data-box="' + iaB + '" style="width:100%;box-sizing:border-box;font-size:15px;font-weight:800;padding:13px 12px;border-radius:10px;cursor:pointer;border:1.5px solid rgba(176,124,214,.7);background:rgba(176,124,214,.16);color:#e3c8f7;">🧠 Les 3 avis IA du prochain match</button>'
         + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;text-align:center;">Touche le bouton : les 3 avis s\'ouvrent juste en dessous, comme dans la fenêtre de match.</div>'
         + '<div id="' + iaB + '" data-g45pmia="1" style="margin-top:10px;"></div></div>';
     }
