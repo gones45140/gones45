@@ -2921,6 +2921,7 @@ BLOCAGE SFR (11/10, capture d'un ami d'Antoine) : « Navigation protégée » SF
   20261008q — FAIT : Antoine a publié la Release GitHub « BET45 Android » (fenotte45, tag apk-v1, asset bet45.apk, sha256 = ancien fichier) ;
   _G45_APK = https://github.com/gones45140/fenotte45/releases/latest/download/bet45.apk (pas de HEAD : CORS) ; telecharger/bet45.apk SUPPRIMÉ
   de fenotte45. Nouvelle APK = nouvelle release avec un fichier nommé exactement bet45.apk. Ensuite : demande de requalification SFR par l'ami.
+  02/01/2027 (Jp33, SFR, accès seulement avec VPN) : VirusTotal bet45.fr/accueil.html — vieille analyse 11/10/2026 = Seclookup Malicious + alphaMountain / DNS8 / Gridinsoft Suspicious ; « Reanalyze » du 02/01/2027 10:49 UTC → 0/93, seul DNS8 « Suspicious » (aucun formulaire trouvé). Catégorie « Gambling » (alphaMountain). Conseil Jp : DNS privé dns.google + signalement Espace Client SFR (Navigation protégée). RedSentinel (SPF / DMARC = e-mails) : sans rapport.
 INSCRIPTION bet45 (11/10, « 0 création de compte possible », ami Cédric) : login.html « Première connexion ou mot de passe oublié » appelait
   resetPasswordForEmail, qui n'envoie RIEN pour une adresse inconnue → aucun nouveau compte possible depuis le 27/08. Remplacé par
   `lienPremiereConnexion` (supabase.js, fenotte45) = signInWithOtp shouldCreateUser + redirection reset.html (choix du mot de passe).
