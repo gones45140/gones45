@@ -25,7 +25,7 @@ var _g45SsoEssai = 0;
 async function _g45SocSso(force) {
   try {
     if (_sbUser) return true;
-    if (!(window._g45User || /(^|\.)bet45\.fr$/.test(location.hostname))) return false;
+    if (!(window._g45User || /(^|\.)bet45(\.fr|(-app)?\.pages\.dev)$/.test(location.hostname))) return false;
     try { if (sessionStorage.getItem('g45_sso_off')) return false; } catch (e) {}
     if (Date.now() - _g45SsoEssai < (force ? 30000 : 10 * 60000)) return false;
     _g45SsoEssai = Date.now();

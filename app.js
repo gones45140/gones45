@@ -9,7 +9,10 @@
   try {
     var v0 = document.getElementById('g45-accueil');   /* 20261108y : déjà posé par la page (index.html / indexfenotte.html) */
     if (/[?&]robot=/.test(location.search) || navigator.webdriver) { if (v0) v0.remove(); return; }
-    var bet = /(^|\.)bet45\.fr$/i.test(location.hostname) || /fenotte/i.test(location.pathname);
+    /* 20270102b (Jp33 : SFR « Navigation protégée » bloque le NOM bet45.fr) : 2e adresse gratuite Cloudflare Pages
+       (bet45.pages.dev, ou bet45-app si le nom était pris), copie auto du dépôt fenotte45. Partout où l'appli
+       reconnaît BET45 par l'adresse, cette 2e adresse compte comme bet45.fr — sinon elle serait prise pour GONES. */
+    var bet = /(^|\.)bet45(\.fr|(-app)?\.pages\.dev)$/i.test(location.hostname) || /fenotte/i.test(location.pathname);
     var v = v0 || document.createElement('div'); v.id = 'g45-accueil';
     if (!v0) v.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0a0e1a;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .45s ease;';
     if (!v0) v.innerHTML = '<style>@keyframes g45accA{to{stroke-dashoffset:0}}#g45-accueil .g45acc-arc{animation:g45accA 3.6s ease-out forwards}</style><div style="position:relative;width:min(72vw,340px);height:min(72vw,340px);"><svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);"><defs><linearGradient id="g45accg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5c542"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/><circle class="g45acc-arc" cx="50" cy="50" r="47" fill="none" stroke="url(#g45accg)" stroke-width="3" stroke-linecap="round" stroke-dasharray="295.4" stroke-dashoffset="295.4"/></svg><img src="' + (bet ? 'icon-512.png' : 'icon-gones-512.png') + '" alt="" style="position:absolute;left:9%;top:9%;width:82%;height:82%;border-radius:50%;object-fit:cover;"></div>';   /* 20261109c : anneau de chargement (même dessin que la page) */
@@ -28744,7 +28747,7 @@ function _renderEspnMatchPitch(s, col, nameFn){
       +'<div style="position:absolute;top:50%;left:50%;width:72px;height:72px;border:2px solid rgba(255,255,255,.22);border-radius:50%;transform:translate(-50%,-50%);"></div>'
       /* 20261003j (maquette validée « oui c'est mieux » ; panneaux tout autour refusés : « ça fait un poil chargé ») : marque en
          filigrane dans le rond central — BET45 sur bet45.fr (ou compte auth-guard), GONES45 ailleurs. */
-      +(function(){ var b45=false; try{ b45=!!window._g45User||/(^|\.)bet45\.fr$/i.test(location.hostname); }catch(e){}
+      +(function(){ var b45=false; try{ b45=!!window._g45User||/(^|\.)bet45(\.fr|(-app)?\.pages\.dev)$/i.test(location.hostname); }catch(e){}
          return '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:900 13px/1 system-ui,sans-serif;letter-spacing:1.5px;color:rgba(255,255,255,.32);pointer-events:none;z-index:1;white-space:nowrap;">'
            +(b45?'BET':'GONES')+'<span style="color:rgba(255,77,77,.55);">45</span></div>'; })()
       +'<div style="position:absolute;top:5px;left:50%;width:44%;height:12%;border:2px solid rgba(255,255,255,.16);border-top:none;transform:translateX(-50%);"></div>'
@@ -64658,7 +64661,7 @@ window._g45ElCompact = _g45ElCompact; window._g45ElClassement = _g45ElClassement
 
 /* Branchement : tuile dans la carte Basket + interceptions (Compétitions, Résultats). */
 function _g45ProaCachee() {
-  try { if (typeof window._g45User !== 'undefined') return true; if (/(^|\.)bet45\.fr$/i.test(location.hostname) || /fenotte/i.test(location.pathname)) return true; } catch (e) {}
+  try { if (typeof window._g45User !== 'undefined') return true; if (/(^|\.)bet45(\.fr|(-app)?\.pages\.dev)$/i.test(location.hostname) || /fenotte/i.test(location.pathname)) return true; } catch (e) {}
   return false;
 }
 (function _g45ElBrancher() {
@@ -68748,7 +68751,7 @@ async function g45SanteTester(auto) {
 function _g45SanteActive() {
   try {
     if (typeof window._g45User !== 'undefined') return false;
-    if (/(^|\.)bet45\.fr$/i.test(location.hostname) || /fenotte/i.test(location.pathname)) return false;
+    if (/(^|\.)bet45(\.fr|(-app)?\.pages\.dev)$/i.test(location.hostname) || /fenotte/i.test(location.pathname)) return false;
   } catch (e) {}
   return true;
 }
@@ -68857,7 +68860,7 @@ window.g45SanteTester = g45SanteTester; window._g45SantePannes = _g45SantePannes
    ouverte par l'APK : référent android-app://). Tant que l'APK n'est pas déposé
    (HEAD en 404), le bouton affiche « bientôt disponible ». */
 function _g45InstSurBet45() {
-  try { return typeof window._g45User !== 'undefined' || /(^|\.)bet45\.fr$/i.test(location.hostname); } catch (e) { return false; }
+  try { return typeof window._g45User !== 'undefined' || /(^|\.)bet45(\.fr|(-app)?\.pages\.dev)$/i.test(location.hostname); } catch (e) { return false; }
 }
 function _g45InstDejaInstalle() {
   try {
@@ -69954,7 +69957,7 @@ window._g45F1ArchMap = _g45F1ArchMap; window._g45F1ArchNom = _g45F1ArchNom;
    Sur bet45 → arbre de fenotte45 ; une fois par appareil, l'ancienne liste et les « pas d'image » mémorisés sont effacés. */
 (function _g45IdxDepotBet45() {
   try {
-    if (!/(^|\.)bet45\.fr$/i.test(location.hostname) && !/\/fenotte45\//i.test(location.pathname)) return;
+    if (!/(^|\.)bet45(\.fr|(-app)?\.pages\.dev)$/i.test(location.hostname) && !/\/fenotte45\//i.test(location.pathname)) return;
     _G45_DEPOT_ARBRE = 'https://api.github.com/repos/gones45140/fenotte45/git/trees/main?recursive=1';
     _g45IdxImages = null;
     if (localStorage.getItem('g45_idx_fen') !== '1') {
@@ -76345,7 +76348,7 @@ var _G45_CLUB_EX = { '⚽': 'Lyon', '🏀': 'Los Angeles Lakers', '🏒': 'Color
   '🏉': 'Stade Toulousain', '🏉🇦🇺': 'Penrith Panthers', '🎾': 'Jannik Sinner' };
 function _g45ClubBet45() {
   try { if (typeof _g45SanteActive === 'function') return !_g45SanteActive(); } catch (e) {}
-  return typeof window._g45User !== 'undefined' || /(^|\.)bet45\.fr$/.test(location.hostname);
+  return typeof window._g45User !== 'undefined' || /(^|\.)bet45(\.fr|(-app)?\.pages\.dev)$/.test(location.hostname);
 }
 function _g45ClubSansVrai(v) {
   var cat = function (n) { return _G45_ACC_NOMS.some(function (x) { return x[0].test(String(n || '').trim()); }); };
