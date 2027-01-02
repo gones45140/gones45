@@ -95160,7 +95160,7 @@ function _g45ScoreRedessiner() {
        La boîte garde ses avis quand l'onglet se redessine (_g45PmMonter la remet en place). */
     if (nx.eid && cf.lg !== 'khl') {
       var iaH = nx.dom ? me.nom : A.nom, iaA = nx.dom ? A.nom : me.nom, iaB = 'g45pmia-' + nx.eid, iaQ = function (x) { return esc(String(x == null ? '' : x)).replace(/"/g, '&quot;'); };
-      h += '<div style="' + BOX + '"><button onclick="' + (cf.sp === 'soccer' ? 'g45LoadMatchAI(this)' : 'g45LoadUsAI(this)') + '" data-eid="' + iaQ(nx.eid) + '" data-lg="' + iaQ(cf.lg) + '" data-sport="' + iaQ(cf.sp) + '" data-comp="' + iaQ(cf.lg) + '" data-date="' + iaQ(new Date(nx.t).toISOString()) + '" data-h="' + iaQ(iaH) + '" data-a="' + iaQ(iaA) + '" data-box="' + iaB + '" style="width:100%;box-sizing:border-box;font-size:15px;font-weight:800;padding:13px 12px;border-radius:10px;cursor:pointer;border:1.5px solid rgba(176,124,214,.7);background:rgba(176,124,214,.16);color:#e3c8f7;">🧠 Les 3 avis IA du prochain match</button>'
+      h += '<div style="' + BOX + '"><button onclick="g45PmIa(this)" data-fn="' + (cf.sp === 'soccer' ? 'm' : 'u') + '" data-eid="' + iaQ(nx.eid) + '" data-lg="' + iaQ(cf.lg) + '" data-sport="' + iaQ(cf.sp) + '" data-comp="' + iaQ(cf.lg) + '" data-date="' + iaQ(new Date(nx.t).toISOString()) + '" data-h="' + iaQ(iaH) + '" data-a="' + iaQ(iaA) + '" data-box="' + iaB + '" style="width:100%;box-sizing:border-box;font-size:15px;font-weight:800;padding:13px 12px;border-radius:10px;cursor:pointer;border:1.5px solid rgba(176,124,214,.7);background:rgba(176,124,214,.16);color:#e3c8f7;">🧠 Les 3 avis IA du prochain match</button>'
         + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;text-align:center;">Touche le bouton : les 3 avis s\'ouvrent juste en dessous, comme dans la fenêtre de match.</div>'
         + '<div id="' + iaB + '" data-g45pmia="1" style="margin-top:10px;"></div></div>';
     }
@@ -95201,6 +95201,29 @@ function _g45ScoreRedessiner() {
     }
     return h + '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">Archives 4 saisons · prochain match lu sur ' + (cf.lg === 'khl' ? 'khl.ru' : 'ESPN') + '</div>';
   }
+  /* 20270102f (capture Brighton – Man United « SÉRIEUX ON FAIT PAS MIEUX » : les 3 avis ne parlaient que des votes du public) :
+     même piège que le 08/09 (Real Madrid – Inter) — g45LoadMatchAI / g45LoadUsAI lisent la forme, domicile / extérieur, face-à-face,
+     classement dans _g45ResumeIA[eid], le summary ESPN posé SEULEMENT par la fenêtre de match. Depuis Prochain match il était vide.
+     → on lit le summary d'abord (ESPN direct, secours worker host=espn), on le pose dans _g45ResumeIA, et le nom lisible du
+     championnat (header.league.name) remplace le code « eng.1 » dans data-comp, pour que les cotes (_g45OddsSportKey) suivent. */
+  window.g45PmIa = async function (btn) {
+    try {
+      var eid = btn.dataset.eid || '', sp = btn.dataset.sport || '', lg = btn.dataset.lg || '';
+      var box = document.getElementById(btn.dataset.box);
+      if (eid && typeof _g45ResumeIA !== 'undefined' && !_g45ResumeIA[eid] && !(box && box.getAttribute('data-loaded') === '1')) {
+        if (box) box.innerHTML = '<div style="color:#c9d3ee;font-size:14px;padding:10px;text-align:center;">🧠 Je lis la fiche du match (forme, domicile / extérieur, face-à-face)…</div>';
+        var chem = '/apis/site/v2/sports/' + sp + '/' + lg + '/summary?event=' + encodeURIComponent(eid), d = null;
+        try { var r = await fetch('https://site.api.espn.com' + chem); if (r.ok) d = await r.json(); } catch (e) {}
+        if (!d && typeof FD_PROXY !== 'undefined' && FD_PROXY) { try { var r2 = await fetch(FD_PROXY + '?host=espn&path=' + encodeURIComponent(chem)); if (r2.ok) d = await r2.json(); } catch (e) {} }
+        if (d && d.header) {
+          _g45ResumeIA[eid] = d;
+          var ln = (d.header.league && (d.header.league.name || d.header.league.abbreviation)) || '';
+          if (ln) btn.dataset.comp = ln;
+        }
+      }
+    } catch (e) {}
+    return btn.dataset.fn === 'm' ? g45LoadMatchAI(btn) : g45LoadUsAI(btn);
+  };
   window._g45PmMonter = function (el, cf) { if (!el) return; var m = MONT.filter(function (x) { return x.el === el; })[0]; if (!m) { m = { el: el }; MONT.push(m); } m.f = function () { try { var iaV = el.querySelector && el.querySelector('[data-g45pmia]'); el.innerHTML = pmHtml(cf); if (iaV && iaV.innerHTML) { var iaN = el.querySelector('#' + iaV.id); if (iaN) iaN.parentNode.replaceChild(iaV, iaN); } } catch (e) { el.innerHTML = '<div style="font-size:14px;color:#ffb13d;padding:10px 0;">⚠️ Prochain match : ' + esc(e.message) + '</div>'; } }; m.f(); };
   window._g45PmT = { html: pmHtml, PMD: PMD, PMSB: PMSB, tiers: pmTiers, saisons: pmSaisons, C: pmC };   /* tests */
   /* 20261120x — 📚 : cotes DraftKings du match (même match ESPN que 🚑) → matchs semblables (window._g45FicheSembl) ; une fois / 30 min (SB) */
