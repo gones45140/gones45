@@ -95070,8 +95070,8 @@ function _g45ScoreRedessiner() {
         var cs = co.competitors || [], H = cs.filter(function (x) { return x.homeAway === 'home'; })[0], A = cs.filter(function (x) { return x.homeAway === 'away'; })[0];
         if (!H || !A || !H.team || !A.team) return false;
         var tm = function (x) { return { id: String(x.team.id), nom: x.team.displayName || '', court: x.team.shortDisplayName || x.team.displayName || '', logo: x.team.logo || '' }; };
-        if (String(H.team.id) === String(id)) R = { t: Date.parse(e.date), dom: true, moi: tm(H), adv: tm(A), live: st.state === 'in' };
-        else if (String(A.team.id) === String(id)) R = { t: Date.parse(e.date), dom: false, moi: tm(A), adv: tm(H), live: st.state === 'in' };
+        if (String(H.team.id) === String(id)) R = { t: Date.parse(e.date), dom: true, moi: tm(H), adv: tm(A), live: st.state === 'in', eid: String(e.id || '') };
+        else if (String(A.team.id) === String(id)) R = { t: Date.parse(e.date), dom: false, moi: tm(A), adv: tm(H), live: st.state === 'in', eid: String(e.id || '') };
         return !!R;
       });
       return R;
@@ -95154,6 +95154,16 @@ function _g45ScoreRedessiner() {
     if (hh.length) te += '<table style="width:100%;border-collapse:collapse;font-size:15px;margin-top:6px;color:#fff;"><tr style="color:#c9d3ee;font-size:13px;"><td>date</td><td>lieu</td><td>score</td><td></td></tr>'
       + hh.slice(-10).reverse().map(function (m) { var g = m.moi > m.lui; return '<tr style="border-top:1px solid #2c3550;"><td style="padding:5px 4px;">' + dD(m.t) + (m.s !== ya ? '/' + String(new Date(m.t).getFullYear()).slice(2) : '') + '</td><td>' + (m.dom ? '🏠 ' + esc(me.court) : '✈️ à ' + esc(A.court)) + '</td><td>' + m.moi + '-' + m.lui + '</td><td style="font-weight:900;color:' + (g ? '#4ade80' : '#f87171') + ';">' + (g ? '✅ V' : '❌ D') + '</td></tr>'; }).join('') + '</table>';
     h += '<div style="' + BOX + '">' + te + '</div>';
+    /* 20270102e (Antoine, capture Arsenal – Ipswich : « prochain match j'y mettrais bien les 3 avis IA ? » → maquette image « OUI ») :
+       bouton 🧠 = la MÊME analyse que la fenêtre de match (g45LoadMatchAI foot / g45LoadUsAI autres sports → _g45MultiAI, 3 avis, mémoire
+       6 h partagée : rien n'est appelé tant qu'on ne touche pas). eid = le match ESPN du scoreboard (KHL : pas d'ESPN → pas de bouton).
+       La boîte garde ses avis quand l'onglet se redessine (_g45PmMonter la remet en place). */
+    if (nx.eid && cf.lg !== 'khl') {
+      var iaH = nx.dom ? me.nom : A.nom, iaA = nx.dom ? A.nom : me.nom, iaB = 'g45pmia-' + nx.eid, iaQ = function (x) { return esc(String(x == null ? '' : x)).replace(/"/g, '&quot;'); };
+      h += '<div style="' + BOX + '"><button onclick="' + (cf.sp === 'soccer' ? 'g45LoadMatchAI(this)' : 'g45LoadUsAI(this)') + '" data-eid="' + iaQ(nx.eid) + '" data-lg="' + iaQ(cf.lg) + '" data-sport="' + iaQ(cf.sp) + '" data-comp="' + iaQ(cf.lg) + '" data-date="' + iaQ(new Date(nx.t).toISOString()) + '" data-h="' + iaQ(iaH) + '" data-a="' + iaQ(iaA) + '" data-box="' + iaB + '" style="width:100%;box-sizing:border-box;font-size:15px;font-weight:800;padding:13px 12px;border-radius:10px;cursor:pointer;border:1.5px solid rgba(176,124,214,.7);background:rgba(176,124,214,.16);color:#e3c8f7;">🧠 Les 3 avis IA du prochain match</button>'
+        + '<div style="font-size:13px;color:#c9d3ee;margin-top:8px;text-align:center;">Touche le bouton : les 3 avis s\'ouvrent juste en dessous, comme dans la fenêtre de match.</div>'
+        + '<div id="' + iaB + '" data-g45pmia="1" style="margin-top:10px;"></div></div>';
+    }
     /* joueur */
     if (cf.lg === 'khl') h += '<div style="' + BOX + 'font-size:15px;">👤 Joueurs KHL : pas de feuilles de match joueur gardées dans les archives (équipe seulement).</div>';   /* 20261231o */
     else if (!cf.jo || !Cp.J[cf.jm]) h += '<div style="' + BOX + 'font-size:15px;">👆 Touche un joueur en haut (et ce qu\'il doit faire) pour voir ses chiffres contre ' + esc(A.court) + '.</div>';
@@ -95191,7 +95201,7 @@ function _g45ScoreRedessiner() {
     }
     return h + '<div style="font-size:13px;color:#c9d3ee;margin-top:6px;">Archives 4 saisons · prochain match lu sur ' + (cf.lg === 'khl' ? 'khl.ru' : 'ESPN') + '</div>';
   }
-  window._g45PmMonter = function (el, cf) { if (!el) return; var m = MONT.filter(function (x) { return x.el === el; })[0]; if (!m) { m = { el: el }; MONT.push(m); } m.f = function () { try { el.innerHTML = pmHtml(cf); } catch (e) { el.innerHTML = '<div style="font-size:14px;color:#ffb13d;padding:10px 0;">⚠️ Prochain match : ' + esc(e.message) + '</div>'; } }; m.f(); };
+  window._g45PmMonter = function (el, cf) { if (!el) return; var m = MONT.filter(function (x) { return x.el === el; })[0]; if (!m) { m = { el: el }; MONT.push(m); } m.f = function () { try { var iaV = el.querySelector && el.querySelector('[data-g45pmia]'); el.innerHTML = pmHtml(cf); if (iaV && iaV.innerHTML) { var iaN = el.querySelector('#' + iaV.id); if (iaN) iaN.parentNode.replaceChild(iaV, iaN); } } catch (e) { el.innerHTML = '<div style="font-size:14px;color:#ffb13d;padding:10px 0;">⚠️ Prochain match : ' + esc(e.message) + '</div>'; } }; m.f(); };
   window._g45PmT = { html: pmHtml, PMD: PMD, PMSB: PMSB, tiers: pmTiers, saisons: pmSaisons, C: pmC };   /* tests */
   /* 20261120x — 📚 : cotes DraftKings du match (même match ESPN que 🚑) → matchs semblables (window._g45FicheSembl) ; une fois / 30 min (SB) */
   var SB = {}, SBL = { hockey: 'nhl', basketball: 'nba', football: 'nfl' };
